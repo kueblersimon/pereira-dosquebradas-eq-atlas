@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (28 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (30 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -32,6 +32,8 @@ Generated automatically from `data/sources.json` (28 canonical sources, access d
 | **SRC-026** | [Atlas Geológico de Colombia 2023, escala 1:500 000](https://www2.sgc.gov.co/MGC/Paginas/agc_500K2023.aspx) | Servicio Geológico Colombiano | `2022-03-31` | `approximate_digitized` | `16b17a1ee841` |
 | **SRC-027** | [USGS Finite Fault Model — us6000tjl2 (version 1, reviewed)](https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/finite-fault) | United States Geological Survey, NEIC | `2026-08-14` | `approximate_digitized` | `757f2737171b` |
 | **SRC-028** | [USGS Earthquake Catalogue — magnitude 4 and above around Pereira, 1970 to 2026](https://earthquake.usgs.gov/earthquakes/search/) | United States Geological Survey (ComCat) | `2026-12-22` | `verified_official` | `13bc34ba156d` |
+| **SRC-029** | [USGS Slab2 — Subduction Zone Geometry Model, South America Region](https://doi.org/10.5066/F7PV6JNV) | United States Geological Survey (Hayes, 2018) | `2018-02-23` | `approximate_digitized` | `5812cd231d4b` |
+| **SRC-030** | [Uso de métodos geofísicos e isotópicos en la construcción de un modelo hidrogeológico conceptual para los acuíferos de Pereira y Dosquebradas](https://repositorio.catie.ac.cr/handle/11554/6887) | Recursos Naturales y Ambiente 58 (CATIE), with survey data by CARDER and Universidad Nacional de Colombia (2007) | `2007-12-31` | `approximate_digitized` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -309,3 +311,22 @@ Generated automatically from `data/sources.json` (28 canonical sources, access d
 - **License:** Public Domain (USGS)
 - **Archived Snapshot:** `data/raw/usgs_catalog_block.geojson` (SHA-256: `13bc34ba156d67b03651dd2a719c590b08170644609a4f1e3eb3ac1c8f314eeb`)
 - **Caveats / Notes:** Window: 3.9 to 5.4 N, 77.1 to 75.2 W. Older and smaller earthquakes are incomplete, and some depths were fixed by the analyst instead of measured. Magnitudes mix several scales: the 23 November 1979 event is listed as 6.4, while Colombian accounts give 7.2.
+
+### SRC-029 — USGS Slab2 — Subduction Zone Geometry Model, South America Region
+- **Publisher:** United States Geological Survey (Hayes, 2018)
+- **URL:** https://doi.org/10.5066/F7PV6JNV
+- **Publication / Cutoff / Access:** `2018-02-23` / `2018-02-23` / `2026-12-23`
+- **Spatial Precision:** 0.05 degree grid; stated depth uncertainty about 24 km below the 2026 epicentre
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Public Domain (USGS)
+- **Archived Snapshot:** `data/raw/slab2_block.json` (SHA-256: `5812cd231d4b41c5bb123a30f1e089c5c8e66bfc5602f89eb31fc993a400c836`)
+- **Caveats / Notes:** A model built from earlier earthquakes and other surveys. It gives the top, thickness and uncertainty of the sinking plate. Published before the 2026 earthquake, so it is an independent check on whether that earthquake lay inside the plate.
+
+### SRC-030 — Uso de métodos geofísicos e isotópicos en la construcción de un modelo hidrogeológico conceptual para los acuíferos de Pereira y Dosquebradas
+- **Publisher:** Recursos Naturales y Ambiente 58 (CATIE), with survey data by CARDER and Universidad Nacional de Colombia (2007)
+- **URL:** https://repositorio.catie.ac.cr/handle/11554/6887
+- **Publication / Cutoff / Access:** `2009-12-31` / `2007-12-31` / `2026-12-23`
+- **Spatial Precision:** survey of 210.75 km2 around Cerritos, west of the city; no coordinates published
+- **Confidence Tier:** `approximate_digitized`
+- **License:** No licence stated. Only facts are cited here; figures are linked, not copied.
+- **Caveats / Notes:** Five gravity and magnetic profiles, ten electrical tomographies and one seismic line longer than 2 km. Pereira formation up to 300 m thick on the seismic line and up to 750 m in the El Agrado sector; top of the Cretaceous basement down to 991 m in the west. Figures 3 and 4 show the seismic section and a generalised block model. Published December 2009; the day is a placeholder.

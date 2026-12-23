@@ -77,6 +77,13 @@ def check_underground() -> list[str]:
         errs.append("underground.json: the 1979 earthquake no longer lies close to the 2026 one")
     if m["main_band_share"] < 0.9:
         errs.append("underground.json: less than 90% of the movement lies in the main depth band")
+    u = load("underground.json")
+    top = u["plate"]["at_start"]
+    if not top["top_km"] < 96 < u["origin"]["depth_km"] < top["top_km"] + top["thickness_km"]:
+        errs.append(f"underground.json: the earthquake no longer lies inside the modelled plate ({top})")
+    for a in u["section"]["anchors"]:
+        if a["high"] is None and a["id"] != "centro":
+            errs.append(f"underground.json: section anchor {a['id']} lost its lower limit")
     faults = [f["properties"] for f in load("active_faults.geojson")["features"]]
     if min(f["distance_km"] for f in faults if f["catalog"] == "sgc_mapped") > 2.5:
         errs.append("active_faults.geojson: official faults near the centre are missing")

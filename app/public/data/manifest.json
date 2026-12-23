@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T20:07:00Z",
+  "generated_at": "2026-12-23T20:31:33Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -107,15 +107,15 @@
     },
     {
       "file": "underground.json",
-      "bytes": 77249,
-      "sha256": "49a3227da7955feb7e2e1126421ce19d9575241516457bd80808eec9156a6da9"
+      "bytes": 83618,
+      "sha256": "47c2a4db71844ae6dd1d6ea9eeee4002f31e981ef20a272d468c865d9b7f30c4"
     },
     {
       "file": "sources.json",
-      "bytes": 25249,
-      "sha256": "1f05e2db1bb4bbbc4677a8099fd921f65e6767fe2be2fd2ef811a6be24f83117",
-      "source_count": 28
+      "bytes": 27190,
+      "sha256": "0f2bc012924acc4cdfdfe112ee3e20cdec993559e9969b8b043641fe178da63a",
+      "source_count": 30
     }
   ],
-  "total_bytes": 2848151
+  "total_bytes": 2856461
 }

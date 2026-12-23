@@ -98,6 +98,7 @@ export const UndergroundView: React.FC = () => {
   const [pitch, setPitch] = useState(16);
   const [surface, setSurface] = useState<Surface>('rock');
   const [past, setPast] = useState(true);
+  const [plate, setPlate] = useState(true);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number; yaw: number; pitch: number } | null>(null);
   const en = lang === 'en';
@@ -177,6 +178,24 @@ export const UndergroundView: React.FC = () => {
     ctx.strokeStyle = '#8A7054';
     ctx.lineWidth = 1.3;
     ctx.stroke();
+
+    // Top of the sinking plate, cut off at the floor of the block
+    if (plate) {
+      const g = u.plate;
+      const [w, s, e, n] = g.bounds;
+      const pt = (i: number, j: number): P3 => [...xy(w + ((e - w) * i) / (g.nx - 1), s + ((n - s) * j) / (g.ny - 1)), -(g.top_km[j * g.nx + i] ?? 999)] as P3;
+      ctx.strokeStyle = 'rgba(14,107,168,0.30)';
+      ctx.lineWidth = 0.6;
+      for (let j = 0; j < g.ny - 1; j++)
+        for (let i = 0; i < g.nx - 1; i++) {
+          const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)];
+          if (q.some((p) => p[2] < -FLOOR_KM)) continue;
+          path(q);
+          ctx.fillStyle = 'rgba(14,107,168,0.17)';
+          ctx.fill();
+          ctx.stroke();
+        }
+    }
 
     // The modelled break
     const quads = u.patches.map((p) => ({ ...p, v: p.c.map(([lon, lat, z]): P3 => [...xy(lon, lat), -z] as P3) }));
@@ -276,10 +295,11 @@ export const UndergroundView: React.FC = () => {
       label(en ? 'Base of the crust' : 'Base de la corteza', [...rightmost, -u.model.crust_base_km], -6, 15, '#6B5238', 'right', false);
     }
     label('N', [0, y1 + 9, 0], 0, 4, '#526071', 'center');
-  }, [u, W, H, dpr, yaw, pitch, cover, second, planes, past, en]);
+  }, [u, W, H, dpr, yaw, pitch, cover, second, planes, past, plate, en]);
 
   if (!data || !u) return null;
   const m = u.model;
+  const top = u.plate.at_start;
   const share = Math.floor(m.main_band_share * 100);
   const phase = second < m.t05_s ? 0 : second < m.t95_s ? 1 : 2;
   const apart = Math.round(Math.hypot((u.origin.lon - m.lon) * KX, (u.origin.lat - m.lat) * KY));
@@ -303,17 +323,17 @@ export const UndergroundView: React.FC = () => {
         ['#0F766E', 'Well measured', 'Hills and valleys.'],
         ['#0F766E', 'Certain: it was deep', `The exact number is not. The US Geological Survey (USGS) says ${Math.round(u.origin.depth_km)} km, with an error of about ${u.origin.vertical_error_km} km. The Colombian survey (SGC) says 96 to 103 km. We draw the USGS point.`],
         ['#0E6BA8', 'Very likely', 'The break was inside the ocean plate that sinks under South America, not in a fault near the surface. USGS says "likely".'],
-        ['#D97706', 'Model, can be wrong', `Shape, direction and timing of the break. A computer worked them out from distant stations. USGS says a second plane at another angle also fits, and its two starting points lie ${apart} km apart.`],
+        ['#D97706', 'Model, can be wrong', `The sinking plate can be off by about ${top.uncertainty_km} km, and single dots by 10 km or more. The same goes for the shape, direction and timing of the break. A computer worked those out from distant stations. USGS says a second plane at another angle also fits, and its two starting points lie ${apart} km apart.`],
         ['#9B2819', 'Rough', 'Surface rocks and fault lines. They come from countrywide maps and can be off by hundreds of metres or more. Tilt is recorded for only three of the seven active faults.'],
-        ['#526071', 'Not drawn', 'The sinking plate as a solid sheet: the dots only hint at its shape, and single dots can be off by 10 km or more. For four faults we know no tilt, so they stay lines.'],
+        ['#526071', 'Not drawn', 'How four of the active faults tilt. It is not recorded, so they stay lines.'],
       ]
     : [
         ['#0F766E', 'Bien medido', 'Montañas y valles.'],
         ['#0F766E', 'Seguro: fue profundo', `El número exacto no lo es. El Servicio Geológico de EE. UU. (USGS) dice ${Math.round(u.origin.depth_km)} km, con un error de unos ${String(u.origin.vertical_error_km).replace('.', ',')} km. El Servicio Geológico Colombiano (SGC) dice entre 96 y 103 km. Dibujamos el punto del USGS.`],
         ['#0E6BA8', 'Muy probable', 'La ruptura ocurrió dentro de la placa oceánica que se hunde bajo Suramérica, no en una falla cercana a la superficie. El USGS dice "probablemente".'],
-        ['#D97706', 'Modelo, puede fallar', `Forma, dirección y tiempos de la ruptura. Una computadora los calculó con estaciones lejanas. El USGS dice que también encaja un segundo plano con otro ángulo, y sus dos puntos de inicio están a ${apart} km entre sí.`],
+        ['#D97706', 'Modelo, puede fallar', `La placa que se hunde puede variar unos ${top.uncertainty_km} km, y cada punto 10 km o más. También la forma, la dirección y los tiempos de la ruptura: una computadora los calculó con estaciones lejanas. El USGS dice que también encaja un segundo plano con otro ángulo, y sus dos puntos de inicio están a ${apart} km entre sí.`],
         ['#9B2819', 'Aproximado', 'Rocas de la superficie y líneas de falla. Vienen de mapas de todo el país y pueden variar cientos de metros o más. Solo tres de las siete fallas activas tienen inclinación registrada.'],
-        ['#526071', 'Sin dibujar', 'La placa que se hunde como lámina sólida: los puntos solo insinúan su forma, y cada uno puede variar 10 km o más. De cuatro fallas no conocemos la inclinación, así que quedan como líneas.'],
+        ['#526071', 'Sin dibujar', 'La inclinación de cuatro de las fallas activas. No está registrada, así que quedan como líneas.'],
       ];
 
   const twin = u.quakes.find((q) => q.date === '1979-11-23');
@@ -376,6 +396,9 @@ export const UndergroundView: React.FC = () => {
             <button type="button" className={`chip-btn ${past ? 'active' : ''}`} aria-pressed={past} onClick={() => setPast((v) => !v)}>
               {en ? 'Earlier earthquakes' : 'Sismos anteriores'}
             </button>
+            <button type="button" className={`chip-btn ${plate ? 'active' : ''}`} aria-pressed={plate} onClick={() => setPlate((v) => !v)}>
+              {en ? 'Sinking plate' : 'Placa que se hunde'}
+            </button>
           </div>
         </div>
 
@@ -411,6 +434,7 @@ export const UndergroundView: React.FC = () => {
           <li key={c}><i style={{ background: c }} />{i === all.length - 1 ? `${v}+ m` : `${en ? v : String(v).replace('.', ',')}–${all[i + 1][0]} m`}{i === 0 && (en ? ' of sliding' : ' de deslizamiento')}</li>
         ))}
         <li><i style={{ background: '#4A2C17' }} />{en ? 'Active fault' : 'Falla activa'}</li>
+        {plate && <li><i style={{ background: 'rgba(14,107,168,0.3)' }} />{en ? 'Top of the sinking plate (model)' : 'Techo de la placa que se hunde (modelo)'}</li>}
         {past && <li><i style={{ background: '#0E6BA8', borderRadius: '50%' }} />{en ? 'Earlier earthquake, 60 km or deeper' : 'Sismo anterior, a 60 km o más'}</li>}
         {past && <li><i style={{ background: '#6E543A', borderRadius: '50%' }} />{en ? 'Earlier earthquake, shallower' : 'Sismo anterior, menos profundo'}</li>}
         {surface === 'rock' && u.groups.map((g) => <li key={g.id}><i style={{ background: g.color }} />{en ? g.en : g.es}</li>)}
@@ -420,8 +444,8 @@ export const UndergroundView: React.FC = () => {
         <strong>{en ? 'Older earthquakes work like a scan of the Earth' : 'Los sismos anteriores funcionan como una ecografía de la Tierra'}</strong>
         <p>
           {en
-            ? `The dots are ${u.quakes.length} earthquakes of magnitude 4 or more since 1970. Many of the deep blue ones line up in a band that gets deeper towards the east. That band is where the ocean plate sinks under South America, and this earthquake most likely started inside it.`
-            : `Los puntos son ${u.quakes.length} sismos de magnitud 4 o más desde 1970. Muchos de los azules, los profundos, forman una banda que se hunde hacia el este. Por esa banda baja la placa oceánica bajo Suramérica, y lo más probable es que este sismo empezara dentro de ella.`}
+            ? `The dots are ${u.quakes.length} earthquakes of magnitude 4 or more since 1970. Many of the deep blue ones line up in a band that gets deeper towards the east. That band is where the ocean plate sinks under South America, and this earthquake most likely started inside it. A USGS model from 2018 puts the top of the plate about ${top.top_km} km down here, give or take ${top.uncertainty_km} km. This earthquake started below that.`
+            : `Los puntos son ${u.quakes.length} sismos de magnitud 4 o más desde 1970. Muchos de los azules, los profundos, forman una banda que se hunde hacia el este. Por esa banda baja la placa oceánica bajo Suramérica, y lo más probable es que este sismo empezara dentro de ella. Un modelo del USGS de 2018 ubica aquí el techo de la placa a unos ${top.top_km} km, con un margen de ${top.uncertainty_km} km. Este sismo empezó por debajo.`}
         </p>
         <p>
           {en

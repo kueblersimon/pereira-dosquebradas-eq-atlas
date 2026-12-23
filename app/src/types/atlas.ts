@@ -260,6 +260,21 @@ export interface Underground {
     t95_s: number;
     crust_base_km: number;
   };
+  plate: {
+    bounds: [number, number, number, number];
+    nx: number;
+    ny: number;
+    top_km: Array<number | null>;
+    at_start: { top_km: number; uncertainty_km: number; thickness_km: number };
+  };
+  section: {
+    source_ids: string[];
+    lat: number;
+    points: Array<[number, number]>;
+    strips: Array<{ from: number; to: number; group: string; symbol: string }>;
+    rock_from: number;
+    anchors: Array<{ id: string; from: number; to: number; low: number; high: number | null; source: string }>;
+  };
   quakes: Array<{ p: [number, number, number]; mag: number; date: string; km: number }>;
   patches: Array<{ c: Array<[number, number, number]>; slip: number; t: number }>;
 }

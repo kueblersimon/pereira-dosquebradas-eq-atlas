@@ -43,7 +43,8 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 - **Click-to-Trace Provenance Drawer**: Every feature opens exact metrics, underlying microzone correlation, caveats, clickable `source_ids`, SHA-256 hashes, and **Verify Source**.
 - **Why here? tab** (plain words first, technical details one tap away):
   - **How the shaking reached the city**: side view to scale (62 km across, 116 km deep) with the two waves travelling. Arrival times are calculated from assumed average speeds, not recorded.
-  - **Look under the ground in 3D**: a turnable block with relief, surface rock, fault planes where the tilt is recorded, the USGS rupture model playing in time, and 264 earlier earthquakes that trace the sinking plate. Includes a "How sure is this picture?" list.
+  - **Look under the ground in 3D**: a turnable block with relief, surface rock, fault planes where the tilt is recorded, the USGS rupture model playing in time, the sinking plate (Slab2), and 264 earlier earthquakes that trace the sinking plate. Includes a "How sure is this picture?" list.
+  - **A slice through the ground**: west-east cross-section through Pereira. Height and surface rock are data, depths are published ranges at five places, and the boundary is blurred wherever it is not known.
   - **What lies under your feet**: measured ground surface with published soil thicknesses drawn below it. Stretches without a published thickness are marked `?`.
   - **Every building has its own rhythm**: slider showing resonance for 2, 6 and 12 storeys.
   - Technical details keep the Decree 932 spectra, the elevation profile and the station table.
@@ -67,7 +68,7 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-028)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-030)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses

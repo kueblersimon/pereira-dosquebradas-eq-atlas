@@ -3,6 +3,7 @@ import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { BuildingRhythm } from './BuildingRhythm';
+import { CrossSection } from './CrossSection';
 import { GroundSection } from './GroundSection';
 import { TechDetails } from './Plain';
 import { UndergroundView } from './UndergroundView';
@@ -39,6 +40,7 @@ export const WaveAndResonanceLab: React.FC = () => {
 
         <QuakeJourney />
         <UndergroundView />
+        <CrossSection />
         <GroundSection />
         <BuildingRhythm />
 
