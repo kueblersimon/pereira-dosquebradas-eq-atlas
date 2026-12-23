@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
+from shapely.geometry import shape
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -38,6 +39,10 @@ LAYER_FILES = {
     "shakemap_mmi.geojson",
     "shakemap_stations.geojson",
     "hypotheses.geojson",
+    "damage_grid.geojson",
+    "felt_intensity.geojson",
+    "active_faults.geojson",
+    "geology_units.geojson",
 }
 
 
@@ -58,6 +63,74 @@ def iter_coords(coords):
     else:
         for item in coords:
             yield from iter_coords(item)
+
+
+def check_underground() -> list[str]:
+    """The texts say the whole break lies below the crust and that the city stands on mapped faults. Keep that true."""
+    load = lambda name: json.loads((PROC_DIR / name).read_text(encoding="utf-8"))
+    errs: list[str] = []
+    m = load("underground.json")["model"]
+    if not m["crust_base_km"] < m["top_km"] < m["main_band_km"][0] < m["main_band_km"][1] < m["bottom_km"]:
+        errs.append(f"underground.json: rupture depths no longer support the text ({m})")
+    twin = [q for q in load("underground.json")["quakes"] if q["date"] == "1979-11-23"]
+    if not twin or twin[0]["km"] > 12:
+        errs.append("underground.json: the 1979 earthquake no longer lies close to the 2026 one")
+    if m["main_band_share"] < 0.9:
+        errs.append("underground.json: less than 90% of the movement lies in the main depth band")
+    faults = [f["properties"] for f in load("active_faults.geojson")["features"]]
+    if min(f["distance_km"] for f in faults if f["catalog"] == "sgc_mapped") > 2.5:
+        errs.append("active_faults.geojson: official faults near the centre are missing")
+    for f in faults:
+        if f["catalog"] == "sgc_mapped" and any(k in f for k in ("dip_deg", "lower_depth_km")):
+            errs.append(f"{f['id']}: the national atlas gives no tilt or depth")
+    return errs
+
+
+def check_claims() -> list[str]:
+    """Guards against specific past mistakes: each rule below was once broken in the published atlas."""
+    load = lambda name: json.loads((PROC_DIR / name).read_text(encoding="utf-8"))
+    errs: list[str] = []
+
+    # The "not assessed" area must not cover ground the satellite analysts did assess
+    cov = {f["properties"]["id"]: f for f in load("satellite_coverage.geojson")["features"]}
+    gap = shape(cov["SAT-GAP-DQ-01"]["geometry"])
+    aoi = [shape(f["geometry"]) for k, f in cov.items() if k != "SAT-GAP-DQ-01"]
+    if any(gap.intersection(a).area > 1e-6 for a in aoi):  # ~0.01 km2, allows for outline simplification
+        errs.append("SAT-GAP-DQ-01 overlaps the satellite area of interest")
+
+    # A pin that only marks an area must say so; no incident may vanish or claim exact coordinates
+    incidents = {f["properties"]["id"]: f["properties"] for f in load("impacts_points.geojson")["features"] if f["properties"].get("dataset") == "landmark_incident"}
+    expected = {"INC-PER-DIBENI", "INC-PER-CLL21", "INC-PER-OLAYA", "INC-PER-CUBA-CJ", "INC-DQ-SMONICA"}
+    if set(incidents) != expected:
+        errs.append(f"Landmark incidents changed: {sorted(set(incidents) ^ expected)}")
+    for fid, p in incidents.items():
+        if p["geometry_precision"] not in ("address_interpolated", "comuna_approx", "missing_geometry"):
+            errs.append(f"{fid} claims precision {p['geometry_precision']!r}, but its source gives no coordinates")
+
+    # Schools the ministry places with less than high confidence must not be labelled exact
+    for f in load("infrastructure_nodes.geojson")["features"]:
+        p = f["properties"]
+        if p["geometry_precision"] == "exact_coords" and "MEDIA" in p["source_notes"]:
+            errs.append(f"{p['id']} is labelled exact although the ministry rates its location MEDIA")
+
+    # Cells outside the assessed area carry no damage rate, and therefore cannot read as 'no damage'
+    for f in load("damage_grid.geojson")["features"]:
+        p = f["properties"]
+        if p["assessed"] is not (p["per_1000"] is not None) or p["assessed"] is not (p["aoi_pct"] >= 50):
+            errs.append(f"{p['id']} mixes up 'not assessed' and 'no damage'")
+
+    # Stations USGS withheld must say why
+    for s in load("event_summary.json")["regional_stations_130km"]:
+        if s["flagged_in_shakemap"] and not s["shakemap_flags"]:
+            errs.append(f"{s['id']} is flagged without the USGS flag value")
+
+    # The press list never names private people, never carries retracted reports
+    for i in load("press_inventory.json")["items"]:
+        if i["status"] == "Descartado":
+            errs.append(f"{i['code']} was retracted by the source but is listed")
+        if not i["withheld"] and re.search(r"\bfamilia\b|\brescate de\b|donde viv|músico|propiedad de", i["title"]):
+            errs.append(f"{i['code']} title may identify a private person")
+    return errs
 
 
 def main() -> int:
@@ -150,8 +223,10 @@ def main() -> int:
         if "popular diocesano" in name_l and feat.get("geometry") is not None:
             errors.append("ANTI-FABRICATION VIOLATION: IE Popular Diocesano has fabricated coordinates!")
 
+    errors += check_claims() + check_underground()
+
     # Check JSON non-GeoJSON processed files reference valid sources
-    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json"):
+    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "terrain_transect.json", "underground.json"):
         jpath = PROC_DIR / jname
         if not jpath.exists():
             errors.append(f"Missing processed JSON: {jname}")

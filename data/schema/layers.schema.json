@@ -49,7 +49,9 @@
                   "fault_context",
                   "satellite_coverage",
                   "seismic_station",
-                  "scientific_hypothesis"
+                  "scientific_hypothesis",
+                  "exposure_grid",
+                  "felt_intensity", "geology"
                 ]
               },
               "municipality": { "enum": ["Pereira", "Dosquebradas", "Regional"] },
@@ -66,9 +68,11 @@
               "geometry_precision": {
                 "enum": [
                   "exact_coords",
+                  "reported_coords",
+                  "address_interpolated",
                   "landmark_centroid",
                   "comuna_approx",
-                  "digitized_polygon",
+                  "digitized_polygon", "digitized_line",
                   "missing_geometry"
                 ]
               },

@@ -25,11 +25,15 @@ import hashlib
 import json
 import math
 import sys
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator
+from shapely.geometry import shape
+from shapely.ops import unary_union
+
+import exposure_analysis as exposure
+import underground
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -42,20 +46,33 @@ CHECKSUM_PATH = ROOT / "data" / "checksums.sha256"
 PEREIRA_CENTER = (-75.694647, 4.814351)  # Plaza de Bolívar (Nominatim)
 DOSQUEBRADAS_CENTER = (-75.679588, 4.824922)  # Santa Mónica / urban axis (Nominatim)
 
-# Approximate Río Otún polyline (W -> E) separating Pereira (south) from Dosquebradas (north)
-# Used purely for programmatic municipal attribution of unlabelled ChatMap citizen points.
-RIO_OTUN_DIVIDE = [
-    (-75.760, 4.8205),
-    (-75.735, 4.8208),
-    (-75.715, 4.8212),
-    (-75.702, 4.8195),
-    (-75.693, 4.8188),
-    (-75.685, 4.8178),
-    (-75.676, 4.8152),
-    (-75.665, 4.8122),
-    (-75.645, 4.8085),
-    (-75.610, 4.8050),
-]
+ACCESS_DATE = "2026-12-23"
+
+
+def write_sources_md(doc: dict) -> None:
+    """Human-readable twin of data/sources.json."""
+    rows = doc["sources"]
+    out = [
+        "# Master Sources Registry (SOURCES.md)", "",
+        f"Generated automatically from `data/sources.json` ({len(rows)} canonical sources, access date: {ACCESS_DATE}).", "",
+        "| ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |", "|---|---|---|---|---|---|",
+    ]
+    out += [f"| **{s['source_id']}** | [{s['title']}]({s['url']}) | {s['publisher']} | `{s['cutoff_date']}` | `{s['confidence_tier']}` | `{(s['sha256'] or '—')[:12]}` |" for s in rows]
+    out += ["", "## Source Details, Spatial Precision & Caveats", ""]
+    for s in rows:
+        out += [
+            f"### {s['source_id']} — {s['title']}",
+            f"- **Publisher:** {s['publisher']}",
+            f"- **URL:** {s['url']}",
+            f"- **Publication / Cutoff / Access:** `{s['publication_date']}` / `{s['cutoff_date']}` / `{s['access_date']}`",
+            f"- **Spatial Precision:** {s['spatial_precision']}",
+            f"- **Confidence Tier:** `{s['confidence_tier']}`",
+            f"- **License:** {s['license']}",
+        ]
+        if s["raw_file"]:
+            out.append(f"- **Archived Snapshot:** `{s['raw_file']}` (SHA-256: `{s['sha256']}`)")
+        out += [f"- **Caveats / Notes:** {s['notes']}", ""]
+    (ROOT / "SOURCES.md").write_text("\n".join(out), encoding="utf-8")
 
 
 def sha256_file(path: Path) -> str:
@@ -75,21 +92,6 @@ def haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
     dl = math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * r * math.asin(math.sqrt(a))
-
-
-def otun_lat_at(lon: float) -> float:
-    pts = RIO_OTUN_DIVIDE
-    if lon <= pts[0][0]:
-        return pts[0][1]
-    if lon >= pts[-1][0]:
-        return pts[-1][1]
-    for i in range(len(pts) - 1):
-        x1, y1 = pts[i]
-        x2, y2 = pts[i + 1]
-        if x1 <= lon <= x2:
-            t = (lon - x1) / (x2 - x1)
-            return y1 + t * (y2 - y1)
-    return 4.818
 
 
 def point_in_ring(lon: float, lat: float, ring: list[list[float]]) -> bool:
@@ -120,7 +122,7 @@ def point_in_geom(lon: float, lat: float, geom: dict | None) -> bool:
 
 
 def build_sources() -> dict:
-    access = "2026-12-23"
+    access = ACCESS_DATE
     raw_specs = [
         {
             "source_id": "SRC-001",
@@ -148,7 +150,7 @@ def build_sources() -> dict:
             "confidence_tier": "verified_official",
             "license": "U.S. Public Domain / SGC attribution",
             "raw_file": "data/raw/usgs_shakemap_stationlist.json",
-            "notes": "Contains 524 stations/DYFI cells nationally including 19 CM-network accelerographs within 120 km of Pereira. Note: CM.CBOCA (6.6 km from Pereira) reports pga=null at station summary level though horizontal channel amplitudes exist (1.83%g PGA) — potential exclusion/flagging anomaly.",
+            "notes": "Contains 524 stations/DYFI cells nationally including 19 CM-network accelerographs within 120 km of Pereira. Note: CM.CBOCA (6.5 km from Pereira) recorded 1.83%g PGA, but every amplitude carries the USGS flag ManuallyFlagged, so it was deliberately left out of the ShakeMap. The reason is not stated in the file.",
         },
         {
             "source_id": "SRC-003",
@@ -204,7 +206,7 @@ def build_sources() -> dict:
             "confidence_tier": "satellite_unvalidated",
             "license": "Copernicus Open Access (EU)",
             "raw_file": "data/raw/monitor_pereira_evidencia.json",
-            "notes": "AOI02 covers Pereira south of Río Otún (182 affected buildings + 11 road interruptions = 193 ancillary features; 190,000 est. pop in AOI). Dosquebradas lies OUTSIDE the analyzed AOI (0 buildings evaluated). Satellite photo-interpretation only; not field-validated.",
+            "notes": "AOI02 covers Pereira south of Río Otún (182 affected buildings + 11 road interruptions = 193 ancillary features; 190,000 est. pop in AOI). Almost all of Dosquebradas lies outside the AOI, which only clips its south bank. Satellite photo-interpretation only; not field-validated.",
         },
         {
             "source_id": "SRC-007",
@@ -430,6 +432,90 @@ def build_sources() -> dict:
             "raw_file": None,
             "notes": "EXPLICITLY SPECULATIVE analytical hypotheses correlating verified seismology (SRC-001, SRC-002), microzonation (SRC-011, SRC-012), satellite observations (SRC-006, SRC-007), RUD (SRC-008), and insurance data (SRC-014). Each hypothesis includes falsification/verification tests and MUST NOT be interpreted as established official fact.",
         },
+        {
+            "source_id": "SRC-023",
+            "title": "Overture Maps 2026-12-16.0 — Building Footprints, Boundaries, Streets & Río Otún",
+            "publisher": "Overture Maps Foundation (OpenStreetMap, Google Open Buildings, Microsoft ML Buildings, geoBoundaries)",
+            "url": "https://docs.overturemaps.org/release-calendar/",
+            "publication_date": "2026-12-16",
+            "cutoff_date": "2026-12-16",
+            "access_date": access,
+            "spatial_precision": "building footprints; community-mapped comuna and barrio outlines; municipal boundaries (geoBoundaries)",
+            "confidence_tier": "approximate_digitized",
+            "license": "ODbL 1.0 (OpenStreetMap, Google, Microsoft layers); CC BY 4.0 (geoBoundaries)",
+            "raw_file": "data/raw/overture_context.geojson",
+            "notes": "159,606 building footprints in the study window, archived as centroids in data/raw/overture_buildings.csv.gz. Footprints are map or machine-detected roofs, not a cadastre: they carry no reliable height, age or material, and one roof can cover several homes. The release post-dates the earthquake, so some demolished buildings may be missing. Comuna outlines are OpenStreetMap contributions, not the official AMCO/DANE layer.",
+        },
+        {
+            "source_id": "SRC-024",
+            "title": "Terrain Tiles on AWS (Terrarium) — Elevation Transect Cuba–Centro–Dosquebradas",
+            "publisher": "Mapzen / Tilezen, hosted by AWS Open Data",
+            "url": "https://registry.opendata.aws/terrain-tiles/",
+            "publication_date": "2017-01-01",
+            "cutoff_date": "2017-01-01",
+            "access_date": access,
+            "spatial_precision": "zoom-13 elevation tiles (~19 m pixels), sampled every ~30 m",
+            "confidence_tier": "approximate_digitized",
+            "license": "Open data, attribution required (see Tilezen joerd attribution)",
+            "raw_file": "data/raw/terrain_transect.json",
+            "notes": "Surface elevation only: it shows landform and says nothing about sediment thickness or bedrock depth. Tiles pre-date the earthquake; the exact survey date is not stated, so the dates here mark the dataset's publication year.",
+        },
+        {
+            "source_id": "SRC-025",
+            "title": "GEM Global Active Faults Database — Mapped Faults within 60 km of Pereira",
+            "publisher": "GEM Foundation (Styron & Pagani 2020); traces from Active Tectonics of the Andes and SARA",
+            "url": "https://github.com/GEMScienceTools/gem-global-active-faults",
+            "publication_date": "2020-10-01",
+            "cutoff_date": "2021-06-24",
+            "access_date": access,
+            "spatial_precision": "regional fault traces with few vertices; can be off by kilometres at street scale",
+            "confidence_tier": "approximate_digitized",
+            "license": "CC BY-SA 4.0",
+            "raw_file": "data/raw/gem_active_faults_pereira.geojson",
+            "notes": "Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: it leaves out faults that the national atlas (SRC-026) draws near the cities, and no trace may be used to judge a building plot. Tilt and depth are recorded for three of the seven; those end 23 to 32 km down.",
+        },
+        {
+            "source_id": "SRC-026",
+            "title": "Atlas Geológico de Colombia 2023, escala 1:500 000",
+            "publisher": "Servicio Geológico Colombiano",
+            "url": "https://www2.sgc.gov.co/MGC/Paginas/agc_500K2023.aspx",
+            "publication_date": "2023-10-20",
+            "cutoff_date": "2022-03-31",
+            "access_date": access,
+            "spatial_precision": "1:500,000 national map; a pen line is about 250 m wide on the ground",
+            "confidence_tier": "approximate_digitized",
+            "license": "CC BY 4.0 as stated in the explanatory memoir; the data download itself carries no separate statement we found",
+            "raw_file": "data/raw/sgc_agc2023_units.geojson",
+            "notes": "Clipped from the official geodatabase (SHA-256 in the archived files; publication date is the date of that file). The atlas compiles work published up to 31 March 2022; faults are in data/raw/sgc_agc2023_faults.geojson. Shows the rock and soil at the surface, not a microzonation. Thin covers such as the volcanic ash on Pereira are not drawn. For faults the atlas gives a type and sometimes a name, but not whether they are active, how they tilt or how deep they go. The eight plain-language groups are this atlas's own simplification.",
+        },
+        {
+            "source_id": "SRC-027",
+            "title": "USGS Finite Fault Model — us6000tjl2 (version 1, reviewed)",
+            "publisher": "United States Geological Survey, NEIC",
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/finite-fault",
+            "publication_date": "2026-08-14",
+            "cutoff_date": "2026-08-14",
+            "access_date": access,
+            "spatial_precision": "275 patches of 6 x 6 km on one assumed flat plane",
+            "confidence_tier": "approximate_digitized",
+            "license": "Public Domain (USGS)",
+            "raw_file": "data/raw/usgs_finite_fault.geojson",
+            "notes": "A computer reconstruction from distant seismic stations (76 waveforms, no local GPS or shaking records). The flat plane, its tilt and its size are assumptions of the method. USGS states that the break could also have happened on a second plane at a different angle, so direction and position are less certain than depth. Its starting point lies about 24 km from the USGS catalogue location, which shows how uncertain the position is.",
+        },
+        {
+            "source_id": "SRC-028",
+            "title": "USGS Earthquake Catalogue — magnitude 4 and above around Pereira, 1970 to 2026",
+            "publisher": "United States Geological Survey (ComCat)",
+            "url": "https://earthquake.usgs.gov/earthquakes/search/",
+            "publication_date": "2026-12-22",
+            "cutoff_date": "2026-12-22",
+            "access_date": access,
+            "spatial_precision": "single-event locations, often off by 10 km or more for small or old events",
+            "confidence_tier": "verified_official",
+            "license": "Public Domain (USGS)",
+            "raw_file": "data/raw/usgs_catalog_block.geojson",
+            "notes": "Window: 3.9 to 5.4 N, 77.1 to 75.2 W. Older and smaller earthquakes are incomplete, and some depths were fixed by the analyst instead of measured. Magnitudes mix several scales: the 23 November 1979 event is listed as 6.4, while Colombian accounts give 7.2.",
+        },
     ]
 
     for s in raw_specs:
@@ -438,14 +524,14 @@ def build_sources() -> dict:
 
     doc = {
         "schema_version": "1.0.0",
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_at": f"{ACCESS_DATE}T00:00:00Z",
         "sources": raw_specs,
     }
     SOURCES_PATH.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
     return doc
 
 
-def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
+def build_event_summary_and_shakemap() -> tuple[dict, dict, dict, dict]:
     ev = json.loads((RAW / "usgs_us6000tjl2.json").read_text(encoding="utf-8"))
     st_raw = json.loads((RAW / "usgs_shakemap_stationlist.json").read_text(encoding="utf-8"))
     cont_raw = json.loads((RAW / "usgs_shakemap_cont_mmi.json").read_text(encoding="utf-8"))
@@ -485,6 +571,8 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
             return round(max(metrics[k]), 2) if metrics[k] else None
 
         rep_pga = p.get("pga")
+        # USGS marks each amplitude: "0" = used; "ManuallyFlagged" / "Outlier" = withheld from the ShakeMap by a reviewer or by the outlier test
+        flags = sorted({str(a.get("flag")) for ch in p.get("channels", []) for a in ch.get("amplitudes", [])} - {"0", "None", ""})
         is_flagged = rep_pga is None or str(rep_pga).lower() == "null"
         rec = {
             "id": f.get("id"),
@@ -499,6 +587,8 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
             "sa_1p0_pct_g": mx("sa(1.0)"),
             "sa_3p0_pct_g": mx("sa(3.0)"),
             "flagged_in_shakemap": is_flagged,
+            "shakemap_flags": flags,
+            "hypocentral_km": round(math.hypot(haversine_m(lon, lat, coords[0], coords[1]) / 1000.0, coords[2]), 1),
             "vs30_m_s": p.get("vs30"),
             "network": p.get("network") or "CM",
         }
@@ -519,7 +609,7 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
                 "source_notes": (
                     f"USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA={rec['channel_max_pga_pct_g']}%g, "
                     f"Sa(0.3s)={rec['sa_0p3_pct_g']}%g, Sa(1.0s)={rec['sa_1p0_pct_g']}%g, PGV={rec['channel_max_pgv_cm_s']} cm/s."
-                    + (" NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!" if is_flagged else "")
+                    + (f" USGS withheld this station from the ShakeMap (flag: {', '.join(flags) or 'not stated'}), so its readings may be faulty." if is_flagged else "")
                 ),
                 **rec,
             },
@@ -528,7 +618,7 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
     stations_summary.sort(key=lambda x: x["distance_pereira_km"])
 
     # Local 1 km DYFI macroseismic cells near Pereira & Dosquebradas (within 15 km)
-    dyfi_local = []
+    dyfi_local, dyfi_features = [], []
     for f in dyfi_raw.get("features", []):
         geom = f.get("geometry")
         if not geom:
@@ -545,6 +635,22 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
                 "nresp": f["properties"].get("nresp"),
                 "lat": round(clat, 4),
                 "lon": round(clon, 4),
+            })
+            cdi, nresp = f["properties"].get("cdi"), int(f["properties"].get("nresp") or 0)
+            ring = [[round(x, 5), round(y, 5)] for x, y in geom["coordinates"][0]]
+            if ring[0] != ring[-1]:
+                ring.append(ring[0])
+            dyfi_features.append({
+                "type": "Feature",
+                "geometry": {"type": "Polygon", "coordinates": [ring]},
+                "properties": {
+                    "id": f"DYFI-{round(clon * 1e4)}-{round(clat * 1e4)}".replace("--", "-W"),
+                    "name": f"Felt intensity {cdi} ({nresp} response{'s' if nresp != 1 else ''})",
+                    "category": "felt_intensity", "municipality": "Regional", "confidence_tier": "citizen_reported",
+                    "geometry_precision": "exact_coords", "cutoff_date": "2026-12-23", "source_ids": ["SRC-003"],
+                    "source_notes": "USGS Did You Feel It? 1 km cell. " + ("Fewer than 3 responses: treat as anecdotal." if nresp < 3 else "Self-selected online responses, not an instrument reading."),
+                    "cdi": cdi, "nresp": nresp,
+                },
             })
 
     # ShakeMap MMI contour features cropped to relevant bbox
@@ -652,6 +758,14 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
         "source_ids": ["SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005", "SRC-013", "SRC-021"],
     }
 
+    # Distance and modelled shaking for each satellite AOI city, so damage rates can be read against both
+    cities = {c["name"]: c for c in json.loads((RAW / "usgs_pager_cities.json").read_text(encoding="utf-8"))["all_cities"] if c["pop"] > 20000}
+    for row in event_summary["national_context"]["emsr916_comparison_table"]:
+        c = cities[next(n for n in ("Buenaventura", "Pereira", "Quibdo", "Cali", "Istmina") if n[:5] in row["aoi"])]
+        row["hypocentral_km"] = round(math.hypot(haversine_m(c["lon"], c["lat"], coords[0], coords[1]) / 1000.0, coords[2]))
+        row["pager_mmi"] = round(c["mmi"], 1)
+    event_summary["pager_mmi"] = {n: round(cities[n]["mmi"], 1) for n in ("Pereira", "Dosquebradas")}
+
     mmi_fc = {
         "type": "FeatureCollection",
         "name": "shakemap_mmi",
@@ -662,13 +776,14 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
         "name": "shakemap_stations",
         "features": stations_features,
     }
-    return event_summary, mmi_fc, sta_fc
+    dyfi_fc = {"type": "FeatureCollection", "name": "felt_intensity", "features": dyfi_features}
+    return event_summary, mmi_fc, sta_fc, dyfi_fc
 
 
-def build_microzonation_layers() -> tuple[dict, dict, dict]:
+def build_microzonation_layers() -> tuple[dict, dict]:
     """
     Build approximate_digitized microzonation polygons for Pereira (Decreto 932 de 2011)
-    and Dosquebradas (CARDER / Uniandes 1999-2000), plus urban comunas/sectors.
+    and Dosquebradas (CARDER / Uniandes 1999-2000).
     Spectral parameters for Pereira come VERBATIM from Tabla 1 (pp. 25-26) of Decreto 932 de 2011.
     """
     d932_table = {
@@ -736,7 +851,7 @@ def build_microzonation_layers() -> tuple[dict, dict, dict]:
             "vs_note": "Deep ash column (20–25 m), Vs < 280 m/s, high Fv = 2.40",
             "t0_est_s": [0.55, 0.85],
             "coords": [[[-75.706, 4.8155], [-75.680, 4.8165], [-75.676, 4.8015], [-75.704, 4.8020], [-75.706, 4.8155]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Overlaps core of ICube-SERTIT (252 pts) & Copernicus AOI02 building damage!",
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Hand-drawn outline, so point counts inside it are indicative only.",
         },
         {
             "id": "PER-MZ-Z3B",
@@ -929,46 +1044,7 @@ def build_microzonation_layers() -> tuple[dict, dict, dict]:
     per_fc = to_fc(pereira_zones, "Pereira", ["SRC-011", "SRC-020"], "2011-10-01", "microzonation_pereira")
     dq_fc = to_fc(dosq_zones, "Dosquebradas", ["SRC-012"], "2000-04-01", "microzonation_dosquebradas")
 
-    # Key urban comunas / sectors (approximate digitized reference polygons)
-    comunas_raw = [
-        ("COM-PER-CENTRO", "Pereira — Centro (Curfew Zone)", "Pereira", True, "Historic core, mixed masonry & mid-rise concrete over Zone 3A ash (20–25 m). Heavy collapse concentration (Hotel Dibeni, Cll 21).", [[[-75.702, 4.8175], [-75.687, 4.8175], [-75.687, 4.8075], [-75.702, 4.8075], [-75.702, 4.8175]]], ["SRC-017", "SRC-021"]),
-        ("COM-PER-UNIV", "Pereira — Universidad / Álamos / Pinares (Curfew Zone)", "Pereira", True, "Dense mid-to-high-rise residential & UTP campus. Early post-quake curfew and Facultad de Ciencias Ambientales collapse.", [[[-75.694, 4.8075], [-75.680, 4.8075], [-75.680, 4.7915], [-75.694, 4.7915], [-75.694, 4.8075]]], ["SRC-017", "SRC-021"]),
-        ("COM-PER-CUBA", "Pereira — Subcentro Cuba (Curfew Zone)", "Pereira", True, "Flat alluvial/ash plain (Zone 2B). High population density, collapsed Casa de Justicia de Cuba, major relief hub.", [[[-75.748, 4.8070], [-75.726, 4.8070], [-75.726, 4.7940], [-75.748, 4.7940], [-75.748, 4.8070]]], ["SRC-016", "SRC-021"]),
-        ("COM-PER-VSANTANA", "Pereira — Villa Santana", "Pereira", False, "Steep hillside settlements (Zone 7A); 600 families received emergency Procaps food aid (Dec 2026).", [[[-75.676, 4.803], [-75.659, 4.803], [-75.659, 4.790], [-75.676, 4.790], [-75.676, 4.803]]], ["SRC-011", "SRC-021"]),
-        ("COM-PER-OLAYA", "Pereira — Olaya Herrera / San Nicolás", "Pereira", False, "4-story building imminent progressive collapse (6 families); dense SERTIT damaged roof cluster.", [[[-75.710, 4.8155], [-75.702, 4.8155], [-75.702, 4.8070], [-75.710, 4.8070], [-75.710, 4.8155]]], ["SRC-007", "SRC-017"]),
-        ("COM-DQ-SMONICA", "Dosquebradas — Santa Mónica / La Pradera / Cámbulos", "Dosquebradas", False, "Dozens of structurally damaged buildings reported (La Patria); IE Fabio Vásquez Botero total collapse (537 students); Hospital Santa Mónica nearby.", [[[-75.685, 4.832], [-75.670, 4.832], [-75.670, 4.821], [-75.685, 4.821], [-75.685, 4.832]]], ["SRC-010", "SRC-017"]),
-        ("COM-DQ-BADEA", "Dosquebradas — La Badea (Industrial / Corridor)", "Dosquebradas", False, "West valley floor near Río Otún & Viaducto. Location of IE Popular Diocesano (total collapse, 1,221 students, missing coords in MEN/SISE).", [[[-75.703, 4.831], [-75.687, 4.831], [-75.687, 4.820], [-75.703, 4.820], [-75.703, 4.831]]], ["SRC-010", "SRC-012"]),
-        ("COM-DQ-FRAILES", "Dosquebradas — Frailes / Valher", "Dosquebradas", False, "Eastern hillside-to-valley transition inspected by Dosquebradas Secretariat of Education; unmapped by satellites.", [[[-75.669, 4.821], [-75.655, 4.821], [-75.655, 4.808], [-75.669, 4.808], [-75.669, 4.821]]], ["SRC-012", "SRC-017"]),
-        ("COM-DQ-ACUARELA", "Dosquebradas — Bosques de la Acuarela / Romelia", "Dosquebradas", False, "Northern valley basin & anthropic fills (Zones 3 & 5) — key blind spot outside satellite AOIs.", [[[-75.670, 4.862], [-75.651, 4.862], [-75.651, 4.848], [-75.670, 4.848], [-75.670, 4.862]]], ["SRC-012", "SRC-018"]),
-    ]
-
-    comunas_fc = {
-        "type": "FeatureCollection",
-        "name": "comunas_approx",
-        "features": [
-            {
-                "type": "Feature",
-                "geometry": {"type": "Polygon", "coordinates": coords},
-                "properties": {
-                    "id": cid,
-                    "name": cname,
-                    "category": "comuna",
-                    "municipality": muni,
-                    "confidence_tier": "approximate_digitized",
-                    "geometry_precision": "comuna_approx",
-                    "cutoff_date": "2026-09-17",
-                    "source_ids": sids,
-                    "source_notes": f"{note} Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
-                    "curfew_zone": curfew,
-                    "summary": note,
-                    "damage_counts": {"copernicus": 0, "sertit": 0, "ciudadanos": 0, "total": 0},
-                },
-            }
-            for cid, cname, muni, curfew, note, coords, sids in comunas_raw
-        ],
-    }
-
-    return per_fc, dq_fc, comunas_fc
+    return per_fc, dq_fc
 
 
 def main() -> int:
@@ -976,14 +1052,16 @@ def main() -> int:
 
     print("1) Building canonical sources.json ...")
     sources_doc = build_sources()
+    write_sources_md(sources_doc)
     print(f"   -> {len(sources_doc['sources'])} sources")
 
     print("2) Building event summary, ShakeMap MMI contours & CM stations ...")
-    event_summary, mmi_fc, sta_fc = build_event_summary_and_shakemap()
+    event_summary, mmi_fc, sta_fc, dyfi_fc = build_event_summary_and_shakemap()
     print(f"   -> {len(event_summary['regional_stations_130km'])} CM stations within 130 km, {len(mmi_fc['features'])} MMI contours")
 
-    print("3) Building approximate_digitized microzonation & comuna layers ...")
-    per_mz, dq_mz, comunas_fc = build_microzonation_layers()
+    print("3) Building approximate_digitized microzonation layers ...")
+    per_mz, dq_mz = build_microzonation_layers()
+    ctx = exposure.Context(RAW)
 
     print("4) Ingesting real Copernicus EMSR916, ICube-SERTIT Charter 1048, ChatMap, and landmark points ...")
     p_ev = json.loads((RAW / "monitor_pereira_evidencia.json").read_text(encoding="utf-8"))
@@ -1019,31 +1097,28 @@ def main() -> int:
             },
         })
 
-    # Explicit Dosquebradas Satellite Coverage Blind Spot polygon
+    # Dosquebradas outside the Copernicus AOI: municipal boundary minus the area the analysts covered
+    aoi = unary_union([shape(f["geometry"]) for f in sat_cov_features])
+    dq_boundary = ctx.municipality["Dosquebradas"]
+    gap = dq_boundary.difference(aoi)
+    gap_buildings = ctx.footprints(gap)
+    dq_buildings = ctx.footprints(dq_boundary)
     sat_cov_features.append({
         "type": "Feature",
-        "geometry": {
-            "type": "Polygon",
-            "coordinates": [[
-                [-75.709, 4.8205],
-                [-75.640, 4.8085],
-                [-75.636, 4.8640],
-                [-75.706, 4.8660],
-                [-75.709, 4.8205],
-            ]],
-        },
+        "geometry": exposure._geom(gap),
         "properties": {
             "id": "SAT-GAP-DQ-01",
-            "name": "Dosquebradas — ZERO Satellite Damage Coverage (Blind Spot)",
+            "name": "Dosquebradas — Outside Satellite Damage Mapping",
             "category": "satellite_coverage",
             "municipality": "Dosquebradas",
             "confidence_tier": "unverified_gap",
             "geometry_precision": "digitized_polygon",
             "cutoff_date": "2026-09-17",
-            "source_ids": ["SRC-006", "SRC-007", "SRC-008"],
-            "source_notes": "None of Copernicus EMS (EMSR916), UNITAR-UNOSAT, or ICube-SERTIT (Charter 1048) classified buildings in Dosquebradas (nearest AOI is ~4 km away in Pereira). Lack of satellite points DOES NOT mean zero damage — RUD reports 609 destroyed & 4,179 uninhabitable homes!",
+            "source_ids": ["SRC-006", "SRC-007", "SRC-008", "SRC-023"],
+            "source_notes": f"Municipal boundary minus the Copernicus area of interest, which only clips the south bank of Dosquebradas along the Río Otún. {gap_buildings:,} of {dq_buildings:,} mapped buildings ({100 * gap_buildings / dq_buildings:.0f}%) lie outside it. Missing points here do NOT mean no damage: RUD reports 609 destroyed and 4,179 uninhabitable homes.",
             "coverage_status": "unmapped_gap",
-            "affected_buildings": 0,
+            "buildings_not_assessed": gap_buildings,
+            "buildings_total": dq_buildings,
             "rud_destroyed": 609,
             "rud_uninhabitable": 4179,
         },
@@ -1078,6 +1153,7 @@ def main() -> int:
                 "severity": severity,
                 "object_type": obj_type,
                 "microzone_id": None,
+                "north_of_boundary": bool(dq_boundary.contains(shape(geom))),
             },
         })
 
@@ -1134,6 +1210,7 @@ def main() -> int:
     seen_chat: set[str] = set()
     chat_per_count = 0
     chat_dq_count = 0
+    chat_other_count = 0
     for src in (p_ev["capas"]["ciudadanos"]["features"], d_ev["capas"]["ciudadanos"]["features"]):
         for f in src:
             geom = f.get("geometry")
@@ -1145,9 +1222,11 @@ def main() -> int:
                 continue
             seen_chat.add(cid)
             lon, lat = geom["coordinates"][:2]
-            muni = "Dosquebradas" if lat > otun_lat_at(lon) else "Pereira"
+            muni = ctx.municipality_at(lon, lat)
             if muni == "Dosquebradas":
                 chat_dq_count += 1
+            elif muni == "Regional":
+                chat_other_count += 1
             else:
                 chat_per_count += 1
             msg = str(pr.get("mensaje") or "").strip()
@@ -1164,7 +1243,7 @@ def main() -> int:
                     "geometry_precision": "exact_coords",
                     "cutoff_date": "2026-12-21",
                     "source_ids": ["SRC-009"],
-                    "source_notes": f"Crowdsourced WhatsApp/ChatMap pin ({pr.get('time', 'date n/a')}, score={pr.get('score')}, estado={pr.get('estado')}, est_mmi={pr.get('mmi')}). Municipality split by Río Otún centerline. NOT manually validated.",
+                    "source_notes": f"Crowdsourced WhatsApp/ChatMap pin ({pr.get('time', 'date n/a')}, score={pr.get('score')}, estado={pr.get('estado')}, est_mmi={pr.get('mmi')}). Municipality assigned from the geoBoundaries municipal boundary. NOT manually validated.",
                     "dataset": "chatmap_osm",
                     "severity": f"Citizen MMI {pr.get('mmi')}" if pr.get("mmi") else "Unclassified",
                     "timestamp": pr.get("time"),
@@ -1174,7 +1253,7 @@ def main() -> int:
                 },
             })
 
-    # Assign microzone_id & accumulate counts across microzonation & comunas
+    # Assign microzone_id & accumulate counts (first match wins; the hand-drawn zones overlap in places)
     all_mz = per_mz["features"] + dq_mz["features"]
     for feat in impacts_features:
         lon, lat = feat["geometry"]["coordinates"][:2]
@@ -1186,39 +1265,56 @@ def main() -> int:
                 mz["properties"]["damage_counts"][ds_key] += 1
                 mz["properties"]["damage_counts"]["total"] += 1
                 break
-        for cm in comunas_fc["features"]:
-            if point_in_geom(lon, lat, cm["geometry"]):
-                cm["properties"]["damage_counts"][ds_key] += 1
-                cm["properties"]["damage_counts"]["total"] += 1
+
+    sets = exposure.point_sets(impacts_features)
+    sector_features, comuna_table = exposure.build_sectors(ctx, sets, aoi)
+    comunas_fc = {"type": "FeatureCollection", "name": "comunas_approx", "features": sector_features}
+    grid_fc = {"type": "FeatureCollection", "name": "damage_grid", "features": exposure.build_grid(ctx, sets, aoi)}
+    zones = {z["properties"]["id"]: shape(z["geometry"]) for z in all_mz}
+    exposure_analysis = {
+        "source_ids": ["SRC-006", "SRC-023"],
+        "coverage": exposure.coverage_summary(ctx, sets, aoi),
+        "comunas": comuna_table,
+        "zone_3a_test": exposure.zone_test(ctx, zones["PER-MZ-Z3A"], sets, aoi),
+        "points_in_overlapping_zones": exposure.flag_ambiguous_zones(list(zones.values()), impacts_features),
+    }
 
     # Verified Landmark Collapses added to impacts_points (landmark_centroid)
+    # Position rules: a building we can place from its street address is "address_interpolated"; a barrio-level
+    # report gets the barrio centroid ("comuna_approx", drawn hollow); anything else keeps geometry null.
+    def at(key):
+        ll = landmarks.get(key)
+        return (ll["lon"], ll["lat"]) if ll else None
+
+    dibeni = ctx.address("Carrera 8", "Calle 15", 55, "Calle 16")
+    c21a, c21b = ctx.address("Carrera 7", "Calle 21", 0, "Calle 16"), ctx.address("Carrera 8", "Calle 21", 0, "Calle 16")
+    calle21 = (round((c21a[0] + c21b[0]) / 2, 6), round((c21a[1] + c21b[1]) / 2, 6))
+    olaya = next(g for n, m, g in ctx.barrio if n == "Olaya Herrera" and m == "Pereira").representative_point()
     landmark_incidents = [
-        ("INC-PER-DIBENI", "Hotel Dibeni Collapse (Cra 8 #15-55)", "Pereira", "Hotel Dibeni Pereira", "Collapse", "citizen_reported", ["SRC-017"], "~5-story building collapsed completely in Centro de Pereira."),
-        ("INC-PER-CLL21", "Collapsed Building — Calle 21 Cras 7–8", "Pereira", "Calle 21 Carrera 7 Pereira", "Collapse", "citizen_reported", ["SRC-017"], "Rescue teams reported voices from debris (press compilation P-087, 5 sources)."),
-        ("INC-PER-OLAYA", "4-Story Building — Olaya Herrera (6 families)", "Pereira", "Parque Olaya Herrera Pereira", "Severe / Imminent Collapse", "citizen_reported", ["SRC-017"], "Imminent progressive collapse risk reported (press P-2401). Mapped to Olaya Herrera neighborhood centroid."),
-        ("INC-PER-CUBA-CJ", "Casa de Justicia de Cuba — Collapse", "Pereira", "Estación Bomberos Cuba Pereira", "Collapse", "verified_official", ["SRC-016"], "Ministry of Justice confirmed collapse of Cuba Casa de Justicia; container unit installed at Bomberos Cuba (Cra 21 bis / Cll 77)."),
-        ("INC-DQ-SMONICA", "Barrio Santa Mónica — Multi-Building Structural Damage", "Dosquebradas", "Santa Mónica Dosquebradas", "Severe Damage (Cluster)", "citizen_reported", ["SRC-017"], "La Patria survey reported dozens of structurally compromised buildings (grouped with Cámbulos, Guadalupe, El Japón)."),
+        ("INC-PER-DIBENI", "Hotel Dibeni Collapse (Cra 8 #15-55)", "Pereira", dibeni, "address_interpolated", "Collapse", "citizen_reported", ["SRC-017", "SRC-023"], "Building of about five storeys that collapsed completely. Position interpolated from the street address: 55 m along Carrera 8 from Calle 15."),
+        ("INC-PER-CLL21", "Collapsed Building — Calle 21 between Cras 7 and 8", "Pereira", calle21, "address_interpolated", "Collapse", "citizen_reported", ["SRC-017", "SRC-023"], "Rescue teams reported voices from the debris (press compilation P-087). Placed at the middle of the block; the exact building is not stated."),
+        ("INC-PER-OLAYA", "4-Storey Building — Olaya Herrera (6 families)", "Pereira", (round(olaya.x, 6), round(olaya.y, 6)), "comuna_approx", "Severe / Imminent Collapse", "citizen_reported", ["SRC-017", "SRC-023"], "Risk of progressive collapse reported (press P-2401). The source gives only the barrio, so the pin marks Olaya Herrera and not the building."),
+        ("INC-PER-CUBA-CJ", "Casa de Justicia de Cuba — Collapse", "Pereira", at("Parque de Cuba Pereira"), "comuna_approx", "Collapse", "verified_official", ["SRC-016", "SRC-019"], "The Ministry of Justice confirms the collapse of the Cuba building but gives no address for it. The pin marks the Cuba neighbourhood park as an area reference. The temporary offices are at the Cuba fire station (Cra 21 bis / Cll 77)."),
+        ("INC-DQ-SMONICA", "Barrio Santa Mónica — Multi-Building Structural Damage", "Dosquebradas", at("Santa Mónica Dosquebradas"), "comuna_approx", "Severe Damage (Cluster)", "citizen_reported", ["SRC-017", "SRC-019"], "La Patria reported dozens of structurally compromised buildings (grouped with Cámbulos, Guadalupe and El Japón). The pin marks the barrio, not a building."),
     ]
-    for fid, name, muni, lkey, sev, tier, sids, note in landmark_incidents:
-        if lkey in landmarks:
-            ll = landmarks[lkey]
-            impacts_features.append({
-                "type": "Feature",
-                "geometry": {"type": "Point", "coordinates": [ll["lon"], ll["lat"]]},
-                "properties": {
-                    "id": fid,
-                    "name": name,
-                    "category": "impact_point",
-                    "municipality": muni,
-                    "confidence_tier": tier,
-                    "geometry_precision": "landmark_centroid",
-                    "cutoff_date": "2026-12-16" if "SRC-016" in sids else "2026-09-01",
-                    "source_ids": sids,
-                    "source_notes": note,
-                    "dataset": "verified_landmark_incident",
-                    "severity": sev,
-                },
-            })
+    for fid, name, muni, pos, precision, sev, tier, sids, note in landmark_incidents:
+        impacts_features.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": list(pos)} if pos else None,
+            "properties": {
+                "id": fid,
+                "name": name,
+                "category": "impact_point",
+                "municipality": muni,
+                "confidence_tier": tier,
+                "geometry_precision": precision if pos else "missing_geometry",
+                "cutoff_date": "2026-12-16" if "SRC-016" in sids else "2026-08-26",
+                "source_ids": sids,
+                "source_notes": note,
+                "dataset": "landmark_incident",
+                "severity": sev,
+            },
+        })
 
     impacts_fc = {
         "type": "FeatureCollection",
@@ -1227,8 +1323,9 @@ def main() -> int:
             "copernicus_count": len(cop_pts),
             "sertit_count": len(ser_pts),
             "chatmap_unique_count": len(seen_chat),
-            "chatmap_pereira_otun_split": chat_per_count,
-            "chatmap_dosquebradas_otun_split": chat_dq_count,
+            "chatmap_pereira": chat_per_count,
+            "chatmap_dosquebradas": chat_dq_count,
+            "chatmap_other_municipality": chat_other_count,
             "cop_sertit_20m_overlap_estimate": overlap_pairs,
             "cop_sertit_severity_disagreements": disagreements,
         },
@@ -1240,9 +1337,7 @@ def main() -> int:
     unlocated_records = []
 
     def add_infra(fid, name, muni, lkey, kind, status, sids, cutoff, notes, extra=None):
-        if lkey not in landmarks:
-            return
-        ll = landmarks[lkey]
+        ll = landmarks[lkey]  # a missing landmark must fail the build, not silently drop a record
         infra_features.append({
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": [ll["lon"], ll["lat"]]},
@@ -1320,10 +1415,10 @@ def main() -> int:
                     "category": "infrastructure",
                     "municipality": "Dosquebradas",
                     "confidence_tier": "verified_official",
-                    "geometry_precision": "exact_coords",
+                    "geometry_precision": "exact_coords" if str(pr.get("confianza_geo")).startswith("1") else "reported_coords",
                     "cutoff_date": "2026-09-17",
-                    "source_ids": ["SRC-010"],
-                    "source_notes": f"MEN/SISE code {dane_code}. {status}; {students} enrolled students. Geo confidence: {pr.get('confianza_geo')}.",
+                    "source_ids": ["SRC-010", "SRC-017"],
+                    "source_notes": f"MEN/SISE code {dane_code}. {status}; {students} enrolled students. The ministry rates this location '{pr.get('confianza_geo')}', so the pin may be off." + (" Sources disagree on severity: the press inventory (P-2341) says the municipal education secretariat declared the main site a total loss." if "LOPEZ PEREZ" in sname.upper() else ""),
                     "infra_type": "school",
                     "damage_status": status,
                     "enrolled_students": students,
@@ -1342,14 +1437,14 @@ def main() -> int:
         dq_r = next((r for r in rows if r.get("departamento") == "RISARALDA" and r.get("municipio") == "DOSQUEBRADAS"), None)
         daily_series.append({
             "date": dt,
-            "pereira_familias": int(per_r["familias"]) if per_r else 0,
-            "pereira_personas": int(per_r["personas"]) if per_r else 0,
-            "pereira_destruidas": int(per_r["viv_destruidas"]) if per_r else 0,
-            "pereira_nohabitables": int(per_r["nohabitables"]) if per_r else 0,
-            "dosq_familias": int(dq_r["familias"]) if dq_r else 0,
-            "dosq_personas": int(dq_r["personas"]) if dq_r else 0,
-            "dosq_destruidas": int(dq_r["viv_destruidas"]) if dq_r else 0,
-            "dosq_nohabitables": int(dq_r["nohabitables"]) if dq_r else 0,
+            "pereira_familias": int(per_r["familias"]) if per_r else None,
+            "pereira_personas": int(per_r["personas"]) if per_r else None,
+            "pereira_destruidas": int(per_r["viv_destruidas"]) if per_r else None,
+            "pereira_nohabitables": int(per_r["nohabitables"]) if per_r else None,
+            "dosq_familias": int(dq_r["familias"]) if dq_r else None,
+            "dosq_personas": int(dq_r["personas"]) if dq_r else None,
+            "dosq_destruidas": int(dq_r["viv_destruidas"]) if dq_r else None,
+            "dosq_nohabitables": int(dq_r["nohabitables"]) if dq_r else None,
         })
 
     per_rud = rud_mpio.get("PEREIRA", {})
@@ -1382,7 +1477,7 @@ def main() -> int:
                 "satellite_overlap_monitor_note": 108,
                 "satellite_disagreement_monitor_note": 48,
                 "chatmap_reports_raw_radius": 532,
-                "chatmap_reports_otun_split": chat_per_count,
+                "chatmap_reports_in_boundary": chat_per_count,
                 "press_points_mapadelterremoto": 286,
                 "fasecolda_payouts_cop_billions": 841.4,
                 "fasecolda_weekly_delta_cop_billions": 169.7,
@@ -1404,8 +1499,9 @@ def main() -> int:
                 "satellite_sertit": 0,
                 "satellite_unosat": 0,
                 "satellite_status": "UNMAPPED_BLIND_SPOT",
+                "copernicus_points_on_river_edge": sum(1 for f in impacts_features if f["properties"].get("north_of_boundary")),
                 "chatmap_reports_raw_radius": 521,
-                "chatmap_reports_otun_split": chat_dq_count,
+                "chatmap_reports_in_boundary": chat_dq_count,
                 "men_schools_affected": 3,
                 "men_students_enrolled": 2425,
                 "press_points_mapadelterremoto": 70,
@@ -1449,6 +1545,7 @@ def main() -> int:
             "cop_sertit_severity_disagreements_computed": disagreements,
             "note": "Computed directly from raw GeoJSON geometries inside data/raw/. Official datosdelterremoto.org monitor uses 108 matches / 48–49 disagreements with polygon-building centroid snapping.",
         },
+        "exposure_analysis": exposure_analysis,
         "rud_daily_series": daily_series,
         "unlocated_records": unlocated_records,
     }
@@ -1459,15 +1556,15 @@ def main() -> int:
             "id": "HYP-001",
             "title_en": "Volcanic Ash Spectral Focusing of an Intermediate-Depth Intraslab Rupture",
             "title_es": "Focalización espectral de las cenizas volcánicas ante un sismo intraplaca intermedio",
-            "confidence_level": "moderate_hypothesis",
+            "confidence_level": "exploratory_hypothesis",
             "municipality": "Pereira",
-            "summary_en": "Despite being ~62 km epicentrally (~132 km hypocentral) from the Aug 10 rupture, Pereira reached 9.58 damaged buildings/10,000 hab. (45× Cali Norte). We hypothesize that the 25-second high-stress-drop intraslab wavefield coupled efficiently into Pereira's 10–35 m low-Vs (<280 m/s) volcanic ash layers (Zones 2B, 3A, 4), strongly amplifying 0.3–1.0 s periods.",
-            "summary_es": "A pesar de estar a ~62 km epicentrales (~132 km hipocentrales), Pereira registró 9,58 edificios dañados/10.000 hab. (45× Cali Norte). Hipotetizamos que la ruptura intraplaca de 25 s acopló energía en los 10–35 m de cenizas volcánicas (Vs < 280 m/s; Zonas 2B, 3A, 4), amplificando periodos de 0,3–1,0 s.",
-            "causal_mechanism_en": "Regional SGC accelerographs recorded dramatic short- and mid-period spikes on similar volcanic-ash terrains: CM.FLND hit 0.98 g at Sa(0.3s), CM.CIRS hit 0.78 g at Sa(0.3s), and CM.SLNT hit 0.73 g at Sa(1.0s) — versus just 0.09 g at rock-like CM.NIZA.",
-            "causal_mechanism_es": "Acelerógrafos regionales del SGC registraron picos notables sobre suelos de ceniza volcánica similares: CM.FLND alcanzó 0,98 g en Sa(0,3s), CM.CIRS 0,78 g en Sa(0,3s) y CM.SLNT 0,73 g en Sa(1,0s) — frente a solo 0,09 g en roca (CM.NIZA).",
+            "summary_en": "Pereira's satellite-mapped damage rate (9.58 buildings per 10,000 people) is about twice Istmina's (4.35) at nearly the same distance from the hypocentre (132 vs. 130 km), so distance alone does not set the pattern. We hypothesize that Pereira's 10–35 m volcanic ash layers (Vs < 280 m/s; Zones 2B, 3A, 4) amplified shaking at 0.3–1.0 s. Counted per building, mapped damage inside the approximate Zone 3A outline is about 2.5 times the rest of the mapped area (1.5–2.7 times if the outline is moved 300 m). The centre may also hold taller and older buildings, which this comparison cannot separate from soil.",
+            "summary_es": "La tasa de daño satelital de Pereira (9,58 edificios por 10.000 hab.) es cerca del doble de la de Istmina (4,35) a casi la misma distancia del hipocentro (132 y 130 km), así que la distancia por sí sola no explica el patrón. Hipotetizamos que los 10–35 m de cenizas volcánicas de Pereira (Vs < 280 m/s; Zonas 2B, 3A, 4) amplificaron la sacudida entre 0,3 y 1,0 s. Por edificio, el daño mapeado dentro del contorno aproximado de la Zona 3A es unas 2,5 veces el del resto del área mapeada (1,5–2,7 veces si el contorno se desplaza 300 m). El centro también puede tener edificios más altos y antiguos, algo que esta comparación no separa del suelo.",
+            "causal_mechanism_en": "Stations at similar distances from the hypocentre (137–147 km) recorded very different shaking: CM.FLND reached 0.98 g at 0.3 s and CM.SLNT 0.73 g at 1.0 s, against 0.09 g and 0.06 g at CM.NIZA. That points to strong local effects. It does not yet point to ash: USGS lists similar Vs30 values for all three (467–570 m/s), and this atlas holds no site geology for them.",
+            "causal_mechanism_es": "Estaciones a distancias parecidas del hipocentro (137–147 km) registraron sacudidas muy distintas: CM.FLND alcanzó 0,98 g en 0,3 s y CM.SLNT 0,73 g en 1,0 s, frente a 0,09 g y 0,06 g en CM.NIZA. Eso apunta a efectos locales fuertes, pero todavía no a la ceniza: el USGS asigna valores de Vs30 similares a las tres (467–570 m/s) y este atlas no tiene la geología de esos sitios.",
             "verification_test_en": "Retrieve raw SGC accelerogram waveforms (HVSR / SSR spectral ratios) for Pereira urban stations and compare against Decree 932 Zones 2B, 3A, 4 soil columns.",
             "verification_test_es": "Obtener los registros crudos de acelerógrafos urbanos del SGC en Pereira (cocientes HVSR / SSR) y contrastarlos con las columnas de suelo de las Zonas 2B, 3A y 4 del Decreto 932.",
-            "source_ids": ["SRC-001", "SRC-002", "SRC-011", "SRC-013", "SRC-020", "SRC-022"],
+            "source_ids": ["SRC-001", "SRC-002", "SRC-004", "SRC-006", "SRC-011", "SRC-013", "SRC-020", "SRC-022", "SRC-023"],
             "coords": [[[-75.748, 4.812], [-75.680, 4.818], [-75.676, 4.792], [-75.748, 4.792], [-75.748, 4.812]]],
         },
         {
@@ -1476,13 +1573,13 @@ def main() -> int:
             "title_es": "La «cuenca silenciosa» de Dosquebradas: trampa fluvio-lacustre de 70 m y llenos",
             "confidence_level": "moderate_hypothesis",
             "municipality": "Dosquebradas",
-            "summary_en": "Zero satellite damage points in Dosquebradas reflect an AOI blind spot, NOT low shaking. With 4,788 unusable homes and 3 collapsed/partially collapsed schools (2,425 students), we hypothesize long-period basin wave trapping (~0.7–1.2 s) inside the ~70 m fluvio-lacustrine center (Zone 3) plus differential settlement on uncompacted fills (Zone 5).",
-            "summary_es": "Cero puntos satelitales en Dosquebradas reflejan un punto ciego del AOI, NO baja sacudida. Con 4.788 viviendas inutilizables y 3 colegios colapsados/dañados (2.425 estudiantes), hipotetizamos atrapamiento de ondas de periodo largo (~0,7–1,2 s) en la cuenca fluvio-lacustre de ~70 m (Zona 3) más asentamientos en llenos (Zona 5).",
-            "causal_mechanism_en": "2D/3D impedance contrast between saturated lacustrine silts and bedrock reflects shear waves back into the valley, lengthening shaking duration beyond the 25 s rupture — analogized to CM.SLNT's 0.73 g spike at T = 1.0 s.",
-            "causal_mechanism_es": "El contraste de impedancia 2D/3D entre limos lacustres saturados y roca base refleja ondas S hacia el interior del valle, alargando la duración más allá de los 25 s de ruptura (análogo al pico de 0,73 g en T = 1,0 s de CM.SLNT).",
+            "summary_en": "The near-absence of satellite damage points in Dosquebradas reflects missing coverage, NOT low shaking: about 97% of its mapped buildings lie outside the Copernicus area. With 4,788 unusable homes and 3 collapsed or partially collapsed schools (2,425 students), we hypothesize long-period wave trapping (~0.7–1.2 s) in the ~70 m fluvio-lacustrine valley centre (Zone 3), plus differential settlement on uncompacted fills (Zone 5).",
+            "summary_es": "La casi ausencia de puntos satelitales en Dosquebradas refleja falta de cobertura, NO baja sacudida: cerca del 97% de sus edificios mapeados están fuera del área de Copernicus. Con 4.788 viviendas inutilizables y 3 colegios con colapso total o parcial (2.425 estudiantes), hipotetizamos atrapamiento de ondas de periodo largo (~0,7–1,2 s) en el centro fluvio-lacustre de ~70 m (Zona 3), más asentamientos diferenciales en llenos sin compactar (Zona 5).",
+            "causal_mechanism_en": "A contrast in stiffness between saturated lacustrine silts and bedrock can reflect shear waves back into the valley and lengthen shaking. No accelerograph record from inside the basin is available here, so the effect is inferred from the described geology, not observed.",
+            "causal_mechanism_es": "El contraste de rigidez entre limos lacustres saturados y la roca puede reflejar ondas S hacia el valle y alargar la sacudida. Aquí no hay ningún registro acelerográfico dentro de la cuenca, así que el efecto se infiere de la geología descrita y no se ha observado.",
             "verification_test_en": "Task commercial/Pléiades/Sentinel-1 InSAR post-event archive imagery over Dosquebradas and deploy ambient-noise HVSR arrays across Santa Mónica, La Pradera, Romelia, and Acuarela.",
             "verification_test_es": "Adquirir imágenes Pléiades / InSAR Sentinel-1 post-sismo sobre Dosquebradas y desplegar arreglos HVSR de ruido ambiental en Santa Mónica, La Pradera, Romelia y Acuarela.",
-            "source_ids": ["SRC-002", "SRC-006", "SRC-008", "SRC-010", "SRC-012", "SRC-022"],
+            "source_ids": ["SRC-006", "SRC-008", "SRC-010", "SRC-012", "SRC-022", "SRC-023"],
             "coords": [[[-75.688, 4.862], [-75.654, 4.862], [-75.654, 4.820], [-75.688, 4.820], [-75.688, 4.862]]],
         },
         {
@@ -1502,16 +1599,16 @@ def main() -> int:
         },
         {
             "id": "HYP-004",
-            "title_en": "The Urban Strong-Motion Blind Spot (CM.CBOCA Exclusion in ShakeMap)",
-            "title_es": "Punto ciego acelerográfico urbano (omisión de CM.CBOCA en ShakeMap)",
+            "title_en": "The Urban Strong-Motion Gap: No Usable Record Inside Pereira–Dosquebradas",
+            "title_es": "Vacío acelerográfico urbano: sin registro utilizable dentro de Pereira–Dosquebradas",
             "confidence_level": "moderate_hypothesis",
             "municipality": "Regional",
-            "summary_en": "The closest SGC seismic station to Pereira–Dosquebradas (CM.CBOCA, 6.6 km away) displays pga=null in the USGS ShakeMap station summary despite recording 1.83%g PGA / 3.71%g Sa(1.0s) on horizontal channels. Meanwhile, nearby DYFI cells span 9.7%g to 85.8%g inferred PGA — a 9× spread — suggesting ShakeMap relies heavily on uncalibrated macroseismic conversions.",
-            "summary_es": "La estación más cercana (CM.CBOCA, a 6,6 km) figura con pga=null en el resumen de ShakeMap pese a registrar 1,83%g / 3,71%g en Sa(1,0s), mientras celdas DYFI cercanas oscilan entre 9,7%g y 85,8%g (rango de 9×). Esto sugiere una fuerte dependencia de conversiones macrosísmicas sin calibración urbana.",
-            "causal_mechanism_en": "When near-urban strong-motion records are absent or flagged, ground-motion models default to Vs30 proxy grids that smooth over sharp 2D valley basins and 10–35 m volcanic ash pockets.",
-            "causal_mechanism_es": "Al faltar registros acelerográficos urbanos validados, los modelos recurren a mallas Vs30 que suavizan cuencas 2D abruptas y bolsillos de ceniza volcánica.",
-            "verification_test_en": "Audit CM.CBOCA waveform quality (gain/site geology) with SGC and integrate local municipal accelerograph records (UTP / CARDER) into a recalibrated ShakeMap.",
-            "verification_test_es": "Auditar la calidad y geología de sitio de CM.CBOCA junto al SGC e integrar redes locales (UTP / CARDER) en un ShakeMap recalibrado.",
+            "summary_en": "The nearest accelerograph (CM.CBOCA, 6.5 km away) recorded a peak of only 1.83%g, while CM.FLND, 16.6 km away, recorded 43%g. USGS marked every CBOCA amplitude 'ManuallyFlagged' and left the station out of the ShakeMap, which suggests a suspected instrument or metadata fault. Felt reports do not fill the gap: 15 of the 23 cells within 15 km rest on a single response, and the 8 cells with three or more agree on intensity 7.5–8.2. We hypothesize that real shaking varied across the city in ways the ShakeMap cannot show.",
+            "summary_es": "El acelerógrafo más cercano (CM.CBOCA, a 6,5 km) registró un pico de solo 1,83%g, mientras CM.FLND, a 16,6 km, registró 43%g. El USGS marcó todas las amplitudes de CBOCA como 'ManuallyFlagged' y excluyó la estación del ShakeMap, lo que sugiere una posible falla del instrumento o de sus metadatos. Los reportes ciudadanos no llenan el vacío: 15 de las 23 celdas a menos de 15 km dependen de una sola respuesta, y las 8 con tres o más coinciden en intensidad 7,5–8,2. Hipotetizamos que la sacudida real varió dentro de la ciudad de formas que el ShakeMap no puede mostrar.",
+            "causal_mechanism_en": "Without a trusted record in the city, the ShakeMap estimate leans on more distant stations, felt reports and a generic Vs30 grid, which smooths over narrow valleys and ash pockets.",
+            "causal_mechanism_es": "Sin un registro confiable en la ciudad, el ShakeMap se apoya en estaciones más lejanas, reportes ciudadanos y una malla genérica de Vs30, que suaviza valles angostos y bolsillos de ceniza.",
+            "verification_test_en": "Ask SGC why CM.CBOCA was flagged (gain, orientation or site metadata) and whether other instruments in the city (UTP, CARDER) recorded the event.",
+            "verification_test_es": "Preguntar al SGC por qué se marcó CM.CBOCA (ganancia, orientación o metadatos del sitio) y si otros instrumentos de la ciudad (UTP, CARDER) registraron el evento.",
             "source_ids": ["SRC-002", "SRC-003", "SRC-022"],
             "coords": [[[-75.665, 4.805], [-75.625, 4.805], [-75.625, 4.765], [-75.665, 4.765], [-75.665, 4.805]]],
         },
@@ -1564,6 +1661,10 @@ def main() -> int:
         ],
     }
 
+    transect = json.loads((RAW / "terrain_transect.json").read_text(encoding="utf-8"))
+
+    usgs_event = json.loads((RAW / "usgs_us6000tjl2.json").read_text(encoding="utf-8"))
+
     # Write all processed files
     outputs: dict[str, Any] = {
         "event_summary.json": event_summary,
@@ -1577,11 +1678,18 @@ def main() -> int:
         "microzonation_dosquebradas.geojson": dq_mz,
         "comunas_approx.geojson": comunas_fc,
         "hypotheses.geojson": hyp_fc,
+        "damage_grid.geojson": grid_fc,
+        "felt_intensity.geojson": dyfi_fc,
+        "active_faults.geojson": underground.build_faults(RAW, tuple(usgs_event["geometry"]["coordinates"])),
+        "geology_units.geojson": underground.build_units(RAW),
+        "underground.json": underground.build_underground(RAW, usgs_event),
+        "press_inventory.json": exposure.build_press_inventory(RAW),
+        "terrain_transect.json": {**{k: transect[k] for k in ("columns", "waypoints", "points")}, "source_ids": ["SRC-024"]},
         "hypotheses.json": {"disclaimer": "Informed scientific speculation — NOT verified official facts.", "hypotheses": hypotheses_list},
     }
 
     for fname, obj in outputs.items():
-        (PROC / fname).write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
+        (PROC / fname).write_text(json.dumps(obj, indent=None if fname in ("damage_grid.geojson", "terrain_transect.json", "geology_units.geojson", "underground.json", "active_faults.geojson") else 2, ensure_ascii=False), encoding="utf-8")
         print(f"   Wrote data/processed/{fname}")
 
     # Refresh checksums for all raw files (including nominatim_landmarks.json)
@@ -1596,7 +1704,7 @@ def main() -> int:
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
             return 1
-    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson"):
+    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson"):
         errs = list(lay_val.iter_errors(outputs[fname]))
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
@@ -1606,7 +1714,9 @@ def main() -> int:
     print(f"  Copernicus EMSR916 pts : {len(cop_pts)}")
     print(f"  ICube-SERTIT 1048 pts  : {len(ser_pts)}")
     print(f"  20m overlap / disagree : {overlap_pairs} / {disagreements}")
-    print(f"  ChatMap unique union   : {len(seen_chat)} (Pereira={chat_per_count}, Dosquebradas={chat_dq_count} via Río Otún split)")
+    print(f"  ChatMap unique union   : {len(seen_chat)} (Pereira={chat_per_count}, Dosquebradas={chat_dq_count}, other={chat_other_count})")
+    print("  Zone 3A test           :", exposure_analysis["zone_3a_test"])
+    print("  Coverage               :", exposure_analysis["coverage"])
     print(f"  Unlocated MEN schools  : {len(unlocated_records)}")
     print("  Pereira microzone point counts:", {z['properties']['zone_code']: z['properties']['damage_counts']['total'] for z in per_mz['features']})
     print("  Dosq microzone point counts   :", {z['properties']['zone_code']: z['properties']['damage_counts']['total'] for z in dq_mz['features']})

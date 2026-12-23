@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-23**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (22 canonical sources, 1,050 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (28 canonical sources, 3,025 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -9,27 +9,27 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (22 canon
 | Confidence Tier | Count | Description |
 |---|---:|---|
 | `verified_official` | 39 | SGC/USGS seismic stations (`<=130 km`), ShakeMap MMI contours, Copernicus AOI polygon, official hospitals/airport/viaduct/schools, MinJusticia Cuba collapse |
-| `satellite_unvalidated` | 445 | **193** Copernicus EMSR916 points (Pereira AOI02) + **252** ICube-SERTIT Charter 1048 UrbanP points (Pereira) — NOT field-validated |
-| `citizen_reported` | 535 | **532** deduplicated ChatMap / OSM Colombia WhatsApp pins + **3** press-compiled landmark collapses (`mapadelterremoto.com`) |
-| `approximate_digitized` | 24 | **10** Pereira Decreto 932 zones + **5** Dosquebradas CARDER zones + **9** urban sector/curfew boxes |
-| `unverified_gap` | 2 | Dosquebradas satellite blind-spot polygon + `IE Popular Diocesano` (`geometry: null`, missing coords in MEN/SISE) |
+| `satellite_unvalidated` | 600 | **155** assessed 250 m damage-rate cells, plus **193** Copernicus EMSR916 points (Pereira AOI02) + **252** ICube-SERTIT Charter 1048 UrbanP points (Pereira) — NOT field-validated |
+| `citizen_reported` | 559 | **23** USGS felt-intensity cells, plus **532** deduplicated ChatMap / OSM Colombia WhatsApp pins + **4** press-compiled landmark incidents (`mapadelterremoto.com`) |
+| `approximate_digitized` | 37 | **10** Pereira Decreto 932 zones + **5** Dosquebradas CARDER zones + **22** comuna and sector outlines from OpenStreetMap |
+| `unverified_gap` | 1,049 | **1,047** grid cells outside the Copernicus area + Dosquebradas outside-area polygon + `IE Popular Diocesano` (`geometry: null`, missing coords in MEN/SISE) |
 | `scientific_hypothesis` | 5 | `HYP-001` through `HYP-005` (`is_speculative: true`, clearly separated dashed indigo corridors) |
 
 ---
 
 ## 2. Key Cross-Correlation & Anomaly Findings
-1. **Dosquebradas Satellite Blind Spot (Data Asymmetry):**  
-   Neither Copernicus EMSR916, ICube-SERTIT (Charter 1048), nor UNITAR-UNOSAT classified a single building in Dosquebradas (~4 km across Río Otún from Pereira AOI02). Yet official RUD records report **609 destroyed + 4,179 uninhabitable homes (4,788 unusable)** and MEN/SISE documents **3 collapsed/partially collapsed schools affecting 2,425 students**.
+1. **Dosquebradas Outside the Satellite Area:**  
+   The Copernicus area only clips the south bank of Dosquebradas: **61,091 of 62,713 mapped buildings (97%)** lie outside it, and just 4 damage points fall inside the municipality, all 26 to 113 m from the boundary. Yet official RUD records report **609 destroyed + 4,179 uninhabitable homes (4,788 unusable)** and MEN/SISE documents **3 collapsed/partially collapsed schools affecting 2,425 students**.
 2. **Copernicus vs. ICube-SERTIT Disagreements (Pereira):**  
    Programmatic 20 m Haversine matching across raw point coordinates finds **137 overlapping pairs with 41 severity disagreements** (consistent with the official `datosdelterremoto.org` monitor's polygon-snapped **108 overlaps / 48–49 disagreements**).
 3. **ChatMap Radius Overlap Deduplication:**  
-   `datosdelterremoto.org` reports 532 citizen pins for Pereira and 521 for Dosquebradas — **521 overlap identically**. Taking the unique union yields **532 distinct pins**; splitting by the approximate Río Otún centerline assigns **487 to Pereira** and **45 north of the river to Dosquebradas**.
+   `datosdelterremoto.org` reports 532 citizen pins for Pereira and 521 for Dosquebradas, and **521 overlap identically**. The unique union is **532 pins**. By municipal boundary, **474 are in Pereira, 38 in Dosquebradas and 20 in neighbouring municipalities**. (An earlier version used a guessed river line: 487 / 45.)
 4. **Pereira RUD `viv_averiadas = 0` Coding Anomaly:**  
    Pereira's UNGRD RUD capture (`2026-09-17`) records `4,341` destroyed, `23,873` uninhabitable, `18,798` habitable, and **`0` `viv_averiadas`**, reflecting a municipal coding convention rather than zero damaged dwellings.
-5. **Urban Strong-Motion Flag (`CM.CBOCA`):**  
-   The closest SGC accelerograph to Pereira (**`CM.CBOCA`, 6.6 km away**) appears with `pga=null` at the summary level in USGS ShakeMap `stationlist.json` even though horizontal channels recorded `1.83%g PGA` and `3.71%g Sa(1.0s)`. Nearby DYFI macroseismic cells span a **9× range (`9.7%g–85.8%g`)**.
-6. **Microzone Point Concentration:**  
-   Under the approximate polygons, **684 of 977** Pereira mapped/reported points fall inside **Zona 3A (Centro–Álamos–Parque Industrial, 20–25 m volcanic ash, `Fv = 2.40`)**, and **29 of 38** Dosquebradas points fall inside **Zona 3 (~70 m deep fluvio-lacustrine basin)**.
+5. **No Trusted Urban Strong-Motion Record (`CM.CBOCA`):**  
+   The closest accelerograph (6.5 km) recorded only `1.83%g`, and USGS marked all its amplitudes `ManuallyFlagged` and withheld it from the ShakeMap. The file does not say why, so its low readings must not be read as weak shaking. Of the 23 felt-intensity cells within 15 km, 15 rest on one response. The 8 with three or more agree on intensity 7.5–8.2.
+6. **Damage per Building, Zone 3A:**  
+   Raw counts (684 of 977 points inside the hand-drawn Zone 3A) mostly reflect where buildings and observers are. Per building, Copernicus damage is **6.7 per 1,000 inside Zone 3A against 2.7 in the rest of the assessed area (2.5 times)**. Shifting the outline by 300 m gives 1.5 to 2.7 times. Building height, age and material are not controlled for. 27 points lie in more than one hand-drawn zone and are marked `microzone_ambiguous`.
 7. **Fasecolda Insurance Concentration (COM-16B, Dec 2, 2026):**  
    **Risaralda** leads Colombia in private insurance payouts (**\$1.09T COP, 43.6% of \$2.50T national**), with **Pereira #1 (\$841.4B)** and **Dosquebradas #3 (\$219.7B)** — highlighting a sharp recovery gap against **55,327 RUD-registered households**.
 8. **Zero Silent Fabrication (`IE Popular Diocesano`):**  

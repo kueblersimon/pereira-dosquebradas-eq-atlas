@@ -23,6 +23,10 @@ const AtlasShell: React.FC = () => {
   const { loading, error, lang, setLang, activeTab, setActiveTab, auditMode, setAuditMode } = useAtlas();
   const t = UI_TEXT[lang];
 
+  React.useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   if (loading) {
     return (
       <div className="loading-screen">

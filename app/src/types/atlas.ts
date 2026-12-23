@@ -8,9 +8,12 @@ export type ConfidenceTier =
 
 export type GeometryPrecision =
   | 'exact_coords'
+  | 'reported_coords'
+  | 'address_interpolated'
   | 'landmark_centroid'
   | 'comuna_approx'
   | 'digitized_polygon'
+  | 'digitized_line'
   | 'missing_geometry';
 
 export type Language = 'en' | 'es';
@@ -81,6 +84,8 @@ export interface StationSummary {
   sa_1p0_pct_g: number | null;
   sa_3p0_pct_g: number | null;
   flagged_in_shakemap: boolean;
+  shakemap_flags: string[];
+  hypocentral_km: number;
   vs30_m_s: number | null;
   network: string;
 }
@@ -139,6 +144,8 @@ export interface EventSummary {
       damaged_buildings: number;
       per_10k: number;
       pct_of_emsr: number;
+      hypocentral_km: number;
+      pager_mmi: number;
     }>;
     source_ids: string[];
   };
@@ -147,14 +154,14 @@ export interface EventSummary {
 
 export interface RudDay {
   date: string;
-  pereira_familias: number;
-  pereira_personas: number;
-  pereira_destruidas: number;
-  pereira_nohabitables: number;
-  dosq_familias: number;
-  dosq_personas: number;
-  dosq_destruidas: number;
-  dosq_nohabitables: number;
+  pereira_familias: number | null;
+  pereira_personas: number | null;
+  pereira_destruidas: number | null;
+  pereira_nohabitables: number | null;
+  dosq_familias: number | null;
+  dosq_personas: number | null;
+  dosq_destruidas: number | null;
+  dosq_nohabitables: number | null;
 }
 
 export interface UnlocatedRecord {
@@ -168,6 +175,100 @@ export interface UnlocatedRecord {
   reason: string;
   source_ids: string[];
   cutoff_date: string;
+}
+
+export interface DamageRate {
+  footprints: number;
+  copernicus_buildings: number;
+  per_1000: number | null;
+}
+
+export interface ComunaExposure {
+  id: string;
+  name: string;
+  municipality: string;
+  area_km2: number;
+  footprints: number;
+  copernicus_aoi_pct: number;
+  copernicus_per_1000: number | null;
+  copernicus_footprints_assessed: number;
+  copernicus: number;
+  sertit: number;
+  ciudadanos: number;
+}
+
+export interface ExposureAnalysis {
+  source_ids: string[];
+  coverage: Record<
+    'Pereira' | 'Dosquebradas',
+    { footprints: number; footprints_in_copernicus_aoi: number; footprints_unassessed: number; copernicus_building_points: number }
+  >;
+  comunas: ComunaExposure[];
+  zone_3a_test: {
+    zone: string;
+    inside: DamageRate;
+    rest_of_aoi: DamageRate;
+    ratio: number;
+    shift_m: number;
+    ratio_min: number;
+    ratio_max: number;
+  };
+  points_in_overlapping_zones: number;
+}
+
+export interface PressItem {
+  code: string;
+  municipality: string;
+  severity: 'Colapso' | 'Grave' | 'Moderado' | 'Leve' | 'Sin evaluar';
+  kind: string;
+  title: string;
+  sector: string | null;
+  status: 'Confirmado' | 'Reportado' | 'Verificando';
+  n_sources: number;
+  withheld: boolean;
+  cutoff_date: string;
+}
+
+export interface PressInventory {
+  source_ids: string[];
+  note: string;
+  excluded: { not_physical: number; retracted: number; names_withheld: number };
+  items: PressItem[];
+}
+
+/** Data for the 3D view: relief with surface geology, and the USGS rupture model. */
+export interface Underground {
+  source_ids: string[];
+  groups: Array<{ id: string; color: string; en: string; es: string }>;
+  block: { bounds: [number, number, number, number]; nx: number; ny: number; elevation_m: number[]; group: number[] };
+  origin: { lon: number; lat: number; depth_km: number; horizontal_error_km: number; vertical_error_km: number };
+  model: {
+    lon: number;
+    lat: number;
+    depth_km: number;
+    strike: number;
+    dip: number;
+    length_km: number;
+    width_km: number;
+    top_km: number;
+    bottom_km: number;
+    max_slip_m: number;
+    strongest: { lon: number; lat: number; depth_km: number };
+    main_band_km: [number, number];
+    main_band_share: number;
+    t05_s: number;
+    t95_s: number;
+    crust_base_km: number;
+  };
+  quakes: Array<{ p: [number, number, number]; mag: number; date: string; km: number }>;
+  patches: Array<{ c: Array<[number, number, number]>; slip: number; t: number }>;
+}
+
+export interface TerrainTransect {
+  columns: string[];
+  waypoints: Array<{ name: string; km: number }>;
+  points: Array<[number, number, number, number]>;
+  source_ids: string[];
 }
 
 export interface MunicipalComparison {
@@ -197,7 +298,7 @@ export interface MunicipalComparison {
       satellite_overlap_monitor_note: number;
       satellite_disagreement_monitor_note: number;
       chatmap_reports_raw_radius: number;
-      chatmap_reports_otun_split: number;
+      chatmap_reports_in_boundary: number;
       press_points_mapadelterremoto: number;
       fasecolda_payouts_cop_billions: number;
       fasecolda_rank_colombia: number;
@@ -217,8 +318,9 @@ export interface MunicipalComparison {
       satellite_copernicus: number;
       satellite_sertit: number;
       satellite_status: string;
+      copernicus_points_on_river_edge: number;
       chatmap_reports_raw_radius: number;
-      chatmap_reports_otun_split: number;
+      chatmap_reports_in_boundary: number;
       men_schools_affected: number;
       men_students_enrolled: number;
       press_points_mapadelterremoto: number;
@@ -249,6 +351,7 @@ export interface MunicipalComparison {
     cop_sertit_severity_disagreements_computed: number;
     note: string;
   };
+  exposure_analysis: ExposureAnalysis;
   rud_daily_series: RudDay[];
   unlocated_records: UnlocatedRecord[];
 }
@@ -280,6 +383,20 @@ export interface LayerVisibility {
   mmiContours: boolean;
   hillshade: boolean;
   hypotheses: boolean;
+  damageGrid: boolean;
+  feltIntensity: boolean;
+  activeFaults: boolean;
+  geologyUnits: boolean;
+  satellitePhoto: boolean;
+}
+
+export interface FlyTarget {
+  lng: number;
+  lat: number;
+  zoom: number;
+  pitch?: number;
+  bearing?: number;
+  ts: number;
 }
 
 export interface AtlasData {
@@ -296,4 +413,11 @@ export interface AtlasData {
   comunasApprox: GeoFeatureCollection;
   hypothesesGeo: GeoFeatureCollection;
   hypothesesList: HypothesisRecord[];
+  damageGrid: GeoFeatureCollection;
+  feltIntensity: GeoFeatureCollection;
+  activeFaults: GeoFeatureCollection;
+  geologyUnits: GeoFeatureCollection;
+  underground: Underground;
+  pressInventory: PressInventory;
+  terrainTransect: TerrainTransect;
 }

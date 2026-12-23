@@ -2,13 +2,24 @@ import React, { useEffect, useState } from 'react';
 import { MapPinOff, Pause, Play, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
+import { DamageRateCard } from './DamageRateCard';
 import { DataAsymmetryBanner } from './DataAsymmetryBanner';
+import { TechDetails } from './Plain';
+import { PeoplePictogram } from './PeoplePictogram';
+import { useWidth } from '../lib/hooks';
+import { PressInventoryCard } from './PressInventoryCard';
+import type { RudDay } from '../types/atlas';
+
+const DAY_MS = 86_400_000;
+
 
 export const ImpactAndWhoPanel: React.FC = () => {
   const { data, lang, openVerifySources } = useAtlas();
   const t = UI_TEXT[lang];
-  const [dayIdx, setDayIdx] = useState(31);
+  const num = (v: number | null) => (v === null ? '—' : v.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO'));
+  const [dayIdx, setDayIdx] = useState(999);
   const [playing, setPlaying] = useState(false);
+  const [box, W] = useWidth<HTMLDivElement>(680);
 
   const series = data?.municipalComparison.rud_daily_series ?? [];
   const maxIdx = Math.max(0, series.length - 1);
@@ -32,26 +43,36 @@ export const ImpactAndWhoPanel: React.FC = () => {
   const dq = data.municipalComparison.municipalities.Dosquebradas;
   const fas = data.municipalComparison.fasecolda_national_dec2_2026;
   const curDay = series[Math.min(dayIdx, maxIdx)];
-  const emsrTable = data.eventSummary.national_context.emsr916_comparison_table;
+  const emsrTable = [...data.eventSummary.national_context.emsr916_comparison_table].sort((a, b) => b.per_10k - a.per_10k);
 
   // RUD chart geometry
-  const W = 680;
   const H = 220;
   const pad = { l: 54, r: 20, t: 18, b: 34 };
   const pw = W - pad.l - pad.r;
   const ph = H - pad.t - pad.b;
-  const maxFam = Math.max(1, ...series.map((d) => d.pereira_familias));
-  const rx = (i: number) => pad.l + (i / Math.max(1, maxIdx)) * pw;
+  const day0 = Date.parse(series[0]?.date ?? '');
+  const span = Math.max(DAY_MS, Date.parse(series[maxIdx]?.date ?? '') - day0);
+  const maxFam = Math.max(1, ...series.map((d) => d.pereira_familias ?? 0));
+  const idx = Math.min(dayIdx, maxIdx);
+  const rx = (i: number) => pad.l + ((Date.parse(series[i].date) - day0) / span) * pw;
   const ry = (v: number) => pad.t + ph - (v / maxFam) * ph;
 
-  const perPath = series
-    .slice(0, dayIdx + 1)
-    .map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.pereira_familias).toFixed(1)}`)
-    .join(' ');
-  const dqPath = series
-    .slice(0, dayIdx + 1)
-    .map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.dosq_familias).toFixed(1)}`)
-    .join(' ');
+  // Lines break wherever a day has no published figure; nothing is interpolated.
+  const linePath = (key: 'pereira_familias' | 'dosq_familias', upto: number) => {
+    let prev: RudDay | null = null;
+    let d = '';
+    series.slice(0, upto + 1).forEach((row, i) => {
+      const v = row[key];
+      if (v === null) {
+        prev = null;
+        return;
+      }
+      const joined = prev !== null && Date.parse(row.date) - Date.parse(prev.date) <= DAY_MS;
+      d += `${joined ? 'L' : 'M'} ${rx(i).toFixed(1)} ${ry(v).toFixed(1)} `;
+      prev = row;
+    });
+    return d;
+  };
 
   return (
     <div className="panel-scroll-view" id="impact-panel">
@@ -59,39 +80,17 @@ export const ImpactAndWhoPanel: React.FC = () => {
         <div className="section-hero">
           <h1>
             {lang === 'en'
-              ? 'Who Is Affected — And Where Data Leaves Gaps'
-              : 'Quiénes fueron afectados — y dónde faltan datos'}
+              ? 'Who was affected?'
+              : '¿A quiénes afectó?'}
           </h1>
           <p>
             {lang === 'en'
-              ? 'Cross-referencing UNGRD/RUD household registrations (through Sept 17, 2026), DANE 2026 populations, MEN/SISE school collapses, and Fasecolda private insurance payouts (cutoff Dec 2, 2026).'
-              : 'Cruce entre registros familiares RUD/UNGRD (corte 17 sep. 2026), proyecciones DANE 2026, colegios MEN/SISE y desembolsos de aseguradoras Fasecolda (corte 2 dic. 2026).'}
+              ? 'Behind each number is a household. These figures come from official registries, insurers and the press, and each has gaps that we point out.'
+              : 'Detrás de cada número hay un hogar. Las cifras vienen de registros oficiales, aseguradoras y prensa, y cada una tiene vacíos que señalamos.'}
           </p>
         </div>
 
-        {/* KPI strip */}
-        <div className="grid-4">
-          <div className="kpi-card">
-            <span className="kpi-label">Pereira RUD ({per.rud_pct_population}%)</span>
-            <span className="kpi-value mono">{per.rud_personas.toLocaleString()}</span>
-            <span className="kpi-note">{per.rud_familias.toLocaleString()} {lang === 'en' ? 'families' : 'familias'} / {per.population_2026_dane.toLocaleString()} hab.</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">Dosquebradas RUD ({dq.rud_pct_population}%)</span>
-            <span className="kpi-value mono">{dq.rud_personas.toLocaleString()}</span>
-            <span className="kpi-note">{dq.rud_familias.toLocaleString()} {lang === 'en' ? 'families' : 'familias'} / {dq.population_2026_dane.toLocaleString()} hab.</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">Fasecolda #1 &amp; #3</span>
-            <span className="kpi-value mono">$1.06T</span>
-            <span className="kpi-note">COP · Pereira $841.4B + Dosq $219.7B</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">{lang === 'en' ? 'RUD Unusable Homes' : 'Viviendas no habitables/dest.'}</span>
-            <span className="kpi-value mono">{(per.rud_viv_destruidas + per.rud_nohabitables + dq.rud_unusable_total).toLocaleString()}</span>
-            <span className="kpi-note">Pereira {(per.rud_viv_destruidas + per.rud_nohabitables).toLocaleString()} · Dosq {dq.rud_unusable_total.toLocaleString()}</span>
-          </div>
-        </div>
+        <PeoplePictogram />
 
         {/* Satellite Asymmetry Banner */}
         <DataAsymmetryBanner />
@@ -102,13 +101,13 @@ export const ImpactAndWhoPanel: React.FC = () => {
             <div>
               <h2 className="card-title">
                 {lang === 'en'
-                  ? '32-Day Official Registry Surge (UNGRD RUD: Aug 16 – Sep 17, 2026)'
-                  : 'Evolución en 32 días del registro oficial (RUD: 16 ago – 17 sep 2026)'}
+                  ? 'How the official count of families grew'
+                  : 'Cómo creció el conteo oficial de familias'}
               </h2>
               <p className="card-subtitle">
                 {lang === 'en'
-                  ? 'RUD measures administrative intake speed, NOT instantaneous damage. Play or drag to watch registrations climb.'
-                  : 'El RUD mide velocidad de inscripción administrativa, NO daño instantáneo. Reproduce o desliza para ver el avance.'}
+                  ? 'Families in the RUD, 16 Aug to 17 Sep 2026. The jumps look like batch uploads by the municipalities, not new damage. Pereira has no figure before Aug 20 and rises from 1 family to 20,770 on Aug 24. Aug 26 was not published. Figures stop changing after Sep 13.'
+                  : 'Familias en el RUD, 16 ago a 17 sep 2026. Los saltos parecen cargues por lotes de los municipios, no daño nuevo. Pereira no tiene cifra antes del 20 ago y pasa de 1 familia a 20.770 el 24 ago. El 26 ago no se publicó. Las cifras dejan de cambiar desde el 13 sep.'}
               </p>
             </div>
             <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-008'])}>
@@ -116,6 +115,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
             </button>
           </div>
 
+          <div ref={box}>
           <svg
             viewBox={`0 0 ${W} ${H}`}
             style={{ width: '100%', height: 'auto', display: 'block', background: '#FAF9F6', borderRadius: 8, border: '1px solid var(--border-light)' }}
@@ -125,7 +125,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
             {[0, 15000, 30000, 45000].map((v) => (
               <g key={v}>
                 <line x1={pad.l} y1={ry(v)} x2={W - pad.r} y2={ry(v)} stroke="#E2DDD3" strokeWidth="1" />
-                <text x={pad.l - 7} y={ry(v) + 3.5} textAnchor="end" fontSize="9.5" fontFamily="IBM Plex Mono" fill="#64748B">
+                <text x={pad.l - 7} y={ry(v) + 3.5} textAnchor="end" fontSize="12" fontFamily="IBM Plex Mono" fill="#64748B">
                   {(v / 1000).toFixed(0)}k
                 </text>
               </g>
@@ -133,28 +133,31 @@ export const ImpactAndWhoPanel: React.FC = () => {
 
             {/* Date ticks */}
             {[0, Math.floor(maxIdx / 2), maxIdx].map((i) => (
-              <text key={i} x={rx(i)} y={H - 10} textAnchor={i === 0 ? 'start' : i === maxIdx ? 'end' : 'middle'} fontSize="9" fontFamily="IBM Plex Mono" fill="#64748B">
+              <text key={i} x={rx(i)} y={H - 10} textAnchor={i === 0 ? 'start' : i === maxIdx ? 'end' : 'middle'} fontSize="12" fontFamily="IBM Plex Mono" fill="#64748B">
                 {series[i]?.date.slice(5)}
               </text>
             ))}
 
             {/* Faded full reference */}
-            <path d={series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.pereira_familias).toFixed(1)}`).join(' ')} fill="none" stroke="#C83E2B" strokeWidth="1.2" opacity="0.2" />
-            <path d={series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.dosq_familias).toFixed(1)}`).join(' ')} fill="none" stroke="#0E6BA8" strokeWidth="1.2" opacity="0.2" />
+            <path d={linePath('pereira_familias', maxIdx)} fill="none" stroke="#C83E2B" strokeWidth="1.2" opacity="0.25" />
+            <path d={linePath('dosq_familias', maxIdx)} fill="none" stroke="#0E6BA8" strokeWidth="1.2" opacity="0.25" />
+            <text x={W - pad.r - 12} y={ry(series[maxIdx]?.pereira_familias ?? 0) + 15} textAnchor="end" fontSize="12" fontWeight="600" fill="#3E4A59">Pereira</text>
+            <text x={W - pad.r - 12} y={ry(series[maxIdx]?.dosq_familias ?? 0) - 8} textAnchor="end" fontSize="12" fontWeight="600" fill="#3E4A59">Dosquebradas</text>
 
             {/* Animated active curves */}
-            {perPath && <path d={perPath} fill="none" stroke="#C83E2B" strokeWidth="2.8" />}
-            {dqPath && <path d={dqPath} fill="none" stroke="#0E6BA8" strokeWidth="2.8" />}
+            <path d={linePath('pereira_familias', idx)} fill="none" stroke="#C83E2B" strokeWidth="2.4" strokeLinejoin="round" />
+            <path d={linePath('dosq_familias', idx)} fill="none" stroke="#0E6BA8" strokeWidth="2.4" strokeLinejoin="round" />
 
             {/* Active cursor */}
             {curDay && (
               <g>
-                <line x1={rx(dayIdx)} y1={pad.t} x2={rx(dayIdx)} y2={H - pad.b} stroke="#131A22" strokeWidth="1" strokeDasharray="3 3" />
-                <circle cx={rx(dayIdx)} cy={ry(curDay.pereira_familias)} r="5" fill="#C83E2B" stroke="#fff" strokeWidth="1.5" />
-                <circle cx={rx(dayIdx)} cy={ry(curDay.dosq_familias)} r="5" fill="#0E6BA8" stroke="#fff" strokeWidth="1.5" />
+                <line x1={rx(idx)} y1={pad.t} x2={rx(idx)} y2={H - pad.b} stroke="#131A22" strokeWidth="1" strokeDasharray="3 3" />
+                {curDay.pereira_familias !== null && <circle cx={rx(idx)} cy={ry(curDay.pereira_familias)} r="5" fill="#C83E2B" stroke="#fff" strokeWidth="2" />}
+                {curDay.dosq_familias !== null && <circle cx={rx(idx)} cy={ry(curDay.dosq_familias)} r="5" fill="#0E6BA8" stroke="#fff" strokeWidth="2" />}
               </g>
             )}
           </svg>
+          </div>
 
           <div className="playback-bar" style={{ marginTop: 10 }}>
             <button
@@ -167,13 +170,13 @@ export const ImpactAndWhoPanel: React.FC = () => {
               }}
             >
               {playing ? <Pause size={13} /> : <Play size={13} />}
-              {playing ? (lang === 'en' ? 'Pause' : 'Pausa') : (lang === 'en' ? 'Play Surge' : 'Reproducir')}
+              {playing ? (lang === 'en' ? 'Pause' : 'Pausa') : (lang === 'en' ? 'Play' : 'Reproducir')}
             </button>
             <input
               type="range"
               min={0}
               max={maxIdx}
-              value={dayIdx}
+              value={idx}
               onChange={(e) => {
                 setPlaying(false);
                 setDayIdx(Number(e.target.value));
@@ -190,19 +193,19 @@ export const ImpactAndWhoPanel: React.FC = () => {
               <div className="drawer-kv" style={{ borderLeft: '3px solid #C83E2B' }}>
                 <div className="drawer-kv-label">Pereira · {curDay.date}</div>
                 <div className="drawer-kv-val mono">
-                  {curDay.pereira_familias.toLocaleString()} fam · {curDay.pereira_personas.toLocaleString()} pers
+                  {num(curDay.pereira_familias)} {lang === 'en' ? 'families' : 'familias'} · {num(curDay.pereira_personas)} {lang === 'en' ? 'people' : 'personas'}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  {curDay.pereira_destruidas.toLocaleString()} destroyed · {curDay.pereira_nohabitables.toLocaleString()} uninhabitable
+                  {num(curDay.pereira_destruidas)} {lang === 'en' ? 'destroyed' : 'destruidas'} · {num(curDay.pereira_nohabitables)} {lang === 'en' ? 'uninhabitable' : 'no habitables'}
                 </div>
               </div>
               <div className="drawer-kv" style={{ borderLeft: '3px solid #0E6BA8' }}>
                 <div className="drawer-kv-label">Dosquebradas · {curDay.date}</div>
                 <div className="drawer-kv-val mono">
-                  {curDay.dosq_familias.toLocaleString()} fam · {curDay.dosq_personas.toLocaleString()} pers
+                  {num(curDay.dosq_familias)} {lang === 'en' ? 'families' : 'familias'} · {num(curDay.dosq_personas)} {lang === 'en' ? 'people' : 'personas'}
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  {curDay.dosq_destruidas.toLocaleString()} destroyed · {curDay.dosq_nohabitables.toLocaleString()} uninhabitable
+                  {num(curDay.dosq_destruidas)} {lang === 'en' ? 'destroyed' : 'destruidas'} · {num(curDay.dosq_nohabitables)} {lang === 'en' ? 'uninhabitable' : 'no habitables'}
                 </div>
               </div>
             </div>
@@ -215,12 +218,12 @@ export const ImpactAndWhoPanel: React.FC = () => {
             <div className="card-header">
               <div>
                 <h2 className="card-title">
-                  {lang === 'en' ? 'Private Insurance Payouts (Top Cities, COP)' : 'Pagos de aseguradoras (ciudades líder, COP)'}
+                  {lang === 'en' ? 'What insurers have paid out' : 'Lo que han pagado las aseguradoras'}
                 </h2>
                 <p className="card-subtitle">
                   {lang === 'en'
-                    ? `Fasecolda COM-16B (Dec 2, 2026): Risaralda = $${fas.risaralda_payouts_cop_trillions}T (${fas.risaralda_share_pct}% of Colombia).`
-                    : `Fasecolda COM-16B (2 dic 2026): Risaralda = $${fas.risaralda_payouts_cop_trillions} B (${fas.risaralda_share_pct}% del país).`}
+                    ? `Fasecolda COM-16B (Dec 2, 2026): the Risaralda department received $${fas.risaralda_payouts_cop_trillions} trillion pesos, ${fas.risaralda_share_pct}% of all payouts in Colombia.`
+                    : `Fasecolda COM-16B (2 dic 2026): Risaralda recibió ${fas.risaralda_payouts_cop_trillions.toLocaleString('es-CO')} billones de pesos, el ${fas.risaralda_share_pct.toLocaleString('es-CO')}% de lo pagado en el país.`}
                 </p>
               </div>
               <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-014'])}>
@@ -238,7 +241,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
                         {c.city}
                       </span>
                       <span className="mono" style={{ fontWeight: isFocus ? 700 : 500 }}>
-                        ${c.amount.toFixed(1)}B <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>(+${c.weekly.toFixed(1)}B/wk)</span>
+                        {lang === 'en' ? `$${c.amount.toFixed(1)} billion` : `$${c.amount.toLocaleString('es-CO')} mil M`} <span style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>(+{c.weekly.toLocaleString(lang === 'en' ? 'en-US' : 'es-CO')} {lang === 'en' ? 'in a week' : 'en una semana'})</span>
                       </span>
                     </div>
                     <div style={{ height: 8, background: 'var(--bg-subtle)', borderRadius: 99, overflow: 'hidden' }}>
@@ -264,15 +267,15 @@ export const ImpactAndWhoPanel: React.FC = () => {
             <div className="card-header">
               <div>
                 <h2 className="card-title">
-                  {lang === 'en' ? 'Satellite Damage Rate (per 10,000 hab.)' : 'Tasa de daño satelital (por 10.000 hab.)'}
+                  {lang === 'en' ? 'Damaged buildings for every 10,000 people' : 'Edificios dañados por cada 10.000 personas'}
                 </h2>
                 <p className="card-subtitle">
                   {lang === 'en'
-                    ? 'Javeriana Cali Table 2 (Copernicus EMSR916) — why distance fails to explain Pereira.'
-                    : 'Tabla 2 Javeriana Cali (EMSR916) — por qué la distancia no explica Pereira.'}
+                    ? 'Javeriana Cali, Table 2, with distance to the hypocentre and USGS intensity added. Pereira and Istmina are equally far, yet Pereira shook harder and has about twice the rate. Rates depend on how tightly each area was drawn.'
+                    : 'Javeriana Cali, Tabla 2, con distancia al hipocentro e intensidad USGS añadidas. Pereira e Istmina están igual de lejos, pero Pereira sacudió más y tiene cerca del doble de tasa. Las tasas dependen de cómo se trazó cada área.'}
                 </p>
               </div>
-              <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-013'])}>
+              <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-013', 'SRC-004'])}>
                 <ShieldCheck size={12} /> {t.verifySource}
               </button>
             </div>
@@ -285,7 +288,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
                       <span style={{ fontWeight: isPer ? 700 : 500 }}>{row.aoi}</span>
                       <span className="mono" style={{ fontWeight: isPer ? 700 : 500 }}>
-                        {row.per_10k.toFixed(2)} <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>({row.damaged_buildings} bldgs)</span>
+                        {row.per_10k.toFixed(2)} <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>· {row.hypocentral_km} km · MMI {row.pager_mmi.toFixed(1)}</span>
                       </span>
                     </div>
                     <div style={{ height: 8, background: 'var(--bg-subtle)', borderRadius: 99, overflow: 'hidden' }}>
@@ -303,11 +306,15 @@ export const ImpactAndWhoPanel: React.FC = () => {
               })}
               <div style={{ borderTop: '1px dashed var(--border-medium)', paddingTop: 7, fontSize: '0.76rem', color: 'var(--tier-gap)' }}>
                 <strong>Dosquebradas:</strong>{' '}
-                {lang === 'en' ? 'NOT IN TABLE — Zero Copernicus AOI coverage.' : 'FUERA DE TABLA — Sin cobertura AOI de Copernicus.'}
+                {lang === 'en' ? 'not in this table, because no satellite area was drawn for it.' : 'no figura en la tabla, porque no se trazó un área satelital para el municipio.'}
               </div>
             </div>
           </div>
         </div>
+
+        <DamageRateCard />
+
+        <PressInventoryCard />
 
         {/* Unlocated Records — Zero Silent Fabrication Showcase */}
         {data.municipalComparison.unlocated_records.length > 0 && (
@@ -318,13 +325,13 @@ export const ImpactAndWhoPanel: React.FC = () => {
                 <div>
                   <h2 className="card-title">
                     {lang === 'en'
-                      ? 'Unlocated Official Records (Excluded From Map Pins)'
-                      : 'Registros oficiales sin coordenadas (excluidos del mapa)'}
+                      ? 'The school we cannot place on the map'
+                      : 'El colegio que no podemos ubicar en el mapa'}
                   </h2>
                   <p className="card-subtitle">
                     {lang === 'en'
-                      ? 'Displayed transparently here rather than inventing fake coordinates.'
-                      : 'Mostrados aquí con transparencia para no inventar coordenadas falsas.'}
+                      ? 'No official source gives its location, so we list it here instead of guessing.'
+                      : 'Ninguna fuente oficial da su ubicación, así que lo mostramos aquí en lugar de adivinar.'}
                   </p>
                 </div>
               </div>
@@ -337,7 +344,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
               <div key={rec.id} className="gap-box">
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 6, marginBottom: 4 }}>
                   <strong style={{ color: 'var(--text-primary)' }}>{rec.name} ({rec.municipality})</strong>
-                  <span className="badge badge-unverified_gap">missing_geometry · DANE {rec.cod_dane}</span>
+                  <span className="badge badge-unverified_gap">{lang === 'en' ? 'no location' : 'sin ubicación'} · DANE {rec.cod_dane}</span>
                 </div>
                 <div>
                   <strong>{rec.damage_status}</strong> · {rec.enrolled_students.toLocaleString()}{' '}
@@ -346,11 +353,42 @@ export const ImpactAndWhoPanel: React.FC = () => {
                 <div style={{ fontSize: '0.76rem', marginTop: 3 }}>
                   {lang === 'en' ? 'Textual hint (press):' : 'Referencia textual (prensa):'} {rec.location_hint}
                 </div>
-                <div style={{ fontSize: '0.74rem', marginTop: 3, color: 'var(--text-muted)' }}>{rec.reason}</div>
+                <div style={{ fontSize: '0.74rem', marginTop: 3, color: 'var(--text-muted)' }}>{lang === 'en' ? rec.reason : 'El conjunto oficial del MEN/SISE no trae coordenadas confiables para este colegio (confianza geográfica 3, baja).'}</div>
               </div>
             ))}
           </div>
         )}
+
+        <TechDetails title={lang === 'en' ? 'Exact figures and cutoff dates' : 'Cifras exactas y fechas de corte'}>
+          <p>
+            {lang === 'en'
+              ? 'RUD registrations through 17 Sep 2026 (UNGRD), DANE 2026 population projections, school damage from MEN/SISE, insurance payouts from Fasecolda through 2 Dec 2026.'
+              : 'Registros RUD hasta el 17 sep. 2026 (UNGRD), proyecciones de población DANE 2026, daños en colegios MEN/SISE, pagos de seguros Fasecolda hasta el 2 dic. 2026.'}
+          </p>
+        {/* Exact registry figures */}
+        <div className="grid-4">
+          <div className="kpi-card">
+            <span className="kpi-label">Pereira RUD ({per.rud_pct_population}%)</span>
+            <span className="kpi-value mono">{per.rud_personas.toLocaleString()}</span>
+            <span className="kpi-note">{per.rud_familias.toLocaleString()} {lang === 'en' ? 'families' : 'familias'} / {per.population_2026_dane.toLocaleString()} hab.</span>
+          </div>
+          <div className="kpi-card">
+            <span className="kpi-label">Dosquebradas RUD ({dq.rud_pct_population}%)</span>
+            <span className="kpi-value mono">{dq.rud_personas.toLocaleString()}</span>
+            <span className="kpi-note">{dq.rud_familias.toLocaleString()} {lang === 'en' ? 'families' : 'familias'} / {dq.population_2026_dane.toLocaleString()} hab.</span>
+          </div>
+          <div className="kpi-card">
+            <span className="kpi-label">Fasecolda #1 &amp; #3</span>
+            <span className="kpi-value mono">$1.06T</span>
+            <span className="kpi-note">COP · Pereira $841.4B + Dosq $219.7B</span>
+          </div>
+          <div className="kpi-card">
+            <span className="kpi-label">{lang === 'en' ? 'RUD Unusable Homes' : 'Viviendas no habitables/dest.'}</span>
+            <span className="kpi-value mono">{(per.rud_viv_destruidas + per.rud_nohabitables + dq.rud_unusable_total).toLocaleString()}</span>
+            <span className="kpi-note">Pereira {(per.rud_viv_destruidas + per.rud_nohabitables).toLocaleString()} · Dosq {dq.rud_unusable_total.toLocaleString()}</span>
+          </div>
+        </div>
+        </TechDetails>
       </div>
     </div>
   );

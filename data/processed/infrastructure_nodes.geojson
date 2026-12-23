@@ -193,12 +193,13 @@
         "category": "infrastructure",
         "municipality": "Dosquebradas",
         "confidence_tier": "verified_official",
-        "geometry_precision": "exact_coords",
+        "geometry_precision": "reported_coords",
         "cutoff_date": "2026-09-17",
         "source_ids": [
-          "SRC-010"
+          "SRC-010",
+          "SRC-017"
         ],
-        "source_notes": "MEN/SISE code 166170001023. Colapso total; 537 enrolled students. Geo confidence: 2 - MEDIA.",
+        "source_notes": "MEN/SISE code 166170001023. Colapso total; 537 enrolled students. The ministry rates this location '2 - MEDIA', so the pin may be off.",
         "infra_type": "school",
         "damage_status": "Colapso total",
         "enrolled_students": 537
@@ -219,12 +220,13 @@
         "category": "infrastructure",
         "municipality": "Dosquebradas",
         "confidence_tier": "verified_official",
-        "geometry_precision": "exact_coords",
+        "geometry_precision": "reported_coords",
         "cutoff_date": "2026-09-17",
         "source_ids": [
-          "SRC-010"
+          "SRC-010",
+          "SRC-017"
         ],
-        "source_notes": "MEN/SISE code 166170800104. Colapso parcial; 667 enrolled students. Geo confidence: 2 - MEDIA.",
+        "source_notes": "MEN/SISE code 166170800104. Colapso parcial; 667 enrolled students. The ministry rates this location '2 - MEDIA', so the pin may be off. Sources disagree on severity: the press inventory (P-2341) says the municipal education secretariat declared the main site a total loss.",
         "infra_type": "school",
         "damage_status": "Colapso parcial",
         "enrolled_students": 667

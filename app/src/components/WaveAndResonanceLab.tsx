@@ -2,8 +2,16 @@ import React from 'react';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
-import { CrossSectionCard } from './CrossSectionCard';
-import { ResonanceChart } from './ResonanceChart';
+import { BuildingRhythm } from './BuildingRhythm';
+import { GroundSection } from './GroundSection';
+import { TechDetails } from './Plain';
+import { UndergroundView } from './UndergroundView';
+import { QuakeJourney } from './QuakeJourney';
+
+const FLAG_LABEL: Record<string, { en: string; es: string }> = {
+  ManuallyFlagged: { en: 'Withheld by USGS reviewer', es: 'Excluida por revisor del USGS' },
+  Outlier: { en: 'Excluded as outlier', es: 'Excluida por atípica' },
+};
 
 export const WaveAndResonanceLab: React.FC = () => {
   const { data, lang, openVerifySources } = useAtlas();
@@ -19,46 +27,27 @@ export const WaveAndResonanceLab: React.FC = () => {
         <div className="section-hero">
           <h1>
             {lang === 'en'
-              ? 'Why Did the Ground Shake So Hard Here?'
-              : '¿Por qué sacudió con tanta fuerza el suelo?'}
+              ? 'It started far away. Why did it hit so hard here?'
+              : 'Empezó lejos. ¿Por qué golpeó tan fuerte aquí?'}
           </h1>
           <p>
             {lang === 'en'
-              ? `The August 10, 2026 Mww ${ev.magnitude} rupture struck ${ev.distance_to_pereira.epicentral_km} km away at ${ev.usgs_final.depth_km.toFixed(0)} km depth (intraslab Nazca plate) — yet Pereira recorded 9.58 damaged buildings per 10,000 inhabitants (45× Cali Norte). Distance alone cannot explain the damage.`
-              : `La ruptura Mww ${ev.magnitude} del 10 de agosto de 2026 ocurrió a ${ev.distance_to_pereira.epicentral_km} km y ${ev.usgs_final.depth_km.toFixed(0)} km de profundidad (placa de Nazca), pero Pereira tuvo 9,58 edificios dañados por 10.000 hab. (45× Cali Norte). La distancia no explica el patrón.`}
+              ? 'The town of Istmina is just as far from the source as Pereira. Yet for its population, Pereira shows about twice as many damaged buildings on satellite photos. Soft ground is the leading explanation. It has not been proven.'
+              : 'El municipio de Istmina está igual de lejos del origen que Pereira. Sin embargo, para su población, Pereira muestra cerca del doble de edificios dañados en las fotos satelitales. El suelo blando es la explicación principal. No está demostrada.'}
           </p>
         </div>
 
-        {/* Multi-agency Event Parameters */}
-        <div className="grid-4">
-          <div className="kpi-card">
-            <span className="kpi-label">USGS Final (us6000tjl2)</span>
-            <span className="kpi-value mono">M {ev.magnitude}</span>
-            <span className="kpi-note">{ev.usgs_final.depth_km.toFixed(1)} km · PAGER {ev.usgs_final.pager_alert.toUpperCase()}</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">SGC Colombia</span>
-            <span className="kpi-value mono">M {ev.sgc_reported.revised_mag}</span>
-            <span className="kpi-note">{ev.sgc_reported.revised_depth_km_range} km ({lang === 'en' ? 'init.' : 'inic.'} M {ev.sgc_reported.preliminary_mag} / 82 km)</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">{lang === 'en' ? 'Source Duration' : 'Duración de fuente'}</span>
-            <span className="kpi-value mono">{ev.moment_tensor.source_duration_s} s</span>
-            <span className="kpi-note">M₀ = {ev.moment_tensor.scalar_moment_nm} N·m</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">{lang === 'en' ? 'Hypocentral Distance' : 'Distancia hipocentral'}</span>
-            <span className="kpi-value mono">{ev.distance_to_pereira.hypocentral_km} km</span>
-            <span className="kpi-note">{ev.distance_to_pereira.epicentral_km} km {lang === 'en' ? 'epicentral' : 'epicentral'}</span>
-          </div>
-        </div>
+        <QuakeJourney />
+        <UndergroundView />
+        <GroundSection />
+        <BuildingRhythm />
 
-        {/* Interactive Wave Trapping Profile */}
-        <CrossSectionCard />
-
-        {/* Interactive Building Resonance & Real Accelerographs */}
-        <ResonanceChart />
-
+        <TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
+          <p>
+            {lang === 'en'
+              ? 'Damage rate behind the comparison above: 9.58 mapped buildings per 10,000 people in Pereira, 4.35 in Istmina (Javeriana Cali, Table 2).'
+              : 'Tasa de daño detrás de la comparación: 9,58 edificios mapeados por 10.000 habitantes en Pereira y 4,35 en Istmina (Javeriana Cali, Tabla 2).'}
+          </p>
         {/* Regional Accelerograph Evidence Table */}
         <div className="card">
           <div className="card-header">
@@ -70,8 +59,8 @@ export const WaveAndResonanceLab: React.FC = () => {
               </h2>
               <p className="card-subtitle">
                 {lang === 'en'
-                  ? 'Extracted verbatim from USGS ShakeMap stationlist.json. Notice CM.CBOCA (6.6 km) is flagged pga=null in the summary despite channel data!'
-                  : 'Extraído literalmente de stationlist.json (USGS ShakeMap). Note que CM.CBOCA (6,6 km) aparece con pga=null pese a tener canales registrados.'}
+                  ? 'From the USGS ShakeMap station list. USGS withheld the nearest station, CM.CBOCA, so its low readings may come from a faulty instrument and should not be read as weak shaking.'
+                  : 'De la lista de estaciones del ShakeMap (USGS). El USGS excluyó la estación más cercana, CM.CBOCA: sus lecturas bajas pueden venir de un instrumento defectuoso y no deben leerse como sacudida débil.'}
               </p>
             </div>
             <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-002'])}>
@@ -82,13 +71,14 @@ export const WaveAndResonanceLab: React.FC = () => {
             <table className="audit-table">
               <thead>
                 <tr>
-                  <th>Station</th>
+                  <th>{lang === 'en' ? 'Station' : 'Estación'}</th>
                   <th>Dist (km)</th>
                   <th>Max PGA (%g)</th>
                   <th>Sa(0.3s) (%g)</th>
                   <th>Sa(1.0s) (%g)</th>
                   <th>PGV (cm/s)</th>
-                  <th>ShakeMap Status</th>
+                  <th>Vs30 (m/s)</th>
+                  <th>{lang === 'en' ? 'ShakeMap status' : 'Estado en ShakeMap'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -104,13 +94,14 @@ export const WaveAndResonanceLab: React.FC = () => {
                       {s.sa_1p0_pct_g ?? '—'}
                     </td>
                     <td className="mono">{s.channel_max_pgv_cm_s ?? '—'}</td>
+                    <td className="mono">{s.vs30_m_s === null ? '—' : Math.round(s.vs30_m_s)}</td>
                     <td>
                       {s.flagged_in_shakemap ? (
                         <span className="badge badge-approximate_digitized">
-                          <AlertTriangle size={10} /> pga=null flag
+                          <AlertTriangle size={10} /> {s.shakemap_flags.map((x) => FLAG_LABEL[x]?.[lang] ?? x).join(', ') || (lang === 'en' ? 'Not used' : 'No usada')}
                         </span>
                       ) : (
-                        <span className="badge badge-verified_official">Included</span>
+                        <span className="badge badge-verified_official">{lang === 'en' ? 'Used' : 'Usada'}</span>
                       )}
                     </td>
                   </tr>
@@ -119,6 +110,7 @@ export const WaveAndResonanceLab: React.FC = () => {
             </table>
           </div>
         </div>
+        </TechDetails>
       </div>
     </div>
   );

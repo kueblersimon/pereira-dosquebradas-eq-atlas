@@ -1,2 +1,4 @@
 jsonschema>=4.20.0
 pypdf>=4.0.0
+shapely>=2.0
+numpy>=1.26

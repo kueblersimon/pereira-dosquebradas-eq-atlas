@@ -29,21 +29,32 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 
 ## Key Features
 - **Interactive Map (`MapLibre GL JS` + `Esri World Light Gray` + open `AWS Terrarium` DEM hillshade)**
-  - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **hatched dashed polygons** = `approximate_digitized` microzonation & sectors, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas satellite blind spot), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
-  - **Swipe Compare Mode**: Touch-draggable split divider comparing *Observed Impacts & Gaps* against *Soils & Terrain*.
+  - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **blurred patches** = `approximate_digitized` microzonation (the hand-placed boxes show in Audit Mode), **dashed polygons** = approximate sectors, **hollow circles** = the source names only an area, not a building, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas outside the Copernicus area), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
+  - **Damage per 1,000 buildings**: 250 m cells dividing Copernicus damage by Overture building footprints. Cells outside the assessed area are grey, never zero. Zooming in fades the squares and shows each damaged building.
+  - **Felt intensity**: USGS 1 km cells, faint where fewer than 3 people responded.
+  - **Rock and soil at the surface**: the official Atlas Geológico de Colombia 2023 (1:500,000) in eight plain-language groups, original symbols and ages kept.
+  - **Faults**: seven known active traces (GEM) and every fault the national atlas maps in the region, dotted where hidden. The app says what is not known: activity, tilt or depth.
+  - **Guided tour**: six steps in everyday language, offered on the first visit.
+  - **Icon pins, place names and a legend** that explains only what is switched on; optional 3D relief and satellite photo.
+  - **Tap anything**: one plain sentence first, then technical details and sources.
+  - **Swipe Compare Mode**: Touch-draggable split divider comparing *Damage* against *Type of ground* (inside "Choose what to see").
   - **Audit Mode**: Spotlights every approximate, gap, and speculative layer across the map.
   - **Regional Epicenter Inset**: Animated wave-propagation link from San José del Palmar (`us6000tjl2`) to Pereira–Dosquebradas (~62 km epicentral / ~132 km hypocentral).
 - **Click-to-Trace Provenance Drawer**: Every feature opens exact metrics, underlying microzone correlation, caveats, clickable `source_ids`, SHA-256 hashes, and **Verify Source**.
-- **Physics & Why Lab**:
-  - Interactive animated **West-to-East Geological Profile & Wave-Trapping Explainer**.
-  - **Period-Matching Resonance Chart & Animated Building-Sway Simulator** plotting verbatim **Decreto 932 de 2011** spectra against **real Aug 10, 2026 SGC accelerograph peaks** (`CM.FLND`, `CM.CIRS`, `CM.SLNT`, `CM.NIZA`).
-- **Who & Impact Panel**:
-  - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage against Dosquebradas' 0-building satellite blind spot.
-  - **32-Day UNGRD/RUD Surge Scrubber** (Aug 16 – Sept 17, 2026).
+- **Why here? tab** (plain words first, technical details one tap away):
+  - **How the shaking reached the city**: side view to scale (62 km across, 116 km deep) with the two waves travelling. Arrival times are calculated from assumed average speeds, not recorded.
+  - **Look under the ground in 3D**: a turnable block with relief, surface rock, fault planes where the tilt is recorded, the USGS rupture model playing in time, and 264 earlier earthquakes that trace the sinking plate. Includes a "How sure is this picture?" list.
+  - **What lies under your feet**: measured ground surface with published soil thicknesses drawn below it. Stretches without a published thickness are marked `?`.
+  - **Every building has its own rhythm**: slider showing resonance for 2, 6 and 12 storeys.
+  - Technical details keep the Decree 932 spectra, the elevation profile and the station table.
+- **People tab** (opens with "out of every 100 people"):
+  - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage with Dosquebradas, where 97% of mapped buildings lie outside the Copernicus area.
+  - **UNGRD/RUD registry timeline** (Aug 16 – Sept 17, 2026), with unpublished days shown as gaps.
+  - **Damage rate by comuna** and a searchable list of **243 press-reported places** (no coordinates, private homes withheld).
   - **Fasecolda Private Insurance Payouts** (`$841.4B` Pereira #1, `$219.7B` Dosquebradas #3, `$1.09T` Risaralda #1) vs. uninsured RUD households.
   - **Zero Silent Fabrication** card showing `IE Popular Diocesano` (1,221 students, total collapse, missing coordinates in MEN/SISE).
 - **Scientific Hypotheses (`HYP-001`–`HYP-005`)**: Dedicated speculative synthesis tab with evidence anchors, proposed mechanisms, map jumps, and concrete falsification/verification tests.
-- **Audit Table & Export**: Search, filter, inspect all 1,050 features & 22 sources, and export **CSV** or **GeoJSON** preserving full provenance fields.
+- **Audit Table & Export**: Search, filter, inspect every feature & source, and export **CSV** or **GeoJSON** preserving full provenance fields.
 
 ---
 
@@ -56,12 +67,17 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-022)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-028)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses
 ├── scripts/
 │   ├── fetch_sources.py
+│   ├── fetch_open_context.py    # Overture footprints/boundaries + elevation (network, extra deps)
+│   ├── fetch_faults.py          # Active faults near Pereira from the GEM database (network)
+│   ├── fetch_geology.py         # National geology, USGS rupture model and catalogue, relief block (network, extra deps)
+│   ├── underground.py           # Builds the geology, fault and 3D layers from data/raw
+│   ├── exposure_analysis.py     # Damage per building, boundaries, press list
 │   ├── normalize_and_validate.py
 │   └── build_tiles_or_bundles.py
 ├── tests/

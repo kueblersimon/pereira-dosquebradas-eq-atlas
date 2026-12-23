@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ExternalLink, MapPinOff, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
-import { PRECISION_LABELS, TIER_LABELS, UI_TEXT } from '../i18n/translations';
+import { explain } from '../lib/explain';
+import { PRECISION_LABELS, TIER_LABELS, TIER_MEANING, UI_TEXT } from '../i18n/translations';
 
 export const ProvenanceDrawer: React.FC = () => {
   const { selectedFeature, setSelectedFeature, lang, sourceMap, openVerifySources, data } = useAtlas();
@@ -10,6 +11,7 @@ export const ProvenanceDrawer: React.FC = () => {
   if (!selectedFeature) return null;
   const p = selectedFeature.properties;
   const t = UI_TEXT[lang];
+  const plain = explain(selectedFeature, lang, data);
   const displayName = lang === 'es' && p.name_es ? p.name_es : p.name;
 
   // Lookup correlated microzone if impact point carries microzone_id
@@ -58,15 +60,8 @@ export const ProvenanceDrawer: React.FC = () => {
                 {!isHyp && !isGap && p.confidence_tier === 'verified_official' && <ShieldCheck size={10} />}
                 {TIER_LABELS[p.confidence_tier]?.[lang] ?? p.confidence_tier}
               </span>
-              <span className="badge" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
-                {PRECISION_LABELS[p.geometry_precision]?.[lang] ?? p.geometry_precision}
-              </span>
             </div>
-            <h3 style={{ fontSize: '1.08rem', lineHeight: 1.2 }}>{displayName}</h3>
-            <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
-              {p.id} · {p.municipality}
-              {coords ? ` · ${coords[1].toFixed(5)}°, ${coords[0].toFixed(5)}°` : ''}
-            </div>
+            <h3 style={{ fontSize: '1.16rem', lineHeight: 1.22 }}>{plain?.title ?? displayName}</h3>
           </div>
 
           <button
@@ -81,6 +76,8 @@ export const ProvenanceDrawer: React.FC = () => {
         </div>
 
         <div className="drawer-body">
+          {plain && <p className="drawer-plain">{plain.text}</p>}
+          <p className="drawer-trust">{TIER_MEANING[p.confidence_tier]?.[lang]}</p>
           {isHyp && (
             <div className="banner-hypothesis" style={{ padding: '10px 12px' }}>
               <strong style={{ fontSize: '0.78rem', color: 'var(--tier-hypothesis)' }}>
@@ -104,6 +101,18 @@ export const ProvenanceDrawer: React.FC = () => {
               <span>{t.noCoordinatesNotice}</span>
             </div>
           )}
+
+          <details className="tech-details">
+            <summary>{lang === 'en' ? 'Technical details and limits' : 'Detalles técnicos y límites'}</summary>
+            <div className="tech-body">
+          <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            {displayName}
+            <br />
+            {p.id} · {p.municipality}
+            {coords ? ` · ${coords[1].toFixed(5)}°, ${coords[0].toFixed(5)}°` : ''}
+            <br />
+            {t.geometryPrecision}: {PRECISION_LABELS[p.geometry_precision]?.[lang] ?? p.geometry_precision}
+          </div>
 
           <div className="drawer-kv-grid">
             <div className="drawer-kv">
@@ -132,6 +141,76 @@ export const ProvenanceDrawer: React.FC = () => {
                 <div className="drawer-kv-val mono">{Number(p.enrolled_students).toLocaleString()}</div>
               </div>
             )}
+            {p.category === 'comuna' && Boolean(p.building_footprints) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Buildings (footprints)' : 'Edificios (huellas)'}</div>
+                <div className="drawer-kv-val mono">{Number(p.building_footprints).toLocaleString()}</div>
+              </div>
+            )}
+            {p.category === 'comuna' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Damage per 1,000' : 'Daño por 1.000'}</div>
+                <div className="drawer-kv-val mono">{typeof p.copernicus_per_1000 === 'number' ? p.copernicus_per_1000 : lang === 'en' ? 'not assessed' : 'sin evaluar'}</div>
+              </div>
+            )}
+            {p.category === 'exposure_grid' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Damage per 1,000' : 'Daño por 1.000'}</div>
+                <div className="drawer-kv-val mono">{typeof p.per_1000 === 'number' ? p.per_1000 : lang === 'en' ? 'not assessed' : 'sin evaluar'}</div>
+              </div>
+            )}
+            {typeof p.buildings_not_assessed === 'number' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Buildings not assessed' : 'Edificios sin evaluar'}</div>
+                <div className="drawer-kv-val mono">{Number(p.buildings_not_assessed).toLocaleString()} / {Number(p.buildings_total).toLocaleString()}</div>
+              </div>
+            )}
+            {p.catalog === 'gem_active' && (
+              <>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Movement / rate' : 'Movimiento / tasa'}</div>
+                  <div className="drawer-kv-val mono">{String(p.slip_type ?? '—')} / {p.slip_rate_mm_yr == null ? '—' : `${p.slip_rate_mm_yr} mm/yr`}</div>
+                </div>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Tilt / lower end' : 'Inclinación / base'}</div>
+                  <div className="drawer-kv-val mono">{p.dip_deg == null ? '—' : `${p.dip_deg}° ${p.dip_dir}`} / {p.lower_depth_km == null ? '—' : `${p.lower_depth_km} km`}</div>
+                </div>
+              </>
+            )}
+            {Boolean(p.fault_type) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Type in the atlas' : 'Tipo en el atlas'}</div>
+                <div className="drawer-kv-val">{String(p.fault_type)}</div>
+              </div>
+            )}
+            {p.category === 'geology' && (
+              <>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Symbol / age' : 'Símbolo / edad'}</div>
+                  <div className="drawer-kv-val">{String(p.symbol)} / {String(p.age ?? '—')}</div>
+                </div>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Unit' : 'Unidad'}</div>
+                  <div className="drawer-kv-val">{String(p.unit ?? '—')}</div>
+                </div>
+                <div className="drawer-kv" style={{ gridColumn: '1 / -1' }}>
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Description (original)' : 'Descripción'}</div>
+                  <div className="drawer-kv-val">{String(p.description)}</div>
+                </div>
+              </>
+            )}
+            {p.category === 'felt_intensity' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Responses' : 'Respuestas'}</div>
+                <div className="drawer-kv-val mono">{String(p.nresp)}</div>
+              </div>
+            )}
+            {Array.isArray(p.shakemap_flags) && p.shakemap_flags.length > 0 && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'USGS flag' : 'Marca del USGS'}</div>
+                <div className="drawer-kv-val mono">{(p.shakemap_flags as string[]).join(', ')}</div>
+              </div>
+            )}
             {Boolean(p.channel_max_pga_pct_g) && (
               <div className="drawer-kv">
                 <div className="drawer-kv-label">Peak PGA / Sa(0.3s)</div>
@@ -155,6 +234,14 @@ export const ProvenanceDrawer: React.FC = () => {
               </div>
             )}
           </div>
+
+          {microzone && p.microzone_ambiguous === true && (
+            <div className="gap-box">
+              {lang === 'en'
+                ? 'The hand-drawn soil zones overlap here, so this point could belong to more than one zone.'
+                : 'Las zonas de suelo dibujadas a mano se superponen aquí: este punto podría pertenecer a más de una.'}
+            </div>
+          )}
 
           {damageCounts && (
             <div className="card" style={{ padding: 11, background: 'var(--bg-elevated)' }}>
@@ -210,6 +297,8 @@ export const ProvenanceDrawer: React.FC = () => {
             </strong>
             {p.source_notes}
           </div>
+            </div>
+          </details>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

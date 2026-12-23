@@ -6,7 +6,7 @@ Before making changes, read:
 - [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md) — original user request, framing, design preferences, and deferred GIS upgrade roadmap.
 - [`README.md`](README.md) — repository structure and quickstart.
 - [`PROVENANCE_REPORT.md`](PROVENANCE_REPORT.md) — data audit, cross-correlation anomalies, and upgrade checklist.
-- [`SOURCES.md`](SOURCES.md) — human-readable master bibliography synced with `data/sources.json`.
+- [`SOURCES.md`](SOURCES.md) — human-readable master bibliography, generated from `data/sources.json`.
 
 ---
 
@@ -15,11 +15,14 @@ Before making changes, read:
 1. **Zero Silent Fabrication:** Never invent coordinates, casualty/damage counts, or official polygon boundaries.
    - Missing geometries stay `geometry: null` with `geometry_precision: "missing_geometry"` and `confidence_tier: "unverified_gap"`.
    - `tests/verify_provenance.py` explicitly fails if `IE Popular Diocesano` (`cod_dane: 166170000256`) receives fabricated coordinates.
-   - If a dataset is absent (e.g., Dosquebradas has zero satellite building classification), render a first-class **Coverage Blind Spot / Data Gap** state.
+   - If a dataset is absent (e.g., 97% of Dosquebradas' buildings lie outside the Copernicus area), render a first-class **Coverage Blind Spot / Data Gap** state.
 2. **Strict Source-First Provenance:** Every GeoJSON feature must carry:
    `id`, `name`, `category`, `municipality`, `confidence_tier`, `geometry_precision`, `cutoff_date` (`YYYY-MM-DD`), non-empty `source_ids` resolving in `data/sources.json`, and `source_notes`.
 3. **Epistemic Separation for Speculation:** Informed scientific hypotheses (`HYP-001`–`HYP-005`) must stay isolated in `hypotheses.geojson` / `hypotheses.json` with `confidence_tier: "scientific_hypothesis"` and `is_speculative: true`, rendered with distinct dashed indigo styling and falsification/verification tests.
-4. **Reproducible Local Pipeline:** Keep all raw snapshots under `data/raw/` with SHA-256 hashes in `data/checksums.sha256` and deterministic normalization under `scripts/`.
+4. **Rates, Not Raw Counts:** Compare areas by damage per building inside the assessed area (`exposure_analysis.py`). "Not assessed" is `null`, never `0`.
+5. **Pin Honesty:** A pin that marks an area uses `comuna_approx` (drawn hollow), one placed from a street address uses `address_interpolated`. Only published coordinates are `exact_coords`.
+6. **Private People:** Never publish names of private individuals from the press archive (`PRIVATE` / `WITHHOLD` in `exposure_analysis.py`).
+7. **Reproducible Local Pipeline:** Keep all raw snapshots under `data/raw/` with SHA-256 hashes in `data/checksums.sha256` and deterministic normalization under `scripts/`.
 
 ---
 
@@ -50,6 +53,9 @@ python3 scripts/build_standalone_html.py
 ## 3. Frontend Architecture & Known Pitfalls (Do Not Regress!)
 
 - **Stack:** Vite 6 + React 19 + TypeScript + MapLibre GL JS v5 + **Vanilla CSS** (`app/src/styles/tokens.css`, `layout.css`, `components.css`). Do **not** introduce TailwindCSS unless the user explicitly asks.
+- **Plain Language First:** Readers are residents, not engineers. Every view opens with everyday words in `EN` and `ES`; technical names, factors and codes go inside `TechDetails` or the drawer's technical section. Never drop a detail, and never let the simple sentence claim more than the data. Map text lives in `lib/story.ts` (tour) and `lib/explain.ts` (tapped features). Animations must respect `prefers-reduced-motion`.
+- **Say how sure we are:** Every new illustration states what is measured, modelled, rough or not drawn (see "How sure is this picture?" in `UndergroundView.tsx`). Never draw a fault tilt, depth or activity the source does not give.
+- **No false precision:** Microzonation polygons are hand-placed boxes. `lib/softZones.ts` draws them with fading edges; the raw boxes appear only in Audit Mode, and statistics use the raw geometry. Replace them once the official vector plan is obtained.
 - **Language & Device Priority:** Bilingual `EN`/`ES` toggle (default `en`, preserving official Spanish decree/agency titles). **Mobile-first for Android**: bottom navigation bar, swipe/tap-expandable bottom-sheet `ProvenanceDrawer`, collapsible layer panel, touch targets `>= 44px`, and zero horizontal overflow (`scrollWidth <= innerWidth` at `390px`).
 - **Basemap — DO NOT switch back to CARTO:** CARTO raster tiles returned an **`"API KEY REQUIRED — carto.com/basemaps/apikey"`** watermark. Keep zero-API-key **`Esri World Light Gray Base`** + **`World Light Gray Reference`** (above hillshade) + open **`AWS Terrarium DEM`** hillshade.
 - **Android WebView & Proxy Safety:** Keep all four protections intact:
@@ -58,7 +64,8 @@ python3 scripts/build_standalone_html.py
   3. `app/vite.config.ts` with `base: './'`, `host: '0.0.0.0'`, and `allowedHosts: true` on both `server` and `preview` (prevents Vite 6 `403 Forbidden` behind preview proxies).
   4. `app/src/context/AppContext.tsx` checks `window.__ATLAS_DATA__` first (for `standalone-atlas.html`) and otherwise fetches relative `./data/${f}`.
 - **Scanned PDFs in `data/raw/`:** `decreto_932_2011.pdf` (17 pages) and `uniandes_pereira_ash_response.pdf` (6 pages) are image-scanned. `pypdf` extracts almost no text from them; **Decreto 932 `Tabla 1` (pp. 25–26) and Zone 1–7 descriptions (pp. 32–35)** were visually transcribed from rendered PNG pages. Run OCR (or visual inspection) before modifying any values.
-- **ChatMap Radius Overlap:** `datosdelterremoto.org` returns overlapping query-radius citizen reports (`521` of Dosquebradas' `521` pins appear inside Pereira's `532`). `normalize_and_validate.py` deduplicates by `id` (`532` unique union) and attributes municipality across the approximate Río Otún centerline (`487` Pereira / `45` Dosquebradas).
+- **ChatMap Radius Overlap:** `datosdelterremoto.org` returns overlapping query-radius citizen reports (`521` of Dosquebradas' `521` pins appear inside Pereira's `532`). `normalize_and_validate.py` deduplicates by `id` (`532` unique union) and attributes municipality by the geoBoundaries outline (`474` Pereira / `38` Dosquebradas / `20` elsewhere).
+- **Map overlays register on `style.load`, not `load`:** `load` waits for every basemap tile, so one stalled tile would hide all data layers.
 
 ---
 
