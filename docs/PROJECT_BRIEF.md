@@ -1,0 +1,59 @@
+# Project Brief, Design Goals & Deferred Roadmap
+
+This document preserves the user's original intent, follow-up decisions, and upgrade roadmap so any agent picking up the repository has full context outside the original chat transcript.
+
+---
+
+## 1. Original Objective & Framing
+Build a **local-first, reproducible, interactive geospatial atlas** (plus data-ingestion and provenance-verification pipeline) examining **Pereira (DANE `66001`)** and **Dosquebradas (DANE `66170`)**, Risaralda, Colombia, after the **August 10, 2026 Mww 7.4 earthquake** (~4–5 km near San José del Palmar, Chocó; ~103–116 km depth, USGS `us6000tjl2` / SGC revised M 7.4, 96–103 km).
+
+### User Refinements (Prioritize These!)
+- **Story focus over rigid A-vs-B scorecard:** Emphasize **where** damage occurred, **why** it occurred (geomorphology, volcanic ash $V_s < 280\text{ m/s}$, Dosquebradas' ~70 m fluvio-lacustrine basin, anthropic fills, intermediate-depth intraslab rupture, structural fatigue), **who** is affected (households, students/schools, Hospital San Jorge, insured vs. uninsured gap), and **what we do not know** (coverage & instrumentation blind spots).
+- **Strict geographic scope:** Focus on **Pereira** and **Dosquebradas** (with San José del Palmar epicenter context). Do not dilute the core experience with other municipalities (regional benchmarks are only for contextual comparison charts like Javeriana Cali Table 2 and Fasecolda).
+- **Bilingual (`EN` / `ES`):** Full toggle defaulting to English while retaining official Spanish decree/agency titles.
+- **Mobile-optimized (Android priority):** Designed to work smoothly on an Android phone's default browser (Chrome) over HTTPS, with a bottom navigation bar, bottom-sheet Provenance Drawer, collapsible layer picker, touch swipe comparison, and a zero-WebGL 2D Canvas compatibility fallback (`?fallback=1`).
+- **Informed Scientific Speculation Layer:** Explicitly requested by the user — implemented as `HYP-001` through `HYP-005` (`confidence_tier: "scientific_hypothesis"`, `is_speculative: true`), visually separated with dashed indigo corridors, proposed causal mechanisms, source anchors, and falsification/verification tests.
+- **Explainer Animations:** Interactive animated **West-to-East Geological Wave-Trapping Profile**, **Building-Resonance Sway Simulator** (comparing Decreto 932 spectra vs. real Aug 10 SGC accelerograph peaks), **32-day UNGRD RUD Surge Scrubber**, and animated **Regional Epicenter Inset**.
+- **Less-Obvious & Cross-Correlated Sources:** Specifically sought insights discovered by correlating across datasets, including:
+  - **Fasecolda COM-16B (`SRC-014`):** Risaralda = COP `$1.09T` (`43.6%` of Colombia payouts); Pereira `#1` (`$841.4B`) & Dosquebradas `#3` (`$219.7B`) vs. `55,327` RUD-registered families.
+  - **Javeriana Cali Table 2 (`SRC-013`):** Pereira AOI02 = `9.58` damaged buildings / `10,000` hab. (`45×` Cali Norte) despite greater epicentral distance than Istmina (`4.35`).
+  - **SGC Accelerographs (`SRC-002`):** `CM.FLND` (`0.98 g` @ `0.3 s`), `CM.CIRS` (`0.78 g` @ `0.3 s`), `CM.SLNT` (`0.73 g` @ `1.0 s`) vs. rock baseline `CM.NIZA` (`0.06 g` @ `1.0 s`); plus flagged `CM.CBOCA` (`6.6 km` from Pereira, `pga=null` in ShakeMap summary despite horizontal channel data).
+  - **Pereira RUD anomaly (`SRC-008`):** `viv_averiadas = 0` alongside `23,873` `nohabitables` (municipal coding convention, not zero damage).
+  - **Copernicus vs. ICube-SERTIT disagreements:** `137` point-to-point matches (≤ 20 m) with `41` severity disagreements (vs. `108` / `48–49` via polygon snapping on `datosdelterremoto.org`).
+  - **ChatMap radius deduplication:** `521` overlapping points between query radii → `532` unique union split along Río Otún (`487` Pereira / `45` Dosquebradas).
+
+---
+
+## 2. Core Design Principles
+1. **Zero Silent Fabrication** — transparent gaps over fake precision.
+2. **Source-First Provenance** — every marker, polygon, number, and chart links to `data/sources.json` with cutoff date, confidence tier, precision tag, and raw SHA-256 hash.
+3. **Visual Legibility First** — light editorial-cartographic theme (`#F7F6F2` alabaster canvas, `#131A22` ink, `#C83E2B` damage, `#0E6BA8` geomorphology, `#B86B00` approximate, `#526071` gap, `#4F46E5` strictly reserved for hypotheses).
+4. **Reproducible Local Pipeline** — deterministic builds and automated `verify_provenance.py` gate.
+
+---
+
+## 3. Hosting Decision
+- **Active host:** Free **GitHub Pages** (`https://kueblersimon.github.io/pereira-dosquebradas-eq-atlas/`, deployed from `gh-pages` branch).
+- **Backup archive:** Google Drive folder `4. Creativity / Earthquake Pereira 2026`.
+- **Google Cloud:** User confirmed **not** to create a billed GCP project (automatic free Starter Tier returned `CANNOT_CREATE_PROJECT`).
+
+---
+
+## 4. Deferred Roadmap: Upgrading Approximate Polygons to Official Vectors
+The current app works fully standalone with no additional files required. When the user later gathers official GIS layers from a laptop (free under Colombia's *Ley 1712 de 2014* — 10 business days via online PQRSD), follow these steps:
+
+### Official Files to Request (Spanish PQRSD Copy-Paste)
+1. **Pereira Microzonation (`Plano No. 14C` — Alcaldía de Pereira / AMCO):**
+   > *Solicito en formato abierto vectorial (Shapefile `.zip`, GeoPackage `.gpkg` o GeoJSON, indicando proyección MAGNA-SIRGAS / EPSG) la capa oficial del **Plano No. 14C — Microzonificación Sísmica de Pereira** (Decreto 932 de 2011, Art. 6; Acuerdos 18 de 2000 y 23 de 2006).*
+2. **Dosquebradas Microzonation (Zones 1–5 + `Tabla 5-2` — CARDER / Alcaldía de Dosquebradas):**
+   > *Solicito la capa vectorial oficial (Shapefile/GeoPackage/GeoJSON) y la **Tabla 5-2 de coeficientes espectrales de diseño** del estudio de **Microzonificación Sísmica de Dosquebradas** (CARDER / Universidad de los Andes, 1999–2000, Proyecto para la Mitigación de Riesgo Sísmico de Pereira, Dosquebradas y Santa Rosa de Cabal).*
+3. **Official Comunas & Barrios Polygons:** Export WMS/WFS from **IDE AMCO** (`https://ideamco.gov.co/geovisor/ideep.php?mun=dosquebradas` & Pereira equivalent) or **DANE MGN** (`geoportal.dane.gov.co`).
+4. **Raw SGC Accelerograms (`bna.sgc.gov.co`):** Event `2026-08-10` M 7.4 San José del Palmar (especially `CM.CBOCA`, `CM.FLND`, `CM.CIRS`, `CM.SLNT`) to test `HYP-001`, `HYP-002`, and `HYP-004`.
+5. **Verified GPS pin for `IE Popular Diocesano` (`166170000256`):** Entrance along Vía Turín–La Popa (La Badea) from Secretaría de Educación de Dosquebradas.
+6. **OCR for `data/raw/uniandes_pereira_ash_response.pdf` (`SRC-020`)** & **post-event Dosquebradas remote sensing** (Pléiades / Sentinel-1 InSAR) to close the satellite blind spot.
+
+### How to Plug New Vectors Into This Repo
+1. Save raw files under `data/raw/` and register SHA-256 + metadata in `data/sources.json`.
+2. Reproject from MAGNA-SIRGAS (`EPSG:3115` / `EPSG:9377`) to `EPSG:4326`.
+3. Update `build_microzonation_layers()` in `scripts/normalize_and_validate.py` to load the official polygons, flip `confidence_tier` from `approximate_digitized` → `verified_official` and `geometry_precision` → `exact_coords`.
+4. Re-run `normalize_and_validate.py`, `build_tiles_or_bundles.py`, `tests/verify_provenance.py`, `npm --prefix app run build`, `build_standalone_html.py`, and redeploy `gh-pages`.

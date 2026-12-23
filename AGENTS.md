@@ -1,0 +1,86 @@
+# Agent Operating Guide (`AGENTS.md`)
+
+This repository is the **Pereira & Dosquebradas Earthquake & Geomorphology Atlas (M 7.4, August 10, 2026)** — a local-first, reproducible, bilingual (`EN`/`ES`), mobile-optimized interactive geospatial web app and provenance-checked data pipeline.
+
+Before making changes, read:
+- [`docs/PROJECT_BRIEF.md`](docs/PROJECT_BRIEF.md) — original user request, framing, design preferences, and deferred GIS upgrade roadmap.
+- [`README.md`](README.md) — repository structure and quickstart.
+- [`PROVENANCE_REPORT.md`](PROVENANCE_REPORT.md) — data audit, cross-correlation anomalies, and upgrade checklist.
+- [`SOURCES.md`](SOURCES.md) — human-readable master bibliography synced with `data/sources.json`.
+
+---
+
+## 1. Non-Negotiable Invariants
+
+1. **Zero Silent Fabrication:** Never invent coordinates, casualty/damage counts, or official polygon boundaries.
+   - Missing geometries stay `geometry: null` with `geometry_precision: "missing_geometry"` and `confidence_tier: "unverified_gap"`.
+   - `tests/verify_provenance.py` explicitly fails if `IE Popular Diocesano` (`cod_dane: 166170000256`) receives fabricated coordinates.
+   - If a dataset is absent (e.g., Dosquebradas has zero satellite building classification), render a first-class **Coverage Blind Spot / Data Gap** state.
+2. **Strict Source-First Provenance:** Every GeoJSON feature must carry:
+   `id`, `name`, `category`, `municipality`, `confidence_tier`, `geometry_precision`, `cutoff_date` (`YYYY-MM-DD`), non-empty `source_ids` resolving in `data/sources.json`, and `source_notes`.
+3. **Epistemic Separation for Speculation:** Informed scientific hypotheses (`HYP-001`–`HYP-005`) must stay isolated in `hypotheses.geojson` / `hypotheses.json` with `confidence_tier: "scientific_hypothesis"` and `is_speculative: true`, rendered with distinct dashed indigo styling and falsification/verification tests.
+4. **Reproducible Local Pipeline:** Keep all raw snapshots under `data/raw/` with SHA-256 hashes in `data/checksums.sha256` and deterministic normalization under `scripts/`.
+
+---
+
+## 2. Pipeline & Mandatory Verification Commands
+
+```bash
+# 1. Refresh raw snapshots (omit --offline to fetch live endpoints)
+python3 scripts/fetch_sources.py --offline
+
+# 2. Rebuild processed GeoJSON/JSON, cross-correlations, and schemas
+python3 scripts/normalize_and_validate.py
+
+# 3. Copy/minify datasets into app/public/data/ + manifest.json
+python3 scripts/build_tiles_or_bundles.py
+
+# 4. MANDATORY GATE — must exit 0 (0 orphan source_ids, 0 missing cutoff_dates, 0 CRS/anti-fabrication errors)
+python3 tests/verify_provenance.py
+
+# 5. Typecheck & build web app
+npm --prefix app run build
+
+# 6. Optional: refresh single-file offline HTML (app/dist/standalone-atlas.html)
+python3 scripts/build_standalone_html.py
+```
+
+---
+
+## 3. Frontend Architecture & Known Pitfalls (Do Not Regress!)
+
+- **Stack:** Vite 6 + React 19 + TypeScript + MapLibre GL JS v5 + **Vanilla CSS** (`app/src/styles/tokens.css`, `layout.css`, `components.css`). Do **not** introduce TailwindCSS unless the user explicitly asks.
+- **Language & Device Priority:** Bilingual `EN`/`ES` toggle (default `en`, preserving official Spanish decree/agency titles). **Mobile-first for Android**: bottom navigation bar, swipe/tap-expandable bottom-sheet `ProvenanceDrawer`, collapsible layer panel, touch targets `>= 44px`, and zero horizontal overflow (`scrollWidth <= innerWidth` at `390px`).
+- **Basemap — DO NOT switch back to CARTO:** CARTO raster tiles returned an **`"API KEY REQUIRED — carto.com/basemaps/apikey"`** watermark. Keep zero-API-key **`Esri World Light Gray Base`** + **`World Light Gray Reference`** (above hillshade) + open **`AWS Terrarium DEM`** hillshade.
+- **Android WebView & Proxy Safety:** Keep all four protections intact:
+  1. `app/src/components/ErrorBoundary.tsx` wrapping `<App />` in `app/src/main.tsx` (prevents silent white screens).
+  2. `app/src/components/FallbackCanvasMap.tsx` — pure HTML5 2D `<canvas>` interactive map (Esri tiles, hatched/striped/dotted layers, touch pan/pinch/zoom, tap-to-inspect into `ProvenanceDrawer`), triggered automatically when WebGL2 or Blob Workers are blocked or manually via `?fallback=1`.
+  3. `app/vite.config.ts` with `base: './'`, `host: '0.0.0.0'`, and `allowedHosts: true` on both `server` and `preview` (prevents Vite 6 `403 Forbidden` behind preview proxies).
+  4. `app/src/context/AppContext.tsx` checks `window.__ATLAS_DATA__` first (for `standalone-atlas.html`) and otherwise fetches relative `./data/${f}`.
+- **Scanned PDFs in `data/raw/`:** `decreto_932_2011.pdf` (17 pages) and `uniandes_pereira_ash_response.pdf` (6 pages) are image-scanned. `pypdf` extracts almost no text from them; **Decreto 932 `Tabla 1` (pp. 25–26) and Zone 1–7 descriptions (pp. 32–35)** were visually transcribed from rendered PNG pages. Run OCR (or visual inspection) before modifying any values.
+- **ChatMap Radius Overlap:** `datosdelterremoto.org` returns overlapping query-radius citizen reports (`521` of Dosquebradas' `521` pins appear inside Pereira's `532`). `normalize_and_validate.py` deduplicates by `id` (`532` unique union) and attributes municipality across the approximate Río Otún centerline (`487` Pereira / `45` Dosquebradas).
+
+---
+
+## 4. Hosting, Git & Backup Conventions
+
+- **GitHub Repository:** `https://github.com/kueblersimon/pereira-dosquebradas-eq-atlas`
+  - `main`: full source, raw checksummed snapshots, pipeline, tests, docs.
+  - `gh-pages`: compiled `app/dist/` contents + empty `.nojekyll` file (including `standalone-atlas.html`).
+- **Live HTTPS Site (free):** `https://kueblersimon.github.io/pereira-dosquebradas-eq-atlas/`
+  - User explicitly chose **free GitHub Pages** over a billed Google Cloud project (automatic free GCP Starter Tier returned `CANNOT_CREATE_PROJECT`). Do not provision GCP billing or Cloud Run unless explicitly asked.
+- **Google Drive Backup:** `4. Creativity / Earthquake Pereira 2026`
+  - Folder ID: `11KwojrP6RipMr1sxiCTbD9k8t2SoW0OB`
+  - Bundle zip (`pereira-dosquebradas-eq-atlas-bundle.zip`) File ID: `1RoD20Bo3X9TvlbdpkRJkLCRctT6PT0rc`
+  - `standalone-atlas.html` File ID: `1YMWeCvrujXyXECeVeYjypCYFar0Yhlv5`
+
+### Deploying Updates to GitHub Pages
+```bash
+npm --prefix app run build && python3 scripts/build_standalone_html.py
+rm -rf /tmp/gh-pages-deploy && mkdir -p /tmp/gh-pages-deploy
+cp -r app/dist/. /tmp/gh-pages-deploy/ && touch /tmp/gh-pages-deploy/.nojekyll
+git -C /tmp/gh-pages-deploy init && git -C /tmp/gh-pages-deploy checkout -b gh-pages
+git -C /tmp/gh-pages-deploy add -A && git -C /tmp/gh-pages-deploy commit -m "Deploy updated atlas"
+git -C /tmp/gh-pages-deploy push https://github.com/kueblersimon/pereira-dosquebradas-eq-atlas.git gh-pages --force
+rm -rf /tmp/gh-pages-deploy
+```
