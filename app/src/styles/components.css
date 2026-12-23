@@ -1248,3 +1248,22 @@
     min-height: 44px;
   }
 }
+
+/* 3D underground view */
+.block3d { border-radius: 10px; overflow: hidden; background: linear-gradient(#E8EEF2, #F6F3EC 45%); border: 1px solid var(--border-light); }
+.block3d canvas { display: block; touch-action: pan-y; cursor: grab; }
+.block3d canvas:active { cursor: grabbing; }
+.block3d-key { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.84rem; color: var(--text-secondary); }
+.block3d-key li { display: inline-flex; align-items: center; gap: 7px; }
+.block3d-key i, .block3d-sure i { width: 13px; height: 13px; border-radius: 3px; flex-shrink: 0; }
+.block3d-h { font-family: var(--font-display); font-size: 1.12rem; margin: 0 0 8px; }
+.block3d-sure { margin: 0; display: grid; gap: 8px; }
+.block3d-sure > div { display: grid; gap: 2px 14px; padding: 10px 13px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
+.block3d-sure dt { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 0.95rem; }
+.block3d-sure i { border-radius: 50%; }
+.block3d-sure dd { margin: 0; font-size: 0.93rem; color: var(--text-secondary); }
+.illo .chip-btn { min-width: 44px; justify-content: center; }
+.illo-answer p + p { margin-top: 8px; }
+@media (min-width: 720px) {
+  .block3d-sure > div { grid-template-columns: 190px minmax(0, 1fr); }
+}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ChevronDown, Info } from 'lucide-react';
-import type { Language, LayerVisibility } from '../types/atlas';
+import type { Language, LayerVisibility, Underground } from '../types/atlas';
 import { PinIcon, type IconKind } from '../lib/mapIcons';
 import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, type Step } from './mapScales';
 
@@ -26,7 +26,7 @@ const Ramp: React.FC<{ title: string; steps: Step[]; extra?: string; note: strin
 );
 
 /** Explains only what is on the map right now, in everyday words. */
-export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; compact?: boolean }> = ({ layers: v, lang, compact = false }) => {
+export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; compact?: boolean; groups?: Underground['groups'] }> = ({ layers: v, lang, compact = false, groups = [] }) => {
   const [open, setOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 720);
   const en = lang === 'en';
   const dot = (color: string, size = 11) => <i className="legend-dot" style={{ background: color, width: size, height: size }} />;
@@ -62,7 +62,12 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
     rows.push([pin('station'), en ? 'Shaking sensor' : 'Sensor de sacudida']);
     rows.push([pin('station', true), en ? 'Sensor with a discarded reading' : 'Sensor con lectura descartada']);
   }
+  if (v.geologyUnits) {
+    for (const g of groups) rows.push([<span key={g.id} className="layer-swatch" style={{ width: 18, height: 13, background: g.color }} />, en ? g.en : g.es]);
+  }
   if (v.activeFaults) {
+    rows.push([<span key="s" style={{ width: 18, borderTop: '1.5px solid #4A2C17' }} />, en ? 'Mapped fault, activity not stated' : 'Falla del mapa, actividad no indicada']);
+    rows.push([<span key="h" style={{ width: 18, borderTop: '2px dotted #4A2C17' }} />, en ? 'Same, hidden under younger ground' : 'Igual, oculta bajo suelo más joven']);
     rows.push([<span key="f" style={{ width: 18, borderTop: '3px solid #4A2C17' }} />, en ? 'Known active fault' : 'Falla activa conocida']);
     rows.push([dot('#C83E2B', 13), en ? 'Here, 116 km down, it started' : 'Aquí empezó, a 116 km de profundidad']);
   }

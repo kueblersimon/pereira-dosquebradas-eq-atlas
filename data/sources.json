@@ -374,8 +374,53 @@
       "confidence_tier": "approximate_digitized",
       "license": "CC BY-SA 4.0",
       "raw_file": "data/raw/gem_active_faults_pereira.geojson",
-      "notes": "Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: smaller faults near the cities may be missing, and no trace may be used to judge a building plot. Where the database gives a depth, the faults end 23 to 32 km down, far above this earthquake's 116 km focus.",
+      "notes": "Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: it leaves out faults that the national atlas (SRC-026) draws near the cities, and no trace may be used to judge a building plot. Tilt and depth are recorded for three of the seven; those end 23 to 32 km down.",
       "sha256": "7c0b77ffd4f44bbba91e013293a4c88e97665d5ec1f8c39ec5e524213e1fbb2d"
+    },
+    {
+      "source_id": "SRC-026",
+      "title": "Atlas Geológico de Colombia 2023, escala 1:500 000",
+      "publisher": "Servicio Geológico Colombiano",
+      "url": "https://www2.sgc.gov.co/MGC/Paginas/agc_500K2023.aspx",
+      "publication_date": "2023-10-20",
+      "cutoff_date": "2022-03-31",
+      "access_date": "2026-12-23",
+      "spatial_precision": "1:500,000 national map; a pen line is about 250 m wide on the ground",
+      "confidence_tier": "approximate_digitized",
+      "license": "CC BY 4.0 as stated in the explanatory memoir; the data download itself carries no separate statement we found",
+      "raw_file": "data/raw/sgc_agc2023_units.geojson",
+      "notes": "Clipped from the official geodatabase (SHA-256 in the archived files; publication date is the date of that file). The atlas compiles work published up to 31 March 2022; faults are in data/raw/sgc_agc2023_faults.geojson. Shows the rock and soil at the surface, not a microzonation. Thin covers such as the volcanic ash on Pereira are not drawn. For faults the atlas gives a type and sometimes a name, but not whether they are active, how they tilt or how deep they go. The eight plain-language groups are this atlas's own simplification.",
+      "sha256": "16b17a1ee841d16fcbed0b25a4aa194e964a1ffab5a87f34e4cbefc68f1601a2"
+    },
+    {
+      "source_id": "SRC-027",
+      "title": "USGS Finite Fault Model — us6000tjl2 (version 1, reviewed)",
+      "publisher": "United States Geological Survey, NEIC",
+      "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/finite-fault",
+      "publication_date": "2026-08-14",
+      "cutoff_date": "2026-08-14",
+      "access_date": "2026-12-23",
+      "spatial_precision": "275 patches of 6 x 6 km on one assumed flat plane",
+      "confidence_tier": "approximate_digitized",
+      "license": "Public Domain (USGS)",
+      "raw_file": "data/raw/usgs_finite_fault.geojson",
+      "notes": "A computer reconstruction from distant seismic stations (76 waveforms, no local GPS or shaking records). The flat plane, its tilt and its size are assumptions of the method. USGS states that the break could also have happened on a second plane at a different angle, so direction and position are less certain than depth. Its starting point lies about 24 km from the USGS catalogue location, which shows how uncertain the position is.",
+      "sha256": "757f2737171b940917381eca72642dc01723b77a799e0e18359ee8d841e31741"
+    },
+    {
+      "source_id": "SRC-028",
+      "title": "USGS Earthquake Catalogue — magnitude 4 and above around Pereira, 1970 to 2026",
+      "publisher": "United States Geological Survey (ComCat)",
+      "url": "https://earthquake.usgs.gov/earthquakes/search/",
+      "publication_date": "2026-12-22",
+      "cutoff_date": "2026-12-22",
+      "access_date": "2026-12-23",
+      "spatial_precision": "single-event locations, often off by 10 km or more for small or old events",
+      "confidence_tier": "verified_official",
+      "license": "Public Domain (USGS)",
+      "raw_file": "data/raw/usgs_catalog_block.geojson",
+      "notes": "Window: 3.9 to 5.4 N, 77.1 to 75.2 W. Older and smaller earthquakes are incomplete, and some depths were fixed by the analyst instead of measured. Magnitudes mix several scales: the 23 November 1979 event is listed as 6.4, while Colombian accounts give 7.2.",
+      "sha256": "13bc34ba156d67b03651dd2a719c590b08170644609a4f1e3eb3ac1c8f314eeb"
     }
   ]
 }

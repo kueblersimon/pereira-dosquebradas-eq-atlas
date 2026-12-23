@@ -40,7 +40,7 @@ interface AppContextValue {
   flyToOnMap: (lng: number, lat: number, zoom?: number, enableHyp?: boolean) => void;
 }
 
-export type LayerPreset = 'damage' | 'rate' | 'felt' | 'why' | 'faults' | 'gaps' | 'hypotheses';
+export type LayerPreset = 'damage' | 'rate' | 'felt' | 'why' | 'rocks' | 'faults' | 'gaps' | 'hypotheses';
 
 /** A newcomer's first view: damage per building, key places, and what was never checked. */
 export const DEFAULT_LAYERS: LayerVisibility = {
@@ -58,6 +58,7 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   damageGrid: true,
   feltIntensity: false,
   activeFaults: false,
+  geologyUnits: false,
   satellitePhoto: false,
 };
 
@@ -76,6 +77,7 @@ const PRESETS: Record<Exclude<LayerPreset, 'hypotheses'>, Partial<LayerVisibilit
     mmiContours: true,
     hillshade: true,
   },
+  rocks: { geologyUnits: true, hillshade: true },
   faults: { activeFaults: true, hillshade: true },
   gaps: { satelliteDamage: true, citizenReports: true, infrastructure: true, coverageAndGaps: true, seismicStations: true },
 };
@@ -97,6 +99,8 @@ const DATA_FILES = {
   damageGrid: 'damage_grid.geojson',
   feltIntensity: 'felt_intensity.geojson',
   activeFaults: 'active_faults.geojson',
+  geologyUnits: 'geology_units.geojson',
+  underground: 'underground.json',
   pressInventory: 'press_inventory.json',
   terrainTransect: 'terrain_transect.json',
 } satisfies Record<keyof AtlasData, string>;

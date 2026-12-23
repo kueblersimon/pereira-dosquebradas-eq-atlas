@@ -236,6 +236,34 @@ export interface PressInventory {
   items: PressItem[];
 }
 
+/** Data for the 3D view: relief with surface geology, and the USGS rupture model. */
+export interface Underground {
+  source_ids: string[];
+  groups: Array<{ id: string; color: string; en: string; es: string }>;
+  block: { bounds: [number, number, number, number]; nx: number; ny: number; elevation_m: number[]; group: number[] };
+  origin: { lon: number; lat: number; depth_km: number; horizontal_error_km: number; vertical_error_km: number };
+  model: {
+    lon: number;
+    lat: number;
+    depth_km: number;
+    strike: number;
+    dip: number;
+    length_km: number;
+    width_km: number;
+    top_km: number;
+    bottom_km: number;
+    max_slip_m: number;
+    strongest: { lon: number; lat: number; depth_km: number };
+    main_band_km: [number, number];
+    main_band_share: number;
+    t05_s: number;
+    t95_s: number;
+    crust_base_km: number;
+  };
+  quakes: Array<{ p: [number, number, number]; mag: number; date: string; km: number }>;
+  patches: Array<{ c: Array<[number, number, number]>; slip: number; t: number }>;
+}
+
 export interface TerrainTransect {
   columns: string[];
   waypoints: Array<{ name: string; km: number }>;
@@ -358,6 +386,7 @@ export interface LayerVisibility {
   damageGrid: boolean;
   feltIntensity: boolean;
   activeFaults: boolean;
+  geologyUnits: boolean;
   satellitePhoto: boolean;
 }
 
@@ -387,6 +416,8 @@ export interface AtlasData {
   damageGrid: GeoFeatureCollection;
   feltIntensity: GeoFeatureCollection;
   activeFaults: GeoFeatureCollection;
+  geologyUnits: GeoFeatureCollection;
+  underground: Underground;
   pressInventory: PressInventory;
   terrainTransect: TerrainTransect;
 }

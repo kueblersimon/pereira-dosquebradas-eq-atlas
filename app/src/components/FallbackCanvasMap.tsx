@@ -297,6 +297,8 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     }
 
     // 3. Microzonation Pereira & Dosquebradas
+    if (visibleLayers.geologyUnits)
+      drawPolys(data.geologyUnits.features, { fill: (f) => String(f.properties.color), alpha: 0.62, stroke: () => 'rgba(92,81,64,0.45)', lw: 0.5, hit: true });
     const drawSoil = (fc: AtlasData['microzonationPereira']) => {
       const soft = softZones(fc).features;
       const color = (f: GeoFeature) => String(f.properties.color ?? '#B86B00');
@@ -327,13 +329,16 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
         const lines = (g.type === 'LineString' ? [g.coordinates] : g.coordinates) as number[][][];
         for (const line of lines) {
           const pts = line.map(([ln, lt]) => toScreen(ln, lt));
-          for (const [color, w] of [['#FFFFFF', 5.5], ['#4A2C17', 2.8]] as const) {
+          const active = f.properties.catalog === 'gem_active';
+          ctx.setLineDash(f.properties.covered ? [3, 4] : []);
+          for (const [color, w] of active ? ([['#FFFFFF', 5.5], ['#4A2C17', 3.2]] as const) : ([['#4A2C17', 1.5]] as const)) {
             ctx.beginPath();
             pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
             ctx.strokeStyle = color;
             ctx.lineWidth = w;
             ctx.stroke();
           }
+          ctx.setLineDash([]);
           // Tappable band, 11 px to each side of every segment
           const rings = pts.slice(1).map(([x2, y2], i): Array<[number, number]> => {
             const [x1, y1] = pts[i];

@@ -165,13 +165,39 @@ export const ProvenanceDrawer: React.FC = () => {
                 <div className="drawer-kv-val mono">{Number(p.buildings_not_assessed).toLocaleString()} / {Number(p.buildings_total).toLocaleString()}</div>
               </div>
             )}
-            {p.category === 'fault_context' && p.distance_km !== undefined && (
-              <div className="drawer-kv">
-                <div className="drawer-kv-label">{lang === 'en' ? 'Movement / rate / base' : 'Movimiento / tasa / base'}</div>
-                <div className="drawer-kv-val mono">
-                  {String(p.slip_type ?? '—')} / {p.slip_rate_mm_yr == null ? '—' : `${p.slip_rate_mm_yr} mm/yr`} / {p.lower_depth_km == null ? '—' : `${p.lower_depth_km} km`}
+            {p.catalog === 'gem_active' && (
+              <>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Movement / rate' : 'Movimiento / tasa'}</div>
+                  <div className="drawer-kv-val mono">{String(p.slip_type ?? '—')} / {p.slip_rate_mm_yr == null ? '—' : `${p.slip_rate_mm_yr} mm/yr`}</div>
                 </div>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Tilt / lower end' : 'Inclinación / base'}</div>
+                  <div className="drawer-kv-val mono">{p.dip_deg == null ? '—' : `${p.dip_deg}° ${p.dip_dir}`} / {p.lower_depth_km == null ? '—' : `${p.lower_depth_km} km`}</div>
+                </div>
+              </>
+            )}
+            {Boolean(p.fault_type) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Type in the atlas' : 'Tipo en el atlas'}</div>
+                <div className="drawer-kv-val">{String(p.fault_type)}</div>
               </div>
+            )}
+            {p.category === 'geology' && (
+              <>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Symbol / age' : 'Símbolo / edad'}</div>
+                  <div className="drawer-kv-val">{String(p.symbol)} / {String(p.age ?? '—')}</div>
+                </div>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Unit' : 'Unidad'}</div>
+                  <div className="drawer-kv-val">{String(p.unit ?? '—')}</div>
+                </div>
+                <div className="drawer-kv" style={{ gridColumn: '1 / -1' }}>
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Description (original)' : 'Descripción'}</div>
+                  <div className="drawer-kv-val">{String(p.description)}</div>
+                </div>
+              </>
             )}
             {p.category === 'felt_intensity' && (
               <div className="drawer-kv">

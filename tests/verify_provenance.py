@@ -42,6 +42,7 @@ LAYER_FILES = {
     "damage_grid.geojson",
     "felt_intensity.geojson",
     "active_faults.geojson",
+    "geology_units.geojson",
 }
 
 
@@ -62,6 +63,27 @@ def iter_coords(coords):
     else:
         for item in coords:
             yield from iter_coords(item)
+
+
+def check_underground() -> list[str]:
+    """The texts say the whole break lies below the crust and that the city stands on mapped faults. Keep that true."""
+    load = lambda name: json.loads((PROC_DIR / name).read_text(encoding="utf-8"))
+    errs: list[str] = []
+    m = load("underground.json")["model"]
+    if not m["crust_base_km"] < m["top_km"] < m["main_band_km"][0] < m["main_band_km"][1] < m["bottom_km"]:
+        errs.append(f"underground.json: rupture depths no longer support the text ({m})")
+    twin = [q for q in load("underground.json")["quakes"] if q["date"] == "1979-11-23"]
+    if not twin or twin[0]["km"] > 12:
+        errs.append("underground.json: the 1979 earthquake no longer lies close to the 2026 one")
+    if m["main_band_share"] < 0.9:
+        errs.append("underground.json: less than 90% of the movement lies in the main depth band")
+    faults = [f["properties"] for f in load("active_faults.geojson")["features"]]
+    if min(f["distance_km"] for f in faults if f["catalog"] == "sgc_mapped") > 2.5:
+        errs.append("active_faults.geojson: official faults near the centre are missing")
+    for f in faults:
+        if f["catalog"] == "sgc_mapped" and any(k in f for k in ("dip_deg", "lower_depth_km")):
+            errs.append(f"{f['id']}: the national atlas gives no tilt or depth")
+    return errs
 
 
 def check_claims() -> list[str]:
@@ -201,10 +223,10 @@ def main() -> int:
         if "popular diocesano" in name_l and feat.get("geometry") is not None:
             errors.append("ANTI-FABRICATION VIOLATION: IE Popular Diocesano has fabricated coordinates!")
 
-    errors += check_claims()
+    errors += check_claims() + check_underground()
 
     # Check JSON non-GeoJSON processed files reference valid sources
-    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "terrain_transect.json"):
+    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "terrain_transect.json", "underground.json"):
         jpath = PROC_DIR / jname
         if not jpath.exists():
             errors.append(f"Missing processed JSON: {jname}")

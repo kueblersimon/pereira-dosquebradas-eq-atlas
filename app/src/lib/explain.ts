@@ -66,11 +66,36 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
           en ? 'The earthquake started below this point' : 'El sismo empezó debajo de este punto',
           en ? `The rock broke ${depth} km down. The spot is worked out from many stations and can be off by several kilometres.` : `La roca se quebró a ${depth} km de profundidad. El punto se calcula con muchas estaciones y puede variar varios kilómetros.`
         );
+      const km = n(Math.max(1, Math.round(Number(p.distance_km))));
+      const near = en ? `At its closest, this line passes about ${km} km from the centre of Pereira. ` : `En su punto más cercano, esta línea pasa a unos ${km} km del centro de Pereira. `;
+      if (p.catalog === 'sgc_mapped')
+        return T(
+          name,
+          (en ? 'A crack in the rock, drawn on the official geological map. ' : 'Una grieta en la roca, dibujada en el mapa geológico oficial. ') +
+            near +
+            (p.covered ? (en ? 'Here it is hidden under younger ground, so its position is inferred. ' : 'Aquí está oculta bajo suelo más joven, así que su posición es inferida. ') : '') +
+            (en ? 'The map does not say whether it is still active.' : 'El mapa no dice si sigue activa.')
+        );
+      const m = data?.underground.model;
+      const tilt =
+        typeof p.dip_deg !== 'number'
+          ? en ? 'How it tilts below ground is not recorded. ' : 'No está registrado cómo se inclina bajo tierra. '
+          : p.dip_deg === 90
+            ? en ? `It goes straight down and ends about ${n(Math.round(Number(p.lower_depth_km)))} km deep. ` : `Baja recta y termina a unos ${n(Math.round(Number(p.lower_depth_km)))} km. `
+            : en ? `Below ground it slopes east, away from where this earthquake started, and ends about ${n(Math.round(Number(p.lower_depth_km)))} km deep. ` : `Bajo tierra se inclina hacia el este, alejándose de donde empezó este sismo, y termina a unos ${n(Math.round(Number(p.lower_depth_km)))} km. `;
       return T(
-        en ? `${name}: a crack in the Earth's crust` : `${name}: una grieta en la corteza terrestre`,
-        en
-          ? `At its closest it runs about ${n(Math.round(Number(p.distance_km)))} km from the centre of Pereira. Scientists list it as able to cause earthquakes. This one was different: it started ${depth} km down, far deeper than faults like this one reach.`
-          : `En su punto más cercano pasa a unos ${n(Math.round(Number(p.distance_km)))} km del centro de Pereira. La ciencia la considera capaz de causar sismos. Este fue distinto: empezó a ${depth} km de profundidad, mucho más abajo de donde llegan fallas como esta.`
+        en ? `${name}: known to be active` : `${name}: se sabe que está activa`,
+        near + tilt + (en ? `The break of this earthquake is modelled much deeper, ${m?.top_km} to ${m?.bottom_km} km down.` : `La ruptura de este sismo se modela mucho más abajo, entre ${m?.top_km} y ${m?.bottom_km} km.`)
+      );
+    }
+    case 'geology': {
+      const soft = ['flow', 'ash', 'loose'].includes(String(p.group));
+      return T(
+        name,
+        (soft
+          ? en ? 'Young, loose material on top of the bedrock. Ground like this can make shaking stronger. ' : 'Material joven y suelto sobre la roca firme. Un suelo así puede aumentar la sacudida. '
+          : en ? 'Solid rock from long ago, often with a softer weathered skin on top. ' : 'Roca firme muy antigua, a menudo con una capa blanda y meteorizada encima. ') +
+          (en ? 'This is a map of the whole country, so do not use it for a single street. The ash on top of Pereira is too thin to be drawn.' : 'Es un mapa de todo el país, así que no sirve para una sola calle. La ceniza que cubre a Pereira es muy delgada para dibujarse.')
       );
     }
     case 'satellite_coverage':

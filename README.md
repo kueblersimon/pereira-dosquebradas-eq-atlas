@@ -32,7 +32,8 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
   - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **blurred patches** = `approximate_digitized` microzonation (the hand-placed boxes show in Audit Mode), **dashed polygons** = approximate sectors, **hollow circles** = the source names only an area, not a building, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas outside the Copernicus area), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
   - **Damage per 1,000 buildings**: 250 m cells dividing Copernicus damage by Overture building footprints. Cells outside the assessed area are grey, never zero. Zooming in fades the squares and shows each damaged building.
   - **Felt intensity**: USGS 1 km cells, faint where fewer than 3 people responded.
-  - **Known active faults**: seven mapped traces within 60 km (GEM database) with the epicentre, and why this 116 km deep earthquake did not start on them.
+  - **Rock and soil at the surface**: the official Atlas Geológico de Colombia 2023 (1:500,000) in eight plain-language groups, original symbols and ages kept.
+  - **Faults**: seven known active traces (GEM) and every fault the national atlas maps in the region, dotted where hidden. The app says what is not known: activity, tilt or depth.
   - **Guided tour**: six steps in everyday language, offered on the first visit.
   - **Icon pins, place names and a legend** that explains only what is switched on; optional 3D relief and satellite photo.
   - **Tap anything**: one plain sentence first, then technical details and sources.
@@ -42,6 +43,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 - **Click-to-Trace Provenance Drawer**: Every feature opens exact metrics, underlying microzone correlation, caveats, clickable `source_ids`, SHA-256 hashes, and **Verify Source**.
 - **Why here? tab** (plain words first, technical details one tap away):
   - **How the shaking reached the city**: side view to scale (62 km across, 116 km deep) with the two waves travelling. Arrival times are calculated from assumed average speeds, not recorded.
+  - **Look under the ground in 3D**: a turnable block with relief, surface rock, fault planes where the tilt is recorded, the USGS rupture model playing in time, and 264 earlier earthquakes that trace the sinking plate. Includes a "How sure is this picture?" list.
   - **What lies under your feet**: measured ground surface with published soil thicknesses drawn below it. Stretches without a published thickness are marked `?`.
   - **Every building has its own rhythm**: slider showing resonance for 2, 6 and 12 storeys.
   - Technical details keep the Decree 932 spectra, the elevation profile and the station table.
@@ -65,7 +67,7 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-025)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-028)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses
@@ -73,6 +75,8 @@ pereira-dosquebradas-eq-atlas/
 │   ├── fetch_sources.py
 │   ├── fetch_open_context.py    # Overture footprints/boundaries + elevation (network, extra deps)
 │   ├── fetch_faults.py          # Active faults near Pereira from the GEM database (network)
+│   ├── fetch_geology.py         # National geology, USGS rupture model and catalogue, relief block (network, extra deps)
+│   ├── underground.py           # Builds the geology, fault and 3D layers from data/raw
 │   ├── exposure_analysis.py     # Damage per building, boundaries, press list
 │   ├── normalize_and_validate.py
 │   └── build_tiles_or_bundles.py

@@ -5,6 +5,7 @@ import { UI_TEXT } from '../i18n/translations';
 import { BuildingRhythm } from './BuildingRhythm';
 import { GroundSection } from './GroundSection';
 import { TechDetails } from './Plain';
+import { UndergroundView } from './UndergroundView';
 import { QuakeJourney } from './QuakeJourney';
 
 const FLAG_LABEL: Record<string, { en: string; es: string }> = {
@@ -37,6 +38,7 @@ export const WaveAndResonanceLab: React.FC = () => {
         </div>
 
         <QuakeJourney />
+        <UndergroundView />
         <GroundSection />
         <BuildingRhythm />
 

@@ -33,7 +33,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 import exposure_analysis as exposure
-from fetch_faults import distance_km as fault_distance_km
+import underground
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -472,7 +472,49 @@ def build_sources() -> dict:
             "confidence_tier": "approximate_digitized",
             "license": "CC BY-SA 4.0",
             "raw_file": "data/raw/gem_active_faults_pereira.geojson",
-            "notes": "Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: smaller faults near the cities may be missing, and no trace may be used to judge a building plot. Where the database gives a depth, the faults end 23 to 32 km down, far above this earthquake's 116 km focus.",
+            "notes": "Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: it leaves out faults that the national atlas (SRC-026) draws near the cities, and no trace may be used to judge a building plot. Tilt and depth are recorded for three of the seven; those end 23 to 32 km down.",
+        },
+        {
+            "source_id": "SRC-026",
+            "title": "Atlas Geológico de Colombia 2023, escala 1:500 000",
+            "publisher": "Servicio Geológico Colombiano",
+            "url": "https://www2.sgc.gov.co/MGC/Paginas/agc_500K2023.aspx",
+            "publication_date": "2023-10-20",
+            "cutoff_date": "2022-03-31",
+            "access_date": access,
+            "spatial_precision": "1:500,000 national map; a pen line is about 250 m wide on the ground",
+            "confidence_tier": "approximate_digitized",
+            "license": "CC BY 4.0 as stated in the explanatory memoir; the data download itself carries no separate statement we found",
+            "raw_file": "data/raw/sgc_agc2023_units.geojson",
+            "notes": "Clipped from the official geodatabase (SHA-256 in the archived files; publication date is the date of that file). The atlas compiles work published up to 31 March 2022; faults are in data/raw/sgc_agc2023_faults.geojson. Shows the rock and soil at the surface, not a microzonation. Thin covers such as the volcanic ash on Pereira are not drawn. For faults the atlas gives a type and sometimes a name, but not whether they are active, how they tilt or how deep they go. The eight plain-language groups are this atlas's own simplification.",
+        },
+        {
+            "source_id": "SRC-027",
+            "title": "USGS Finite Fault Model — us6000tjl2 (version 1, reviewed)",
+            "publisher": "United States Geological Survey, NEIC",
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/finite-fault",
+            "publication_date": "2026-08-14",
+            "cutoff_date": "2026-08-14",
+            "access_date": access,
+            "spatial_precision": "275 patches of 6 x 6 km on one assumed flat plane",
+            "confidence_tier": "approximate_digitized",
+            "license": "Public Domain (USGS)",
+            "raw_file": "data/raw/usgs_finite_fault.geojson",
+            "notes": "A computer reconstruction from distant seismic stations (76 waveforms, no local GPS or shaking records). The flat plane, its tilt and its size are assumptions of the method. USGS states that the break could also have happened on a second plane at a different angle, so direction and position are less certain than depth. Its starting point lies about 24 km from the USGS catalogue location, which shows how uncertain the position is.",
+        },
+        {
+            "source_id": "SRC-028",
+            "title": "USGS Earthquake Catalogue — magnitude 4 and above around Pereira, 1970 to 2026",
+            "publisher": "United States Geological Survey (ComCat)",
+            "url": "https://earthquake.usgs.gov/earthquakes/search/",
+            "publication_date": "2026-12-22",
+            "cutoff_date": "2026-12-22",
+            "access_date": access,
+            "spatial_precision": "single-event locations, often off by 10 km or more for small or old events",
+            "confidence_tier": "verified_official",
+            "license": "Public Domain (USGS)",
+            "raw_file": "data/raw/usgs_catalog_block.geojson",
+            "notes": "Window: 3.9 to 5.4 N, 77.1 to 75.2 W. Older and smaller earthquakes are incomplete, and some depths were fixed by the analyst instead of measured. Magnitudes mix several scales: the 23 November 1979 event is listed as 6.4, while Colombian accounts give 7.2.",
         },
     ]
 
@@ -1003,36 +1045,6 @@ def build_microzonation_layers() -> tuple[dict, dict]:
     dq_fc = to_fc(dosq_zones, "Dosquebradas", ["SRC-012"], "2000-04-01", "microzonation_dosquebradas")
 
     return per_fc, dq_fc
-
-
-def build_active_faults() -> dict:
-    """Mapped active faults near the cities, from the GEM database. Context only: the earthquake started far below them."""
-    first = lambda v: float(v.strip("()").split(",")[0]) if v else None
-    feats = []
-    for f in json.loads((RAW / "gem_active_faults_pereira.geojson").read_text(encoding="utf-8"))["features"]:
-        p = f["properties"]
-        base = p["name"].replace("_", " ").title().removesuffix(" Fault")
-        feats.append({
-            "type": "Feature",
-            "geometry": f["geometry"],
-            "properties": {
-                "id": f"FAULT-{p['catalog_id'].replace('_', '-')}",
-                "name": f"{base} Fault",
-                "name_es": f"Falla {base.replace('Ibague', 'Ibagué')}",
-                "category": "fault_context",
-                "municipality": "Regional",
-                "confidence_tier": "approximate_digitized",
-                "geometry_precision": "digitized_line",
-                "cutoff_date": "2021-06-24",
-                "source_ids": ["SRC-025"],
-                "source_notes": f"{p['catalog_name']} record {p['catalog_id']} in the GEM database. Regional trace: do not use it at street scale.",
-                "distance_km": round(fault_distance_km(f["geometry"]), 1),
-                "slip_type": p.get("slip_type"),
-                "slip_rate_mm_yr": first(p.get("net_slip_rate")),
-                "lower_depth_km": first(p.get("lower_seis_depth")),
-            },
-        })
-    return {"type": "FeatureCollection", "name": "active_faults", "features": sorted(feats, key=lambda x: x["properties"]["distance_km"])}
 
 
 def main() -> int:
@@ -1651,6 +1663,8 @@ def main() -> int:
 
     transect = json.loads((RAW / "terrain_transect.json").read_text(encoding="utf-8"))
 
+    usgs_event = json.loads((RAW / "usgs_us6000tjl2.json").read_text(encoding="utf-8"))
+
     # Write all processed files
     outputs: dict[str, Any] = {
         "event_summary.json": event_summary,
@@ -1666,14 +1680,16 @@ def main() -> int:
         "hypotheses.geojson": hyp_fc,
         "damage_grid.geojson": grid_fc,
         "felt_intensity.geojson": dyfi_fc,
-        "active_faults.geojson": build_active_faults(),
+        "active_faults.geojson": underground.build_faults(RAW, tuple(usgs_event["geometry"]["coordinates"])),
+        "geology_units.geojson": underground.build_units(RAW),
+        "underground.json": underground.build_underground(RAW, usgs_event),
         "press_inventory.json": exposure.build_press_inventory(RAW),
         "terrain_transect.json": {**{k: transect[k] for k in ("columns", "waypoints", "points")}, "source_ids": ["SRC-024"]},
         "hypotheses.json": {"disclaimer": "Informed scientific speculation — NOT verified official facts.", "hypotheses": hypotheses_list},
     }
 
     for fname, obj in outputs.items():
-        (PROC / fname).write_text(json.dumps(obj, indent=None if fname in ("damage_grid.geojson", "terrain_transect.json") else 2, ensure_ascii=False), encoding="utf-8")
+        (PROC / fname).write_text(json.dumps(obj, indent=None if fname in ("damage_grid.geojson", "terrain_transect.json", "geology_units.geojson", "underground.json", "active_faults.geojson") else 2, ensure_ascii=False), encoding="utf-8")
         print(f"   Wrote data/processed/{fname}")
 
     # Refresh checksums for all raw files (including nominatim_landmarks.json)
@@ -1688,7 +1704,7 @@ def main() -> int:
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
             return 1
-    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson"):
+    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson"):
         errs = list(lay_val.iter_errors(outputs[fname]))
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)

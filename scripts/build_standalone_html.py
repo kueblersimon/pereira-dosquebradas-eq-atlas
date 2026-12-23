@@ -32,6 +32,8 @@ KEY_MAP = [
     ("damageGrid", "damage_grid.geojson"),
     ("feltIntensity", "felt_intensity.geojson"),
     ("activeFaults", "active_faults.geojson"),
+    ("geologyUnits", "geology_units.geojson"),
+    ("underground", "underground.json"),
     ("pressInventory", "press_inventory.json"),
     ("terrainTransect", "terrain_transect.json"),
 ]

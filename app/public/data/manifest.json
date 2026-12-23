@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-23T19:38:36Z",
+  "generated_at": "2026-12-23T20:07:00Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
       "file": "active_faults.geojson",
-      "bytes": 6418,
-      "sha256": "d61281f0ee441015f7c15e1e456d5e08a5f08644347a2155fa5cf43bc3113c48",
-      "feature_count": 7
+      "bytes": 525271,
+      "sha256": "d1d5965fb01d4628086135f86850ebc786b1ea07b389f0825d9faca9a38aa769",
+      "feature_count": 692
     },
     {
       "file": "comunas_approx.geojson",
@@ -30,6 +30,12 @@
       "bytes": 12636,
       "sha256": "063aa6d07539290662e266475880a7242cd3e6a8b622eee081c6d1b8a1eb641d",
       "feature_count": 23
+    },
+    {
+      "file": "geology_units.geojson",
+      "bytes": 422859,
+      "sha256": "2e0b1e896d6a768c35196da73680fcc8b7e457d7fc940735155e497ab9efce9f",
+      "feature_count": 44
     },
     {
       "file": "hypotheses.geojson",
@@ -100,11 +106,16 @@
       "sha256": "b6e829ebfd3b8de74354e0471af90a5ccd19da77b57e3a7fafdc48c0f603a668"
     },
     {
+      "file": "underground.json",
+      "bytes": 77249,
+      "sha256": "49a3227da7955feb7e2e1126421ce19d9575241516457bd80808eec9156a6da9"
+    },
+    {
       "file": "sources.json",
-      "bytes": 22138,
-      "sha256": "33cd7bcc73dae20f97674f77cf1e823b91c6a92b484e197ce26af184b3bef15e",
-      "source_count": 25
+      "bytes": 25249,
+      "sha256": "1f05e2db1bb4bbbc4677a8099fd921f65e6767fe2be2fd2ef811a6be24f83117",
+      "source_count": 28
     }
   ],
-  "total_bytes": 1826079
+  "total_bytes": 2848151
 }

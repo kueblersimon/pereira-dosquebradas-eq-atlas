@@ -40,6 +40,7 @@ const compareLayers = (hypotheses: boolean): LayerVisibility => ({
   damageGrid: false,
   feltIntensity: false,
   activeFaults: false,
+  geologyUnits: false,
   satellitePhoto: false,
 });
 
@@ -277,6 +278,7 @@ function registerAtlasLayers(
     stations: withIcon(filterValidFeatures(data.shakemapStations)),
     damageGrid: filterValidFeatures(data.damageGrid),
     feltIntensity: filterValidFeatures(data.feltIntensity),
+    geologyUnits: filterValidFeatures(data.geologyUnits),
     activeFaults: { ...data.activeFaults, features: [...data.activeFaults.features, epicentre(data)] },
   };
 
@@ -429,12 +431,18 @@ function registerAtlasLayers(
     },
   });
 
-  // Active faults: a wide invisible line makes the thin one easy to tap
+  map.addLayer({ id: 'geology-fill', type: 'fill', source: 'geologyUnits', paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.62 } });
+  map.addLayer({ id: 'geology-line', type: 'line', source: 'geologyUnits', paint: { 'line-color': '#5C5140', 'line-width': 0.5, 'line-opacity': 0.55 } });
+
+  // Faults: a wide invisible line makes the thin one easy to tap
   const isLine = ['!=', ['geometry-type'], 'Point'] as unknown as maplibregl.ExpressionSpecification;
+  const isActive = ['==', ['get', 'catalog'], 'gem_active'] as unknown as maplibregl.ExpressionSpecification;
   const isPoint = ['==', ['geometry-type'], 'Point'] as unknown as maplibregl.ExpressionSpecification;
   map.addLayer({ id: 'faults-hit', type: 'line', source: 'activeFaults', filter: isLine, paint: { 'line-color': '#000', 'line-width': 22, 'line-opacity': 0 } });
-  map.addLayer({ id: 'faults-case', type: 'line', source: 'activeFaults', filter: isLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFF', 'line-width': 5.5, 'line-opacity': 0.8 } });
-  map.addLayer({ id: 'faults-line', type: 'line', source: 'activeFaults', filter: isLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4A2C17', 'line-width': 2.8 } });
+  map.addLayer({ id: 'faults-case', type: 'line', source: 'activeFaults', filter: isActive, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFF', 'line-width': 5.5, 'line-opacity': 0.8 } });
+  map.addLayer({ id: 'faults-mapped', type: 'line', source: 'activeFaults', filter: ['==', ['get', 'covered'], false], paint: { 'line-color': '#4A2C17', 'line-width': 1.4 } });
+  map.addLayer({ id: 'faults-covered', type: 'line', source: 'activeFaults', filter: ['==', ['get', 'covered'], true], paint: { 'line-color': '#4A2C17', 'line-width': 1.6, 'line-dasharray': [1.5, 2] } });
+  map.addLayer({ id: 'faults-line', type: 'line', source: 'activeFaults', filter: isActive, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4A2C17', 'line-width': 3.2 } });
   map.addLayer({ id: 'epicentre-pt', type: 'circle', source: 'activeFaults', filter: isPoint, paint: { 'circle-radius': 18, 'circle-opacity': 0 } }); // tap area over the epicentre label's own dot
 
   // 6. Informed Scientific Hypotheses (strictly dashed indigo)
@@ -567,6 +575,7 @@ function registerAtlasLayers(
     'comunas-fill',
     'mz-dq-fill',
     'mz-per-fill',
+    'geology-fill',
     'sat-cov-fill',
   ];
 
@@ -617,7 +626,8 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['hyp-fill', 'hyp-line'], v.hypotheses);
   setVis(['grid-fill', 'grid-line'], v.damageGrid);
   setVis(['dyfi-fill', 'dyfi-line'], v.feltIntensity);
-  setVis(['faults-hit', 'faults-case', 'faults-line', 'epicentre-pt'], v.activeFaults);
+  setVis(['faults-hit', 'faults-case', 'faults-line', 'faults-mapped', 'faults-covered', 'epicentre-pt'], v.activeFaults);
+  setVis(['geology-fill', 'geology-line'], v.geologyUnits);
 
   // Audit Mode: dim verified/satellite points & spotlight approximate, gap, and hypothesis layers
   if (map.getLayer('sat-pts')) {
@@ -974,7 +984,7 @@ export const MapCanvas: React.FC = () => {
       {inStory ? (
         <>
           <StoryTour steps={story} step={storyStep} onStep={goToStep} clock={showWaves ? waveT : null} />
-          <MapLegend key="story" layers={visibleLayers} lang={lang} compact />
+          <MapLegend groups={data?.underground.groups} key="story" layers={visibleLayers} lang={lang} compact />
         </>
       ) : (
         <>
@@ -1010,7 +1020,7 @@ export const MapCanvas: React.FC = () => {
               )}
             </div>
           </div>
-          {!splitMode && (!welcome || window.innerWidth >= 720) && <MapLegend key="free" layers={visibleLayers} lang={lang} />}
+          {!splitMode && (!welcome || window.innerWidth >= 720) && <MapLegend groups={data?.underground.groups} key="free" layers={visibleLayers} lang={lang} />}
           {!splitMode && !welcome && <RegionalInset />}
           {welcome && <WelcomeCard onTour={() => goToStep(0)} onExplore={() => goToStep(null)} />}
         </>
