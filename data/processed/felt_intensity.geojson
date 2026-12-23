@@ -1,0 +1,1041 @@
+{
+  "type": "FeatureCollection",
+  "name": "felt_intensity",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.67636,
+              4.82176
+            ],
+            [
+              -75.66735,
+              4.82177
+            ],
+            [
+              -75.66735,
+              4.83082
+            ],
+            [
+              -75.67637,
+              4.83081
+            ],
+            [
+              -75.67636,
+              4.82176
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756719-48263",
+        "name": "Felt intensity 9.1 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 9.1,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.68536,
+              4.80366
+            ],
+            [
+              -75.67635,
+              4.80367
+            ],
+            [
+              -75.67635,
+              4.81272
+            ],
+            [
+              -75.68537,
+              4.81271
+            ],
+            [
+              -75.68536,
+              4.80366
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756809-48082",
+        "name": "Felt intensity 9.1 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 9.1,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71242,
+              4.80363
+            ],
+            [
+              -75.7034,
+              4.80364
+            ],
+            [
+              -75.70341,
+              4.81269
+            ],
+            [
+              -75.71242,
+              4.81268
+            ],
+            [
+              -75.71242,
+              4.80363
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757079-48082",
+        "name": "Felt intensity 9.1 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 9.1,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.7034,
+              4.80364
+            ],
+            [
+              -75.69438,
+              4.80365
+            ],
+            [
+              -75.69439,
+              4.8127
+            ],
+            [
+              -75.70341,
+              4.81269
+            ],
+            [
+              -75.7034,
+              4.80364
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756989-48082",
+        "name": "Felt intensity 9.1 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 9.1,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.69436,
+              4.78556
+            ],
+            [
+              -75.68534,
+              4.78557
+            ],
+            [
+              -75.68535,
+              4.79462
+            ],
+            [
+              -75.69437,
+              4.79461
+            ],
+            [
+              -75.69436,
+              4.78556
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756899-47901",
+        "name": "Felt intensity 8.2 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 8.2,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71242,
+              4.81268
+            ],
+            [
+              -75.70341,
+              4.81269
+            ],
+            [
+              -75.70342,
+              4.82173
+            ],
+            [
+              -75.71243,
+              4.82173
+            ],
+            [
+              -75.71242,
+              4.81268
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757079-48172",
+        "name": "Felt intensity 8.2 (4 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 8.2,
+        "nresp": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.75749,
+              4.79454
+            ],
+            [
+              -75.74848,
+              4.79455
+            ],
+            [
+              -75.74849,
+              4.80359
+            ],
+            [
+              -75.7575,
+              4.80358
+            ],
+            [
+              -75.75749,
+              4.79454
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757530-47991",
+        "name": "Felt intensity 8.2 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 8.2,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.69438,
+              4.80365
+            ],
+            [
+              -75.68536,
+              4.80366
+            ],
+            [
+              -75.68537,
+              4.81271
+            ],
+            [
+              -75.69439,
+              4.8127
+            ],
+            [
+              -75.69438,
+              4.80365
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756899-48082",
+        "name": "Felt intensity 8.1 (14 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 8.1,
+        "nresp": 14
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.70341,
+              4.81269
+            ],
+            [
+              -75.69439,
+              4.8127
+            ],
+            [
+              -75.6944,
+              4.82174
+            ],
+            [
+              -75.70342,
+              4.82173
+            ],
+            [
+              -75.70341,
+              4.81269
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756989-48172",
+        "name": "Felt intensity 7.9 (4 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 7.9,
+        "nresp": 4
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.69439,
+              4.8127
+            ],
+            [
+              -75.68537,
+              4.81271
+            ],
+            [
+              -75.68538,
+              4.82175
+            ],
+            [
+              -75.6944,
+              4.82174
+            ],
+            [
+              -75.69439,
+              4.8127
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756899-48172",
+        "name": "Felt intensity 7.9 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 7.9,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.73946,
+              4.79456
+            ],
+            [
+              -75.73044,
+              4.79457
+            ],
+            [
+              -75.73045,
+              4.80361
+            ],
+            [
+              -75.73947,
+              4.8036
+            ],
+            [
+              -75.73946,
+              4.79456
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757350-47991",
+        "name": "Felt intensity 7.9 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 7.9,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.73945,
+              4.78551
+            ],
+            [
+              -75.73043,
+              4.78552
+            ],
+            [
+              -75.73044,
+              4.79457
+            ],
+            [
+              -75.73946,
+              4.79456
+            ],
+            [
+              -75.73945,
+              4.78551
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757349-47900",
+        "name": "Felt intensity 7.9 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 7.9,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.6223,
+              4.86704
+            ],
+            [
+              -75.61328,
+              4.86705
+            ],
+            [
+              -75.61329,
+              4.8761
+            ],
+            [
+              -75.62231,
+              4.87609
+            ],
+            [
+              -75.6223,
+              4.86704
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756178-48716",
+        "name": "Felt intensity 7.9 (3 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 7.9,
+        "nresp": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.73948,
+              4.81265
+            ],
+            [
+              -75.73046,
+              4.81266
+            ],
+            [
+              -75.73047,
+              4.82171
+            ],
+            [
+              -75.73949,
+              4.8217
+            ],
+            [
+              -75.73948,
+              4.81265
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757350-48172",
+        "name": "Felt intensity 7.9 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 7.9,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.69435,
+              4.77651
+            ],
+            [
+              -75.68534,
+              4.77652
+            ],
+            [
+              -75.68534,
+              4.78557
+            ],
+            [
+              -75.69436,
+              4.78556
+            ],
+            [
+              -75.69435,
+              4.77651
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756898-47810",
+        "name": "Felt intensity 7.9 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 7.9,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.76649,
+              4.77644
+            ],
+            [
+              -75.75747,
+              4.77645
+            ],
+            [
+              -75.75748,
+              4.78549
+            ],
+            [
+              -75.7665,
+              4.78548
+            ],
+            [
+              -75.76649,
+              4.77644
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757620-47810",
+        "name": "Felt intensity 7.7 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 7.7,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.74849,
+              4.80359
+            ],
+            [
+              -75.73947,
+              4.8036
+            ],
+            [
+              -75.73948,
+              4.81265
+            ],
+            [
+              -75.7485,
+              4.81264
+            ],
+            [
+              -75.74849,
+              4.80359
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757440-48081",
+        "name": "Felt intensity 7.7 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 7.7,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.70339,
+              4.7946
+            ],
+            [
+              -75.69437,
+              4.79461
+            ],
+            [
+              -75.69438,
+              4.80365
+            ],
+            [
+              -75.7034,
+              4.80364
+            ],
+            [
+              -75.70339,
+              4.7946
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756989-47991",
+        "name": "Felt intensity 7.6 (3 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 7.6,
+        "nresp": 3
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.67637,
+              4.83081
+            ],
+            [
+              -75.66735,
+              4.83082
+            ],
+            [
+              -75.66736,
+              4.83986
+            ],
+            [
+              -75.67638,
+              4.83985
+            ],
+            [
+              -75.67637,
+              4.83081
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756719-48353",
+        "name": "Felt intensity 7.5 (5 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 7.5,
+        "nresp": 5
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.66734,
+              4.81273
+            ],
+            [
+              -75.65832,
+              4.81273
+            ],
+            [
+              -75.65833,
+              4.82178
+            ],
+            [
+              -75.66735,
+              4.82177
+            ],
+            [
+              -75.66734,
+              4.81273
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W756628-48173",
+        "name": "Felt intensity 7.5 (6 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 7.5,
+        "nresp": 6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.73947,
+              4.8036
+            ],
+            [
+              -75.73045,
+              4.80361
+            ],
+            [
+              -75.73046,
+              4.81266
+            ],
+            [
+              -75.73948,
+              4.81265
+            ],
+            [
+              -75.73947,
+              4.8036
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757350-48081",
+        "name": "Felt intensity 7.5 (6 responses)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Self-selected online responses, not an instrument reading.",
+        "cdi": 7.5,
+        "nresp": 6
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.77552,
+              4.78547
+            ],
+            [
+              -75.7665,
+              4.78548
+            ],
+            [
+              -75.76651,
+              4.79453
+            ],
+            [
+              -75.77553,
+              4.79452
+            ],
+            [
+              -75.77552,
+              4.78547
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757710-47900",
+        "name": "Felt intensity 6.6 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 6.6,
+        "nresp": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.72135,
+              4.72221
+            ],
+            [
+              -75.71233,
+              4.72222
+            ],
+            [
+              -75.71234,
+              4.73127
+            ],
+            [
+              -75.72136,
+              4.73126
+            ],
+            [
+              -75.72135,
+              4.72221
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DYFI-W757168-47267",
+        "name": "Felt intensity 5.6 (1 response)",
+        "category": "felt_intensity",
+        "municipality": "Regional",
+        "confidence_tier": "citizen_reported",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-003"
+        ],
+        "source_notes": "USGS Did You Feel It? 1 km cell. Fewer than 3 responses: treat as anecdotal.",
+        "cdi": 5.6,
+        "nresp": 1
+      }
+    }
+  ]
+}

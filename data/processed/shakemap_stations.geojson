@@ -33,6 +33,8 @@
         "sa_1p0_pct_g": 16.09,
         "sa_3p0_pct_g": 2.52,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 137.8,
         "vs30_m_s": 403.97,
         "network": "CM"
       }
@@ -68,6 +70,8 @@
         "sa_1p0_pct_g": 8.59,
         "sa_3p0_pct_g": 1.59,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 133.7,
         "vs30_m_s": 811.34,
         "network": "CM"
       }
@@ -92,7 +96,7 @@
         "source_ids": [
           "SRC-002"
         ],
-        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=1.83%g, Sa(0.3s)=4.06%g, Sa(1.0s)=3.71%g, PGV=2.41 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=1.83%g, Sa(0.3s)=4.06%g, Sa(1.0s)=3.71%g, PGV=2.41 cm/s. USGS withheld this station from the ShakeMap (flag: ManuallyFlagged), so its readings may be faulty.",
         "lat": 4.7817,
         "lon": -75.6455,
         "distance_pereira_km": 6.5,
@@ -103,6 +107,10 @@
         "sa_1p0_pct_g": 3.71,
         "sa_3p0_pct_g": 0.63,
         "flagged_in_shakemap": true,
+        "shakemap_flags": [
+          "ManuallyFlagged"
+        ],
+        "hypocentral_km": 134.7,
         "vs30_m_s": 593.99,
         "network": "CM"
       }
@@ -127,7 +135,7 @@
         "source_ids": [
           "SRC-002"
         ],
-        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.06%g, Sa(0.3s)=0.09%g, Sa(1.0s)=0.12%g, PGV=0.34 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.06%g, Sa(0.3s)=0.09%g, Sa(1.0s)=0.12%g, PGV=0.34 cm/s. USGS withheld this station from the ShakeMap (flag: Outlier), so its readings may be faulty.",
         "lat": 3.8912,
         "lon": -76.2843,
         "distance_pereira_km": 121.7,
@@ -138,6 +146,10 @@
         "sa_1p0_pct_g": 0.12,
         "sa_3p0_pct_g": 0.28,
         "flagged_in_shakemap": true,
+        "shakemap_flags": [
+          "Outlier"
+        ],
+        "hypocentral_km": 158.4,
         "vs30_m_s": 526.15,
         "network": "CM"
       }
@@ -173,6 +185,8 @@
         "sa_1p0_pct_g": 3.45,
         "sa_3p0_pct_g": 1.87,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 140.9,
         "vs30_m_s": 832.21,
         "network": "CM"
       }
@@ -197,7 +211,7 @@
         "source_ids": [
           "SRC-002"
         ],
-        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.22%g, Sa(0.3s)=0.48%g, Sa(1.0s)=0.36%g, PGV=0.27 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.22%g, Sa(0.3s)=0.48%g, Sa(1.0s)=0.36%g, PGV=0.27 cm/s. USGS withheld this station from the ShakeMap (flag: Outlier), so its readings may be faulty.",
         "lat": 5.0648,
         "lon": -74.5903,
         "distance_pereira_km": 125.5,
@@ -208,6 +222,10 @@
         "sa_1p0_pct_g": 0.36,
         "sa_3p0_pct_g": 0.12,
         "flagged_in_shakemap": true,
+        "shakemap_flags": [
+          "Outlier"
+        ],
+        "hypocentral_km": 219.2,
         "vs30_m_s": 518.24,
         "network": "CM"
       }
@@ -243,6 +261,8 @@
         "sa_1p0_pct_g": 7.63,
         "sa_3p0_pct_g": 1.67,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 172.5,
         "vs30_m_s": 430.49,
         "network": "CM"
       }
@@ -278,6 +298,8 @@
         "sa_1p0_pct_g": 23.0,
         "sa_3p0_pct_g": 2.63,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 138.8,
         "vs30_m_s": 512.67,
         "network": "CM"
       }
@@ -313,6 +335,8 @@
         "sa_1p0_pct_g": 21.71,
         "sa_3p0_pct_g": 3.25,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 136.5,
         "vs30_m_s": 703.33,
         "network": "CM"
       }
@@ -348,6 +372,8 @@
         "sa_1p0_pct_g": 3.87,
         "sa_3p0_pct_g": 1.18,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 171.0,
         "vs30_m_s": 554.13,
         "network": "CM"
       }
@@ -372,7 +398,7 @@
         "source_ids": [
           "SRC-002"
         ],
-        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.9%g, Sa(0.3s)=3.21%g, Sa(1.0s)=1.51%g, PGV=2.03 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.9%g, Sa(0.3s)=3.21%g, Sa(1.0s)=1.51%g, PGV=2.03 cm/s. USGS withheld this station from the ShakeMap (flag: Outlier), so its readings may be faulty.",
         "lat": 5.0324,
         "lon": -75.1198,
         "distance_pereira_km": 68.1,
@@ -383,6 +409,10 @@
         "sa_1p0_pct_g": 1.51,
         "sa_3p0_pct_g": 0.84,
         "flagged_in_shakemap": true,
+        "shakemap_flags": [
+          "Outlier"
+        ],
+        "hypocentral_km": 172.3,
         "vs30_m_s": 632.08,
         "network": "CM"
       }
@@ -418,6 +448,8 @@
         "sa_1p0_pct_g": 22.84,
         "sa_3p0_pct_g": 2.0,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 137.3,
         "vs30_m_s": 467.13,
         "network": "CM"
       }
@@ -453,6 +485,8 @@
         "sa_1p0_pct_g": 5.72,
         "sa_3p0_pct_g": 1.06,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 157.7,
         "vs30_m_s": 773.44,
         "network": "CM"
       }
@@ -488,6 +522,8 @@
         "sa_1p0_pct_g": 4.94,
         "sa_3p0_pct_g": 1.42,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 168.5,
         "vs30_m_s": 497.37,
         "network": "CM"
       }
@@ -523,6 +559,8 @@
         "sa_1p0_pct_g": 29.15,
         "sa_3p0_pct_g": 1.59,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 143.5,
         "vs30_m_s": 590.27,
         "network": "CM"
       }
@@ -558,6 +596,8 @@
         "sa_1p0_pct_g": 5.82,
         "sa_3p0_pct_g": 0.81,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 146.7,
         "vs30_m_s": 570.07,
         "network": "CM"
       }
@@ -593,6 +633,8 @@
         "sa_1p0_pct_g": 1.94,
         "sa_3p0_pct_g": 0.74,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 207.8,
         "vs30_m_s": 460.63,
         "network": "CM"
       }
@@ -628,6 +670,8 @@
         "sa_1p0_pct_g": 5.31,
         "sa_3p0_pct_g": 1.78,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 192.9,
         "vs30_m_s": 356.25,
         "network": "CM"
       }
@@ -663,6 +707,8 @@
         "sa_1p0_pct_g": 44.94,
         "sa_3p0_pct_g": 1.69,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 153.6,
         "vs30_m_s": 558.54,
         "network": "CM"
       }
@@ -698,6 +744,8 @@
         "sa_1p0_pct_g": 6.85,
         "sa_3p0_pct_g": 5.42,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 145.0,
         "vs30_m_s": 822.88,
         "network": "CM"
       }
@@ -733,6 +781,8 @@
         "sa_1p0_pct_g": 72.63,
         "sa_3p0_pct_g": 2.17,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 141.0,
         "vs30_m_s": 520.7,
         "network": "CM"
       }
@@ -768,6 +818,8 @@
         "sa_1p0_pct_g": 12.47,
         "sa_3p0_pct_g": 1.01,
         "flagged_in_shakemap": false,
+        "shakemap_flags": [],
+        "hypocentral_km": 158.6,
         "vs30_m_s": 891.22,
         "network": "CM"
       }

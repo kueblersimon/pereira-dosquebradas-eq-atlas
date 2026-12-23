@@ -255,7 +255,7 @@
           "SRC-011",
           "SRC-020"
         ],
-        "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Overlaps core of ICube-SERTIT (252 pts) & Copernicus AOI02 building damage!",
+        "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Hand-drawn outline, so point counts inside it are indicative only.",
         "color": "#D97706",
         "spectral": {
           "To": 0.17,

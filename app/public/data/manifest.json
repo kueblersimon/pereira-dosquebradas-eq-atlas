@@ -1,39 +1,51 @@
 {
-  "generated_at": "2026-12-23T16:17:23Z",
+  "generated_at": "2026-12-23T18:18:07Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
       "file": "comunas_approx.geojson",
-      "bytes": 7884,
-      "sha256": "ef36be0166abc9bde68f4c0d44a97ff74a057d2ee157e2daa58933e12b5226ad",
-      "feature_count": 9
+      "bytes": 81681,
+      "sha256": "cdc262800914c2501076f2d699b7a668547c98211a3851147b1313851fd15644",
+      "feature_count": 22
+    },
+    {
+      "file": "damage_grid.geojson",
+      "bytes": 805214,
+      "sha256": "ad66794c77d72400b6a275fec8fd74e8e8fc3859cc53cd72ab6f3542e8ce1ed9",
+      "feature_count": 1202
     },
     {
       "file": "event_summary.json",
-      "bytes": 9778,
-      "sha256": "4f458963c66ad25e641adca7dd2b0ac01d9f8c083abf13289dd9e2ef691276e4"
+      "bytes": 11037,
+      "sha256": "0ac9993f9edd35bd956cfa6f3c9f3ae6a8d453423e665cbda1bd72c9535b5fe0"
+    },
+    {
+      "file": "felt_intensity.geojson",
+      "bytes": 12636,
+      "sha256": "063aa6d07539290662e266475880a7242cd3e6a8b622eee081c6d1b8a1eb641d",
+      "feature_count": 23
     },
     {
       "file": "hypotheses.geojson",
-      "bytes": 14119,
-      "sha256": "4fc442809db1a7ec1bb0c12474806f4e8365745dd691547af4e79a13bb8c908a",
+      "bytes": 16294,
+      "sha256": "15729e8edfa25cc8d238779332500a5dffd13d0b8ca01ba55ad2e5c6af06e6da",
       "feature_count": 5
     },
     {
       "file": "hypotheses.json",
-      "bytes": 9942,
-      "sha256": "50825408d1f8c13becf717da4a7115ce398529a0e2e217edee2d8388ed28e5d9"
+      "bytes": 11637,
+      "sha256": "58d8c1ae6606a72c281da762f1a1cdcb0424a88aec3559656a438c18486dddef"
     },
     {
       "file": "impacts_points.geojson",
-      "bytes": 635636,
-      "sha256": "10b32e05f01e34f10dffc7e1f45b312479c2d2d415c591bfb719f6e440758411",
-      "feature_count": 981
+      "bytes": 652834,
+      "sha256": "eb3ad5b31786a6bb06c1e47d87a2a3adb0b13fbdf8f32310d8045ee0715d6b81",
+      "feature_count": 982
     },
     {
       "file": "infrastructure_nodes.geojson",
-      "bytes": 5002,
-      "sha256": "6078c24b14f9ce05b48aeb9a3556aab7112bb1ed994c1fc5d83d03f2a9b3aaf1",
+      "bytes": 5249,
+      "sha256": "6c74b702fc725ec9bea6c0e3ce0c07e153b49bc111ee8aca571d58f1ad946998",
       "feature_count": 9
     },
     {
@@ -44,19 +56,24 @@
     },
     {
       "file": "microzonation_pereira.geojson",
-      "bytes": 11747,
-      "sha256": "081961a463b8594312180009d9ff241cbd19dab6b5290e355ab480114c830e0a",
+      "bytes": 11738,
+      "sha256": "1efa0801ad3f72156e51074a463fed0753ce91ec10fbfe74ad7a7d03e31ceb56",
       "feature_count": 10
     },
     {
       "file": "municipal_comparison.json",
-      "bytes": 10905,
-      "sha256": "45f29f9f426b41e3b49da9fe799cca8d1e25378811221074dd47bb9ffffafaee"
+      "bytes": 15923,
+      "sha256": "1837f564c5bbd1b229b0992237d612e063bbc85e7012eb4ffb0a1a5b65a94837"
+    },
+    {
+      "file": "press_inventory.json",
+      "bytes": 63485,
+      "sha256": "3b26fe33842fa46789b97d08c50d8d13bfacce0162fb5f3a6d609370804e20f6"
     },
     {
       "file": "satellite_coverage.geojson",
-      "bytes": 2412,
-      "sha256": "2f480b76a7fc4b4ab71d7a01cc9b9ffe165d3a8ce0096c1dfe1b3dc607a78919",
+      "bytes": 14827,
+      "sha256": "7b6c265614be4be06f424584ed0b83ce176bb56336af94e40d286bd1db14bea4",
       "feature_count": 2
     },
     {
@@ -67,16 +84,21 @@
     },
     {
       "file": "shakemap_stations.geojson",
-      "bytes": 15890,
-      "sha256": "71f04728e6cb9957ea5701dc3c729e8bd95d9b1c2ee78e838b4385b0951e140f",
+      "bytes": 16972,
+      "sha256": "b2c1048fe38bd1f87de65026484eca1c0a2bb392248f703c878d2073082b4050",
       "feature_count": 22
     },
     {
+      "file": "terrain_transect.json",
+      "bytes": 13451,
+      "sha256": "b6e829ebfd3b8de74354e0471af90a5ccd19da77b57e3a7fafdc48c0f603a668"
+    },
+    {
       "file": "sources.json",
-      "bytes": 19015,
-      "sha256": "a854405400d2bd3ea4fae07e2971c67394f5222f2b52990f73f05ce70718ded4",
-      "source_count": 22
+      "bytes": 21118,
+      "sha256": "61af99c50ee9df2a74e4ff0ea22d266e401ecdb4e49891e10dd2ad02e07886c6",
+      "source_count": 24
     }
   ],
-  "total_bytes": 806875
+  "total_bytes": 1818641
 }

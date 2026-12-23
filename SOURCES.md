@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (22 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (24 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -26,6 +26,8 @@ Generated automatically from `data/sources.json` (22 canonical sources, access d
 | **SRC-020** | [Evaluación de la respuesta dinámica del subsuelo en depósitos de cenizas volcánicas (Pereira)](https://revistas.uniandes.edu.co/index.php/rdi/article/download/6899/7222/31146) | Universidad de los Andes — Revista de Ingeniería | `2000-01-01` | `verified_official` | `5d7460782a65` |
 | **SRC-021** | [Curfew Zones & National Humanitarian Context (Aug 2026, ReliefWeb & Wikipedia Synthesis)](https://reliefweb.int/disaster/eq-2026-000146-col) | OCHA ReliefWeb (eq-2026-000146-col) / U.S. Embassy Colombia / Wikipedia | `2026-10-27` | `citizen_reported` | `—` |
 | **SRC-022** | [Informed Scientific Synthesis & Speculative Hypotheses (Atlas Analytical Layer)](https://github.com/local-atlas/pereira-dosquebradas-eq-atlas#hypotheses) | Pereira–Dosquebradas EQ Atlas Analytical Synthesis | `2026-12-23` | `scientific_hypothesis` | `—` |
+| **SRC-023** | [Overture Maps 2026-12-16.0 — Building Footprints, Boundaries, Streets & Río Otún](https://docs.overturemaps.org/release-calendar/) | Overture Maps Foundation (OpenStreetMap, Google Open Buildings, Microsoft ML Buildings, geoBoundaries) | `2026-12-16` | `approximate_digitized` | `b57381c184b2` |
+| **SRC-024** | [Terrain Tiles on AWS (Terrarium) — Elevation Transect Cuba–Centro–Dosquebradas](https://registry.opendata.aws/terrain-tiles/) | Mapzen / Tilezen, hosted by AWS Open Data | `2017-01-01` | `approximate_digitized` | `728cd1e6bf99` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -47,7 +49,7 @@ Generated automatically from `data/sources.json` (22 canonical sources, access d
 - **Confidence Tier:** `verified_official`
 - **License:** U.S. Public Domain / SGC attribution
 - **Archived Snapshot:** `data/raw/usgs_shakemap_stationlist.json` (SHA-256: `aee2942bab50bee05c18cb865648d79a83f7a2593e7e900e97080bb22a47aa8c`)
-- **Caveats / Notes:** Contains 524 stations/DYFI cells nationally including 19 CM-network accelerographs within 120 km of Pereira. Note: CM.CBOCA (6.6 km from Pereira) reports pga=null at station summary level though horizontal channel amplitudes exist (1.83%g PGA) — potential exclusion/flagging anomaly.
+- **Caveats / Notes:** Contains 524 stations/DYFI cells nationally including 19 CM-network accelerographs within 120 km of Pereira. Note: CM.CBOCA (6.5 km from Pereira) recorded 1.83%g PGA, but every amplitude carries the USGS flag ManuallyFlagged, so it was deliberately left out of the ShakeMap. The reason is not stated in the file.
 
 ### SRC-003 — USGS Did You Feel It? (DYFI) 1 km & 10 km Geocoded Macroseismic Cells
 - **Publisher:** U.S. Geological Survey (USGS)
@@ -86,7 +88,7 @@ Generated automatically from `data/sources.json` (22 canonical sources, access d
 - **Confidence Tier:** `satellite_unvalidated`
 - **License:** Copernicus Open Access (EU)
 - **Archived Snapshot:** `data/raw/monitor_pereira_evidencia.json` (SHA-256: `1a70e3303bbe00c1a575e6a55e3f123774a795cc86974fb7612a567fb2898497`)
-- **Caveats / Notes:** AOI02 covers Pereira south of Río Otún (182 affected buildings + 11 road interruptions = 193 ancillary features; 190,000 est. pop in AOI). Dosquebradas lies OUTSIDE the analyzed AOI (0 buildings evaluated). Satellite photo-interpretation only; not field-validated.
+- **Caveats / Notes:** AOI02 covers Pereira south of Río Otún (182 affected buildings + 11 road interruptions = 193 ancillary features; 190,000 est. pop in AOI). Almost all of Dosquebradas lies outside the AOI, which only clips its south bank. Satellite photo-interpretation only; not field-validated.
 
 ### SRC-007 — ICube-SERTIT / International Charter Space & Major Disasters (Charter 1048) — Pereira
 - **Publisher:** ICube-SERTIT / International Charter 1048
@@ -243,3 +245,23 @@ Generated automatically from `data/sources.json` (22 canonical sources, access d
 - **Confidence Tier:** `scientific_hypothesis`
 - **License:** CC BY 4.0
 - **Caveats / Notes:** EXPLICITLY SPECULATIVE analytical hypotheses correlating verified seismology (SRC-001, SRC-002), microzonation (SRC-011, SRC-012), satellite observations (SRC-006, SRC-007), RUD (SRC-008), and insurance data (SRC-014). Each hypothesis includes falsification/verification tests and MUST NOT be interpreted as established official fact.
+
+### SRC-023 — Overture Maps 2026-12-16.0 — Building Footprints, Boundaries, Streets & Río Otún
+- **Publisher:** Overture Maps Foundation (OpenStreetMap, Google Open Buildings, Microsoft ML Buildings, geoBoundaries)
+- **URL:** https://docs.overturemaps.org/release-calendar/
+- **Publication / Cutoff / Access:** `2026-12-16` / `2026-12-16` / `2026-12-23`
+- **Spatial Precision:** building footprints; community-mapped comuna and barrio outlines; municipal boundaries (geoBoundaries)
+- **Confidence Tier:** `approximate_digitized`
+- **License:** ODbL 1.0 (OpenStreetMap, Google, Microsoft layers); CC BY 4.0 (geoBoundaries)
+- **Archived Snapshot:** `data/raw/overture_context.geojson` (SHA-256: `b57381c184b225b1d752e2cf3d4761ad9079fcae7f7ed5bee9fa58fc5cf5610c`)
+- **Caveats / Notes:** 159,606 building footprints in the study window, archived as centroids in data/raw/overture_buildings.csv.gz. Footprints are map or machine-detected roofs, not a cadastre: they carry no reliable height, age or material, and one roof can cover several homes. The release post-dates the earthquake, so some demolished buildings may be missing. Comuna outlines are OpenStreetMap contributions, not the official AMCO/DANE layer.
+
+### SRC-024 — Terrain Tiles on AWS (Terrarium) — Elevation Transect Cuba–Centro–Dosquebradas
+- **Publisher:** Mapzen / Tilezen, hosted by AWS Open Data
+- **URL:** https://registry.opendata.aws/terrain-tiles/
+- **Publication / Cutoff / Access:** `2017-01-01` / `2017-01-01` / `2026-12-23`
+- **Spatial Precision:** zoom-13 elevation tiles (~19 m pixels), sampled every ~30 m
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Open data, attribution required (see Tilezen joerd attribution)
+- **Archived Snapshot:** `data/raw/terrain_transect.json` (SHA-256: `728cd1e6bf99d95ffaf6cc24721249d6a7433c77bc4c8921b9459bdb2131827e`)
+- **Caveats / Notes:** Surface elevation only: it shows landform and says nothing about sediment thickness or bedrock depth. Tiles pre-date the earthquake; the exact survey date is not stated, so the dates here mark the dataset's publication year.

@@ -77,6 +77,10 @@
       "sa_1p0_pct_g": 3.71,
       "sa_3p0_pct_g": 0.63,
       "flagged_in_shakemap": true,
+      "shakemap_flags": [
+        "ManuallyFlagged"
+      ],
+      "hypocentral_km": 134.7,
       "vs30_m_s": 593.99,
       "network": "CM"
     },
@@ -93,6 +97,8 @@
       "sa_1p0_pct_g": 22.84,
       "sa_3p0_pct_g": 2.0,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 137.3,
       "vs30_m_s": 467.13,
       "network": "CM"
     },
@@ -109,6 +115,8 @@
       "sa_1p0_pct_g": 23.0,
       "sa_3p0_pct_g": 2.63,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 138.8,
       "vs30_m_s": 512.67,
       "network": "CM"
     },
@@ -125,6 +133,8 @@
       "sa_1p0_pct_g": 72.63,
       "sa_3p0_pct_g": 2.17,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 141.0,
       "vs30_m_s": 520.7,
       "network": "CM"
     },
@@ -141,6 +151,8 @@
       "sa_1p0_pct_g": 16.09,
       "sa_3p0_pct_g": 2.52,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 137.8,
       "vs30_m_s": 403.97,
       "network": "CM"
     },
@@ -157,6 +169,8 @@
       "sa_1p0_pct_g": 29.15,
       "sa_3p0_pct_g": 1.59,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 143.5,
       "vs30_m_s": 590.27,
       "network": "CM"
     },
@@ -173,6 +187,8 @@
       "sa_1p0_pct_g": 3.45,
       "sa_3p0_pct_g": 1.87,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 140.9,
       "vs30_m_s": 832.21,
       "network": "CM"
     },
@@ -189,6 +205,8 @@
       "sa_1p0_pct_g": 5.82,
       "sa_3p0_pct_g": 0.81,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 146.7,
       "vs30_m_s": 570.07,
       "network": "CM"
     },
@@ -205,6 +223,8 @@
       "sa_1p0_pct_g": 44.94,
       "sa_3p0_pct_g": 1.69,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 153.6,
       "vs30_m_s": 558.54,
       "network": "CM"
     },
@@ -221,6 +241,8 @@
       "sa_1p0_pct_g": 12.47,
       "sa_3p0_pct_g": 1.01,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 158.6,
       "vs30_m_s": 891.22,
       "network": "CM"
     },
@@ -237,6 +259,8 @@
       "sa_1p0_pct_g": 8.59,
       "sa_3p0_pct_g": 1.59,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 133.7,
       "vs30_m_s": 811.34,
       "network": "CM"
     },
@@ -253,6 +277,8 @@
       "sa_1p0_pct_g": 5.72,
       "sa_3p0_pct_g": 1.06,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 157.7,
       "vs30_m_s": 773.44,
       "network": "CM"
     },
@@ -269,6 +295,8 @@
       "sa_1p0_pct_g": 4.94,
       "sa_3p0_pct_g": 1.42,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 168.5,
       "vs30_m_s": 497.37,
       "network": "CM"
     },
@@ -285,6 +313,8 @@
       "sa_1p0_pct_g": 6.85,
       "sa_3p0_pct_g": 5.42,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 145.0,
       "vs30_m_s": 822.88,
       "network": "CM"
     },
@@ -301,6 +331,10 @@
       "sa_1p0_pct_g": 1.51,
       "sa_3p0_pct_g": 0.84,
       "flagged_in_shakemap": true,
+      "shakemap_flags": [
+        "Outlier"
+      ],
+      "hypocentral_km": 172.3,
       "vs30_m_s": 632.08,
       "network": "CM"
     },
@@ -317,6 +351,8 @@
       "sa_1p0_pct_g": 3.87,
       "sa_3p0_pct_g": 1.18,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 171.0,
       "vs30_m_s": 554.13,
       "network": "CM"
     },
@@ -333,6 +369,8 @@
       "sa_1p0_pct_g": 7.63,
       "sa_3p0_pct_g": 1.67,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 172.5,
       "vs30_m_s": 430.49,
       "network": "CM"
     },
@@ -349,6 +387,8 @@
       "sa_1p0_pct_g": 21.71,
       "sa_3p0_pct_g": 3.25,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 136.5,
       "vs30_m_s": 703.33,
       "network": "CM"
     },
@@ -365,6 +405,8 @@
       "sa_1p0_pct_g": 5.31,
       "sa_3p0_pct_g": 1.78,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 192.9,
       "vs30_m_s": 356.25,
       "network": "CM"
     },
@@ -381,6 +423,10 @@
       "sa_1p0_pct_g": 0.12,
       "sa_3p0_pct_g": 0.28,
       "flagged_in_shakemap": true,
+      "shakemap_flags": [
+        "Outlier"
+      ],
+      "hypocentral_km": 158.4,
       "vs30_m_s": 526.15,
       "network": "CM"
     },
@@ -397,6 +443,8 @@
       "sa_1p0_pct_g": 1.94,
       "sa_3p0_pct_g": 0.74,
       "flagged_in_shakemap": false,
+      "shakemap_flags": [],
+      "hypocentral_km": 207.8,
       "vs30_m_s": 460.63,
       "network": "CM"
     },
@@ -413,6 +461,10 @@
       "sa_1p0_pct_g": 0.36,
       "sa_3p0_pct_g": 0.12,
       "flagged_in_shakemap": true,
+      "shakemap_flags": [
+        "Outlier"
+      ],
+      "hypocentral_km": 219.2,
       "vs30_m_s": 518.24,
       "network": "CM"
     }
@@ -567,42 +619,54 @@
         "population": 320000,
         "damaged_buildings": 335,
         "per_10k": 10.47,
-        "pct_of_emsr": 53.9
+        "pct_of_emsr": 53.9,
+        "hypocentral_km": 181,
+        "pager_mmi": 7.5
       },
       {
         "aoi": "02 Pereira",
         "population": 190000,
         "damaged_buildings": 182,
         "per_10k": 9.58,
-        "pct_of_emsr": 29.3
+        "pct_of_emsr": 29.3,
+        "hypocentral_km": 132,
+        "pager_mmi": 8.4
       },
       {
         "aoi": "04 Quibdó centro",
         "population": 73000,
         "damaged_buildings": 74,
         "per_10k": 10.14,
-        "pct_of_emsr": 11.9
+        "pct_of_emsr": 11.9,
+        "hypocentral_km": 155,
+        "pager_mmi": 7.5
       },
       {
         "aoi": "03 Cali centro",
         "population": 94000,
         "damaged_buildings": 14,
         "per_10k": 1.49,
-        "pct_of_emsr": 2.3
+        "pct_of_emsr": 2.3,
+        "hypocentral_km": 200,
+        "pager_mmi": 7.4
       },
       {
         "aoi": "05 Istmina",
         "population": 23000,
         "damaged_buildings": 10,
         "per_10k": 4.35,
-        "pct_of_emsr": 1.6
+        "pct_of_emsr": 1.6,
+        "hypocentral_km": 130,
+        "pager_mmi": 6.9
       },
       {
         "aoi": "01 Cali norte",
         "population": 340000,
         "damaged_buildings": 7,
         "per_10k": 0.21,
-        "pct_of_emsr": 1.1
+        "pct_of_emsr": 1.1,
+        "hypocentral_km": 200,
+        "pager_mmi": 7.4
       }
     ],
     "source_ids": [
@@ -618,5 +682,9 @@
     "SRC-005",
     "SRC-013",
     "SRC-021"
-  ]
+  ],
+  "pager_mmi": {
+    "Pereira": 8.4,
+    "Dosquebradas": 8.3
+  }
 }
