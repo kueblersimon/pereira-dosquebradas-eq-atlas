@@ -1,0 +1,261 @@
+import React, { useState } from 'react';
+import { AlertTriangle, ExternalLink, MapPinOff, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { useAtlas } from '../context/AppContext';
+import { PRECISION_LABELS, TIER_LABELS, UI_TEXT } from '../i18n/translations';
+
+export const ProvenanceDrawer: React.FC = () => {
+  const { selectedFeature, setSelectedFeature, lang, sourceMap, openVerifySources, data } = useAtlas();
+  const [expanded, setExpanded] = useState(false);
+
+  if (!selectedFeature) return null;
+  const p = selectedFeature.properties;
+  const t = UI_TEXT[lang];
+  const displayName = lang === 'es' && p.name_es ? p.name_es : p.name;
+
+  // Lookup correlated microzone if impact point carries microzone_id
+  const microzoneId = typeof p.microzone_id === 'string' ? p.microzone_id : null;
+  const microzone = microzoneId
+    ? [...(data?.microzonationPereira.features ?? []), ...(data?.microzonationDosquebradas.features ?? [])].find(
+        (f) => f.properties.id === microzoneId
+      )
+    : null;
+
+  const isHyp = p.confidence_tier === 'scientific_hypothesis';
+  const isGap = p.confidence_tier === 'unverified_gap';
+
+  const coords =
+    selectedFeature.geometry && selectedFeature.geometry.type === 'Point'
+      ? (selectedFeature.geometry.coordinates as number[])
+      : null;
+
+  const damageCounts = p.damage_counts as { copernicus?: number; sertit?: number; ciudadanos?: number; total?: number } | undefined;
+  const spectral = p.spectral as { To?: number; Tc?: number; TL?: number; Fa?: number; Fv?: number; plateau_g?: number; note?: string } | undefined;
+
+  return (
+    <>
+      <div className="provenance-backdrop" onClick={() => setSelectedFeature(null)} />
+      <aside
+        id="provenance-drawer"
+        className={`provenance-drawer ${expanded ? 'expanded' : ''}`}
+        role="dialog"
+        aria-label={displayName}
+      >
+        <button
+          type="button"
+          className="drawer-handle-area"
+          onClick={() => setExpanded((e) => !e)}
+          aria-label={expanded ? 'Collapse drawer' : 'Expand drawer'}
+        >
+          <span className="drawer-handle-bar" />
+        </button>
+
+        <div className="drawer-header">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+              <span className={`badge badge-${p.confidence_tier}`}>
+                {isHyp && <Sparkles size={10} />}
+                {isGap && <AlertTriangle size={10} />}
+                {!isHyp && !isGap && p.confidence_tier === 'verified_official' && <ShieldCheck size={10} />}
+                {TIER_LABELS[p.confidence_tier]?.[lang] ?? p.confidence_tier}
+              </span>
+              <span className="badge" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
+                {PRECISION_LABELS[p.geometry_precision]?.[lang] ?? p.geometry_precision}
+              </span>
+            </div>
+            <h3 style={{ fontSize: '1.08rem', lineHeight: 1.2 }}>{displayName}</h3>
+            <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
+              {p.id} · {p.municipality}
+              {coords ? ` · ${coords[1].toFixed(5)}°, ${coords[0].toFixed(5)}°` : ''}
+            </div>
+          </div>
+
+          <button
+            id="close-provenance-drawer"
+            type="button"
+            className="icon-btn"
+            onClick={() => setSelectedFeature(null)}
+            aria-label={t.close}
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="drawer-body">
+          {isHyp && (
+            <div className="banner-hypothesis" style={{ padding: '10px 12px' }}>
+              <strong style={{ fontSize: '0.78rem', color: 'var(--tier-hypothesis)' }}>
+                {lang === 'en' ? 'Speculative Scientific Hypothesis — Not Official Fact' : 'Hipótesis científica especulativa — No es hecho oficial'}
+              </strong>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
+                {lang === 'en' ? String(p.summary_en ?? '') : String(p.summary_es ?? '')}
+              </p>
+              {Boolean(p.verification_test_en) && (
+                <p style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 4 }}>
+                  <strong>{lang === 'en' ? 'How to test/falsify:' : 'Cómo probar/falsificar:'}</strong>{' '}
+                  {lang === 'en' ? String(p.verification_test_en) : String(p.verification_test_es)}
+                </p>
+              )}
+            </div>
+          )}
+
+          {p.geometry_precision === 'missing_geometry' && (
+            <div className="gap-box" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+              <MapPinOff size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>{t.noCoordinatesNotice}</span>
+            </div>
+          )}
+
+          <div className="drawer-kv-grid">
+            <div className="drawer-kv">
+              <div className="drawer-kv-label">{t.cutoffDate}</div>
+              <div className="drawer-kv-val mono">{p.cutoff_date}</div>
+            </div>
+            <div className="drawer-kv">
+              <div className="drawer-kv-label">{lang === 'en' ? 'Category' : 'Categoría'}</div>
+              <div className="drawer-kv-val mono">{p.category}</div>
+            </div>
+            {Boolean(p.severity) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Severity / Status' : 'Severidad / Estado'}</div>
+                <div className="drawer-kv-val">{String(p.severity)}</div>
+              </div>
+            )}
+            {Boolean(p.damage_status) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Damage Status' : 'Estado físico'}</div>
+                <div className="drawer-kv-val">{String(p.damage_status)}</div>
+              </div>
+            )}
+            {Boolean(p.enrolled_students) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Enrolled Students' : 'Matrícula'}</div>
+                <div className="drawer-kv-val mono">{Number(p.enrolled_students).toLocaleString()}</div>
+              </div>
+            )}
+            {Boolean(p.channel_max_pga_pct_g) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">Peak PGA / Sa(0.3s)</div>
+                <div className="drawer-kv-val mono">
+                  {String(p.channel_max_pga_pct_g)}%g / {String(p.sa_0p3_pct_g ?? '—')}%g
+                </div>
+              </div>
+            )}
+            {Boolean(p.sa_1p0_pct_g) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">Sa(1.0s) / PGV</div>
+                <div className="drawer-kv-val mono">
+                  {String(p.sa_1p0_pct_g)}%g / {String(p.channel_max_pgv_cm_s ?? '—')} cm/s
+                </div>
+              </div>
+            )}
+            {Boolean(p.dataset) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">Dataset</div>
+                <div className="drawer-kv-val mono">{String(p.dataset)}</div>
+              </div>
+            )}
+          </div>
+
+          {damageCounts && (
+            <div className="card" style={{ padding: 11, background: 'var(--bg-elevated)' }}>
+              <div className="mono" style={{ fontSize: '0.66rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>
+                {lang === 'en' ? 'Cross-Correlated Points Inside Polygon' : 'Puntos cruzados dentro del polígono'}
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
+                <span>Copernicus: <strong className="mono">{damageCounts.copernicus ?? 0}</strong></span>
+                <span>SERTIT: <strong className="mono">{damageCounts.sertit ?? 0}</strong></span>
+                <span>ChatMap: <strong className="mono">{damageCounts.ciudadanos ?? 0}</strong></span>
+              </div>
+            </div>
+          )}
+
+          {spectral && (
+            <div className="card" style={{ padding: 11, background: 'var(--accent-geo-soft)', borderColor: 'rgba(14,107,168,0.25)' }}>
+              <div className="mono" style={{ fontSize: '0.66rem', color: 'var(--accent-geo)', textTransform: 'uppercase', marginBottom: 5 }}>
+                {lang === 'en' ? 'Spectral Design Parameters (β = 5%)' : 'Parámetros espectrales de diseño (β = 5%)'}
+              </div>
+              <div className="mono" style={{ fontSize: '0.78rem', display: 'flex', flexWrap: 'wrap', gap: '6px 14px' }}>
+                <span>T₀={spectral.To}s</span>
+                <span>Tc={spectral.Tc}s</span>
+                <span>TL={spectral.TL}s</span>
+                <span>Fa={spectral.Fa}</span>
+                <span>Fv={spectral.Fv}</span>
+                <span>Sa_max={spectral.plateau_g}g</span>
+              </div>
+              {spectral.note && <p style={{ fontSize: '0.72rem', color: 'var(--text-secondary)', marginTop: 4 }}>{spectral.note}</p>}
+            </div>
+          )}
+
+          {Boolean(p.soil_summary_en) && (
+            <p style={{ fontSize: '0.83rem', color: 'var(--text-secondary)' }}>
+              {lang === 'en' ? String(p.soil_summary_en) : String(p.soil_summary_es)}
+            </p>
+          )}
+
+          {microzone && (
+            <div className="card" style={{ padding: 10, background: 'var(--bg-elevated)' }}>
+              <div className="mono" style={{ fontSize: '0.64rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                {t.microzoneCorrelation}
+              </div>
+              <div style={{ fontSize: '0.84rem', fontWeight: 600, marginTop: 2 }}>{microzone.properties.name}</div>
+              <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+                {String(microzone.properties.vs_note ?? '')}
+              </div>
+            </div>
+          )}
+
+          <div className="caveat-box">
+            <strong style={{ display: 'block', fontSize: '0.72rem', textTransform: 'uppercase', marginBottom: 3 }}>
+              {t.caveatLabel}
+            </strong>
+            {p.source_notes}
+          </div>
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                {t.provenanceSources} ({p.source_ids.length})
+              </span>
+              <button type="button" className="verify-btn" onClick={() => openVerifySources(p.source_ids)}>
+                <ShieldCheck size={12} />
+                {t.verifySource}
+              </button>
+            </div>
+
+            {p.source_ids.map((sid) => {
+              const s = sourceMap[sid];
+              if (!s) return null;
+              return (
+                <div key={sid} className="source-cite-card">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                    <span className="mono" style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--accent-geo)' }}>
+                      {sid}
+                    </span>
+                    <span className="mono" style={{ fontSize: '0.64rem', color: 'var(--text-muted)' }}>
+                      {s.cutoff_date}
+                    </span>
+                  </div>
+                  <h4>{s.title}</h4>
+                  <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>{s.publisher}</div>
+                  {s.sha256 && (
+                    <div className="mono" style={{ fontSize: '0.62rem', color: 'var(--text-muted)' }}>
+                      sha256: {s.sha256.slice(0, 16)}…
+                    </div>
+                  )}
+                  <a
+                    href={s.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ fontSize: '0.72rem', display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 2 }}
+                  >
+                    {t.openOriginal} <ExternalLink size={11} />
+                  </a>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+};

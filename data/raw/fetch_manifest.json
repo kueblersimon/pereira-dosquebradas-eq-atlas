@@ -1,0 +1,284 @@
+{
+  "generated_at": "2026-12-23T16:02:10Z",
+  "downloads": [
+    {
+      "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=us6000tjl2&format=geojson",
+      "file": "usgs_us6000tjl2.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 70323,
+      "sha256": "25be2cad1f6ad7f9c7ec7d4d78048e97314d478db7b5ec9823e215f34e0d0ea3",
+      "fetched_at": "2026-12-23T16:01:49Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/stationlist.json",
+      "file": "usgs_shakemap_stationlist.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 1537584,
+      "sha256": "aee2942bab50bee05c18cb865648d79a83f7a2593e7e900e97080bb22a47aa8c",
+      "fetched_at": "2026-12-23T16:01:50Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/cont_mmi.json",
+      "file": "usgs_shakemap_cont_mmi.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 70424,
+      "sha256": "b5809d848d9e41ebc366ea2a706a2c6495761d1e40051698bad665b166421129",
+      "fetched_at": "2026-12-23T16:01:50Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/info.json",
+      "file": "usgs_shakemap_info.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 7453,
+      "sha256": "8f438b9814907a0644310f1da542b83ccfbce395bc9a748e565393ff83eafc32",
+      "fetched_at": "2026-12-23T16:01:50Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/shakemap/us6000tjl2/us/1791703961532/download/attenuation_curves.json",
+      "file": "usgs_shakemap_attenuation.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 30857,
+      "sha256": "de087c289d753e57befcefa27f8cc62fd5e83fe220442aa7d2b98326d33f133f",
+      "fetched_at": "2026-12-23T16:01:50Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/dyfi/us6000tjl2/us/1796323810394/dyfi_geo_1km.geojson",
+      "file": "usgs_dyfi_1km.geojson",
+      "status": 200,
+      "content_type": "application/octet-stream",
+      "bytes": 573379,
+      "sha256": "4e6cbf48f8e2e8525053fe06e3ef35dc3758eb2ceb5c4b1bac92bdde5aca68b5",
+      "fetched_at": "2026-12-23T16:01:51Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/dyfi/us6000tjl2/us/1796323810394/dyfi_geo_10km.geojson",
+      "file": "usgs_dyfi_10km.geojson",
+      "status": 200,
+      "content_type": "application/octet-stream",
+      "bytes": 209019,
+      "sha256": "0917a618c0a19bc0765bc3e13d505e9f730a18fe8e2dc576fff89ae80e1f3c8d",
+      "fetched_at": "2026-12-23T16:01:51Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/losspager/us6000tjl2/us/1788821915886/json/cities.json",
+      "file": "usgs_pager_cities.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 75913,
+      "sha256": "918224a2eeb4165ac928fa8542b69fce05c792217686708f1bd28be14f5a7037",
+      "fetched_at": "2026-12-23T16:01:51Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/losspager/us6000tjl2/us/1788821915886/json/exposures.json",
+      "file": "usgs_pager_exposures.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 1109,
+      "sha256": "22b99b4df70b1e4dd059f3ac492a2c5adbadc9f91176d02dabf8f41b6b8953a0",
+      "fetched_at": "2026-12-23T16:01:51Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/losspager/us6000tjl2/us/1788821915886/json/alerts.json",
+      "file": "usgs_pager_alerts.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 1414,
+      "sha256": "e0fc6d579d15c1f18ec11ea2c4e9b81cc5789a5453dee0b7748e11981a29548c",
+      "fetched_at": "2026-12-23T16:01:51Z"
+    },
+    {
+      "url": "https://earthquake.usgs.gov/product/losspager/us6000tjl2/us/1788821915886/losses.json",
+      "file": "usgs_pager_losses.json",
+      "status": 200,
+      "content_type": "application/json",
+      "bytes": 2384,
+      "sha256": "01b80d1913050e549f8eef969b3bb48fdc162c9ec2c67de05913a7cbcd6c82ed",
+      "fetched_at": "2026-12-23T16:01:52Z"
+    },
+    {
+      "url": "https://datosdelterremoto.org/data/public/municipios/pereira/evidencia.json",
+      "file": "monitor_pereira_evidencia.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 354206,
+      "sha256": "1a70e3303bbe00c1a575e6a55e3f123774a795cc86974fb7612a567fb2898497",
+      "fetched_at": "2026-12-23T16:01:52Z"
+    },
+    {
+      "url": "https://datosdelterremoto.org/data/public/municipios/dosquebradas/evidencia.json",
+      "file": "monitor_dosquebradas_evidencia.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 180107,
+      "sha256": "f5c7e9c1eca8b114c29f42c40305b75c6d95a08284acefeaeb0d5ed29d0c9979",
+      "fetched_at": "2026-12-23T16:01:52Z"
+    },
+    {
+      "url": "https://datosdelterremoto.org/data/public/rud.json",
+      "file": "monitor_rud.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 2062684,
+      "sha256": "dbdb078d99b8f766a51e9d69224eb3c3f7d59e466e0d4c70096d2278bde8429a",
+      "fetched_at": "2026-12-23T16:01:52Z"
+    },
+    {
+      "url": "https://datosdelterremoto.org/data/public/monitor.json",
+      "file": "monitor_meta.json",
+      "status": 200,
+      "content_type": "application/json; charset=utf-8",
+      "bytes": 224586,
+      "sha256": "a47d4d07761054bc01d1de270564b5e35aed23faa144b5e074393338cb6dc94c",
+      "fetched_at": "2026-12-23T16:01:52Z"
+    },
+    {
+      "url": "https://curaduria1pereira.com/wp-content/uploads/2025/07/Decreto-932-de-2011.pdf",
+      "file": "decreto_932_2011.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 3358819,
+      "sha256": "ee13a00b149851f7a9aa096242e5d37b48409e438dcddd7a8a32e8e555549033",
+      "fetched_at": "2026-12-23T16:01:52Z"
+    },
+    {
+      "url": "https://www.javerianacali.edu.co/sites/default/files/2026-08/clu%CC%81steres%20de%20afectacio%CC%81n%20del%20sismo%20del%2010%20de%20agosto%20de%202026.pdf",
+      "file": "javeriana_cali_2026.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 3416735,
+      "sha256": "86e111b854af32e2ef109d12c1b486e85e95d7827511af372220da1b8df0a3c4",
+      "fetched_at": "2026-12-23T16:01:53Z"
+    },
+    {
+      "url": "https://revistas.uniandes.edu.co/index.php/rdi/article/download/6899/7222/31146",
+      "file": "uniandes_pereira_ash_response.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 516626,
+      "sha256": "5d7460782a65910521399ef1c30c48215d6f22a684b30e5e85149afc44bc99db",
+      "fetched_at": "2026-12-23T16:01:54Z"
+    },
+    {
+      "url": "https://www.fasecolda.com/wp-content/uploads/COM-16B.pdf",
+      "file": "fasecolda_com16b.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 343087,
+      "sha256": "47b5a8998da334ebfbaaa2a9ba579bf49c6fd5aa666493ed26ce7aaba14417d3",
+      "fetched_at": "2026-12-23T16:01:54Z"
+    },
+    {
+      "url": "https://www.fasecolda.com/wp-content/uploads/COM-15_-01Diciembre26.pdf",
+      "file": "fasecolda_com15.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 2022259,
+      "sha256": "52540b660c6abfcf6aebe326a2ad13d9f5d06d341023dcbe94cb59c2f535b294",
+      "fetched_at": "2026-12-23T16:01:55Z"
+    },
+    {
+      "url": "https://www.fasecolda.com/wp-content/uploads/Comunicado-No-11_271026.pdf",
+      "file": "fasecolda_com11.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 439325,
+      "sha256": "6c0b5bc68462260241852397fed659be536a5b892fc22611a87a2a2bf9e3f806",
+      "fetched_at": "2026-12-23T16:01:55Z"
+    },
+    {
+      "url": "https://www.mapadelterremoto.com/colombia/municipio/pereira",
+      "file": "mapadelterremoto_pereira.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 1128829,
+      "sha256": "9749ad1e4f421f80da8422597d128483c2637a74004ed50af0ac39d05b1f06db",
+      "fetched_at": "2026-12-23T16:01:55Z"
+    },
+    {
+      "url": "https://www.mapadelterremoto.com/colombia/municipio/dosquebradas",
+      "file": "mapadelterremoto_dosquebradas.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 326717,
+      "sha256": "a044e8ceeccb3956142f330ab5d6d9e284ca304890ac315b1e5592e3cf66dc43",
+      "fetched_at": "2026-12-23T16:01:56Z"
+    },
+    {
+      "url": "https://www.risaralda.gov.co/publicaciones/164034/a-32000-millones-ascienden-los-danos-causados-por-el-terremoto-en-el-hospital-san-jorge/",
+      "file": "risaralda_hospital_san_jorge.html",
+      "status": 200,
+      "content_type": "text/html; charset=UTF-8",
+      "bytes": 109461,
+      "sha256": "288a667a56b6bae32e97bcec39fc038d1b5605d80c0e7b47b8d3469e371f42c6",
+      "fetched_at": "2026-12-23T16:01:57Z"
+    },
+    {
+      "url": "https://www.minjusticia.gov.co/Sala-de-prensa/Paginas/MinJusticia-entregar%C3%A1-soluci%C3%B3n-temporal-para-la-Casa-de-Justicia.aspx",
+      "file": "minjusticia_casa_justicia_cuba.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 52259,
+      "sha256": "fc30270ab22792ea8144c4b5593e8bce80ec34398159d0fbbe6a18404665189e",
+      "fetched_at": "2026-12-23T16:01:58Z"
+    },
+    {
+      "url": "https://mapping.emergency.copernicus.eu/activations/EMSR916/",
+      "file": "copernicus_emsr916_page.html",
+      "status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 13564,
+      "sha256": "5c8cc3e2fb5181da331b8749d76afc5b875f0bdb2c711e224380f91f6119f14f",
+      "fetched_at": "2026-12-23T16:01:59Z"
+    }
+  ],
+  "pdf_extractions": [
+    {
+      "pdf": "decreto_932_2011.pdf",
+      "txt": "decreto_932_2011.txt",
+      "pages": 17,
+      "chars": 362,
+      "sha256": "9c136a5ead8f08d9793cb1e9d6073f966593cb4efd2dd146cf5404c9209c5f39"
+    },
+    {
+      "pdf": "fasecolda_com11.pdf",
+      "txt": "fasecolda_com11.txt",
+      "pages": 5,
+      "chars": 5787,
+      "sha256": "df3f73981b091bd83f0a5f7e3835b3e8df255e31995b26eb8a46c3c8e5d2555b"
+    },
+    {
+      "pdf": "fasecolda_com15.pdf",
+      "txt": "fasecolda_com15.txt",
+      "pages": 5,
+      "chars": 5815,
+      "sha256": "11304fe233d3481fbf115a166727760c7aebf1d6bd9c4c8b87223b08fcea796c"
+    },
+    {
+      "pdf": "fasecolda_com16b.pdf",
+      "txt": "fasecolda_com16b.txt",
+      "pages": 5,
+      "chars": 6636,
+      "sha256": "b1732d917356e1542686fe757be86be26cd5795b6fc9e55466cb9f3b0f1cdcdb"
+    },
+    {
+      "pdf": "javeriana_cali_2026.pdf",
+      "txt": "javeriana_cali_2026.txt",
+      "pages": 35,
+      "chars": 68796,
+      "sha256": "82613961d441c4cbdf74b070c3afc71146aaa71543a2a9886eab8bb50ba56311"
+    },
+    {
+      "pdf": "uniandes_pereira_ash_response.pdf",
+      "txt": "uniandes_pereira_ash_response.txt",
+      "pages": 6,
+      "chars": 123,
+      "sha256": "36ad962b8a08bc256a868e00e2e1fa28b8e64b2f78fb3ceca615ee8da9e5d1c9"
+    }
+  ],
+  "errors": []
+}

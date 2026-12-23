@@ -1,0 +1,356 @@
+{
+  "type": "FeatureCollection",
+  "name": "microzonation_dosquebradas",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.656,
+              4.862
+            ],
+            [
+              -75.636,
+              4.862
+            ],
+            [
+              -75.636,
+              4.832
+            ],
+            [
+              -75.656,
+              4.832
+            ],
+            [
+              -75.656,
+              4.862
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DQ-MZ-Z1",
+        "name": "Zona 1 — Conglomerates / Stiff Marginal Slopes",
+        "zone_code": "Zona 1",
+        "subzone": "Norte / Borde Oriental",
+        "category": "microzonation",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "digitized_polygon",
+        "cutoff_date": "2000-04-01",
+        "source_ids": [
+          "SRC-012"
+        ],
+        "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Approximate digitized polygon; exact Tabla 5-2 spectral numbers require official CARDER report PDF.",
+        "color": "#2E7D6F",
+        "spectral": {
+          "To": 0.08,
+          "Tc": 0.42,
+          "TL": 3.5,
+          "Aa": 0.25,
+          "Av": 0.25,
+          "Fa": 1.6,
+          "Fv": 1.45,
+          "plateau_g": 1.0,
+          "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"
+        },
+        "soil_summary_en": "Stiffer, cemented conglomerates and residual rock slopes flanking the eastern/northern valley rim.",
+        "soil_summary_es": "Conglomerados rígidos cementados y laderas de roca residual en el borde oriental/norte del valle.",
+        "vs_note": "Reference stiffer rim (verify exact Tabla 5-2)",
+        "t0_est_s": [
+          0.22,
+          0.42
+        ],
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.708,
+              4.836
+            ],
+            [
+              -75.686,
+              4.836
+            ],
+            [
+              -75.686,
+              4.82
+            ],
+            [
+              -75.708,
+              4.82
+            ],
+            [
+              -75.708,
+              4.836
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DQ-MZ-Z2",
+        "name": "Zona 2 — La Badea / La Unión / Boquerón",
+        "zone_code": "Zona 2",
+        "subzone": "La Badea–Q. El Oso–Los Pinos",
+        "category": "microzonation",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "digitized_polygon",
+        "cutoff_date": "2000-04-01",
+        "source_ids": [
+          "SRC-012"
+        ],
+        "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Houses IE Popular Diocesano (total collapse, missing coords).",
+        "color": "#3A86A8",
+        "spectral": {
+          "To": 0.12,
+          "Tc": 0.6,
+          "TL": 4.2,
+          "Aa": 0.25,
+          "Av": 0.25,
+          "Fa": 1.55,
+          "Fv": 1.9,
+          "plateau_g": 0.97,
+          "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"
+        },
+        "soil_summary_en": "Volcanic ash (<15 m) over clayey residual soil (10–25 m) transitioning to rigid bedrock. Includes La Badea industrial corridor.",
+        "soil_summary_es": "Cenizas volcánicas (<15 m) sobre suelo residual arcilloso (10–25 m) hasta roca rígida. Incluye corredor industrial La Badea.",
+        "vs_note": "25–40 m soft/residual sequence over rock",
+        "t0_est_s": [
+          0.4,
+          0.68
+        ],
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 2,
+          "total": 2
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.686,
+              4.855
+            ],
+            [
+              -75.656,
+              4.855
+            ],
+            [
+              -75.656,
+              4.824
+            ],
+            [
+              -75.686,
+              4.824
+            ],
+            [
+              -75.686,
+              4.855
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DQ-MZ-Z3",
+        "name": "Zona 3 — Deep Fluvio-Lacustrine Basin (~70 m)",
+        "zone_code": "Zona 3",
+        "subzone": "La Rosa–Los Naranjos–Galaxia–Romelia–Centro",
+        "category": "microzonation",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "digitized_polygon",
+        "cutoff_date": "2000-04-01",
+        "source_ids": [
+          "SRC-012"
+        ],
+        "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012 ('lacustres y pantanosos con espesores que alcanzan hasta 70 m en la parte central'). Approximate polygon; official CARDER GIS needed.",
+        "color": "#C83E2B",
+        "spectral": {
+          "To": 0.19,
+          "Tc": 0.95,
+          "TL": 5.5,
+          "Aa": 0.25,
+          "Av": 0.25,
+          "Fa": 1.4,
+          "Fv": 2.65,
+          "plateau_g": 0.88,
+          "note": "Schematic estimate highlighting deep basin amplification; verify CARDER Tabla 5-2"
+        },
+        "soil_summary_en": "CRITICAL ANOMALY: Fluvio-lacustrine and marshy deposits reaching up to ~70 m thickness in the central Dosquebradas valley — classic wave-trapping basin.",
+        "soil_summary_es": "ANOMALÍA CRÍTICA: Depósitos fluvio-lacustres y pantanosos que alcanzan hasta ~70 m de espesor en el valle central — cuenca clásica de atrapamiento de ondas.",
+        "vs_note": "Up to ~70 m soft lacustrine sequence; long-period resonance risk (~0.7–1.2 s)",
+        "t0_est_s": [
+          0.7,
+          1.25
+        ],
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 29,
+          "total": 29
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.686,
+              4.824
+            ],
+            [
+              -75.656,
+              4.824
+            ],
+            [
+              -75.656,
+              4.812
+            ],
+            [
+              -75.686,
+              4.812
+            ],
+            [
+              -75.686,
+              4.824
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DQ-MZ-Z4",
+        "name": "Zona 4 — Alluvial Plain & Volcanic Ash",
+        "zone_code": "Zona 4",
+        "subzone": "Llanura aluvial / Frailes (150 ha, 5.73%)",
+        "category": "microzonation",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "digitized_polygon",
+        "cutoff_date": "2000-04-01",
+        "source_ids": [
+          "SRC-012"
+        ],
+        "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012 (150 ha, 5.73%). Approximate polygon.",
+        "color": "#D97706",
+        "spectral": {
+          "To": 0.16,
+          "Tc": 0.78,
+          "TL": 4.8,
+          "Aa": 0.25,
+          "Av": 0.25,
+          "Fa": 1.5,
+          "Fv": 2.25,
+          "plateau_g": 0.94,
+          "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"
+        },
+        "soil_summary_en": "Flat alluvial and swampy deposits (~150 ha, 5.73% of evaluated municipality) with variable groundwater table.",
+        "soil_summary_es": "Depósitos aluviales y pantanosos planos (~150 ha, 5,73% del área evaluada) con nivel freático variable.",
+        "vs_note": "Shallow saturated soils; liquefaction/settlement screening advised",
+        "t0_est_s": [
+          0.5,
+          0.85
+        ],
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 7,
+          "total": 7
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.672,
+              4.863
+            ],
+            [
+              -75.656,
+              4.863
+            ],
+            [
+              -75.656,
+              4.849
+            ],
+            [
+              -75.672,
+              4.849
+            ],
+            [
+              -75.672,
+              4.863
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "DQ-MZ-Z5",
+        "name": "Zona 5 — Anthropic Fills (Playa Rica / Acuarela / San Félix)",
+        "zone_code": "Zona 5",
+        "subzone": "Llenos antrópicos",
+        "category": "microzonation",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "digitized_polygon",
+        "cutoff_date": "2000-04-01",
+        "source_ids": [
+          "SRC-012"
+        ],
+        "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Representative pocket — actual fills are distributed across quebrada valleys.",
+        "color": "#9B2819",
+        "spectral": {
+          "To": 0.18,
+          "Tc": 0.85,
+          "TL": 5.8,
+          "Aa": 0.25,
+          "Av": 0.25,
+          "Fa": 1.6,
+          "Fv": 2.7,
+          "plateau_g": 1.0,
+          "note": "Schematic estimate; verify CARDER Tabla 5-2"
+        },
+        "soil_summary_en": "Rudimentary & mechanically compacted anthropic fills placed in stream valleys (incl. Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
+        "soil_summary_es": "Llenos antrópicos de compactación rudimentaria y tecnificada en drenajes (Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
+        "vs_note": "High differential settlement & amplification risk",
+        "t0_est_s": [
+          0.6,
+          1.1
+        ],
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 0,
+          "total": 0
+        }
+      }
+    }
+  ]
+}

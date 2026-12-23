@@ -1,0 +1,1618 @@
+#!/usr/bin/env python3
+"""
+Deterministic normalization, cross-correlation, provenance linking, and schema validation
+pipeline for the Pereira & Dosquebradas Earthquake & Geomorphology Atlas (M 7.4, Aug 10, 2026).
+
+Reads raw snapshots under data/raw/ and emits:
+  - data/sources.json
+  - data/processed/event_summary.json
+  - data/processed/municipal_comparison.json
+  - data/processed/impacts_points.geojson
+  - data/processed/infrastructure_nodes.geojson
+  - data/processed/satellite_coverage.geojson
+  - data/processed/shakemap_mmi.geojson
+  - data/processed/shakemap_stations.geojson
+  - data/processed/microzonation_pereira.geojson
+  - data/processed/microzonation_dosquebradas.geojson
+  - data/processed/comunas_approx.geojson
+  - data/processed/hypotheses.geojson
+  - data/processed/hypotheses.json
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from jsonschema import Draft202012Validator
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+PROC = ROOT / "data" / "processed"
+SCHEMA = ROOT / "data" / "schema"
+SOURCES_PATH = ROOT / "data" / "sources.json"
+CHECKSUM_PATH = ROOT / "data" / "checksums.sha256"
+
+# Pereira / Dosquebradas municipal reference centers (WGS84)
+PEREIRA_CENTER = (-75.694647, 4.814351)  # Plaza de Bolívar (Nominatim)
+DOSQUEBRADAS_CENTER = (-75.679588, 4.824922)  # Santa Mónica / urban axis (Nominatim)
+
+# Approximate Río Otún polyline (W -> E) separating Pereira (south) from Dosquebradas (north)
+# Used purely for programmatic municipal attribution of unlabelled ChatMap citizen points.
+RIO_OTUN_DIVIDE = [
+    (-75.760, 4.8205),
+    (-75.735, 4.8208),
+    (-75.715, 4.8212),
+    (-75.702, 4.8195),
+    (-75.693, 4.8188),
+    (-75.685, 4.8178),
+    (-75.676, 4.8152),
+    (-75.665, 4.8122),
+    (-75.645, 4.8085),
+    (-75.610, 4.8050),
+]
+
+
+def sha256_file(path: Path) -> str:
+    if not path.exists():
+        return ""
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def otun_lat_at(lon: float) -> float:
+    pts = RIO_OTUN_DIVIDE
+    if lon <= pts[0][0]:
+        return pts[0][1]
+    if lon >= pts[-1][0]:
+        return pts[-1][1]
+    for i in range(len(pts) - 1):
+        x1, y1 = pts[i]
+        x2, y2 = pts[i + 1]
+        if x1 <= lon <= x2:
+            t = (lon - x1) / (x2 - x1)
+            return y1 + t * (y2 - y1)
+    return 4.818
+
+
+def point_in_ring(lon: float, lat: float, ring: list[list[float]]) -> bool:
+    inside = False
+    n = len(ring)
+    j = n - 1
+    for i in range(n):
+        xi, yi = ring[i][0], ring[i][1]
+        xj, yj = ring[j][0], ring[j][1]
+        intersects = ((yi > lat) != (yj > lat)) and (
+            lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi
+        )
+        if intersects:
+            inside = not inside
+        j = i
+    return inside
+
+
+def point_in_geom(lon: float, lat: float, geom: dict | None) -> bool:
+    if not geom:
+        return False
+    gtype = geom.get("type")
+    if gtype == "Polygon":
+        return point_in_ring(lon, lat, geom["coordinates"][0])
+    if gtype == "MultiPolygon":
+        return any(point_in_ring(lon, lat, poly[0]) for poly in geom["coordinates"])
+    return False
+
+
+def build_sources() -> dict:
+    access = "2026-12-23"
+    raw_specs = [
+        {
+            "source_id": "SRC-001",
+            "title": "USGS Earthquake Hazards Program — Event us6000tjl2 (Mww 7.4 San José del Palmar)",
+            "publisher": "U.S. Geological Survey (USGS)",
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2",
+            "publication_date": "2026-08-10",
+            "cutoff_date": "2026-12-23",
+            "access_date": access,
+            "spatial_precision": "exact_coords (epicenter & moment tensor)",
+            "confidence_tier": "verified_official",
+            "license": "U.S. Public Domain",
+            "raw_file": "data/raw/usgs_us6000tjl2.json",
+            "notes": "Final USGS location: 4.8601°N, -76.2558°W, depth 116.13 km, origin 2026-08-10T12:34:28 UTC (07:34 local). Earlier automated bulletin reported 108.2 km depth. Moment tensor duration 25 s, M0 = 1.66×10²⁰ N·m.",
+        },
+        {
+            "source_id": "SRC-002",
+            "title": "USGS ShakeMap v1+ (us6000tjl2) — MMI Contours & Strong-Motion Station List",
+            "publisher": "USGS / Servicio Geológico Colombiano (CM network)",
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/shakemap/intensity",
+            "publication_date": "2026-08-10",
+            "cutoff_date": "2026-12-23",
+            "access_date": access,
+            "spatial_precision": "exact_coords (stations) & interpolated contours",
+            "confidence_tier": "verified_official",
+            "license": "U.S. Public Domain / SGC attribution",
+            "raw_file": "data/raw/usgs_shakemap_stationlist.json",
+            "notes": "Contains 524 stations/DYFI cells nationally including 19 CM-network accelerographs within 120 km of Pereira. Note: CM.CBOCA (6.6 km from Pereira) reports pga=null at station summary level though horizontal channel amplitudes exist (1.83%g PGA) — potential exclusion/flagging anomaly.",
+        },
+        {
+            "source_id": "SRC-003",
+            "title": "USGS Did You Feel It? (DYFI) 1 km & 10 km Geocoded Macroseismic Cells",
+            "publisher": "U.S. Geological Survey (USGS)",
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/dyfi/intensity",
+            "publication_date": "2026-08-10",
+            "cutoff_date": "2026-12-23",
+            "access_date": access,
+            "spatial_precision": "1 km UTM grid cells",
+            "confidence_tier": "citizen_reported",
+            "license": "U.S. Public Domain",
+            "raw_file": "data/raw/usgs_dyfi_1km.geojson",
+            "notes": "Crowdsourced perceived intensity reports (CDI up to 9.1 nationally; 1,257 responses). Self-selection and connectivity outages bias coverage.",
+        },
+        {
+            "source_id": "SRC-004",
+            "title": "USGS LossPAGER (us6000tjl2) — Red Alert Exposures & Cities",
+            "publisher": "U.S. Geological Survey (USGS)",
+            "url": "https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/pager",
+            "publication_date": "2026-08-10",
+            "cutoff_date": "2026-12-23",
+            "access_date": access,
+            "spatial_precision": "regional grid / city centroid",
+            "confidence_tier": "verified_official",
+            "license": "U.S. Public Domain",
+            "raw_file": "data/raw/usgs_pager_exposures.json",
+            "notes": "Rapid loss model triggered RED alert level with estimated max MMI VIII across western Colombia / Eje Cafetero.",
+        },
+        {
+            "source_id": "SRC-005",
+            "title": "Servicio Geológico Colombiano (SGC) — Official FAQ & Revised Event Parameters",
+            "publisher": "Servicio Geológico Colombiano (SGC)",
+            "url": "https://www2.sgc.gov.co/Noticias/Paginas/Sismo-de-magnitud-7-4-el-SGC-resolvio-las-preguntas-mas-frecuentes-para-entender-el-evento.aspx",
+            "publication_date": "2026-08-14",
+            "cutoff_date": "2026-08-14",
+            "access_date": access,
+            "spatial_precision": "regional epicenter",
+            "confidence_tier": "verified_official",
+            "license": "Colombian Public Information",
+            "raw_file": None,
+            "notes": "SGC preliminary bulletin reported M 6.7 at 82 km depth; revised bulletin elevated to M 7.4 at 96–103 km depth (4.99°N, -76.29°W). Confirmed no link to Puracé volcano activity.",
+        },
+        {
+            "source_id": "SRC-006",
+            "title": "Copernicus EMS Rapid Mapping Activation EMSR916 — AOI02 Pereira",
+            "publisher": "European Union / Copernicus Emergency Management Service",
+            "url": "https://mapping.emergency.copernicus.eu/activations/EMSR916/",
+            "publication_date": "2026-08-11",
+            "cutoff_date": "2026-08-19",
+            "access_date": access,
+            "spatial_precision": "exact_coords (satellite roof photo-interpretation)",
+            "confidence_tier": "satellite_unvalidated",
+            "license": "Copernicus Open Access (EU)",
+            "raw_file": "data/raw/monitor_pereira_evidencia.json",
+            "notes": "AOI02 covers Pereira south of Río Otún (182 affected buildings + 11 road interruptions = 193 ancillary features; 190,000 est. pop in AOI). Dosquebradas lies OUTSIDE the analyzed AOI (0 buildings evaluated). Satellite photo-interpretation only; not field-validated.",
+        },
+        {
+            "source_id": "SRC-007",
+            "title": "ICube-SERTIT / International Charter Space & Major Disasters (Charter 1048) — Pereira",
+            "publisher": "ICube-SERTIT / International Charter 1048",
+            "url": "https://datosdelterremoto.org/municipio/pereira/",
+            "publication_date": "2026-08-11",
+            "cutoff_date": "2026-08-19",
+            "access_date": access,
+            "spatial_precision": "exact_coords (Pléiades 15:54 UTC Aug 11, 2026)",
+            "confidence_tier": "satellite_unvalidated",
+            "license": "© ICube-SERTIT 2026 (non-commercial humanitarian use)",
+            "raw_file": "data/raw/monitor_pereira_evidencia.json",
+            "notes": "252 UrbanP points in Pereira Centro / Olaya Herrera corridor (46 Destroyed, 121 Damaged, 85 Possibly damaged). Zero coverage of Dosquebradas.",
+        },
+        {
+            "source_id": "SRC-008",
+            "title": "UNGRD Registro Único de Damnificados (RUD) — Daily Time Series Archive",
+            "publisher": "UNGRD Colombia (archived via datosdelterremoto.org)",
+            "url": "https://datosdelterremoto.org/rud.html",
+            "publication_date": "2026-09-17",
+            "cutoff_date": "2026-09-17",
+            "access_date": access,
+            "spatial_precision": "municipal aggregate (DIVIPOLA 66001 / 66170)",
+            "confidence_tier": "verified_official",
+            "license": "Open Public Archive / Attribution required",
+            "raw_file": "data/raw/monitor_rud.json",
+            "notes": "32 daily captures (2026-08-16 to 2026-09-17). RUD measures administrative registrations in progress, subject to verification. ANOMALY: Pereira reports viv_averiadas=0 while recording 23,873 nohabitables and 18,798 habitables — indicating a municipal coding difference rather than zero damaged homes. Capture stopped 2026-09-18 after identical values repeated since 2026-09-13.",
+        },
+        {
+            "source_id": "SRC-009",
+            "title": "ChatMap Citizen Damage Reports — OpenStreetMap Colombia / UN Mappers / HOT",
+            "publisher": "OSM Colombia / UN Mappers / HOT (archived via datosdelterremoto.org)",
+            "url": "https://datosdelterremoto.org/",
+            "publication_date": "2026-12-21",
+            "cutoff_date": "2026-12-21",
+            "access_date": access,
+            "spatial_precision": "exact_coords (user GPS WhatsApp pin)",
+            "confidence_tier": "citizen_reported",
+            "license": "Open / Crowdsourced (unvalidated)",
+            "raw_file": "data/raw/monitor_pereira_evidencia.json",
+            "notes": "532 deduplicated reports in the Pereira–Dosquebradas conurbation (521 overlap between the two municipality query radii in datosdelterremoto.org). Reports include photo/video metadata but are NOT manually verified structurally.",
+        },
+        {
+            "source_id": "SRC-010",
+            "title": "MEN / SISE — Affected Educational Facilities (Dosquebradas & National)",
+            "publisher": "Ministerio de Educación Nacional (MEN) via datosdelterremoto.org",
+            "url": "https://datosdelterremoto.org/municipio/dosquebradas/",
+            "publication_date": "2026-09-17",
+            "cutoff_date": "2026-09-17",
+            "access_date": access,
+            "spatial_precision": "exact_coords (2 schools) / missing_geometry (1 school)",
+            "confidence_tier": "verified_official",
+            "license": "Colombian Public Information",
+            "raw_file": "data/raw/monitor_dosquebradas_evidencia.json",
+            "notes": "3 Dosquebradas public schools totaling 2,425 enrolled students: IE Fabio Vásquez Botero (Colapso total, 537), IE Megacolegio Bernardo López Pérez (Colapso parcial, 667), and IE Popular Diocesano (Colapso total, 1,221 — MISSING COORDINATES in source; NOT fabricated on map). Administrative report, not engineering certification.",
+        },
+        {
+            "source_id": "SRC-011",
+            "title": "Decreto 932 de 2011 — Reglamentación de Transición de Microzonificación Sísmica de Pereira",
+            "publisher": "Alcaldía de Pereira / AMCO (Gaceta Metropolitana No. 77, Oct 2011)",
+            "url": "https://curaduria1pereira.com/wp-content/uploads/2025/07/Decreto-932-de-2011.pdf",
+            "publication_date": "2011-10-01",
+            "cutoff_date": "2011-10-01",
+            "access_date": access,
+            "spatial_precision": "narrative zone limits (Plano 14C absent in PDF)",
+            "confidence_tier": "verified_official",
+            "license": "Colombian Municipal Decree (Public Domain)",
+            "raw_file": "data/raw/decreto_932_2011.pdf",
+            "notes": "EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — map polygons are approximate_digitized.",
+        },
+        {
+            "source_id": "SRC-012",
+            "title": "Microzonificación Sísmica de Dosquebradas — CARDER / Universidad de los Andes (1999–2000)",
+            "publisher": "CARDER / Universidad de los Andes (cited via EspectroCol & archive PDF)",
+            "url": "https://es.scribd.com/document/445128767/Microzonificacion-Sismica-Dosquebradas",
+            "publication_date": "2000-04-01",
+            "cutoff_date": "2000-04-01",
+            "access_date": access,
+            "spatial_precision": "approximate_digitized (5 homogeneous zones)",
+            "confidence_tier": "approximate_digitized",
+            "license": "Technical Reference / Non-vectorized",
+            "raw_file": None,
+            "notes": "Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). Official GIS shapefiles are NOT publicly exposed.",
+        },
+        {
+            "source_id": "SRC-013",
+            "title": "Seis clústeres de afectación del sismo del 10 de agosto de 2026",
+            "publisher": "Instituto de Estudios Interculturales, Pontificia Universidad Javeriana Cali",
+            "url": "https://www.javerianacali.edu.co/sites/default/files/2026-08/clu%CC%81steres%20de%20afectacio%CC%81n%20del%20sismo%20del%2010%20de%20agosto%20de%202026.pdf",
+            "publication_date": "2026-08-19",
+            "cutoff_date": "2026-08-19",
+            "access_date": access,
+            "spatial_precision": "municipal / AOI cluster analysis",
+            "confidence_tier": "verified_official",
+            "license": "Academic Publication",
+            "raw_file": "data/raw/javeriana_cali_2026.pdf",
+            "notes": "Table 2 shows Pereira AOI02 = 182 damaged buildings (9.58 per 10,000 hab.), comparable to Buenaventura (10.47) and Quibdó (10.14), and 45x Cali Norte (0.21) despite greater epicentral distance than Istmina (4.35). Demonstrates damage variance is governed by soils & building typology rather than distance alone.",
+        },
+        {
+            "source_id": "SRC-014",
+            "title": "Fasecolda Reporte No. 16 (COM-16B) — Insured Claims & Payouts by City",
+            "publisher": "Fasecolda / Superintendencia Financiera de Colombia",
+            "url": "https://www.fasecolda.com/wp-content/uploads/COM-16B.pdf",
+            "publication_date": "2026-12-09",
+            "cutoff_date": "2026-12-02",
+            "access_date": access,
+            "spatial_precision": "municipal financial aggregate",
+            "confidence_tier": "verified_official",
+            "license": "Public Press Release",
+            "raw_file": "data/raw/fasecolda_com16b.pdf",
+            "notes": "Total national payouts reached COP $2.50T as of Dec 2, 2026 (subsequent press reports Dec 17–23 cited $2.87T–$3.11T). Risaralda leads Colombia at $1.09T (43.6%). Pereira is #1 city ($841.4B COP) and Dosquebradas is #3 ($219.7B COP). Covers INSURED formal homes, businesses & copropiedades ($709.4B) — excludes uninsured informal housing.",
+        },
+        {
+            "source_id": "SRC-015",
+            "title": "Gobernación de Risaralda — Hospital Universitario San Jorge Damage Report",
+            "publisher": "Gobernación de Risaralda",
+            "url": "https://www.risaralda.gov.co/publicaciones/164034/a-32000-millones-ascienden-los-danos-causados-por-el-terremoto-en-el-hospital-san-jorge/",
+            "publication_date": "2026-08-14",
+            "cutoff_date": "2026-08-14",
+            "access_date": access,
+            "spatial_precision": "landmark_centroid (Cras 3–4, Clls 24–26)",
+            "confidence_tier": "verified_official",
+            "license": "Colombian Public Information",
+            "raw_file": "data/raw/risaralda_hospital_san_jorge.html",
+            "notes": "78-year-old structure (built 1948, 560 beds, 1,300 staff; survived 4 earthquakes). Preliminary damages COP $32,000M. Closed 5th floor (60 beds), 4th floor (20 beds), 7 adult ICU cubicles, pediatric ICU, and temporary elevator outage while maintaining ~80% operations.",
+        },
+        {
+            "source_id": "SRC-016",
+            "title": "Ministerio de Justicia — Collapse of Casa de Justicia de Cuba & Temporary Solution",
+            "publisher": "Ministerio de Justicia y del Derecho (Colombia)",
+            "url": "https://www.minjusticia.gov.co/Sala-de-prensa/Paginas/MinJusticia-entregar%C3%A1-soluci%C3%B3n-temporal-para-la-Casa-de-Justicia.aspx",
+            "publication_date": "2026-12-16",
+            "cutoff_date": "2026-12-16",
+            "access_date": access,
+            "spatial_precision": "landmark_centroid (Cra 21 bis / Cll 77 Cuba)",
+            "confidence_tier": "verified_official",
+            "license": "Colombian Public Information",
+            "raw_file": "data/raw/minjusticia_casa_justicia_cuba.html",
+            "notes": "Confirms earthquake caused collapse of the Cuba Casa de Justicia building; temporary container units deployed at Estación de Bomberos de Cuba (Dec 2026).",
+        },
+        {
+            "source_id": "SRC-017",
+            "title": "Mapa del Terremoto de Colombia — Press-Compiled Municipal Damage Inventories",
+            "publisher": "mapadelterremoto.com (open press compilation)",
+            "url": "https://www.mapadelterremoto.com/colombia/municipio/pereira",
+            "publication_date": "2026-08-26",
+            "cutoff_date": "2026-09-01",
+            "access_date": access,
+            "spatial_precision": "landmark_centroid / neighborhood",
+            "confidence_tier": "citizen_reported",
+            "license": "Public Web Compilation (requires cross-check)",
+            "raw_file": "data/raw/mapadelterremoto_pereira.html",
+            "notes": "Compiles 286 public press points for Pereira (196 physical damage; incl. Hotel Dibeni collapse Cra 8 #15-55, Calle 21 Cras 7-8 collapse, Olaya Herrera 4-story collapse, UTP Facultad de Ciencias Ambientales collapse, Estadio Hernán Ramírez Villegas perimeter walls) and ~70 points for Dosquebradas (incl. Ferreléctricos Av. Simón Bolívar, Santa Mónica, Cámbulos, Viaducto inspection). Press mentions are NOT structural engineering audits.",
+        },
+        {
+            "source_id": "SRC-018",
+            "title": "Dosquebradas October 2026 Housing Balance & Decree 1422/2026 POT Adjustment",
+            "publisher": "CiudadRegión / Risaraldahoy / NotiToro (synthesized press record)",
+            "url": "https://www.aptologia.com/guias/dosquebradas-terremoto-2026-viviendas-destruidas-ajuste-pot-suelo-seguro",
+            "publication_date": "2026-11-08",
+            "cutoff_date": "2026-10-19",
+            "access_date": access,
+            "spatial_precision": "municipal aggregate",
+            "confidence_tier": "citizen_reported",
+            "license": "Press Compilation",
+            "raw_file": None,
+            "notes": "Reports 609 destroyed + 4,179 uninhabitable dwellings = 4,788 unusable homes in Dosquebradas (matching UNGRD RUD Sept 17 snapshot!), COP $1.05M/month 3-month rent subsidy, and exceptional POT zoning update under Decreto Legislativo 1422 de 2026.",
+        },
+        {
+            "source_id": "SRC-019",
+            "title": "OpenStreetMap / Nominatim Geocoded Landmark Coordinates",
+            "publisher": "OpenStreetMap contributors (ODbL)",
+            "url": "https://nominatim.openstreetmap.org/",
+            "publication_date": "2026-12-23",
+            "cutoff_date": "2026-12-23",
+            "access_date": access,
+            "spatial_precision": "landmark_centroid",
+            "confidence_tier": "verified_official",
+            "license": "ODbL 1.0",
+            "raw_file": "data/raw/nominatim_landmarks.json",
+            "notes": "Provides geocoded WGS84 coordinates for verified hospitals, airport, viaduct, stadium, university, fire station, and neighborhood reference anchors.",
+        },
+        {
+            "source_id": "SRC-020",
+            "title": "Evaluación de la respuesta dinámica del subsuelo en depósitos de cenizas volcánicas (Pereira)",
+            "publisher": "Universidad de los Andes — Revista de Ingeniería",
+            "url": "https://revistas.uniandes.edu.co/index.php/rdi/article/download/6899/7222/31146",
+            "publication_date": "2000-01-01",
+            "cutoff_date": "2000-01-01",
+            "access_date": access,
+            "spatial_precision": "regional geotechnical study",
+            "confidence_tier": "verified_official",
+            "license": "Academic Publication",
+            "raw_file": "data/raw/uniandes_pereira_ash_response.pdf",
+            "notes": "Historical benchmark from the January 25, 1999 Mw 6.2 Quindío/Armenia earthquake documenting Pereira volcanic ash dynamic amplification and site periods. Note: archived PDF is image-scanned (OCR pending for full numerical extraction).",
+        },
+        {
+            "source_id": "SRC-021",
+            "title": "Curfew Zones & National Humanitarian Context (Aug 2026, ReliefWeb & Wikipedia Synthesis)",
+            "publisher": "OCHA ReliefWeb (eq-2026-000146-col) / U.S. Embassy Colombia / Wikipedia",
+            "url": "https://reliefweb.int/disaster/eq-2026-000146-col",
+            "publication_date": "2026-10-27",
+            "cutoff_date": "2026-10-27",
+            "access_date": access,
+            "spatial_precision": "municipal / national aggregate",
+            "confidence_tier": "citizen_reported",
+            "license": "CC BY / Public Humanitarian Notice",
+            "raw_file": None,
+            "notes": "Over 50 days post-event, 778,282 people remained affected across 16 departments (WFP Oct 27, 2026). Documents early post-event curfews in Pereira Centro, Comuna Universidad, and Subcentro Cuba, plus closure of Aeropuerto Matecaña.",
+        },
+        {
+            "source_id": "SRC-022",
+            "title": "Informed Scientific Synthesis & Speculative Hypotheses (Atlas Analytical Layer)",
+            "publisher": "Pereira–Dosquebradas EQ Atlas Analytical Synthesis",
+            "url": "https://github.com/local-atlas/pereira-dosquebradas-eq-atlas#hypotheses",
+            "publication_date": "2026-12-23",
+            "cutoff_date": "2026-12-23",
+            "access_date": access,
+            "spatial_precision": "schematic hypothesis corridor",
+            "confidence_tier": "scientific_hypothesis",
+            "license": "CC BY 4.0",
+            "raw_file": None,
+            "notes": "EXPLICITLY SPECULATIVE analytical hypotheses correlating verified seismology (SRC-001, SRC-002), microzonation (SRC-011, SRC-012), satellite observations (SRC-006, SRC-007), RUD (SRC-008), and insurance data (SRC-014). Each hypothesis includes falsification/verification tests and MUST NOT be interpreted as established official fact.",
+        },
+    ]
+
+    for s in raw_specs:
+        rf = s.get("raw_file")
+        s["sha256"] = sha256_file(ROOT / rf) if rf else None
+
+    doc = {
+        "schema_version": "1.0.0",
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "sources": raw_specs,
+    }
+    SOURCES_PATH.write_text(json.dumps(doc, indent=2, ensure_ascii=False), encoding="utf-8")
+    return doc
+
+
+def build_event_summary_and_shakemap() -> tuple[dict, dict, dict]:
+    ev = json.loads((RAW / "usgs_us6000tjl2.json").read_text(encoding="utf-8"))
+    st_raw = json.loads((RAW / "usgs_shakemap_stationlist.json").read_text(encoding="utf-8"))
+    cont_raw = json.loads((RAW / "usgs_shakemap_cont_mmi.json").read_text(encoding="utf-8"))
+    dyfi_raw = json.loads((RAW / "usgs_dyfi_1km.geojson").read_text(encoding="utf-8"))
+
+    props = ev["properties"]
+    coords = ev["geometry"]["coordinates"]
+    prods = props.get("products", {})
+    mt = prods.get("moment-tensor", [{}])[0].get("properties", {})
+    pg = prods.get("losspager", [{}])[0].get("properties", {})
+
+    # Extract real regional seismic stations within 130 km of Pereira
+    stations_features = []
+    stations_summary = []
+    for f in st_raw.get("features", []):
+        p = f.get("properties", {})
+        if p.get("station_type") != "seismic":
+            continue
+        lon, lat = f["geometry"]["coordinates"][:2]
+        dist_km = haversine_m(lon, lat, PEREIRA_CENTER[0], PEREIRA_CENTER[1]) / 1000.0
+        if dist_km > 130:
+            continue
+
+        # Gather peak amplitude per metric across horizontal channels
+        metrics: dict[str, list[float]] = {"pga": [], "pgv": [], "sa(0.3)": [], "sa(1.0)": [], "sa(3.0)": []}
+        for ch in p.get("channels", []):
+            cname = str(ch.get("name", ""))
+            if cname.endswith("Z"):  # prefer horizontal
+                continue
+            for amp in ch.get("amplitudes", []):
+                aname = amp.get("name")
+                val = amp.get("value")
+                if aname in metrics and isinstance(val, (int, float)):
+                    metrics[aname].append(float(val))
+
+        def mx(k: str) -> float | None:
+            return round(max(metrics[k]), 2) if metrics[k] else None
+
+        rep_pga = p.get("pga")
+        is_flagged = rep_pga is None or str(rep_pga).lower() == "null"
+        rec = {
+            "id": f.get("id"),
+            "name": p.get("name") or f.get("id"),
+            "lat": round(lat, 5),
+            "lon": round(lon, 5),
+            "distance_pereira_km": round(dist_km, 1),
+            "reported_pga_pct_g": round(float(rep_pga), 2) if isinstance(rep_pga, (int, float)) else None,
+            "channel_max_pga_pct_g": mx("pga"),
+            "channel_max_pgv_cm_s": mx("pgv"),
+            "sa_0p3_pct_g": mx("sa(0.3)"),
+            "sa_1p0_pct_g": mx("sa(1.0)"),
+            "sa_3p0_pct_g": mx("sa(3.0)"),
+            "flagged_in_shakemap": is_flagged,
+            "vs30_m_s": p.get("vs30"),
+            "network": p.get("network") or "CM",
+        }
+        stations_summary.append(rec)
+
+        stations_features.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [round(lon, 5), round(lat, 5)]},
+            "properties": {
+                "id": f"STA-{f.get('id', 'UNK').replace('.', '-')}",
+                "name": f"Station {rec['id']} ({rec['distance_pereira_km']} km from Pereira)",
+                "category": "seismic_station",
+                "municipality": "Regional",
+                "confidence_tier": "verified_official",
+                "geometry_precision": "exact_coords",
+                "cutoff_date": "2026-12-23",
+                "source_ids": ["SRC-002"],
+                "source_notes": (
+                    f"USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA={rec['channel_max_pga_pct_g']}%g, "
+                    f"Sa(0.3s)={rec['sa_0p3_pct_g']}%g, Sa(1.0s)={rec['sa_1p0_pct_g']}%g, PGV={rec['channel_max_pgv_cm_s']} cm/s."
+                    + (" NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!" if is_flagged else "")
+                ),
+                **rec,
+            },
+        })
+
+    stations_summary.sort(key=lambda x: x["distance_pereira_km"])
+
+    # Local 1 km DYFI macroseismic cells near Pereira & Dosquebradas (within 15 km)
+    dyfi_local = []
+    for f in dyfi_raw.get("features", []):
+        geom = f.get("geometry")
+        if not geom:
+            continue
+        if geom["type"] == "Polygon":
+            ring = geom["coordinates"][0]
+            clon = sum(c[0] for c in ring) / len(ring)
+            clat = sum(c[1] for c in ring) / len(ring)
+        else:
+            clon, clat = geom["coordinates"][:2]
+        if haversine_m(clon, clat, PEREIRA_CENTER[0], PEREIRA_CENTER[1]) <= 15000:
+            dyfi_local.append({
+                "cdi": f["properties"].get("cdi"),
+                "nresp": f["properties"].get("nresp"),
+                "lat": round(clat, 4),
+                "lon": round(clon, 4),
+            })
+
+    # ShakeMap MMI contour features cropped to relevant bbox
+    mmi_features = []
+    for idx, f in enumerate(cont_raw.get("features", [])):
+        val = f.get("properties", {}).get("value")
+        if val is None or val < 4.5:
+            continue
+        geom = f.get("geometry")
+        if not geom:
+            continue
+        # Quick simplify: keep every 2nd vertex for MultiLineString/LineString if huge
+        mmi_features.append({
+            "type": "Feature",
+            "geometry": geom,
+            "properties": {
+                "id": f"MMI-CONTOUR-{idx:03d}",
+                "name": f"ShakeMap MMI {val:.1f} Contour",
+                "category": "fault_context",
+                "municipality": "Regional",
+                "confidence_tier": "verified_official",
+                "geometry_precision": "digitized_polygon",
+                "cutoff_date": "2026-12-23",
+                "source_ids": ["SRC-002"],
+                "source_notes": f"Interpolated USGS ShakeMap Modified Mercalli Intensity (MMI) contour = {val:.1f}.",
+                "mmi": val,
+                "color": f["properties"].get("color"),
+            },
+        })
+
+    epicenter_to_pereira_km = round(haversine_m(coords[0], coords[1], PEREIRA_CENTER[0], PEREIRA_CENTER[1]) / 1000.0, 1)
+    hypocenter_to_pereira_km = round(math.hypot(epicenter_to_pereira_km, coords[2]), 1)
+
+    event_summary = {
+        "event_id": ev.get("id", "us6000tjl2"),
+        "title": props.get("title"),
+        "origin_time_utc": "2026-08-10T12:34:28Z",
+        "origin_time_local": "2026-08-10 07:34 COT (UTC-5)",
+        "magnitude": props.get("mag"),
+        "magnitude_type": props.get("magType"),
+        "usgs_final": {
+            "lat": coords[1],
+            "lon": coords[0],
+            "depth_km": coords[2],
+            "mmi_max": props.get("mmi"),
+            "cdi_max": props.get("cdi"),
+            "felt_reports": props.get("felt"),
+            "pager_alert": pg.get("alertlevel", props.get("alert")),
+            "source_ids": ["SRC-001", "SRC-004"],
+        },
+        "usgs_preliminary": {
+            "depth_km": 108.2,
+            "lat": 4.8836,
+            "lon": -76.2182,
+            "source_ids": ["SRC-004"],
+        },
+        "sgc_reported": {
+            "preliminary_mag": 6.7,
+            "preliminary_depth_km": 82,
+            "revised_mag": 7.4,
+            "revised_depth_km_range": "96–103",
+            "lat": 4.99,
+            "lon": -76.29,
+            "source_ids": ["SRC-005"],
+        },
+        "moment_tensor": {
+            "nodal_plane_1": {
+                "strike": float(mt.get("nodal-plane-1-strike", 123.99)),
+                "dip": float(mt.get("nodal-plane-1-dip", 58.63)),
+                "rake": float(mt.get("nodal-plane-1-rake", 158.52)),
+            },
+            "nodal_plane_2": {
+                "strike": float(mt.get("nodal-plane-2-strike", 225.57)),
+                "dip": float(mt.get("nodal-plane-2-dip", 71.78)),
+                "rake": float(mt.get("nodal-plane-2-rake", 33.24)),
+            },
+            "scalar_moment_nm": mt.get("scalar-moment", "1.66E+20"),
+            "source_duration_s": float(mt.get("sourcetime-duration", 25)),
+            "derived_depth_km": float(mt.get("derived-depth", 120.5)),
+            "interpretation_en": "Intermediate-depth intraslab rupture within the subducting Nazca slab beneath western Colombia (no tsunami alert).",
+            "interpretation_es": "Ruptura intraplaca de profundidad intermedia dentro de la placa de Nazca subducida bajo el occidente colombiano (sin alerta de tsunami).",
+            "source_ids": ["SRC-001", "SRC-005"],
+        },
+        "distance_to_pereira": {
+            "epicentral_km": epicenter_to_pereira_km,
+            "hypocentral_km": hypocenter_to_pereira_km,
+            "dosquebradas_epicentral_km": round(haversine_m(coords[0], coords[1], DOSQUEBRADAS_CENTER[0], DOSQUEBRADAS_CENTER[1]) / 1000.0, 1),
+        },
+        "regional_stations_130km": stations_summary,
+        "dyfi_local_cells": dyfi_local,
+        "national_context": {
+            "affected_people_wfp_oct27": 778282,
+            "affected_departments": 16,
+            "rud_municipalities": 409,
+            "emsr916_comparison_table": [
+                {"aoi": "06 Buenaventura", "population": 320000, "damaged_buildings": 335, "per_10k": 10.47, "pct_of_emsr": 53.9},
+                {"aoi": "02 Pereira", "population": 190000, "damaged_buildings": 182, "per_10k": 9.58, "pct_of_emsr": 29.3},
+                {"aoi": "04 Quibdó centro", "population": 73000, "damaged_buildings": 74, "per_10k": 10.14, "pct_of_emsr": 11.9},
+                {"aoi": "03 Cali centro", "population": 94000, "damaged_buildings": 14, "per_10k": 1.49, "pct_of_emsr": 2.3},
+                {"aoi": "05 Istmina", "population": 23000, "damaged_buildings": 10, "per_10k": 4.35, "pct_of_emsr": 1.6},
+                {"aoi": "01 Cali norte", "population": 340000, "damaged_buildings": 7, "per_10k": 0.21, "pct_of_emsr": 1.1},
+            ],
+            "source_ids": ["SRC-013", "SRC-021"],
+        },
+        "source_ids": ["SRC-001", "SRC-002", "SRC-003", "SRC-004", "SRC-005", "SRC-013", "SRC-021"],
+    }
+
+    mmi_fc = {
+        "type": "FeatureCollection",
+        "name": "shakemap_mmi",
+        "features": mmi_features,
+    }
+    sta_fc = {
+        "type": "FeatureCollection",
+        "name": "shakemap_stations",
+        "features": stations_features,
+    }
+    return event_summary, mmi_fc, sta_fc
+
+
+def build_microzonation_layers() -> tuple[dict, dict, dict]:
+    """
+    Build approximate_digitized microzonation polygons for Pereira (Decreto 932 de 2011)
+    and Dosquebradas (CARDER / Uniandes 1999-2000), plus urban comunas/sectors.
+    Spectral parameters for Pereira come VERBATIM from Tabla 1 (pp. 25-26) of Decreto 932 de 2011.
+    """
+    d932_table = {
+        "Z1": {"To": 0.08, "Tc": 0.40, "TL": 3.5, "Aa": 0.25, "Av": 0.25, "Fa": 1.76, "Fv": 1.47, "plateau_g": 1.10},
+        "Z2": {"To": 0.10, "Tc": 0.50, "TL": 4.0, "Aa": 0.25, "Av": 0.25, "Fa": 1.60, "Fv": 1.67, "plateau_g": 1.00},
+        "Z3": {"To": 0.17, "Tc": 0.80, "TL": 5.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.44, "Fv": 2.40, "plateau_g": 0.90},
+        "Z4": {"To": 0.19, "Tc": 0.90, "TL": 5.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.28, "Fv": 2.40, "plateau_g": 0.80},
+        "Z5": {"To": 0.07, "Tc": 0.32, "TL": 2.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.76, "Fv": 1.17, "plateau_g": 1.10},
+        "Z6": {"To": 0.17, "Tc": 0.80, "TL": 6.4, "Aa": 0.25, "Av": 0.25, "Fa": 1.60, "Fv": 2.67, "plateau_g": 1.00},
+        "Z7": {"To": 0.15, "Tc": 0.70, "TL": 6.2, "Aa": 0.25, "Av": 0.25, "Fa": 1.76, "Fv": 2.57, "plateau_g": 1.10},
+    }
+
+    pereira_zones = [
+        {
+            "id": "PER-MZ-Z1",
+            "zone_code": "Zona 1",
+            "name": "Zona 1 — San Jorge",
+            "subzone": "San Jorge",
+            "color": "#2E7D6F",
+            "spectral": d932_table["Z1"],
+            "soil_summary_en": "Volcanic ash (2–10 m) interlayered with conglomerate lenses over stiff conglomerates (>120 m deep). Moderate slopes.",
+            "soil_summary_es": "Cenizas volcánicas (2–10 m) intercaladas con lentes de conglomerado sobre conglomerados rígidos (>120 m). Pendientes moderadas.",
+            "vs_note": "Ash/residual >=10 m exhibits Vs < 280 m/s (Art. 3)",
+            "t0_est_s": [0.25, 0.45],
+            "coords": [[[-75.706, 4.8195], [-75.698, 4.8210], [-75.696, 4.8155], [-75.705, 4.8145], [-75.706, 4.8195]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 32) & Tabla 1 (pp. 25–26). Polygon approximate_digitized; official Plano 14C shapefile required.",
+        },
+        {
+            "id": "PER-MZ-Z2A",
+            "zone_code": "Zona 2A",
+            "name": "Zona 2A — Aeropuerto / Batallón",
+            "subzone": "Aeropuerto–Batallón",
+            "color": "#3A86A8",
+            "spectral": d932_table["Z2"],
+            "soil_summary_en": "Semi-flat ridge with 10–20 m volcanic ash over stiff conglomerates; dense rock at 40–70 m depth.",
+            "soil_summary_es": "Relieve semiplano con cenizas volcánicas (10–20 m) sobre conglomerados rígidos; roca densa a 40–70 m.",
+            "vs_note": "Vs < 280 m/s where ash >= 10 m",
+            "t0_est_s": [0.35, 0.55],
+            "coords": [[[-75.752, 4.819], [-75.724, 4.819], [-75.722, 4.808], [-75.750, 4.806], [-75.752, 4.819]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 32) & Tabla 1. Approximate polygon pending official Plano 14C vector.",
+        },
+        {
+            "id": "PER-MZ-Z2B",
+            "zone_code": "Zona 2B",
+            "name": "Zona 2B — Cuba",
+            "subzone": "Cuba",
+            "color": "#2C6E91",
+            "spectral": d932_table["Z2"],
+            "soil_summary_en": "Flat low-dissection plain; 10–20 m volcanic ash over semi-consolidated alluvial terraces down to 20–30 m.",
+            "soil_summary_es": "Topografía plana de baja disección; cenizas volcánicas (10–20 m) sobre terrazas aluviales semiconsolidadas hasta 20–30 m.",
+            "vs_note": "Soft terrace + ash >= 10 m (Vs < 280 m/s); post-quake curfew zone",
+            "t0_est_s": [0.40, 0.65],
+            "coords": [[[-75.749, 4.806], [-75.726, 4.806], [-75.724, 4.793], [-75.748, 4.793], [-75.749, 4.806]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 32) & Tabla 1. Major 2026 impact & curfew sector (incl. collapsed Casa de Justicia de Cuba, SRC-016).",
+        },
+        {
+            "id": "PER-MZ-Z3A",
+            "zone_code": "Zona 3A",
+            "name": "Zona 3A — Centro / Álamos / Parque Industrial",
+            "subzone": "Centro–Álamos–Parque Industrial",
+            "color": "#D97706",
+            "spectral": d932_table["Z3"],
+            "soil_summary_en": "Gently rounded hills with 20–25 m volcanic ash over stiff cemented conglomerates (>150 m deep). Highest historic building concentration.",
+            "soil_summary_es": "Colinas suaves con 20–25 m de cenizas volcánicas sobre conglomerados rígidos (>150 m). Mayor concentración de edificaciones históricas y medias.",
+            "vs_note": "Deep ash column (20–25 m), Vs < 280 m/s, high Fv = 2.40",
+            "t0_est_s": [0.55, 0.85],
+            "coords": [[[-75.706, 4.8155], [-75.680, 4.8165], [-75.676, 4.8015], [-75.704, 4.8020], [-75.706, 4.8155]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Overlaps core of ICube-SERTIT (252 pts) & Copernicus AOI02 building damage!",
+        },
+        {
+            "id": "PER-MZ-Z3B",
+            "zone_code": "Zona 3B/3D",
+            "name": "Zona 3B/3D — El Poblado & Villa Olímpica–Galicia",
+            "subzone": "El Poblado / Villa Olímpica",
+            "color": "#E08E26",
+            "spectral": d932_table["Z3"],
+            "soil_summary_en": "Volcanic ash 10–25 m over stiff conglomerates (150–220 m deep). Includes Stadium Hernán Ramírez Villegas corridor.",
+            "soil_summary_es": "Cenizas volcánicas de 10–25 m sobre conglomerados (150–220 m). Incluye el eje Villa Olímpica / Estadio.",
+            "vs_note": "Fv = 2.40, Tc = 0.80 s",
+            "t0_est_s": [0.50, 0.80],
+            "coords": [[[-75.760, 4.809], [-75.749, 4.809], [-75.748, 4.794], [-75.761, 4.794], [-75.760, 4.809]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Approximate polygon pending Plano 14C.",
+        },
+        {
+            "id": "PER-MZ-Z4",
+            "zone_code": "Zona 4",
+            "name": "Zona 4 — Ciudadela Perla del Otún / Naranjito",
+            "subzone": "Perla del Otún–Naranjito",
+            "color": "#C83E2B",
+            "spectral": d932_table["Z4"],
+            "soil_summary_en": "Thickest mapped volcanic ash deposits in Pereira (25–35 m) over conglomerates (>150 m). Longest soil plateau Tc = 0.90 s.",
+            "soil_summary_es": "Depósitos más espesos de cenizas volcánicas en Pereira (25–35 m) sobre conglomerados (>150 m). Meseta más larga Tc = 0.90 s.",
+            "vs_note": "25–35 m ash, To = 0.19 s, Tc = 0.90 s, Fv = 2.40",
+            "t0_est_s": [0.70, 1.05],
+            "coords": [[[-75.726, 4.808], [-75.704, 4.808], [-75.704, 4.792], [-75.724, 4.792], [-75.726, 4.808]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Approximate polygon pending Plano 14C.",
+        },
+        {
+            "id": "PER-MZ-Z5A",
+            "zone_code": "Zona 5A",
+            "name": "Zona 5A — Río Otún Alluvial Corridor",
+            "subzone": "Río Otún",
+            "color": "#1E847F",
+            "spectral": d932_table["Z5"],
+            "soil_summary_en": "Semi-consolidated alluvial deposits (8–15 m) over stiff conglomerates (>150 m). Short-period spectral peak (Tc = 0.32 s).",
+            "soil_summary_es": "Depósitos aluviales semiconsolidados (8–15 m) sobre conglomerados rígidos (>150 m). Pico en periodos cortos (Tc = 0.32 s).",
+            "vs_note": "Fa = 1.76, Fv = 1.17, Tc = 0.32 s",
+            "t0_est_s": [0.20, 0.38],
+            "coords": [[[-75.725, 4.8225], [-75.676, 4.8190], [-75.676, 4.8148], [-75.725, 4.8188], [-75.725, 4.8225]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 34) & Tabla 1. Approximate river corridor polygon.",
+        },
+        {
+            "id": "PER-MZ-Z5B",
+            "zone_code": "Zona 5B/5C",
+            "name": "Zona 5B/5C — Río Consota & Quebrada El Oso",
+            "subzone": "Consota–Mercasa–Asturias",
+            "color": "#159895",
+            "spectral": d932_table["Z5"],
+            "soil_summary_en": "Flat alluvial deposits (8–15 m), locally interlayered with swampy/marshy layers over conglomerates (>150 m).",
+            "soil_summary_es": "Depósitos aluviales planos (8–15 m), localmente intercalados con depósitos pantanosos sobre conglomerados (>150 m).",
+            "vs_note": "Local marshy intercalations may soften effective Vs",
+            "t0_est_s": [0.25, 0.50],
+            "coords": [[[-75.735, 4.793], [-75.695, 4.794], [-75.694, 4.787], [-75.735, 4.787], [-75.735, 4.793]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 34) & Tabla 1. Approximate valley polygon.",
+        },
+        {
+            "id": "PER-MZ-Z6",
+            "zone_code": "Zona 6",
+            "name": "Zona 6 — Llenos (Anthropic Fills)",
+            "subzone": "Llenos antrópicos (representative pockets)",
+            "color": "#9B2819",
+            "spectral": d932_table["Z6"],
+            "soil_summary_en": "Soft to very soft man-made fills (6–15 m) placed in depressions over up to 20 m volcanic ash. Highest Fv (2.67) and TL (6.4 s) in Pereira.",
+            "soil_summary_es": "Rellenos antrópicos blandos a muy blandos (6–15 m) sobre cenizas volcánicas hasta 20 m. Mayor Fv (2.67) y TL (6.4 s) de Pereira.",
+            "vs_note": "HIGHEST amplification factor Fv = 2.67; heterogeneous compaction",
+            "t0_est_s": [0.65, 1.15],
+            "coords": [[[-75.716, 4.8135], [-75.706, 4.8135], [-75.706, 4.8078], [-75.716, 4.8078], [-75.716, 4.8135]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (pp. 34–35) & Tabla 1. Representative pocket ONLY — official fill pockets are distributed citywide in Plano 14C!",
+        },
+        {
+            "id": "PER-MZ-Z7A",
+            "zone_code": "Zona 7A",
+            "name": "Zona 7A/7B — Canceles / Villa Santana / Q. Erazo",
+            "subzone": "Canceles–Villa Santana",
+            "color": "#B86B00",
+            "spectral": d932_table["Z7"],
+            "soil_summary_en": "Moderate-to-steep slopes: <8 m volcanic ash over clayey residual soil (up to 22 m) on dense rock. Topographic + slope-failure hazard.",
+            "soil_summary_es": "Pendientes moderadas a altas: cenizas volcánicas <8 m sobre suelo residual arcilloso (hasta 22 m) y roca densa. Efecto topográfico y deslizamientos.",
+            "vs_note": "Fa = 1.76, Fv = 2.57, TL = 6.2 s + slope instability",
+            "t0_est_s": [0.45, 0.75],
+            "coords": [[[-75.677, 4.810], [-75.656, 4.810], [-75.655, 4.788], [-75.680, 4.790], [-75.677, 4.810]]],
+            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 35) & Tabla 1. Approximate hillside polygon pending Plano 14C.",
+        },
+    ]
+
+    dosq_zones = [
+        {
+            "id": "DQ-MZ-Z1",
+            "zone_code": "Zona 1",
+            "name": "Zona 1 — Conglomerates / Stiff Marginal Slopes",
+            "subzone": "Norte / Borde Oriental",
+            "color": "#2E7D6F",
+            "spectral": {"To": 0.08, "Tc": 0.42, "TL": 3.5, "Aa": 0.25, "Av": 0.25, "Fa": 1.60, "Fv": 1.45, "plateau_g": 1.00, "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"},
+            "soil_summary_en": "Stiffer, cemented conglomerates and residual rock slopes flanking the eastern/northern valley rim.",
+            "soil_summary_es": "Conglomerados rígidos cementados y laderas de roca residual en el borde oriental/norte del valle.",
+            "vs_note": "Reference stiffer rim (verify exact Tabla 5-2)",
+            "t0_est_s": [0.22, 0.42],
+            "coords": [[[-75.656, 4.862], [-75.636, 4.862], [-75.636, 4.832], [-75.656, 4.832], [-75.656, 4.862]]],
+            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Approximate digitized polygon; exact Tabla 5-2 spectral numbers require official CARDER report PDF.",
+        },
+        {
+            "id": "DQ-MZ-Z2",
+            "zone_code": "Zona 2",
+            "name": "Zona 2 — La Badea / La Unión / Boquerón",
+            "subzone": "La Badea–Q. El Oso–Los Pinos",
+            "color": "#3A86A8",
+            "spectral": {"To": 0.12, "Tc": 0.60, "TL": 4.2, "Aa": 0.25, "Av": 0.25, "Fa": 1.55, "Fv": 1.90, "plateau_g": 0.97, "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"},
+            "soil_summary_en": "Volcanic ash (<15 m) over clayey residual soil (10–25 m) transitioning to rigid bedrock. Includes La Badea industrial corridor.",
+            "soil_summary_es": "Cenizas volcánicas (<15 m) sobre suelo residual arcilloso (10–25 m) hasta roca rígida. Incluye corredor industrial La Badea.",
+            "vs_note": "25–40 m soft/residual sequence over rock",
+            "t0_est_s": [0.40, 0.68],
+            "coords": [[[-75.708, 4.836], [-75.686, 4.836], [-75.686, 4.820], [-75.708, 4.820], [-75.708, 4.836]]],
+            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Houses IE Popular Diocesano (total collapse, missing coords).",
+        },
+        {
+            "id": "DQ-MZ-Z3",
+            "zone_code": "Zona 3",
+            "name": "Zona 3 — Deep Fluvio-Lacustrine Basin (~70 m)",
+            "subzone": "La Rosa–Los Naranjos–Galaxia–Romelia–Centro",
+            "color": "#C83E2B",
+            "spectral": {"To": 0.19, "Tc": 0.95, "TL": 5.5, "Aa": 0.25, "Av": 0.25, "Fa": 1.40, "Fv": 2.65, "plateau_g": 0.88, "note": "Schematic estimate highlighting deep basin amplification; verify CARDER Tabla 5-2"},
+            "soil_summary_en": "CRITICAL ANOMALY: Fluvio-lacustrine and marshy deposits reaching up to ~70 m thickness in the central Dosquebradas valley — classic wave-trapping basin.",
+            "soil_summary_es": "ANOMALÍA CRÍTICA: Depósitos fluvio-lacustres y pantanosos que alcanzan hasta ~70 m de espesor en el valle central — cuenca clásica de atrapamiento de ondas.",
+            "vs_note": "Up to ~70 m soft lacustrine sequence; long-period resonance risk (~0.7–1.2 s)",
+            "t0_est_s": [0.70, 1.25],
+            "coords": [[[-75.686, 4.855], [-75.656, 4.855], [-75.656, 4.824], [-75.686, 4.824], [-75.686, 4.855]]],
+            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012 ('lacustres y pantanosos con espesores que alcanzan hasta 70 m en la parte central'). Approximate polygon; official CARDER GIS needed.",
+        },
+        {
+            "id": "DQ-MZ-Z4",
+            "zone_code": "Zona 4",
+            "name": "Zona 4 — Alluvial Plain & Volcanic Ash",
+            "subzone": "Llanura aluvial / Frailes (150 ha, 5.73%)",
+            "color": "#D97706",
+            "spectral": {"To": 0.16, "Tc": 0.78, "TL": 4.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.50, "Fv": 2.25, "plateau_g": 0.94, "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"},
+            "soil_summary_en": "Flat alluvial and swampy deposits (~150 ha, 5.73% of evaluated municipality) with variable groundwater table.",
+            "soil_summary_es": "Depósitos aluviales y pantanosos planos (~150 ha, 5,73% del área evaluada) con nivel freático variable.",
+            "vs_note": "Shallow saturated soils; liquefaction/settlement screening advised",
+            "t0_est_s": [0.50, 0.85],
+            "coords": [[[-75.686, 4.824], [-75.656, 4.824], [-75.656, 4.812], [-75.686, 4.812], [-75.686, 4.824]]],
+            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012 (150 ha, 5.73%). Approximate polygon.",
+        },
+        {
+            "id": "DQ-MZ-Z5",
+            "zone_code": "Zona 5",
+            "name": "Zona 5 — Anthropic Fills (Playa Rica / Acuarela / San Félix)",
+            "subzone": "Llenos antrópicos",
+            "color": "#9B2819",
+            "spectral": {"To": 0.18, "Tc": 0.85, "TL": 5.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.60, "Fv": 2.70, "plateau_g": 1.00, "note": "Schematic estimate; verify CARDER Tabla 5-2"},
+            "soil_summary_en": "Rudimentary & mechanically compacted anthropic fills placed in stream valleys (incl. Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
+            "soil_summary_es": "Llenos antrópicos de compactación rudimentaria y tecnificada en drenajes (Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
+            "vs_note": "High differential settlement & amplification risk",
+            "t0_est_s": [0.60, 1.10],
+            "coords": [[[-75.672, 4.863], [-75.656, 4.863], [-75.656, 4.849], [-75.672, 4.849], [-75.672, 4.863]]],
+            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Representative pocket — actual fills are distributed across quebrada valleys.",
+        },
+    ]
+
+    def to_fc(zones: list[dict], municipality: str, sids: list[str], cutoff: str, name: str) -> dict:
+        feats = []
+        for z in zones:
+            feats.append({
+                "type": "Feature",
+                "geometry": {"type": "Polygon", "coordinates": z["coords"]},
+                "properties": {
+                    "id": z["id"],
+                    "name": z["name"],
+                    "zone_code": z["zone_code"],
+                    "subzone": z["subzone"],
+                    "category": "microzonation",
+                    "municipality": municipality,
+                    "confidence_tier": "approximate_digitized",
+                    "geometry_precision": "digitized_polygon",
+                    "cutoff_date": cutoff,
+                    "source_ids": sids,
+                    "source_notes": z["source_notes"],
+                    "color": z["color"],
+                    "spectral": z["spectral"],
+                    "soil_summary_en": z["soil_summary_en"],
+                    "soil_summary_es": z["soil_summary_es"],
+                    "vs_note": z["vs_note"],
+                    "t0_est_s": z["t0_est_s"],
+                    "damage_counts": {"copernicus": 0, "sertit": 0, "ciudadanos": 0, "total": 0},
+                },
+            })
+        return {"type": "FeatureCollection", "name": name, "features": feats}
+
+    per_fc = to_fc(pereira_zones, "Pereira", ["SRC-011", "SRC-020"], "2011-10-01", "microzonation_pereira")
+    dq_fc = to_fc(dosq_zones, "Dosquebradas", ["SRC-012"], "2000-04-01", "microzonation_dosquebradas")
+
+    # Key urban comunas / sectors (approximate digitized reference polygons)
+    comunas_raw = [
+        ("COM-PER-CENTRO", "Pereira — Centro (Curfew Zone)", "Pereira", True, "Historic core, mixed masonry & mid-rise concrete over Zone 3A ash (20–25 m). Heavy collapse concentration (Hotel Dibeni, Cll 21).", [[[-75.702, 4.8175], [-75.687, 4.8175], [-75.687, 4.8075], [-75.702, 4.8075], [-75.702, 4.8175]]], ["SRC-017", "SRC-021"]),
+        ("COM-PER-UNIV", "Pereira — Universidad / Álamos / Pinares (Curfew Zone)", "Pereira", True, "Dense mid-to-high-rise residential & UTP campus. Early post-quake curfew and Facultad de Ciencias Ambientales collapse.", [[[-75.694, 4.8075], [-75.680, 4.8075], [-75.680, 4.7915], [-75.694, 4.7915], [-75.694, 4.8075]]], ["SRC-017", "SRC-021"]),
+        ("COM-PER-CUBA", "Pereira — Subcentro Cuba (Curfew Zone)", "Pereira", True, "Flat alluvial/ash plain (Zone 2B). High population density, collapsed Casa de Justicia de Cuba, major relief hub.", [[[-75.748, 4.8070], [-75.726, 4.8070], [-75.726, 4.7940], [-75.748, 4.7940], [-75.748, 4.8070]]], ["SRC-016", "SRC-021"]),
+        ("COM-PER-VSANTANA", "Pereira — Villa Santana", "Pereira", False, "Steep hillside settlements (Zone 7A); 600 families received emergency Procaps food aid (Dec 2026).", [[[-75.676, 4.803], [-75.659, 4.803], [-75.659, 4.790], [-75.676, 4.790], [-75.676, 4.803]]], ["SRC-011", "SRC-021"]),
+        ("COM-PER-OLAYA", "Pereira — Olaya Herrera / San Nicolás", "Pereira", False, "4-story building imminent progressive collapse (6 families); dense SERTIT damaged roof cluster.", [[[-75.710, 4.8155], [-75.702, 4.8155], [-75.702, 4.8070], [-75.710, 4.8070], [-75.710, 4.8155]]], ["SRC-007", "SRC-017"]),
+        ("COM-DQ-SMONICA", "Dosquebradas — Santa Mónica / La Pradera / Cámbulos", "Dosquebradas", False, "Dozens of structurally damaged buildings reported (La Patria); IE Fabio Vásquez Botero total collapse (537 students); Hospital Santa Mónica nearby.", [[[-75.685, 4.832], [-75.670, 4.832], [-75.670, 4.821], [-75.685, 4.821], [-75.685, 4.832]]], ["SRC-010", "SRC-017"]),
+        ("COM-DQ-BADEA", "Dosquebradas — La Badea (Industrial / Corridor)", "Dosquebradas", False, "West valley floor near Río Otún & Viaducto. Location of IE Popular Diocesano (total collapse, 1,221 students, missing coords in MEN/SISE).", [[[-75.703, 4.831], [-75.687, 4.831], [-75.687, 4.820], [-75.703, 4.820], [-75.703, 4.831]]], ["SRC-010", "SRC-012"]),
+        ("COM-DQ-FRAILES", "Dosquebradas — Frailes / Valher", "Dosquebradas", False, "Eastern hillside-to-valley transition inspected by Dosquebradas Secretariat of Education; unmapped by satellites.", [[[-75.669, 4.821], [-75.655, 4.821], [-75.655, 4.808], [-75.669, 4.808], [-75.669, 4.821]]], ["SRC-012", "SRC-017"]),
+        ("COM-DQ-ACUARELA", "Dosquebradas — Bosques de la Acuarela / Romelia", "Dosquebradas", False, "Northern valley basin & anthropic fills (Zones 3 & 5) — key blind spot outside satellite AOIs.", [[[-75.670, 4.862], [-75.651, 4.862], [-75.651, 4.848], [-75.670, 4.848], [-75.670, 4.862]]], ["SRC-012", "SRC-018"]),
+    ]
+
+    comunas_fc = {
+        "type": "FeatureCollection",
+        "name": "comunas_approx",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Polygon", "coordinates": coords},
+                "properties": {
+                    "id": cid,
+                    "name": cname,
+                    "category": "comuna",
+                    "municipality": muni,
+                    "confidence_tier": "approximate_digitized",
+                    "geometry_precision": "comuna_approx",
+                    "cutoff_date": "2026-09-17",
+                    "source_ids": sids,
+                    "source_notes": f"{note} Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+                    "curfew_zone": curfew,
+                    "summary": note,
+                    "damage_counts": {"copernicus": 0, "sertit": 0, "ciudadanos": 0, "total": 0},
+                },
+            }
+            for cid, cname, muni, curfew, note, coords, sids in comunas_raw
+        ],
+    }
+
+    return per_fc, dq_fc, comunas_fc
+
+
+def main() -> int:
+    PROC.mkdir(parents=True, exist_ok=True)
+
+    print("1) Building canonical sources.json ...")
+    sources_doc = build_sources()
+    print(f"   -> {len(sources_doc['sources'])} sources")
+
+    print("2) Building event summary, ShakeMap MMI contours & CM stations ...")
+    event_summary, mmi_fc, sta_fc = build_event_summary_and_shakemap()
+    print(f"   -> {len(event_summary['regional_stations_130km'])} CM stations within 130 km, {len(mmi_fc['features'])} MMI contours")
+
+    print("3) Building approximate_digitized microzonation & comuna layers ...")
+    per_mz, dq_mz, comunas_fc = build_microzonation_layers()
+
+    print("4) Ingesting real Copernicus EMSR916, ICube-SERTIT Charter 1048, ChatMap, and landmark points ...")
+    p_ev = json.loads((RAW / "monitor_pereira_evidencia.json").read_text(encoding="utf-8"))
+    d_ev = json.loads((RAW / "monitor_dosquebradas_evidencia.json").read_text(encoding="utf-8"))
+    landmarks = json.loads((RAW / "nominatim_landmarks.json").read_text(encoding="utf-8")) if (RAW / "nominatim_landmarks.json").exists() else {}
+
+    impacts_features = []
+    cop_pts = []
+    ser_pts = []
+
+    # Real Copernicus AOI polygon -> satellite_coverage.geojson
+    sat_cov_features = []
+    for idx, zf in enumerate(p_ev["capas"]["zonas"]["features"]):
+        zp = zf.get("properties", {})
+        sat_cov_features.append({
+            "type": "Feature",
+            "geometry": zf["geometry"],
+            "properties": {
+                "id": f"SAT-AOI-PER-{idx+1:02d}",
+                "name": "Copernicus EMSR916 — AOI02 Pereira (Mapped)",
+                "category": "satellite_coverage",
+                "municipality": "Pereira",
+                "confidence_tier": "verified_official",
+                "geometry_precision": "exact_coords",
+                "cutoff_date": "2026-08-19",
+                "source_ids": ["SRC-006", "SRC-013"],
+                "source_notes": f"Official AOI boundary from Copernicus EMSR916. Population={zp.get('poblacion')}, affected_buildings={zp.get('edificios_afectados')}, affected_roads_km={zp.get('vias_afectadas_km')}, road_interruptions={zp.get('interrupciones_viales')}.",
+                "coverage_status": "mapped",
+                "aoi_population": zp.get("poblacion"),
+                "affected_buildings": zp.get("edificios_afectados"),
+                "vias_afectadas_km": zp.get("vias_afectadas_km"),
+                "interrupciones_viales": zp.get("interrupciones_viales"),
+            },
+        })
+
+    # Explicit Dosquebradas Satellite Coverage Blind Spot polygon
+    sat_cov_features.append({
+        "type": "Feature",
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[
+                [-75.709, 4.8205],
+                [-75.640, 4.8085],
+                [-75.636, 4.8640],
+                [-75.706, 4.8660],
+                [-75.709, 4.8205],
+            ]],
+        },
+        "properties": {
+            "id": "SAT-GAP-DQ-01",
+            "name": "Dosquebradas — ZERO Satellite Damage Coverage (Blind Spot)",
+            "category": "satellite_coverage",
+            "municipality": "Dosquebradas",
+            "confidence_tier": "unverified_gap",
+            "geometry_precision": "digitized_polygon",
+            "cutoff_date": "2026-09-17",
+            "source_ids": ["SRC-006", "SRC-007", "SRC-008"],
+            "source_notes": "None of Copernicus EMS (EMSR916), UNITAR-UNOSAT, or ICube-SERTIT (Charter 1048) classified buildings in Dosquebradas (nearest AOI is ~4 km away in Pereira). Lack of satellite points DOES NOT mean zero damage — RUD reports 609 destroyed & 4,179 uninhabitable homes!",
+            "coverage_status": "unmapped_gap",
+            "affected_buildings": 0,
+            "rud_destroyed": 609,
+            "rud_uninhabitable": 4179,
+        },
+    })
+    sat_cov_fc = {"type": "FeatureCollection", "name": "satellite_coverage", "features": sat_cov_features}
+
+    # Copernicus EMSR916 points (193)
+    for idx, f in enumerate(p_ev["capas"]["copernicus"]["features"]):
+        geom = f.get("geometry")
+        if not geom:
+            continue
+        lon, lat = geom["coordinates"][:2]
+        pr = f.get("properties", {})
+        obj_type = pr.get("obj_type") or "Damaged Structure"
+        obj_desc = pr.get("obj_desc") or obj_type
+        severity = "Road interruption" if "Barrier" in obj_type or "road" in obj_desc.lower() else (pr.get("notation") or "Damaged")
+        cop_pts.append((lon, lat, severity, obj_desc))
+        impacts_features.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [round(lon, 6), round(lat, 6)]},
+            "properties": {
+                "id": f"COP-PER-{idx+1:03d}",
+                "name": f"Copernicus EMSR916: {obj_desc}",
+                "category": "impact_point",
+                "municipality": "Pereira",
+                "confidence_tier": "satellite_unvalidated",
+                "geometry_precision": "exact_coords",
+                "cutoff_date": "2026-08-19",
+                "source_ids": ["SRC-006"],
+                "source_notes": f"AOI={pr.get('aoi')}, layer={pr.get('layer')}, method={pr.get('det_method')}, notation={pr.get('notation')}. Satellite photo-interpretation; not field-verified.",
+                "dataset": "copernicus_emsr916",
+                "severity": severity,
+                "object_type": obj_type,
+                "microzone_id": None,
+            },
+        })
+
+    # ICube-SERTIT Charter 1048 points (252)
+    for idx, f in enumerate(p_ev["capas"]["sertit"]["features"]):
+        geom = f.get("geometry")
+        if not geom:
+            continue
+        lon, lat = geom["coordinates"][:2]
+        pr = f.get("properties", {})
+        dano = pr.get("dano") or "Unknown"
+        ser_pts.append((lon, lat, dano))
+        impacts_features.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [round(lon, 6), round(lat, 6)]},
+            "properties": {
+                "id": f"SER-PER-{idx+1:03d}",
+                "name": f"ICube-SERTIT: {dano} ({pr.get('tipo', 'Urban')})",
+                "category": "impact_point",
+                "municipality": "Pereira",
+                "confidence_tier": "satellite_unvalidated",
+                "geometry_precision": "exact_coords",
+                "cutoff_date": "2026-08-19",
+                "source_ids": ["SRC-007"],
+                "source_notes": f"Sensor={pr.get('sensor')} ({pr.get('sensor_date')}), method={pr.get('metodo')}, product_id={pr.get('producto_id')}. {pr.get('copyright')}.",
+                "dataset": "icube_sertit_1048",
+                "severity": dano,
+                "object_type": pr.get("tipo") or "UrbanP",
+                "microzone_id": None,
+            },
+        })
+
+    # Programmatic Copernicus vs. SERTIT 20 m spatial overlap & severity disagreement
+    overlap_pairs = 0
+    disagreements = 0
+    for slon, slat, sdano in ser_pts:
+        matched = None
+        best_d = 9999.0
+        for clon, clat, csev, cdesc in cop_pts:
+            if "road" in cdesc.lower():
+                continue
+            d = haversine_m(slon, slat, clon, clat)
+            if d <= 20.0 and d < best_d:
+                best_d = d
+                matched = (csev, cdesc)
+        if matched:
+            overlap_pairs += 1
+            if sdano == "Destroyed" and matched[0] not in ("Destroyed", "Very High"):
+                disagreements += 1
+            elif sdano == "Possibly damaged" and matched[0] in ("Destroyed", "Damaged"):
+                disagreements += 1
+
+    # Deduplicated ChatMap citizen reports (532 union)
+    seen_chat: set[str] = set()
+    chat_per_count = 0
+    chat_dq_count = 0
+    for src in (p_ev["capas"]["ciudadanos"]["features"], d_ev["capas"]["ciudadanos"]["features"]):
+        for f in src:
+            geom = f.get("geometry")
+            if not geom:
+                continue
+            pr = f.get("properties", {})
+            cid = str(pr.get("id") or "")
+            if cid in seen_chat:
+                continue
+            seen_chat.add(cid)
+            lon, lat = geom["coordinates"][:2]
+            muni = "Dosquebradas" if lat > otun_lat_at(lon) else "Pereira"
+            if muni == "Dosquebradas":
+                chat_dq_count += 1
+            else:
+                chat_per_count += 1
+            msg = str(pr.get("mensaje") or "").strip()
+            msg_clean = msg[:160] + ("…" if len(msg) > 160 else "")
+            impacts_features.append({
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [round(lon, 6), round(lat, 6)]},
+                "properties": {
+                    "id": f"CHAT-{len(seen_chat):04d}",
+                    "name": f"ChatMap Report ({muni})",
+                    "category": "impact_point",
+                    "municipality": muni,
+                    "confidence_tier": "citizen_reported",
+                    "geometry_precision": "exact_coords",
+                    "cutoff_date": "2026-12-21",
+                    "source_ids": ["SRC-009"],
+                    "source_notes": f"Crowdsourced WhatsApp/ChatMap pin ({pr.get('time', 'date n/a')}, score={pr.get('score')}, estado={pr.get('estado')}, est_mmi={pr.get('mmi')}). Municipality split by Río Otún centerline. NOT manually validated.",
+                    "dataset": "chatmap_osm",
+                    "severity": f"Citizen MMI {pr.get('mmi')}" if pr.get("mmi") else "Unclassified",
+                    "timestamp": pr.get("time"),
+                    "message_excerpt": msg_clean,
+                    "score": pr.get("score"),
+                    "microzone_id": None,
+                },
+            })
+
+    # Assign microzone_id & accumulate counts across microzonation & comunas
+    all_mz = per_mz["features"] + dq_mz["features"]
+    for feat in impacts_features:
+        lon, lat = feat["geometry"]["coordinates"][:2]
+        ds = feat["properties"].get("dataset")
+        ds_key = "copernicus" if ds == "copernicus_emsr916" else ("sertit" if ds == "icube_sertit_1048" else "ciudadanos")
+        for mz in all_mz:
+            if point_in_geom(lon, lat, mz["geometry"]):
+                feat["properties"]["microzone_id"] = mz["properties"]["id"]
+                mz["properties"]["damage_counts"][ds_key] += 1
+                mz["properties"]["damage_counts"]["total"] += 1
+                break
+        for cm in comunas_fc["features"]:
+            if point_in_geom(lon, lat, cm["geometry"]):
+                cm["properties"]["damage_counts"][ds_key] += 1
+                cm["properties"]["damage_counts"]["total"] += 1
+
+    # Verified Landmark Collapses added to impacts_points (landmark_centroid)
+    landmark_incidents = [
+        ("INC-PER-DIBENI", "Hotel Dibeni Collapse (Cra 8 #15-55)", "Pereira", "Hotel Dibeni Pereira", "Collapse", "citizen_reported", ["SRC-017"], "~5-story building collapsed completely in Centro de Pereira."),
+        ("INC-PER-CLL21", "Collapsed Building — Calle 21 Cras 7–8", "Pereira", "Calle 21 Carrera 7 Pereira", "Collapse", "citizen_reported", ["SRC-017"], "Rescue teams reported voices from debris (press compilation P-087, 5 sources)."),
+        ("INC-PER-OLAYA", "4-Story Building — Olaya Herrera (6 families)", "Pereira", "Parque Olaya Herrera Pereira", "Severe / Imminent Collapse", "citizen_reported", ["SRC-017"], "Imminent progressive collapse risk reported (press P-2401). Mapped to Olaya Herrera neighborhood centroid."),
+        ("INC-PER-CUBA-CJ", "Casa de Justicia de Cuba — Collapse", "Pereira", "Estación Bomberos Cuba Pereira", "Collapse", "verified_official", ["SRC-016"], "Ministry of Justice confirmed collapse of Cuba Casa de Justicia; container unit installed at Bomberos Cuba (Cra 21 bis / Cll 77)."),
+        ("INC-DQ-SMONICA", "Barrio Santa Mónica — Multi-Building Structural Damage", "Dosquebradas", "Santa Mónica Dosquebradas", "Severe Damage (Cluster)", "citizen_reported", ["SRC-017"], "La Patria survey reported dozens of structurally compromised buildings (grouped with Cámbulos, Guadalupe, El Japón)."),
+    ]
+    for fid, name, muni, lkey, sev, tier, sids, note in landmark_incidents:
+        if lkey in landmarks:
+            ll = landmarks[lkey]
+            impacts_features.append({
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [ll["lon"], ll["lat"]]},
+                "properties": {
+                    "id": fid,
+                    "name": name,
+                    "category": "impact_point",
+                    "municipality": muni,
+                    "confidence_tier": tier,
+                    "geometry_precision": "landmark_centroid",
+                    "cutoff_date": "2026-12-16" if "SRC-016" in sids else "2026-09-01",
+                    "source_ids": sids,
+                    "source_notes": note,
+                    "dataset": "verified_landmark_incident",
+                    "severity": sev,
+                },
+            })
+
+    impacts_fc = {
+        "type": "FeatureCollection",
+        "name": "impacts_points",
+        "metadata": {
+            "copernicus_count": len(cop_pts),
+            "sertit_count": len(ser_pts),
+            "chatmap_unique_count": len(seen_chat),
+            "chatmap_pereira_otun_split": chat_per_count,
+            "chatmap_dosquebradas_otun_split": chat_dq_count,
+            "cop_sertit_20m_overlap_estimate": overlap_pairs,
+            "cop_sertit_severity_disagreements": disagreements,
+        },
+        "features": impacts_features,
+    }
+
+    # Infrastructure nodes (schools, hospitals, airport, viaduct, stadium, UTP)
+    infra_features = []
+    unlocated_records = []
+
+    def add_infra(fid, name, muni, lkey, kind, status, sids, cutoff, notes, extra=None):
+        if lkey not in landmarks:
+            return
+        ll = landmarks[lkey]
+        infra_features.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [ll["lon"], ll["lat"]]},
+            "properties": {
+                "id": fid,
+                "name": name,
+                "category": "infrastructure",
+                "municipality": muni,
+                "confidence_tier": "verified_official",
+                "geometry_precision": "landmark_centroid",
+                "cutoff_date": cutoff,
+                "source_ids": sids,
+                "source_notes": notes,
+                "infra_type": kind,
+                "damage_status": status,
+                **(extra or {}),
+            },
+        })
+
+    add_infra("INF-PER-HUSJ", "Hospital Universitario San Jorge", "Pereira", "Hospital Universitario San Jorge Pereira", "hospital", "Major Damage (~COP $32B)", ["SRC-015", "SRC-019"], "2026-08-14", "Built 1948 (78 yrs old, 560 beds). 5th floor (60 beds), 4th floor (20 beds), 7 adult ICU & pediatric ICU closed; ~80% operational.")
+    add_infra("INF-PER-MATECANA", "Aeropuerto Internacional Matecaña", "Pereira", "Aeropuerto Internacional Matecaña", "airport", "Temporary Closure / Ceiling Damage", ["SRC-019", "SRC-021"], "2026-08-11", "Operations suspended after Aug 10 ceiling collapses and terminal structural checks.")
+    add_infra("INF-REG-VIADUCTO", "Viaducto César Gaviria Trujillo", "Regional", "Viaducto César Gaviria Trujillo", "bridge", "Post-Quake Inspection (Critical Link)", ["SRC-017", "SRC-019"], "2026-08-22", "Primary lifeline cable-stayed bridge linking Pereira & Dosquebradas; listed in La Patria inspection review (P-817).")
+    add_infra("INF-PER-UTP", "Universidad Tecnológica de Pereira (UTP)", "Pereira", "UTP Pereira", "university", "Building Collapse (Fac. Ambiental)", ["SRC-017", "SRC-019"], "2026-08-26", "Facultad de Ciencias Ambientales building collapsed; campus temporarily closed (press P-814).")
+    add_infra("INF-PER-ESTADIO", "Estadio Hernán Ramírez Villegas", "Pereira", "Estadio Hernán Ramírez Villegas", "stadium", "Severe Wall Damage", ["SRC-017", "SRC-019"], "2026-08-11", "Municipal alert: perimeter walls, west grandstand & medical room at collapse risk (press P-1364).")
+    add_infra("INF-DQ-HSM", "Hospital Santa Mónica (Dosquebradas)", "Dosquebradas", "Hospital Santa Mónica Dosquebradas", "hospital", "Affected / Inspection", ["SRC-017", "SRC-019"], "2026-08-22", "Part of Dosquebradas health network reporting post-quake operational/structural inspections.")
+
+    # Real MEN/SISE Dosquebradas schools (NEVER fabricate missing coords!)
+    for f in d_ev["capas"]["sedes_men"]["features"]:
+        pr = f.get("properties", {})
+        geom = f.get("geometry")
+        dane_code = pr.get("cod_dane", "UNK")
+        sname = pr.get("nombre_sede", "Unnamed School")
+        status = pr.get("estado_fisico", "Damaged")
+        students = int(pr.get("total_matricula") or 0)
+        if geom is None:
+            unlocated_records.append({
+                "id": f"MEN-DQ-{dane_code}",
+                "name": f"IE {sname}",
+                "municipality": "Dosquebradas",
+                "cod_dane": dane_code,
+                "damage_status": status,
+                "enrolled_students": students,
+                "location_hint": "Vía Turín–La Popa, sector La Badea (press SRC-017)",
+                "reason": "Missing coordinates in official MEN/SISE dataset (confianza_geo: 3 - BAJA). Excluded from point map to uphold Zero Silent Fabrication.",
+                "source_ids": ["SRC-010"],
+                "cutoff_date": "2026-09-17",
+            })
+            # Also store with null geometry in infrastructure_nodes.geojson for audit table visibility
+            infra_features.append({
+                "type": "Feature",
+                "geometry": None,
+                "properties": {
+                    "id": f"INF-DQ-SCHOOL-{dane_code}",
+                    "name": f"IE {sname} (Unlocated)",
+                    "category": "infrastructure",
+                    "municipality": "Dosquebradas",
+                    "confidence_tier": "unverified_gap",
+                    "geometry_precision": "missing_geometry",
+                    "cutoff_date": "2026-09-17",
+                    "source_ids": ["SRC-010"],
+                    "source_notes": f"MEN/SISE code {dane_code}. {status}; {students} enrolled students. Missing official coordinates — NOT fabricated on map.",
+                    "infra_type": "school",
+                    "damage_status": status,
+                    "enrolled_students": students,
+                },
+            })
+        else:
+            lon, lat = geom["coordinates"][:2]
+            infra_features.append({
+                "type": "Feature",
+                "geometry": {"type": "Point", "coordinates": [round(lon, 6), round(lat, 6)]},
+                "properties": {
+                    "id": f"INF-DQ-SCHOOL-{dane_code}",
+                    "name": f"IE {sname}",
+                    "category": "infrastructure",
+                    "municipality": "Dosquebradas",
+                    "confidence_tier": "verified_official",
+                    "geometry_precision": "exact_coords",
+                    "cutoff_date": "2026-09-17",
+                    "source_ids": ["SRC-010"],
+                    "source_notes": f"MEN/SISE code {dane_code}. {status}; {students} enrolled students. Geo confidence: {pr.get('confianza_geo')}.",
+                    "infra_type": "school",
+                    "damage_status": status,
+                    "enrolled_students": students,
+                },
+            })
+
+    infra_fc = {"type": "FeatureCollection", "name": "infrastructure_nodes", "features": infra_features}
+
+    # Build municipal comparison JSON with FULL 32-day RUD time series + Fasecolda insurance gap
+    rud = json.loads((RAW / "monitor_rud.json").read_text(encoding="utf-8"))
+    rud_mpio = {m["municipio"]: m for m in rud.get("municipios", []) if m.get("departamento") == "RISARALDA"}
+    daily_series = []
+    for dt in sorted(rud.get("detalle_diario", {}).keys()):
+        rows = rud["detalle_diario"][dt]
+        per_r = next((r for r in rows if r.get("departamento") == "RISARALDA" and r.get("municipio") == "PEREIRA"), None)
+        dq_r = next((r for r in rows if r.get("departamento") == "RISARALDA" and r.get("municipio") == "DOSQUEBRADAS"), None)
+        daily_series.append({
+            "date": dt,
+            "pereira_familias": int(per_r["familias"]) if per_r else 0,
+            "pereira_personas": int(per_r["personas"]) if per_r else 0,
+            "pereira_destruidas": int(per_r["viv_destruidas"]) if per_r else 0,
+            "pereira_nohabitables": int(per_r["nohabitables"]) if per_r else 0,
+            "dosq_familias": int(dq_r["familias"]) if dq_r else 0,
+            "dosq_personas": int(dq_r["personas"]) if dq_r else 0,
+            "dosq_destruidas": int(dq_r["viv_destruidas"]) if dq_r else 0,
+            "dosq_nohabitables": int(dq_r["nohabitables"]) if dq_r else 0,
+        })
+
+    per_rud = rud_mpio.get("PEREIRA", {})
+    dq_rud = rud_mpio.get("DOSQUEBRADAS", {})
+    municipal_comparison = {
+        "cutoff_date": "2026-09-17",
+        "rud_capture_note": rud.get("captura_cerrada", {}),
+        "municipalities": {
+            "Pereira": {
+                "dane_code": "66001",
+                "population_2026_dane": int(per_rud.get("poblacion_2026", 487820)),
+                "rud_familias": int(per_rud.get("familias", 47211)),
+                "rud_personas": int(per_rud.get("personas", 110882)),
+                "rud_pct_population": round(float(per_rud.get("tasa_pct", 22.73)), 2),
+                "rud_viv_destruidas": int(per_rud.get("viv_destruidas", 4341)),
+                "rud_viv_averiadas": int(per_rud.get("viv_averiadas", 0)),
+                "rud_nohabitables": int(per_rud.get("nohabitables", 23873)),
+                "rud_habitables": int(per_rud.get("habitables", 18798)),
+                "rud_anomaly_note_en": "viv_averiadas = 0 while nohabitables = 23,873 — municipal coding difference, not zero damaged homes.",
+                "rud_anomaly_note_es": "viv_averiadas = 0 mientras nohabitables = 23.873 — diferencia de codificación municipal, no ausencia de daños.",
+                "satellite_copernicus": len(cop_pts),
+                "satellite_copernicus_buildings": 182,
+                "satellite_copernicus_roads": 11,
+                "satellite_sertit": len(ser_pts),
+                "satellite_sertit_destroyed": sum(1 for _, _, d in ser_pts if d == "Destroyed"),
+                "satellite_sertit_damaged": sum(1 for _, _, d in ser_pts if d == "Damaged"),
+                "satellite_sertit_possible": sum(1 for _, _, d in ser_pts if d == "Possibly damaged"),
+                "satellite_unosat": 0,
+                "satellite_unique_monitor_note": 337,
+                "satellite_overlap_monitor_note": 108,
+                "satellite_disagreement_monitor_note": 48,
+                "chatmap_reports_raw_radius": 532,
+                "chatmap_reports_otun_split": chat_per_count,
+                "press_points_mapadelterremoto": 286,
+                "fasecolda_payouts_cop_billions": 841.4,
+                "fasecolda_weekly_delta_cop_billions": 169.7,
+                "fasecolda_rank_colombia": 1,
+                "source_ids": ["SRC-006", "SRC-007", "SRC-008", "SRC-009", "SRC-014", "SRC-017"],
+            },
+            "Dosquebradas": {
+                "dane_code": "66170",
+                "population_2026_dane": int(dq_rud.get("poblacion_2026", 246388)),
+                "rud_familias": int(dq_rud.get("familias", 8116)),
+                "rud_personas": int(dq_rud.get("personas", 17742)),
+                "rud_pct_population": round(float(dq_rud.get("tasa_pct", 7.20)), 2),
+                "rud_viv_destruidas": int(dq_rud.get("viv_destruidas", 609)),
+                "rud_viv_averiadas": int(dq_rud.get("viv_averiadas", 99)),
+                "rud_nohabitables": int(dq_rud.get("nohabitables", 4179)),
+                "rud_habitables": int(dq_rud.get("habitables", 2288)),
+                "rud_unusable_total": 4788,
+                "satellite_copernicus": 0,
+                "satellite_sertit": 0,
+                "satellite_unosat": 0,
+                "satellite_status": "UNMAPPED_BLIND_SPOT",
+                "chatmap_reports_raw_radius": 521,
+                "chatmap_reports_otun_split": chat_dq_count,
+                "men_schools_affected": 3,
+                "men_students_enrolled": 2425,
+                "press_points_mapadelterremoto": 70,
+                "press_schools_damaged": 18,
+                "press_health_damaged": 3,
+                "fasecolda_payouts_cop_billions": 219.7,
+                "fasecolda_weekly_delta_cop_billions": 48.8,
+                "fasecolda_rank_colombia": 3,
+                "pot_adjustment_decree": "Decreto Legislativo 1422 de 2026",
+                "rent_subsidy_cop_monthly": 1050000,
+                "source_ids": ["SRC-008", "SRC-009", "SRC-010", "SRC-014", "SRC-017", "SRC-018"],
+            },
+        },
+        "fasecolda_national_dec2_2026": {
+            "cutoff_date": "2026-12-02",
+            "total_payouts_cop_trillions": 2.50,
+            "risaralda_payouts_cop_trillions": 1.09,
+            "risaralda_share_pct": 43.6,
+            "top_cities_cop_billions": [
+                {"city": "Pereira", "amount": 841.4, "weekly": 169.7},
+                {"city": "Cali", "amount": 608.2, "weekly": 124.9},
+                {"city": "Dosquebradas", "amount": 219.7, "weekly": 48.8},
+                {"city": "Armenia", "amount": 194.8, "weekly": 30.9},
+                {"city": "Manizales", "amount": 163.1, "weekly": 29.1},
+                {"city": "Yumbo", "amount": 72.1, "weekly": 2.6},
+                {"city": "Bogotá, D.C.", "amount": 58.8, "weekly": 7.0},
+            ],
+            "by_asset_type_cop_billions": {
+                "copropiedades": 709.4,
+                "vivienda_incl_hipotecario": 528.9,
+                "servicios_esenciales": 274.9,
+            },
+            "note_en": "Press updates Dec 17–23, 2026 reported national totals rose to COP $2.87T–$3.11T; city breakdown reflects official COM-16B cutoff Dec 2, 2026.",
+            "note_es": "Reportes de prensa del 17–23 dic. 2026 elevaron el total nacional a $2,87–$3,11 billones COP; el desglose municipal corresponde al corte oficial COM-16B del 2 dic. 2026.",
+            "source_ids": ["SRC-014"],
+        },
+        "cross_correlations": {
+            "chatmap_overlap_between_query_radii": 521,
+            "chatmap_unique_union": len(seen_chat),
+            "cop_sertit_20m_matches_computed": overlap_pairs,
+            "cop_sertit_severity_disagreements_computed": disagreements,
+            "note": "Computed directly from raw GeoJSON geometries inside data/raw/. Official datosdelterremoto.org monitor uses 108 matches / 48–49 disagreements with polygon-building centroid snapping.",
+        },
+        "rud_daily_series": daily_series,
+        "unlocated_records": unlocated_records,
+    }
+
+    # 5) Informed Scientific Speculation / Hypotheses layer (STRICTLY SEPARATED)
+    hypotheses_list = [
+        {
+            "id": "HYP-001",
+            "title_en": "Volcanic Ash Spectral Focusing of an Intermediate-Depth Intraslab Rupture",
+            "title_es": "Focalización espectral de las cenizas volcánicas ante un sismo intraplaca intermedio",
+            "confidence_level": "moderate_hypothesis",
+            "municipality": "Pereira",
+            "summary_en": "Despite being ~62 km epicentrally (~132 km hypocentral) from the Aug 10 rupture, Pereira reached 9.58 damaged buildings/10,000 hab. (45× Cali Norte). We hypothesize that the 25-second high-stress-drop intraslab wavefield coupled efficiently into Pereira's 10–35 m low-Vs (<280 m/s) volcanic ash layers (Zones 2B, 3A, 4), strongly amplifying 0.3–1.0 s periods.",
+            "summary_es": "A pesar de estar a ~62 km epicentrales (~132 km hipocentrales), Pereira registró 9,58 edificios dañados/10.000 hab. (45× Cali Norte). Hipotetizamos que la ruptura intraplaca de 25 s acopló energía en los 10–35 m de cenizas volcánicas (Vs < 280 m/s; Zonas 2B, 3A, 4), amplificando periodos de 0,3–1,0 s.",
+            "causal_mechanism_en": "Regional SGC accelerographs recorded dramatic short- and mid-period spikes on similar volcanic-ash terrains: CM.FLND hit 0.98 g at Sa(0.3s), CM.CIRS hit 0.78 g at Sa(0.3s), and CM.SLNT hit 0.73 g at Sa(1.0s) — versus just 0.09 g at rock-like CM.NIZA.",
+            "causal_mechanism_es": "Acelerógrafos regionales del SGC registraron picos notables sobre suelos de ceniza volcánica similares: CM.FLND alcanzó 0,98 g en Sa(0,3s), CM.CIRS 0,78 g en Sa(0,3s) y CM.SLNT 0,73 g en Sa(1,0s) — frente a solo 0,09 g en roca (CM.NIZA).",
+            "verification_test_en": "Retrieve raw SGC accelerogram waveforms (HVSR / SSR spectral ratios) for Pereira urban stations and compare against Decree 932 Zones 2B, 3A, 4 soil columns.",
+            "verification_test_es": "Obtener los registros crudos de acelerógrafos urbanos del SGC en Pereira (cocientes HVSR / SSR) y contrastarlos con las columnas de suelo de las Zonas 2B, 3A y 4 del Decreto 932.",
+            "source_ids": ["SRC-001", "SRC-002", "SRC-011", "SRC-013", "SRC-020", "SRC-022"],
+            "coords": [[[-75.748, 4.812], [-75.680, 4.818], [-75.676, 4.792], [-75.748, 4.792], [-75.748, 4.812]]],
+        },
+        {
+            "id": "HYP-002",
+            "title_en": "Dosquebradas' 'Silent Basin': 70 m Fluvio-Lacustrine Trap + Anthropic Fills",
+            "title_es": "La «cuenca silenciosa» de Dosquebradas: trampa fluvio-lacustre de 70 m y llenos",
+            "confidence_level": "moderate_hypothesis",
+            "municipality": "Dosquebradas",
+            "summary_en": "Zero satellite damage points in Dosquebradas reflect an AOI blind spot, NOT low shaking. With 4,788 unusable homes and 3 collapsed/partially collapsed schools (2,425 students), we hypothesize long-period basin wave trapping (~0.7–1.2 s) inside the ~70 m fluvio-lacustrine center (Zone 3) plus differential settlement on uncompacted fills (Zone 5).",
+            "summary_es": "Cero puntos satelitales en Dosquebradas reflejan un punto ciego del AOI, NO baja sacudida. Con 4.788 viviendas inutilizables y 3 colegios colapsados/dañados (2.425 estudiantes), hipotetizamos atrapamiento de ondas de periodo largo (~0,7–1,2 s) en la cuenca fluvio-lacustre de ~70 m (Zona 3) más asentamientos en llenos (Zona 5).",
+            "causal_mechanism_en": "2D/3D impedance contrast between saturated lacustrine silts and bedrock reflects shear waves back into the valley, lengthening shaking duration beyond the 25 s rupture — analogized to CM.SLNT's 0.73 g spike at T = 1.0 s.",
+            "causal_mechanism_es": "El contraste de impedancia 2D/3D entre limos lacustres saturados y roca base refleja ondas S hacia el interior del valle, alargando la duración más allá de los 25 s de ruptura (análogo al pico de 0,73 g en T = 1,0 s de CM.SLNT).",
+            "verification_test_en": "Task commercial/Pléiades/Sentinel-1 InSAR post-event archive imagery over Dosquebradas and deploy ambient-noise HVSR arrays across Santa Mónica, La Pradera, Romelia, and Acuarela.",
+            "verification_test_es": "Adquirir imágenes Pléiades / InSAR Sentinel-1 post-sismo sobre Dosquebradas y desplegar arreglos HVSR de ruido ambiental en Santa Mónica, La Pradera, Romelia y Acuarela.",
+            "source_ids": ["SRC-002", "SRC-006", "SRC-008", "SRC-010", "SRC-012", "SRC-022"],
+            "coords": [[[-75.688, 4.862], [-75.654, 4.862], [-75.654, 4.820], [-75.688, 4.820], [-75.688, 4.862]]],
+        },
+        {
+            "id": "HYP-003",
+            "title_en": "27-Year Repeat Amplification & Cumulative Structural Fatigue (1999 → 2026)",
+            "title_es": "Amplificación recurrente y fatiga estructural acumulada a 27 años (1999 → 2026)",
+            "confidence_level": "exploratory_hypothesis",
+            "municipality": "Pereira",
+            "summary_en": "Post-quake curfews and collapses concentrated in Centro, Comuna Universidad, and Cuba — echoing 1999 Quindío earthquake damage belts. We speculate that pre-NSR-98 unreinforced masonry and 1948–1984 concrete buildings (e.g., 78-year-old Hospital San Jorge) entered Aug 2026 with latent cyclic micro-cracking from 1999 and intervening tremors.",
+            "summary_es": "Los toques de queda y colapsos se concentraron en Centro, Universidad y Cuba — repitiendo patrones del sismo de 1999. Especulamos que la mampostería no reforzada pre-NSR-98 y edificios de 1948–1984 (como el Hospital San Jorge) entraron al 2026 con microfisuración acumulada.",
+            "causal_mechanism_en": "Cyclic degradation reduces masonry tensile capacity and drifts structural periods toward the soft-soil peak (~0.4–0.9 s), creating nonlinear 'tuning into resonance' during sustained 25 s shaking.",
+            "causal_mechanism_es": "La degradación cíclica reduce la capacidad a tracción y desplaza el periodo estructural hacia el pico del suelo blando (~0,4–0,9 s), induciendo resonancia no lineal durante 25 s de sacudida.",
+            "verification_test_en": "Overlay 1999 municipal damage census (Campos & Jaramillo / CARDER) against 2026 SERTIT Destroyed points and building construction-year cadastre.",
+            "verification_test_es": "Superponer el censo de daños de 1999 (CARDER / Campos y Jaramillo) con los puntos Destroyed de SERTIT 2026 y el catastro por año de construcción.",
+            "source_ids": ["SRC-007", "SRC-015", "SRC-017", "SRC-020", "SRC-021", "SRC-022"],
+            "coords": [[[-75.706, 4.819], [-75.680, 4.819], [-75.680, 4.794], [-75.706, 4.794], [-75.706, 4.819]]],
+        },
+        {
+            "id": "HYP-004",
+            "title_en": "The Urban Strong-Motion Blind Spot (CM.CBOCA Exclusion in ShakeMap)",
+            "title_es": "Punto ciego acelerográfico urbano (omisión de CM.CBOCA en ShakeMap)",
+            "confidence_level": "moderate_hypothesis",
+            "municipality": "Regional",
+            "summary_en": "The closest SGC seismic station to Pereira–Dosquebradas (CM.CBOCA, 6.6 km away) displays pga=null in the USGS ShakeMap station summary despite recording 1.83%g PGA / 3.71%g Sa(1.0s) on horizontal channels. Meanwhile, nearby DYFI cells span 9.7%g to 85.8%g inferred PGA — a 9× spread — suggesting ShakeMap relies heavily on uncalibrated macroseismic conversions.",
+            "summary_es": "La estación más cercana (CM.CBOCA, a 6,6 km) figura con pga=null en el resumen de ShakeMap pese a registrar 1,83%g / 3,71%g en Sa(1,0s), mientras celdas DYFI cercanas oscilan entre 9,7%g y 85,8%g (rango de 9×). Esto sugiere una fuerte dependencia de conversiones macrosísmicas sin calibración urbana.",
+            "causal_mechanism_en": "When near-urban strong-motion records are absent or flagged, ground-motion models default to Vs30 proxy grids that smooth over sharp 2D valley basins and 10–35 m volcanic ash pockets.",
+            "causal_mechanism_es": "Al faltar registros acelerográficos urbanos validados, los modelos recurren a mallas Vs30 que suavizan cuencas 2D abruptas y bolsillos de ceniza volcánica.",
+            "verification_test_en": "Audit CM.CBOCA waveform quality (gain/site geology) with SGC and integrate local municipal accelerograph records (UTP / CARDER) into a recalibrated ShakeMap.",
+            "verification_test_es": "Auditar la calidad y geología de sitio de CM.CBOCA junto al SGC e integrar redes locales (UTP / CARDER) en un ShakeMap recalibrado.",
+            "source_ids": ["SRC-002", "SRC-003", "SRC-022"],
+            "coords": [[[-75.665, 4.805], [-75.625, 4.805], [-75.625, 4.765], [-75.665, 4.765], [-75.665, 4.805]]],
+        },
+        {
+            "id": "HYP-005",
+            "title_en": "The Dual Recovery Gap: Insured Assets vs. Uninsured RUD Households",
+            "title_es": "Brecha dual de recuperación: activos asegurados vs. hogares RUD no asegurados",
+            "confidence_level": "exploratory_hypothesis",
+            "municipality": "Regional",
+            "summary_en": "Pereira ($841.4B COP) and Dosquebradas ($219.7B COP) rank #1 and #3 nationwide in Fasecolda private insurance payouts ($1.06T combined), yet 55,327 families (128,624 people) are registered in the public RUD safety net. We hypothesize rapid recovery in formal/insured copropiedades ($709.4B nationally) alongside protracted displacement for uninsured informal & hillside households.",
+            "summary_es": "Pereira ($841,4 mil M) y Dosquebradas ($219,7 mil M) lideran (#1 y #3) los pagos de aseguradoras privadas en Colombia ($1,06 B combinados), mientras 55.327 familias (128.624 personas) dependen del RUD. Hipotetizamos una recuperación rápida en copropiedades aseguradas frente a desplazamiento prolongado en hogares informales sin póliza.",
+            "causal_mechanism_en": "Formal properties hold mortgage-mandated earthquake policies and access structural engineers rapidly, whereas informal settlements rely on temporary COP $1.05M/mo rent subsidies and slow exceptional POT legalization (Decree 1422/2026).",
+            "causal_mechanism_es": "Las propiedades formales cuentan con pólizas hipotecarias obligatorias, mientras los asentamientos informales dependen de subsidios temporales ($1,05 M/mes) y la legalización excepcional del POT (Decreto 1422/2026).",
+            "verification_test_en": "Cross-tabulate Fasecolda/Superfinanciera payout zip/stratum distributions against municipal RUD household strata and rental-subsidy disbursement lags.",
+            "verification_test_es": "Cruzar la distribución por estrato de pagos de Fasecolda/Superfinanciera con el estrato RUD y los tiempos de giro de subsidios de arriendo.",
+            "source_ids": ["SRC-008", "SRC-014", "SRC-018", "SRC-022"],
+            "coords": [[[-75.755, 4.865], [-75.645, 4.865], [-75.645, 4.788], [-75.755, 4.788], [-75.755, 4.865]]],
+        },
+    ]
+
+    hyp_fc = {
+        "type": "FeatureCollection",
+        "name": "hypotheses",
+        "features": [
+            {
+                "type": "Feature",
+                "geometry": {"type": "Polygon", "coordinates": h["coords"]},
+                "properties": {
+                    "id": h["id"],
+                    "name": h["title_en"],
+                    "name_es": h["title_es"],
+                    "category": "scientific_hypothesis",
+                    "municipality": h["municipality"],
+                    "confidence_tier": "scientific_hypothesis",
+                    "geometry_precision": "digitized_polygon",
+                    "cutoff_date": "2026-12-23",
+                    "source_ids": h["source_ids"],
+                    "source_notes": f"INFORMED SCIENTIFIC SPECULATION ({h['confidence_level']}): {h['summary_en']} Verification test: {h['verification_test_en']}",
+                    "is_speculative": True,
+                    "confidence_level": h["confidence_level"],
+                    "summary_en": h["summary_en"],
+                    "summary_es": h["summary_es"],
+                    "causal_mechanism_en": h["causal_mechanism_en"],
+                    "causal_mechanism_es": h["causal_mechanism_es"],
+                    "verification_test_en": h["verification_test_en"],
+                    "verification_test_es": h["verification_test_es"],
+                },
+            }
+            for h in hypotheses_list
+        ],
+    }
+
+    # Write all processed files
+    outputs: dict[str, Any] = {
+        "event_summary.json": event_summary,
+        "municipal_comparison.json": municipal_comparison,
+        "impacts_points.geojson": impacts_fc,
+        "infrastructure_nodes.geojson": infra_fc,
+        "satellite_coverage.geojson": sat_cov_fc,
+        "shakemap_mmi.geojson": mmi_fc,
+        "shakemap_stations.geojson": sta_fc,
+        "microzonation_pereira.geojson": per_mz,
+        "microzonation_dosquebradas.geojson": dq_mz,
+        "comunas_approx.geojson": comunas_fc,
+        "hypotheses.geojson": hyp_fc,
+        "hypotheses.json": {"disclaimer": "Informed scientific speculation — NOT verified official facts.", "hypotheses": hypotheses_list},
+    }
+
+    for fname, obj in outputs.items():
+        (PROC / fname).write_text(json.dumps(obj, indent=2, ensure_ascii=False), encoding="utf-8")
+        print(f"   Wrote data/processed/{fname}")
+
+    # Refresh checksums for all raw files (including nominatim_landmarks.json)
+    raw_files = sorted(p for p in RAW.iterdir() if p.is_file() and p.name != "fetch_manifest.json")
+    CHECKSUM_PATH.write_text("\n".join(f"{sha256_file(p)}  data/raw/{p.name}" for p in raw_files) + "\n", encoding="utf-8")
+
+    # Inline schema validation
+    imp_val = Draft202012Validator(json.loads((SCHEMA / "impacts.schema.json").read_text(encoding="utf-8")))
+    lay_val = Draft202012Validator(json.loads((SCHEMA / "layers.schema.json").read_text(encoding="utf-8")))
+    for fname in ("impacts_points.geojson", "infrastructure_nodes.geojson"):
+        errs = list(imp_val.iter_errors(outputs[fname]))
+        if errs:
+            print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
+            return 1
+    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson"):
+        errs = list(lay_val.iter_errors(outputs[fname]))
+        if errs:
+            print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
+            return 1
+
+    print("\nSummary Cross-Correlations:")
+    print(f"  Copernicus EMSR916 pts : {len(cop_pts)}")
+    print(f"  ICube-SERTIT 1048 pts  : {len(ser_pts)}")
+    print(f"  20m overlap / disagree : {overlap_pairs} / {disagreements}")
+    print(f"  ChatMap unique union   : {len(seen_chat)} (Pereira={chat_per_count}, Dosquebradas={chat_dq_count} via Río Otún split)")
+    print(f"  Unlocated MEN schools  : {len(unlocated_records)}")
+    print("  Pereira microzone point counts:", {z['properties']['zone_code']: z['properties']['damage_counts']['total'] for z in per_mz['features']})
+    print("  Dosq microzone point counts   :", {z['properties']['zone_code']: z['properties']['damage_counts']['total'] for z in dq_mz['features']})
+    print("\nNORMALIZE & VALIDATE: PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

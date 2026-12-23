@@ -1,0 +1,2 @@
+jsonschema>=4.20.0
+pypdf>=4.0.0

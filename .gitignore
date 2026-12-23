@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+
+# Node / Frontend
+app/node_modules/
+app/dist/
+.DS_Store
+
+# Large temporary artifacts (keep raw data checksummed locally or tracked if small)
+*.tmp
+*.log

@@ -1,0 +1,164 @@
+/* Design System Tokens — Editorial Cartographic Light Theme */
+:root {
+  /* Palette */
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFECE5;
+  --bg-elevated: #FAF9F6;
+  --bg-ink-bar: #131A22;
+
+  --text-primary: #131A22;
+  --text-secondary: #3E4A59;
+  --text-muted: #64748B;
+  --text-inverse: #F7F6F2;
+
+  --border-light: #E2DDD3;
+  --border-medium: #CBC3B5;
+  --border-strong: #131A22;
+
+  /* Semantic Data & Confidence Tiers */
+  --tier-official: #0F766E;
+  --tier-official-bg: #E6F4F2;
+  --tier-satellite: #C83E2B;
+  --tier-satellite-bg: #FCECE9;
+  --tier-citizen: #D97706;
+  --tier-citizen-bg: #FEF5E6;
+  --tier-approx: #B86B00;
+  --tier-approx-bg: #FDF3E1;
+  --tier-gap: #526071;
+  --tier-gap-bg: #EDF0F3;
+  --tier-hypothesis: #4F46E5;
+  --tier-hypothesis-bg: #EEF0FF;
+
+  /* Domain Accents */
+  --accent-damage: #C83E2B;
+  --accent-damage-dark: #9B2819;
+  --accent-geo: #0E6BA8;
+  --accent-geo-soft: #E5F1FA;
+  --accent-seismic: #0F766E;
+  --accent-amber: #B86B00;
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(19, 26, 34, 0.06);
+  --shadow-md: 0 4px 14px rgba(19, 26, 34, 0.09);
+  --shadow-lg: 0 12px 32px rgba(19, 26, 34, 0.14);
+
+  /* Layout metrics */
+  --header-h: 56px;
+  --bottom-nav-h: 62px;
+  --drawer-w: 400px;
+  --z-base: 1;
+  --z-map-ui: 20;
+  --z-header: 40;
+  --z-bottom-nav: 50;
+  --z-drawer: 60;
+  --z-modal: 80;
+
+  /* Transitions */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--text-primary);
+}
+
+p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent-geo);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus visibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent-geo);
+  outline-offset: 2px;
+}
+
+/* Scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--radius-full);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes auditPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+@keyframes slideUp {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}

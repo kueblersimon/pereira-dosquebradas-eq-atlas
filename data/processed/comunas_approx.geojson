@@ -1,0 +1,474 @@
+{
+  "type": "FeatureCollection",
+  "name": "comunas_approx",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.702,
+              4.8175
+            ],
+            [
+              -75.687,
+              4.8175
+            ],
+            [
+              -75.687,
+              4.8075
+            ],
+            [
+              -75.702,
+              4.8075
+            ],
+            [
+              -75.702,
+              4.8175
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-PER-CENTRO",
+        "name": "Pereira — Centro (Curfew Zone)",
+        "category": "comuna",
+        "municipality": "Pereira",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-017",
+          "SRC-021"
+        ],
+        "source_notes": "Historic core, mixed masonry & mid-rise concrete over Zone 3A ash (20–25 m). Heavy collapse concentration (Hotel Dibeni, Cll 21). Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": true,
+        "summary": "Historic core, mixed masonry & mid-rise concrete over Zone 3A ash (20–25 m). Heavy collapse concentration (Hotel Dibeni, Cll 21).",
+        "damage_counts": {
+          "copernicus": 76,
+          "sertit": 157,
+          "ciudadanos": 252,
+          "total": 485
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.694,
+              4.8075
+            ],
+            [
+              -75.68,
+              4.8075
+            ],
+            [
+              -75.68,
+              4.7915
+            ],
+            [
+              -75.694,
+              4.7915
+            ],
+            [
+              -75.694,
+              4.8075
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-PER-UNIV",
+        "name": "Pereira — Universidad / Álamos / Pinares (Curfew Zone)",
+        "category": "comuna",
+        "municipality": "Pereira",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-017",
+          "SRC-021"
+        ],
+        "source_notes": "Dense mid-to-high-rise residential & UTP campus. Early post-quake curfew and Facultad de Ciencias Ambientales collapse. Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": true,
+        "summary": "Dense mid-to-high-rise residential & UTP campus. Early post-quake curfew and Facultad de Ciencias Ambientales collapse.",
+        "damage_counts": {
+          "copernicus": 19,
+          "sertit": 27,
+          "ciudadanos": 43,
+          "total": 89
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.748,
+              4.807
+            ],
+            [
+              -75.726,
+              4.807
+            ],
+            [
+              -75.726,
+              4.794
+            ],
+            [
+              -75.748,
+              4.794
+            ],
+            [
+              -75.748,
+              4.807
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-PER-CUBA",
+        "name": "Pereira — Subcentro Cuba (Curfew Zone)",
+        "category": "comuna",
+        "municipality": "Pereira",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-016",
+          "SRC-021"
+        ],
+        "source_notes": "Flat alluvial/ash plain (Zone 2B). High population density, collapsed Casa de Justicia de Cuba, major relief hub. Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": true,
+        "summary": "Flat alluvial/ash plain (Zone 2B). High population density, collapsed Casa de Justicia de Cuba, major relief hub.",
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 12,
+          "total": 12
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.676,
+              4.803
+            ],
+            [
+              -75.659,
+              4.803
+            ],
+            [
+              -75.659,
+              4.79
+            ],
+            [
+              -75.676,
+              4.79
+            ],
+            [
+              -75.676,
+              4.803
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-PER-VSANTANA",
+        "name": "Pereira — Villa Santana",
+        "category": "comuna",
+        "municipality": "Pereira",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-011",
+          "SRC-021"
+        ],
+        "source_notes": "Steep hillside settlements (Zone 7A); 600 families received emergency Procaps food aid (Dec 2026). Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": false,
+        "summary": "Steep hillside settlements (Zone 7A); 600 families received emergency Procaps food aid (Dec 2026).",
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.71,
+              4.8155
+            ],
+            [
+              -75.702,
+              4.8155
+            ],
+            [
+              -75.702,
+              4.807
+            ],
+            [
+              -75.71,
+              4.807
+            ],
+            [
+              -75.71,
+              4.8155
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-PER-OLAYA",
+        "name": "Pereira — Olaya Herrera / San Nicolás",
+        "category": "comuna",
+        "municipality": "Pereira",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-007",
+          "SRC-017"
+        ],
+        "source_notes": "4-story building imminent progressive collapse (6 families); dense SERTIT damaged roof cluster. Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": false,
+        "summary": "4-story building imminent progressive collapse (6 families); dense SERTIT damaged roof cluster.",
+        "damage_counts": {
+          "copernicus": 14,
+          "sertit": 1,
+          "ciudadanos": 55,
+          "total": 70
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.685,
+              4.832
+            ],
+            [
+              -75.67,
+              4.832
+            ],
+            [
+              -75.67,
+              4.821
+            ],
+            [
+              -75.685,
+              4.821
+            ],
+            [
+              -75.685,
+              4.832
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-DQ-SMONICA",
+        "name": "Dosquebradas — Santa Mónica / La Pradera / Cámbulos",
+        "category": "comuna",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-010",
+          "SRC-017"
+        ],
+        "source_notes": "Dozens of structurally damaged buildings reported (La Patria); IE Fabio Vásquez Botero total collapse (537 students); Hospital Santa Mónica nearby. Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": false,
+        "summary": "Dozens of structurally damaged buildings reported (La Patria); IE Fabio Vásquez Botero total collapse (537 students); Hospital Santa Mónica nearby.",
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 16,
+          "total": 16
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.703,
+              4.831
+            ],
+            [
+              -75.687,
+              4.831
+            ],
+            [
+              -75.687,
+              4.82
+            ],
+            [
+              -75.703,
+              4.82
+            ],
+            [
+              -75.703,
+              4.831
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-DQ-BADEA",
+        "name": "Dosquebradas — La Badea (Industrial / Corridor)",
+        "category": "comuna",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-010",
+          "SRC-012"
+        ],
+        "source_notes": "West valley floor near Río Otún & Viaducto. Location of IE Popular Diocesano (total collapse, 1,221 students, missing coords in MEN/SISE). Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": false,
+        "summary": "West valley floor near Río Otún & Viaducto. Location of IE Popular Diocesano (total collapse, 1,221 students, missing coords in MEN/SISE).",
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.669,
+              4.821
+            ],
+            [
+              -75.655,
+              4.821
+            ],
+            [
+              -75.655,
+              4.808
+            ],
+            [
+              -75.669,
+              4.808
+            ],
+            [
+              -75.669,
+              4.821
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-DQ-FRAILES",
+        "name": "Dosquebradas — Frailes / Valher",
+        "category": "comuna",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-012",
+          "SRC-017"
+        ],
+        "source_notes": "Eastern hillside-to-valley transition inspected by Dosquebradas Secretariat of Education; unmapped by satellites. Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": false,
+        "summary": "Eastern hillside-to-valley transition inspected by Dosquebradas Secretariat of Education; unmapped by satellites.",
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 0,
+          "total": 0
+        }
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -75.67,
+              4.862
+            ],
+            [
+              -75.651,
+              4.862
+            ],
+            [
+              -75.651,
+              4.848
+            ],
+            [
+              -75.67,
+              4.848
+            ],
+            [
+              -75.67,
+              4.862
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "id": "COM-DQ-ACUARELA",
+        "name": "Dosquebradas — Bosques de la Acuarela / Romelia",
+        "category": "comuna",
+        "municipality": "Dosquebradas",
+        "confidence_tier": "approximate_digitized",
+        "geometry_precision": "comuna_approx",
+        "cutoff_date": "2026-09-17",
+        "source_ids": [
+          "SRC-012",
+          "SRC-018"
+        ],
+        "source_notes": "Northern valley basin & anthropic fills (Zones 3 & 5) — key blind spot outside satellite AOIs. Boundary is an approximate urban sector box pending official IDE AMCO comuna shapefiles.",
+        "curfew_zone": false,
+        "summary": "Northern valley basin & anthropic fills (Zones 3 & 5) — key blind spot outside satellite AOIs.",
+        "damage_counts": {
+          "copernicus": 0,
+          "sertit": 0,
+          "ciudadanos": 0,
+          "total": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "generated_at": "2026-12-23T16:17:23Z",
+  "bundle_dir": "app/public/data",
+  "files": [
+    {
+      "file": "comunas_approx.geojson",
+      "bytes": 7884,
+      "sha256": "ef36be0166abc9bde68f4c0d44a97ff74a057d2ee157e2daa58933e12b5226ad",
+      "feature_count": 9
+    },
+    {
+      "file": "event_summary.json",
+      "bytes": 9778,
+      "sha256": "4f458963c66ad25e641adca7dd2b0ac01d9f8c083abf13289dd9e2ef691276e4"
+    },
+    {
+      "file": "hypotheses.geojson",
+      "bytes": 14119,
+      "sha256": "4fc442809db1a7ec1bb0c12474806f4e8365745dd691547af4e79a13bb8c908a",
+      "feature_count": 5
+    },
+    {
+      "file": "hypotheses.json",
+      "bytes": 9942,
+      "sha256": "50825408d1f8c13becf717da4a7115ce398529a0e2e217edee2d8388ed28e5d9"
+    },
+    {
+      "file": "impacts_points.geojson",
+      "bytes": 635636,
+      "sha256": "10b32e05f01e34f10dffc7e1f45b312479c2d2d415c591bfb719f6e440758411",
+      "feature_count": 981
+    },
+    {
+      "file": "infrastructure_nodes.geojson",
+      "bytes": 5002,
+      "sha256": "6078c24b14f9ce05b48aeb9a3556aab7112bb1ed994c1fc5d83d03f2a9b3aaf1",
+      "feature_count": 9
+    },
+    {
+      "file": "microzonation_dosquebradas.geojson",
+      "bytes": 6515,
+      "sha256": "7df4074a1500ac73c01ee9990dd449dc113659aa65bcd66298c8f2cd82d0c89b",
+      "feature_count": 5
+    },
+    {
+      "file": "microzonation_pereira.geojson",
+      "bytes": 11747,
+      "sha256": "081961a463b8594312180009d9ff241cbd19dab6b5290e355ab480114c830e0a",
+      "feature_count": 10
+    },
+    {
+      "file": "municipal_comparison.json",
+      "bytes": 10905,
+      "sha256": "45f29f9f426b41e3b49da9fe799cca8d1e25378811221074dd47bb9ffffafaee"
+    },
+    {
+      "file": "satellite_coverage.geojson",
+      "bytes": 2412,
+      "sha256": "2f480b76a7fc4b4ab71d7a01cc9b9ffe165d3a8ce0096c1dfe1b3dc607a78919",
+      "feature_count": 2
+    },
+    {
+      "file": "shakemap_mmi.geojson",
+      "bytes": 58030,
+      "sha256": "78c6943e298dcac4c4b67635b227ec6cc634babb0ec4f0e592c4874fab5ff0f3",
+      "feature_count": 7
+    },
+    {
+      "file": "shakemap_stations.geojson",
+      "bytes": 15890,
+      "sha256": "71f04728e6cb9957ea5701dc3c729e8bd95d9b1c2ee78e838b4385b0951e140f",
+      "feature_count": 22
+    },
+    {
+      "file": "sources.json",
+      "bytes": 19015,
+      "sha256": "a854405400d2bd3ea4fae07e2971c67394f5222f2b52990f73f05ce70718ded4",
+      "source_count": 22
+    }
+  ],
+  "total_bytes": 806875
+}

@@ -1,0 +1,776 @@
+{
+  "type": "FeatureCollection",
+  "name": "shakemap_stations",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.66,
+          4.556
+        ]
+      },
+      "properties": {
+        "id": "CM.ARMEC",
+        "name": "ARMEC",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=22.62%g, Sa(0.3s)=66.92%g, Sa(1.0s)=16.09%g, PGV=17.58 cm/s.",
+        "lat": 4.556,
+        "lon": -75.66,
+        "distance_pereira_km": 29.0,
+        "reported_pga_pct_g": 22.62,
+        "channel_max_pga_pct_g": 22.62,
+        "channel_max_pgv_cm_s": 17.58,
+        "sa_0p3_pct_g": 66.92,
+        "sa_1p0_pct_g": 16.09,
+        "sa_3p0_pct_g": 2.52,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 403.97,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.8126,
+          5.2614
+        ]
+      },
+      "properties": {
+        "id": "CM.CANSE",
+        "name": "CANSE",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=22.76%g, Sa(0.3s)=44.11%g, Sa(1.0s)=8.59%g, PGV=9.09 cm/s.",
+        "lat": 5.2614,
+        "lon": -75.8126,
+        "distance_pereira_km": 51.4,
+        "reported_pga_pct_g": 22.76,
+        "channel_max_pga_pct_g": 22.76,
+        "channel_max_pgv_cm_s": 9.09,
+        "sa_0p3_pct_g": 44.11,
+        "sa_1p0_pct_g": 8.59,
+        "sa_3p0_pct_g": 1.59,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 811.34,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.6455,
+          4.7817
+        ]
+      },
+      "properties": {
+        "id": "CM.CBOCA",
+        "name": "CBOCA",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=1.83%g, Sa(0.3s)=4.06%g, Sa(1.0s)=3.71%g, PGV=2.41 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "lat": 4.7817,
+        "lon": -75.6455,
+        "distance_pereira_km": 6.5,
+        "reported_pga_pct_g": null,
+        "channel_max_pga_pct_g": 1.83,
+        "channel_max_pgv_cm_s": 2.41,
+        "sa_0p3_pct_g": 4.06,
+        "sa_1p0_pct_g": 3.71,
+        "sa_3p0_pct_g": 0.63,
+        "flagged_in_shakemap": true,
+        "vs30_m_s": 593.99,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.2843,
+          3.8912
+        ]
+      },
+      "properties": {
+        "id": "CM.CBUGA",
+        "name": "CBUGA",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.06%g, Sa(0.3s)=0.09%g, Sa(1.0s)=0.12%g, PGV=0.34 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "lat": 3.8912,
+        "lon": -76.2843,
+        "distance_pereira_km": 121.7,
+        "reported_pga_pct_g": null,
+        "channel_max_pga_pct_g": 0.06,
+        "channel_max_pgv_cm_s": 0.34,
+        "sa_0p3_pct_g": 0.09,
+        "sa_1p0_pct_g": 0.12,
+        "sa_3p0_pct_g": 0.28,
+        "flagged_in_shakemap": true,
+        "vs30_m_s": 526.15,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.62762,
+          4.50898
+        ]
+      },
+      "properties": {
+        "id": "CM.CCALA",
+        "name": "CCALA",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=8.9%g, Sa(0.3s)=15.91%g, Sa(1.0s)=3.45%g, PGV=5.25 cm/s.",
+        "lat": 4.50898,
+        "lon": -75.62762,
+        "distance_pereira_km": 34.8,
+        "reported_pga_pct_g": 8.9,
+        "channel_max_pga_pct_g": 8.9,
+        "channel_max_pgv_cm_s": 5.25,
+        "sa_0p3_pct_g": 15.91,
+        "sa_1p0_pct_g": 3.45,
+        "sa_3p0_pct_g": 1.87,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 832.21,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.5903,
+          5.0648
+        ]
+      },
+      "properties": {
+        "id": "CM.CGUAD",
+        "name": "CGUAD",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.22%g, Sa(0.3s)=0.48%g, Sa(1.0s)=0.36%g, PGV=0.27 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "lat": 5.0648,
+        "lon": -74.5903,
+        "distance_pereira_km": 125.5,
+        "reported_pga_pct_g": null,
+        "channel_max_pga_pct_g": 0.22,
+        "channel_max_pgv_cm_s": 0.27,
+        "sa_0p3_pct_g": 0.48,
+        "sa_1p0_pct_g": 0.36,
+        "sa_3p0_pct_g": 0.12,
+        "flagged_in_shakemap": true,
+        "vs30_m_s": 518.24,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.1881,
+          4.4318
+        ]
+      },
+      "properties": {
+        "id": "CM.CIBA3",
+        "name": "CIBA3",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=3.07%g, Sa(0.3s)=8.97%g, Sa(1.0s)=7.63%g, PGV=5.54 cm/s.",
+        "lat": 4.4318,
+        "lon": -75.1881,
+        "distance_pereira_km": 70.4,
+        "reported_pga_pct_g": 3.07,
+        "channel_max_pga_pct_g": 3.07,
+        "channel_max_pgv_cm_s": 5.54,
+        "sa_0p3_pct_g": 8.97,
+        "sa_1p0_pct_g": 7.63,
+        "sa_3p0_pct_g": 1.67,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 430.49,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.6059,
+          4.6428
+        ]
+      },
+      "properties": {
+        "id": "CM.CIRS",
+        "name": "CIRS",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=39.55%g, Sa(0.3s)=77.87%g, Sa(1.0s)=23.0%g, PGV=32.58 cm/s.",
+        "lat": 4.6428,
+        "lon": -75.6059,
+        "distance_pereira_km": 21.5,
+        "reported_pga_pct_g": 39.55,
+        "channel_max_pga_pct_g": 39.55,
+        "channel_max_pgv_cm_s": 32.58,
+        "sa_0p3_pct_g": 77.87,
+        "sa_1p0_pct_g": 23.0,
+        "sa_3p0_pct_g": 2.63,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 512.67,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -76.322,
+          4.219
+        ]
+      },
+      "properties": {
+        "id": "CM.CTRUJ",
+        "name": "CTRUJ",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=13.24%g, Sa(0.3s)=35.09%g, Sa(1.0s)=21.71%g, PGV=16.31 cm/s.",
+        "lat": 4.219,
+        "lon": -76.322,
+        "distance_pereira_km": 96.0,
+        "reported_pga_pct_g": 13.24,
+        "channel_max_pga_pct_g": 13.24,
+        "channel_max_pgv_cm_s": 16.31,
+        "sa_0p3_pct_g": 35.09,
+        "sa_1p0_pct_g": 21.71,
+        "sa_3p0_pct_g": 3.25,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 703.33,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.2002,
+          4.4499
+        ]
+      },
+      "properties": {
+        "id": "CM.CUIBA",
+        "name": "CUIBA",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=4.02%g, Sa(0.3s)=7.71%g, Sa(1.0s)=3.87%g, PGV=4.09 cm/s.",
+        "lat": 4.4499,
+        "lon": -75.2002,
+        "distance_pereira_km": 68.2,
+        "reported_pga_pct_g": 4.02,
+        "channel_max_pga_pct_g": 4.02,
+        "channel_max_pgv_cm_s": 4.09,
+        "sa_0p3_pct_g": 7.71,
+        "sa_1p0_pct_g": 3.87,
+        "sa_3p0_pct_g": 1.18,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 554.13,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.1198,
+          5.0324
+        ]
+      },
+      "properties": {
+        "id": "CM.CVHER",
+        "name": "CVHER",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=0.9%g, Sa(0.3s)=3.21%g, Sa(1.0s)=1.51%g, PGV=2.03 cm/s. NOTE: pga=null in ShakeMap summary despite recorded channel amplitudes!",
+        "lat": 5.0324,
+        "lon": -75.1198,
+        "distance_pereira_km": 68.1,
+        "reported_pga_pct_g": null,
+        "channel_max_pga_pct_g": 0.9,
+        "channel_max_pgv_cm_s": 2.03,
+        "sa_0p3_pct_g": 3.21,
+        "sa_1p0_pct_g": 1.51,
+        "sa_3p0_pct_g": 0.84,
+        "flagged_in_shakemap": true,
+        "vs30_m_s": 632.08,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.6186,
+          4.68555
+        ]
+      },
+      "properties": {
+        "id": "CM.FLND",
+        "name": "FLND",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=43.1%g, Sa(0.3s)=98.16%g, Sa(1.0s)=22.84%g, PGV=23.38 cm/s.",
+        "lat": 4.68555,
+        "lon": -75.6186,
+        "distance_pereira_km": 16.6,
+        "reported_pga_pct_g": 43.1,
+        "channel_max_pga_pct_g": 43.1,
+        "channel_max_pgv_cm_s": 23.38,
+        "sa_0p3_pct_g": 98.16,
+        "sa_1p0_pct_g": 22.84,
+        "sa_3p0_pct_g": 2.0,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 467.13,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.36467,
+          5.22417
+        ]
+      },
+      "properties": {
+        "id": "CM.GUY2C",
+        "name": "GUY2C",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=2.36%g, Sa(0.3s)=4.37%g, Sa(1.0s)=5.72%g, PGV=3.26 cm/s.",
+        "lat": 5.22417,
+        "lon": -75.36467,
+        "distance_pereira_km": 58.4,
+        "reported_pga_pct_g": 2.36,
+        "channel_max_pga_pct_g": 2.36,
+        "channel_max_pgv_cm_s": 3.26,
+        "sa_0p3_pct_g": 4.37,
+        "sa_1p0_pct_g": 5.72,
+        "sa_3p0_pct_g": 1.06,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 773.44,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.235,
+          4.447
+        ]
+      },
+      "properties": {
+        "id": "CM.IBA1C",
+        "name": "IBA1C",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=3.83%g, Sa(0.3s)=9.25%g, Sa(1.0s)=4.94%g, PGV=3.88 cm/s.",
+        "lat": 4.447,
+        "lon": -75.235,
+        "distance_pereira_km": 65.3,
+        "reported_pga_pct_g": 3.83,
+        "channel_max_pga_pct_g": 3.83,
+        "channel_max_pgv_cm_s": 3.88,
+        "sa_0p3_pct_g": 9.25,
+        "sa_1p0_pct_g": 4.94,
+        "sa_3p0_pct_g": 1.42,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 497.37,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.5244,
+          5.07147
+        ]
+      },
+      "properties": {
+        "id": "CM.MAN1C",
+        "name": "MAN1C",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=28.86%g, Sa(0.3s)=32.88%g, Sa(1.0s)=29.15%g, PGV=17.28 cm/s.",
+        "lat": 5.07147,
+        "lon": -75.5244,
+        "distance_pereira_km": 34.3,
+        "reported_pga_pct_g": 28.86,
+        "channel_max_pga_pct_g": 28.86,
+        "channel_max_pgv_cm_s": 17.28,
+        "sa_0p3_pct_g": 32.88,
+        "sa_1p0_pct_g": 29.15,
+        "sa_3p0_pct_g": 1.59,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 590.27,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.47075,
+          5.05778
+        ]
+      },
+      "properties": {
+        "id": "CM.NIZA",
+        "name": "NIZA",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=3.27%g, Sa(0.3s)=9.43%g, Sa(1.0s)=5.82%g, PGV=3.9 cm/s.",
+        "lat": 5.05778,
+        "lon": -75.47075,
+        "distance_pereira_km": 36.7,
+        "reported_pga_pct_g": 3.27,
+        "channel_max_pga_pct_g": 3.27,
+        "channel_max_pgv_cm_s": 3.9,
+        "sa_0p3_pct_g": 9.43,
+        "sa_1p0_pct_g": 5.82,
+        "sa_3p0_pct_g": 0.81,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 570.07,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -74.86917,
+          5.5635
+        ]
+      },
+      "properties": {
+        "id": "CM.NOR",
+        "name": "NOR",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=1.98%g, Sa(0.3s)=3.9%g, Sa(1.0s)=1.94%g, PGV=2.34 cm/s.",
+        "lat": 5.5635,
+        "lon": -74.86917,
+        "distance_pereira_km": 123.7,
+        "reported_pga_pct_g": 1.98,
+        "channel_max_pga_pct_g": 1.98,
+        "channel_max_pgv_cm_s": 2.34,
+        "sa_0p3_pct_g": 3.9,
+        "sa_1p0_pct_g": 1.94,
+        "sa_3p0_pct_g": 0.74,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 460.63,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.246,
+          3.909
+        ]
+      },
+      "properties": {
+        "id": "CM.ORTC",
+        "name": "ORTC",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=5.15%g, Sa(0.3s)=22.16%g, Sa(1.0s)=5.31%g, PGV=4.16 cm/s.",
+        "lat": 3.909,
+        "lon": -75.246,
+        "distance_pereira_km": 112.3,
+        "reported_pga_pct_g": 5.15,
+        "channel_max_pga_pct_g": 5.15,
+        "channel_max_pgv_cm_s": 4.16,
+        "sa_0p3_pct_g": 22.16,
+        "sa_1p0_pct_g": 5.31,
+        "sa_3p0_pct_g": 1.78,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 356.25,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.35357,
+          4.96239
+        ]
+      },
+      "properties": {
+        "id": "CM.RECRC",
+        "name": "RECRC",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=14.98%g, Sa(0.3s)=47.21%g, Sa(1.0s)=44.94%g, PGV=16.02 cm/s.",
+        "lat": 4.96239,
+        "lon": -75.35357,
+        "distance_pereira_km": 41.2,
+        "reported_pga_pct_g": 14.98,
+        "channel_max_pga_pct_g": 14.98,
+        "channel_max_pgv_cm_s": 16.02,
+        "sa_0p3_pct_g": 47.21,
+        "sa_1p0_pct_g": 44.94,
+        "sa_3p0_pct_g": 1.69,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 558.54,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.7104,
+          5.4211
+        ]
+      },
+      "properties": {
+        "id": "CM.RIO2C",
+        "name": "RIO2C",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=3.9%g, Sa(0.3s)=10.77%g, Sa(1.0s)=6.85%g, PGV=7.14 cm/s.",
+        "lat": 5.4211,
+        "lon": -75.7104,
+        "distance_pereira_km": 67.5,
+        "reported_pga_pct_g": 3.9,
+        "channel_max_pga_pct_g": 3.9,
+        "channel_max_pgv_cm_s": 7.14,
+        "sa_0p3_pct_g": 10.77,
+        "sa_1p0_pct_g": 6.85,
+        "sa_3p0_pct_g": 5.42,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 822.88,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.57028,
+          4.63694
+        ]
+      },
+      "properties": {
+        "id": "CM.SLNT",
+        "name": "SLNT",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=16.0%g, Sa(0.3s)=28.7%g, Sa(1.0s)=72.63%g, PGV=17.9 cm/s.",
+        "lat": 4.63694,
+        "lon": -75.57028,
+        "distance_pereira_km": 24.1,
+        "reported_pga_pct_g": 16.0,
+        "channel_max_pga_pct_g": 16.0,
+        "channel_max_pgv_cm_s": 17.9,
+        "sa_0p3_pct_g": 28.7,
+        "sa_1p0_pct_g": 72.63,
+        "sa_3p0_pct_g": 2.17,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 520.7,
+        "network": "CM"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -75.32033,
+          4.58533
+        ]
+      },
+      "properties": {
+        "id": "CM.TOL",
+        "name": "TOL",
+        "category": "seismic_station",
+        "municipality": "Regional",
+        "confidence_tier": "verified_official",
+        "geometry_precision": "exact_coords",
+        "cutoff_date": "2026-12-23",
+        "source_ids": [
+          "SRC-002"
+        ],
+        "source_notes": "USGS ShakeMap / SGC CM-network accelerograph. Horizontal max PGA=12.69%g, Sa(0.3s)=25.87%g, Sa(1.0s)=12.47%g, PGV=8.5 cm/s.",
+        "lat": 4.58533,
+        "lon": -75.32033,
+        "distance_pereira_km": 48.7,
+        "reported_pga_pct_g": 12.69,
+        "channel_max_pga_pct_g": 12.69,
+        "channel_max_pgv_cm_s": 8.5,
+        "sa_0p3_pct_g": 25.87,
+        "sa_1p0_pct_g": 12.47,
+        "sa_3p0_pct_g": 1.01,
+        "flagged_in_shakemap": false,
+        "vs30_m_s": 891.22,
+        "network": "CM"
+      }
+    }
+  ]
+}

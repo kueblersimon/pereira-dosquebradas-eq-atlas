@@ -1,0 +1,245 @@
+# Master Sources Registry (SOURCES.md)
+
+Generated automatically from `data/sources.json` (22 canonical sources, access date: 2026-12-23).
+
+| ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
+|---|---|---|---|---|---|
+| **SRC-001** | [USGS Earthquake Hazards Program — Event us6000tjl2 (Mww 7.4 San José del Palmar)](https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2) | U.S. Geological Survey (USGS) | `2026-12-23` | `verified_official` | `25be2cad1f6a` |
+| **SRC-002** | [USGS ShakeMap v1+ (us6000tjl2) — MMI Contours & Strong-Motion Station List](https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/shakemap/intensity) | USGS / Servicio Geológico Colombiano (CM network) | `2026-12-23` | `verified_official` | `aee2942bab50` |
+| **SRC-003** | [USGS Did You Feel It? (DYFI) 1 km & 10 km Geocoded Macroseismic Cells](https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/dyfi/intensity) | U.S. Geological Survey (USGS) | `2026-12-23` | `citizen_reported` | `4e6cbf48f8e2` |
+| **SRC-004** | [USGS LossPAGER (us6000tjl2) — Red Alert Exposures & Cities](https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/pager) | U.S. Geological Survey (USGS) | `2026-12-23` | `verified_official` | `22b99b4df70b` |
+| **SRC-005** | [Servicio Geológico Colombiano (SGC) — Official FAQ & Revised Event Parameters](https://www2.sgc.gov.co/Noticias/Paginas/Sismo-de-magnitud-7-4-el-SGC-resolvio-las-preguntas-mas-frecuentes-para-entender-el-evento.aspx) | Servicio Geológico Colombiano (SGC) | `2026-08-14` | `verified_official` | `—` |
+| **SRC-006** | [Copernicus EMS Rapid Mapping Activation EMSR916 — AOI02 Pereira](https://mapping.emergency.copernicus.eu/activations/EMSR916/) | European Union / Copernicus Emergency Management Service | `2026-08-19` | `satellite_unvalidated` | `1a70e3303bbe` |
+| **SRC-007** | [ICube-SERTIT / International Charter Space & Major Disasters (Charter 1048) — Pereira](https://datosdelterremoto.org/municipio/pereira/) | ICube-SERTIT / International Charter 1048 | `2026-08-19` | `satellite_unvalidated` | `1a70e3303bbe` |
+| **SRC-008** | [UNGRD Registro Único de Damnificados (RUD) — Daily Time Series Archive](https://datosdelterremoto.org/rud.html) | UNGRD Colombia (archived via datosdelterremoto.org) | `2026-09-17` | `verified_official` | `dbdb078d99b8` |
+| **SRC-009** | [ChatMap Citizen Damage Reports — OpenStreetMap Colombia / UN Mappers / HOT](https://datosdelterremoto.org/) | OSM Colombia / UN Mappers / HOT (archived via datosdelterremoto.org) | `2026-12-21` | `citizen_reported` | `1a70e3303bbe` |
+| **SRC-010** | [MEN / SISE — Affected Educational Facilities (Dosquebradas & National)](https://datosdelterremoto.org/municipio/dosquebradas/) | Ministerio de Educación Nacional (MEN) via datosdelterremoto.org | `2026-09-17` | `verified_official` | `f5c7e9c1eca8` |
+| **SRC-011** | [Decreto 932 de 2011 — Reglamentación de Transición de Microzonificación Sísmica de Pereira](https://curaduria1pereira.com/wp-content/uploads/2025/07/Decreto-932-de-2011.pdf) | Alcaldía de Pereira / AMCO (Gaceta Metropolitana No. 77, Oct 2011) | `2011-10-01` | `verified_official` | `ee13a00b1498` |
+| **SRC-012** | [Microzonificación Sísmica de Dosquebradas — CARDER / Universidad de los Andes (1999–2000)](https://es.scribd.com/document/445128767/Microzonificacion-Sismica-Dosquebradas) | CARDER / Universidad de los Andes (cited via EspectroCol & archive PDF) | `2000-04-01` | `approximate_digitized` | `—` |
+| **SRC-013** | [Seis clústeres de afectación del sismo del 10 de agosto de 2026](https://www.javerianacali.edu.co/sites/default/files/2026-08/clu%CC%81steres%20de%20afectacio%CC%81n%20del%20sismo%20del%2010%20de%20agosto%20de%202026.pdf) | Instituto de Estudios Interculturales, Pontificia Universidad Javeriana Cali | `2026-08-19` | `verified_official` | `86e111b854af` |
+| **SRC-014** | [Fasecolda Reporte No. 16 (COM-16B) — Insured Claims & Payouts by City](https://www.fasecolda.com/wp-content/uploads/COM-16B.pdf) | Fasecolda / Superintendencia Financiera de Colombia | `2026-12-02` | `verified_official` | `47b5a8998da3` |
+| **SRC-015** | [Gobernación de Risaralda — Hospital Universitario San Jorge Damage Report](https://www.risaralda.gov.co/publicaciones/164034/a-32000-millones-ascienden-los-danos-causados-por-el-terremoto-en-el-hospital-san-jorge/) | Gobernación de Risaralda | `2026-08-14` | `verified_official` | `288a667a56b6` |
+| **SRC-016** | [Ministerio de Justicia — Collapse of Casa de Justicia de Cuba & Temporary Solution](https://www.minjusticia.gov.co/Sala-de-prensa/Paginas/MinJusticia-entregar%C3%A1-soluci%C3%B3n-temporal-para-la-Casa-de-Justicia.aspx) | Ministerio de Justicia y del Derecho (Colombia) | `2026-12-16` | `verified_official` | `fc30270ab227` |
+| **SRC-017** | [Mapa del Terremoto de Colombia — Press-Compiled Municipal Damage Inventories](https://www.mapadelterremoto.com/colombia/municipio/pereira) | mapadelterremoto.com (open press compilation) | `2026-09-01` | `citizen_reported` | `9749ad1e4f42` |
+| **SRC-018** | [Dosquebradas October 2026 Housing Balance & Decree 1422/2026 POT Adjustment](https://www.aptologia.com/guias/dosquebradas-terremoto-2026-viviendas-destruidas-ajuste-pot-suelo-seguro) | CiudadRegión / Risaraldahoy / NotiToro (synthesized press record) | `2026-10-19` | `citizen_reported` | `—` |
+| **SRC-019** | [OpenStreetMap / Nominatim Geocoded Landmark Coordinates](https://nominatim.openstreetmap.org/) | OpenStreetMap contributors (ODbL) | `2026-12-23` | `verified_official` | `aa7279fdc01c` |
+| **SRC-020** | [Evaluación de la respuesta dinámica del subsuelo en depósitos de cenizas volcánicas (Pereira)](https://revistas.uniandes.edu.co/index.php/rdi/article/download/6899/7222/31146) | Universidad de los Andes — Revista de Ingeniería | `2000-01-01` | `verified_official` | `5d7460782a65` |
+| **SRC-021** | [Curfew Zones & National Humanitarian Context (Aug 2026, ReliefWeb & Wikipedia Synthesis)](https://reliefweb.int/disaster/eq-2026-000146-col) | OCHA ReliefWeb (eq-2026-000146-col) / U.S. Embassy Colombia / Wikipedia | `2026-10-27` | `citizen_reported` | `—` |
+| **SRC-022** | [Informed Scientific Synthesis & Speculative Hypotheses (Atlas Analytical Layer)](https://github.com/local-atlas/pereira-dosquebradas-eq-atlas#hypotheses) | Pereira–Dosquebradas EQ Atlas Analytical Synthesis | `2026-12-23` | `scientific_hypothesis` | `—` |
+
+## Source Details, Spatial Precision & Caveats
+
+### SRC-001 — USGS Earthquake Hazards Program — Event us6000tjl2 (Mww 7.4 San José del Palmar)
+- **Publisher:** U.S. Geological Survey (USGS)
+- **URL:** https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2
+- **Publication / Cutoff / Access:** `2026-08-10` / `2026-12-23` / `2026-12-23`
+- **Spatial Precision:** exact_coords (epicenter & moment tensor)
+- **Confidence Tier:** `verified_official`
+- **License:** U.S. Public Domain
+- **Archived Snapshot:** `data/raw/usgs_us6000tjl2.json` (SHA-256: `25be2cad1f6ad7f9c7ec7d4d78048e97314d478db7b5ec9823e215f34e0d0ea3`)
+- **Caveats / Notes:** Final USGS location: 4.8601°N, -76.2558°W, depth 116.13 km, origin 2026-08-10T12:34:28 UTC (07:34 local). Earlier automated bulletin reported 108.2 km depth. Moment tensor duration 25 s, M0 = 1.66×10²⁰ N·m.
+
+### SRC-002 — USGS ShakeMap v1+ (us6000tjl2) — MMI Contours & Strong-Motion Station List
+- **Publisher:** USGS / Servicio Geológico Colombiano (CM network)
+- **URL:** https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/shakemap/intensity
+- **Publication / Cutoff / Access:** `2026-08-10` / `2026-12-23` / `2026-12-23`
+- **Spatial Precision:** exact_coords (stations) & interpolated contours
+- **Confidence Tier:** `verified_official`
+- **License:** U.S. Public Domain / SGC attribution
+- **Archived Snapshot:** `data/raw/usgs_shakemap_stationlist.json` (SHA-256: `aee2942bab50bee05c18cb865648d79a83f7a2593e7e900e97080bb22a47aa8c`)
+- **Caveats / Notes:** Contains 524 stations/DYFI cells nationally including 19 CM-network accelerographs within 120 km of Pereira. Note: CM.CBOCA (6.6 km from Pereira) reports pga=null at station summary level though horizontal channel amplitudes exist (1.83%g PGA) — potential exclusion/flagging anomaly.
+
+### SRC-003 — USGS Did You Feel It? (DYFI) 1 km & 10 km Geocoded Macroseismic Cells
+- **Publisher:** U.S. Geological Survey (USGS)
+- **URL:** https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/dyfi/intensity
+- **Publication / Cutoff / Access:** `2026-08-10` / `2026-12-23` / `2026-12-23`
+- **Spatial Precision:** 1 km UTM grid cells
+- **Confidence Tier:** `citizen_reported`
+- **License:** U.S. Public Domain
+- **Archived Snapshot:** `data/raw/usgs_dyfi_1km.geojson` (SHA-256: `4e6cbf48f8e2e8525053fe06e3ef35dc3758eb2ceb5c4b1bac92bdde5aca68b5`)
+- **Caveats / Notes:** Crowdsourced perceived intensity reports (CDI up to 9.1 nationally; 1,257 responses). Self-selection and connectivity outages bias coverage.
+
+### SRC-004 — USGS LossPAGER (us6000tjl2) — Red Alert Exposures & Cities
+- **Publisher:** U.S. Geological Survey (USGS)
+- **URL:** https://earthquake.usgs.gov/earthquakes/eventpage/us6000tjl2/pager
+- **Publication / Cutoff / Access:** `2026-08-10` / `2026-12-23` / `2026-12-23`
+- **Spatial Precision:** regional grid / city centroid
+- **Confidence Tier:** `verified_official`
+- **License:** U.S. Public Domain
+- **Archived Snapshot:** `data/raw/usgs_pager_exposures.json` (SHA-256: `22b99b4df70b1e4dd059f3ac492a2c5adbadc9f91176d02dabf8f41b6b8953a0`)
+- **Caveats / Notes:** Rapid loss model triggered RED alert level with estimated max MMI VIII across western Colombia / Eje Cafetero.
+
+### SRC-005 — Servicio Geológico Colombiano (SGC) — Official FAQ & Revised Event Parameters
+- **Publisher:** Servicio Geológico Colombiano (SGC)
+- **URL:** https://www2.sgc.gov.co/Noticias/Paginas/Sismo-de-magnitud-7-4-el-SGC-resolvio-las-preguntas-mas-frecuentes-para-entender-el-evento.aspx
+- **Publication / Cutoff / Access:** `2026-08-14` / `2026-08-14` / `2026-12-23`
+- **Spatial Precision:** regional epicenter
+- **Confidence Tier:** `verified_official`
+- **License:** Colombian Public Information
+- **Caveats / Notes:** SGC preliminary bulletin reported M 6.7 at 82 km depth; revised bulletin elevated to M 7.4 at 96–103 km depth (4.99°N, -76.29°W). Confirmed no link to Puracé volcano activity.
+
+### SRC-006 — Copernicus EMS Rapid Mapping Activation EMSR916 — AOI02 Pereira
+- **Publisher:** European Union / Copernicus Emergency Management Service
+- **URL:** https://mapping.emergency.copernicus.eu/activations/EMSR916/
+- **Publication / Cutoff / Access:** `2026-08-11` / `2026-08-19` / `2026-12-23`
+- **Spatial Precision:** exact_coords (satellite roof photo-interpretation)
+- **Confidence Tier:** `satellite_unvalidated`
+- **License:** Copernicus Open Access (EU)
+- **Archived Snapshot:** `data/raw/monitor_pereira_evidencia.json` (SHA-256: `1a70e3303bbe00c1a575e6a55e3f123774a795cc86974fb7612a567fb2898497`)
+- **Caveats / Notes:** AOI02 covers Pereira south of Río Otún (182 affected buildings + 11 road interruptions = 193 ancillary features; 190,000 est. pop in AOI). Dosquebradas lies OUTSIDE the analyzed AOI (0 buildings evaluated). Satellite photo-interpretation only; not field-validated.
+
+### SRC-007 — ICube-SERTIT / International Charter Space & Major Disasters (Charter 1048) — Pereira
+- **Publisher:** ICube-SERTIT / International Charter 1048
+- **URL:** https://datosdelterremoto.org/municipio/pereira/
+- **Publication / Cutoff / Access:** `2026-08-11` / `2026-08-19` / `2026-12-23`
+- **Spatial Precision:** exact_coords (Pléiades 15:54 UTC Aug 11, 2026)
+- **Confidence Tier:** `satellite_unvalidated`
+- **License:** © ICube-SERTIT 2026 (non-commercial humanitarian use)
+- **Archived Snapshot:** `data/raw/monitor_pereira_evidencia.json` (SHA-256: `1a70e3303bbe00c1a575e6a55e3f123774a795cc86974fb7612a567fb2898497`)
+- **Caveats / Notes:** 252 UrbanP points in Pereira Centro / Olaya Herrera corridor (46 Destroyed, 121 Damaged, 85 Possibly damaged). Zero coverage of Dosquebradas.
+
+### SRC-008 — UNGRD Registro Único de Damnificados (RUD) — Daily Time Series Archive
+- **Publisher:** UNGRD Colombia (archived via datosdelterremoto.org)
+- **URL:** https://datosdelterremoto.org/rud.html
+- **Publication / Cutoff / Access:** `2026-09-17` / `2026-09-17` / `2026-12-23`
+- **Spatial Precision:** municipal aggregate (DIVIPOLA 66001 / 66170)
+- **Confidence Tier:** `verified_official`
+- **License:** Open Public Archive / Attribution required
+- **Archived Snapshot:** `data/raw/monitor_rud.json` (SHA-256: `dbdb078d99b8f766a51e9d69224eb3c3f7d59e466e0d4c70096d2278bde8429a`)
+- **Caveats / Notes:** 32 daily captures (2026-08-16 to 2026-09-17). RUD measures administrative registrations in progress, subject to verification. ANOMALY: Pereira reports viv_averiadas=0 while recording 23,873 nohabitables and 18,798 habitables — indicating a municipal coding difference rather than zero damaged homes. Capture stopped 2026-09-18 after identical values repeated since 2026-09-13.
+
+### SRC-009 — ChatMap Citizen Damage Reports — OpenStreetMap Colombia / UN Mappers / HOT
+- **Publisher:** OSM Colombia / UN Mappers / HOT (archived via datosdelterremoto.org)
+- **URL:** https://datosdelterremoto.org/
+- **Publication / Cutoff / Access:** `2026-12-21` / `2026-12-21` / `2026-12-23`
+- **Spatial Precision:** exact_coords (user GPS WhatsApp pin)
+- **Confidence Tier:** `citizen_reported`
+- **License:** Open / Crowdsourced (unvalidated)
+- **Archived Snapshot:** `data/raw/monitor_pereira_evidencia.json` (SHA-256: `1a70e3303bbe00c1a575e6a55e3f123774a795cc86974fb7612a567fb2898497`)
+- **Caveats / Notes:** 532 deduplicated reports in the Pereira–Dosquebradas conurbation (521 overlap between the two municipality query radii in datosdelterremoto.org). Reports include photo/video metadata but are NOT manually verified structurally.
+
+### SRC-010 — MEN / SISE — Affected Educational Facilities (Dosquebradas & National)
+- **Publisher:** Ministerio de Educación Nacional (MEN) via datosdelterremoto.org
+- **URL:** https://datosdelterremoto.org/municipio/dosquebradas/
+- **Publication / Cutoff / Access:** `2026-09-17` / `2026-09-17` / `2026-12-23`
+- **Spatial Precision:** exact_coords (2 schools) / missing_geometry (1 school)
+- **Confidence Tier:** `verified_official`
+- **License:** Colombian Public Information
+- **Archived Snapshot:** `data/raw/monitor_dosquebradas_evidencia.json` (SHA-256: `f5c7e9c1eca8b114c29f42c40305b75c6d95a08284acefeaeb0d5ed29d0c9979`)
+- **Caveats / Notes:** 3 Dosquebradas public schools totaling 2,425 enrolled students: IE Fabio Vásquez Botero (Colapso total, 537), IE Megacolegio Bernardo López Pérez (Colapso parcial, 667), and IE Popular Diocesano (Colapso total, 1,221 — MISSING COORDINATES in source; NOT fabricated on map). Administrative report, not engineering certification.
+
+### SRC-011 — Decreto 932 de 2011 — Reglamentación de Transición de Microzonificación Sísmica de Pereira
+- **Publisher:** Alcaldía de Pereira / AMCO (Gaceta Metropolitana No. 77, Oct 2011)
+- **URL:** https://curaduria1pereira.com/wp-content/uploads/2025/07/Decreto-932-de-2011.pdf
+- **Publication / Cutoff / Access:** `2011-10-01` / `2011-10-01` / `2026-12-23`
+- **Spatial Precision:** narrative zone limits (Plano 14C absent in PDF)
+- **Confidence Tier:** `verified_official`
+- **License:** Colombian Municipal Decree (Public Domain)
+- **Archived Snapshot:** `data/raw/decreto_932_2011.pdf` (SHA-256: `ee13a00b149851f7a9aa096242e5d37b48409e438dcddd7a8a32e8e555549033`)
+- **Caveats / Notes:** EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — map polygons are approximate_digitized.
+
+### SRC-012 — Microzonificación Sísmica de Dosquebradas — CARDER / Universidad de los Andes (1999–2000)
+- **Publisher:** CARDER / Universidad de los Andes (cited via EspectroCol & archive PDF)
+- **URL:** https://es.scribd.com/document/445128767/Microzonificacion-Sismica-Dosquebradas
+- **Publication / Cutoff / Access:** `2000-04-01` / `2000-04-01` / `2026-12-23`
+- **Spatial Precision:** approximate_digitized (5 homogeneous zones)
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Technical Reference / Non-vectorized
+- **Caveats / Notes:** Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). Official GIS shapefiles are NOT publicly exposed.
+
+### SRC-013 — Seis clústeres de afectación del sismo del 10 de agosto de 2026
+- **Publisher:** Instituto de Estudios Interculturales, Pontificia Universidad Javeriana Cali
+- **URL:** https://www.javerianacali.edu.co/sites/default/files/2026-08/clu%CC%81steres%20de%20afectacio%CC%81n%20del%20sismo%20del%2010%20de%20agosto%20de%202026.pdf
+- **Publication / Cutoff / Access:** `2026-08-19` / `2026-08-19` / `2026-12-23`
+- **Spatial Precision:** municipal / AOI cluster analysis
+- **Confidence Tier:** `verified_official`
+- **License:** Academic Publication
+- **Archived Snapshot:** `data/raw/javeriana_cali_2026.pdf` (SHA-256: `86e111b854af32e2ef109d12c1b486e85e95d7827511af372220da1b8df0a3c4`)
+- **Caveats / Notes:** Table 2 shows Pereira AOI02 = 182 damaged buildings (9.58 per 10,000 hab.), comparable to Buenaventura (10.47) and Quibdó (10.14), and 45x Cali Norte (0.21) despite greater epicentral distance than Istmina (4.35). Demonstrates damage variance is governed by soils & building typology rather than distance alone.
+
+### SRC-014 — Fasecolda Reporte No. 16 (COM-16B) — Insured Claims & Payouts by City
+- **Publisher:** Fasecolda / Superintendencia Financiera de Colombia
+- **URL:** https://www.fasecolda.com/wp-content/uploads/COM-16B.pdf
+- **Publication / Cutoff / Access:** `2026-12-09` / `2026-12-02` / `2026-12-23`
+- **Spatial Precision:** municipal financial aggregate
+- **Confidence Tier:** `verified_official`
+- **License:** Public Press Release
+- **Archived Snapshot:** `data/raw/fasecolda_com16b.pdf` (SHA-256: `47b5a8998da334ebfbaaa2a9ba579bf49c6fd5aa666493ed26ce7aaba14417d3`)
+- **Caveats / Notes:** Total national payouts reached COP $2.50T as of Dec 2, 2026 (subsequent press reports Dec 17–23 cited $2.87T–$3.11T). Risaralda leads Colombia at $1.09T (43.6%). Pereira is #1 city ($841.4B COP) and Dosquebradas is #3 ($219.7B COP). Covers INSURED formal homes, businesses & copropiedades ($709.4B) — excludes uninsured informal housing.
+
+### SRC-015 — Gobernación de Risaralda — Hospital Universitario San Jorge Damage Report
+- **Publisher:** Gobernación de Risaralda
+- **URL:** https://www.risaralda.gov.co/publicaciones/164034/a-32000-millones-ascienden-los-danos-causados-por-el-terremoto-en-el-hospital-san-jorge/
+- **Publication / Cutoff / Access:** `2026-08-14` / `2026-08-14` / `2026-12-23`
+- **Spatial Precision:** landmark_centroid (Cras 3–4, Clls 24–26)
+- **Confidence Tier:** `verified_official`
+- **License:** Colombian Public Information
+- **Archived Snapshot:** `data/raw/risaralda_hospital_san_jorge.html` (SHA-256: `288a667a56b6bae32e97bcec39fc038d1b5605d80c0e7b47b8d3469e371f42c6`)
+- **Caveats / Notes:** 78-year-old structure (built 1948, 560 beds, 1,300 staff; survived 4 earthquakes). Preliminary damages COP $32,000M. Closed 5th floor (60 beds), 4th floor (20 beds), 7 adult ICU cubicles, pediatric ICU, and temporary elevator outage while maintaining ~80% operations.
+
+### SRC-016 — Ministerio de Justicia — Collapse of Casa de Justicia de Cuba & Temporary Solution
+- **Publisher:** Ministerio de Justicia y del Derecho (Colombia)
+- **URL:** https://www.minjusticia.gov.co/Sala-de-prensa/Paginas/MinJusticia-entregar%C3%A1-soluci%C3%B3n-temporal-para-la-Casa-de-Justicia.aspx
+- **Publication / Cutoff / Access:** `2026-12-16` / `2026-12-16` / `2026-12-23`
+- **Spatial Precision:** landmark_centroid (Cra 21 bis / Cll 77 Cuba)
+- **Confidence Tier:** `verified_official`
+- **License:** Colombian Public Information
+- **Archived Snapshot:** `data/raw/minjusticia_casa_justicia_cuba.html` (SHA-256: `fc30270ab22792ea8144c4b5593e8bce80ec34398159d0fbbe6a18404665189e`)
+- **Caveats / Notes:** Confirms earthquake caused collapse of the Cuba Casa de Justicia building; temporary container units deployed at Estación de Bomberos de Cuba (Dec 2026).
+
+### SRC-017 — Mapa del Terremoto de Colombia — Press-Compiled Municipal Damage Inventories
+- **Publisher:** mapadelterremoto.com (open press compilation)
+- **URL:** https://www.mapadelterremoto.com/colombia/municipio/pereira
+- **Publication / Cutoff / Access:** `2026-08-26` / `2026-09-01` / `2026-12-23`
+- **Spatial Precision:** landmark_centroid / neighborhood
+- **Confidence Tier:** `citizen_reported`
+- **License:** Public Web Compilation (requires cross-check)
+- **Archived Snapshot:** `data/raw/mapadelterremoto_pereira.html` (SHA-256: `9749ad1e4f421f80da8422597d128483c2637a74004ed50af0ac39d05b1f06db`)
+- **Caveats / Notes:** Compiles 286 public press points for Pereira (196 physical damage; incl. Hotel Dibeni collapse Cra 8 #15-55, Calle 21 Cras 7-8 collapse, Olaya Herrera 4-story collapse, UTP Facultad de Ciencias Ambientales collapse, Estadio Hernán Ramírez Villegas perimeter walls) and ~70 points for Dosquebradas (incl. Ferreléctricos Av. Simón Bolívar, Santa Mónica, Cámbulos, Viaducto inspection). Press mentions are NOT structural engineering audits.
+
+### SRC-018 — Dosquebradas October 2026 Housing Balance & Decree 1422/2026 POT Adjustment
+- **Publisher:** CiudadRegión / Risaraldahoy / NotiToro (synthesized press record)
+- **URL:** https://www.aptologia.com/guias/dosquebradas-terremoto-2026-viviendas-destruidas-ajuste-pot-suelo-seguro
+- **Publication / Cutoff / Access:** `2026-11-08` / `2026-10-19` / `2026-12-23`
+- **Spatial Precision:** municipal aggregate
+- **Confidence Tier:** `citizen_reported`
+- **License:** Press Compilation
+- **Caveats / Notes:** Reports 609 destroyed + 4,179 uninhabitable dwellings = 4,788 unusable homes in Dosquebradas (matching UNGRD RUD Sept 17 snapshot!), COP $1.05M/month 3-month rent subsidy, and exceptional POT zoning update under Decreto Legislativo 1422 de 2026.
+
+### SRC-019 — OpenStreetMap / Nominatim Geocoded Landmark Coordinates
+- **Publisher:** OpenStreetMap contributors (ODbL)
+- **URL:** https://nominatim.openstreetmap.org/
+- **Publication / Cutoff / Access:** `2026-12-23` / `2026-12-23` / `2026-12-23`
+- **Spatial Precision:** landmark_centroid
+- **Confidence Tier:** `verified_official`
+- **License:** ODbL 1.0
+- **Archived Snapshot:** `data/raw/nominatim_landmarks.json` (SHA-256: `aa7279fdc01c20e9cdbf4b021a860dac0106ac878335af531870bd77602fb16a`)
+- **Caveats / Notes:** Provides geocoded WGS84 coordinates for verified hospitals, airport, viaduct, stadium, university, fire station, and neighborhood reference anchors.
+
+### SRC-020 — Evaluación de la respuesta dinámica del subsuelo en depósitos de cenizas volcánicas (Pereira)
+- **Publisher:** Universidad de los Andes — Revista de Ingeniería
+- **URL:** https://revistas.uniandes.edu.co/index.php/rdi/article/download/6899/7222/31146
+- **Publication / Cutoff / Access:** `2000-01-01` / `2000-01-01` / `2026-12-23`
+- **Spatial Precision:** regional geotechnical study
+- **Confidence Tier:** `verified_official`
+- **License:** Academic Publication
+- **Archived Snapshot:** `data/raw/uniandes_pereira_ash_response.pdf` (SHA-256: `5d7460782a65910521399ef1c30c48215d6f22a684b30e5e85149afc44bc99db`)
+- **Caveats / Notes:** Historical benchmark from the January 25, 1999 Mw 6.2 Quindío/Armenia earthquake documenting Pereira volcanic ash dynamic amplification and site periods. Note: archived PDF is image-scanned (OCR pending for full numerical extraction).
+
+### SRC-021 — Curfew Zones & National Humanitarian Context (Aug 2026, ReliefWeb & Wikipedia Synthesis)
+- **Publisher:** OCHA ReliefWeb (eq-2026-000146-col) / U.S. Embassy Colombia / Wikipedia
+- **URL:** https://reliefweb.int/disaster/eq-2026-000146-col
+- **Publication / Cutoff / Access:** `2026-10-27` / `2026-10-27` / `2026-12-23`
+- **Spatial Precision:** municipal / national aggregate
+- **Confidence Tier:** `citizen_reported`
+- **License:** CC BY / Public Humanitarian Notice
+- **Caveats / Notes:** Over 50 days post-event, 778,282 people remained affected across 16 departments (WFP Oct 27, 2026). Documents early post-event curfews in Pereira Centro, Comuna Universidad, and Subcentro Cuba, plus closure of Aeropuerto Matecaña.
+
+### SRC-022 — Informed Scientific Synthesis & Speculative Hypotheses (Atlas Analytical Layer)
+- **Publisher:** Pereira–Dosquebradas EQ Atlas Analytical Synthesis
+- **URL:** https://github.com/local-atlas/pereira-dosquebradas-eq-atlas#hypotheses
+- **Publication / Cutoff / Access:** `2026-12-23` / `2026-12-23` / `2026-12-23`
+- **Spatial Precision:** schematic hypothesis corridor
+- **Confidence Tier:** `scientific_hypothesis`
+- **License:** CC BY 4.0
+- **Caveats / Notes:** EXPLICITLY SPECULATIVE analytical hypotheses correlating verified seismology (SRC-001, SRC-002), microzonation (SRC-011, SRC-012), satellite observations (SRC-006, SRC-007), RUD (SRC-008), and insurance data (SRC-014). Each hypothesis includes falsification/verification tests and MUST NOT be interpreted as established official fact.

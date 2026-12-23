@@ -1,0 +1,112 @@
+{
+  "Hospital Universitario San Jorge Pereira": {
+    "lat": 4.818099,
+    "lon": -75.698914,
+    "display": "ESE Hospital Universitario San Jorge, #24-88, Carrera 4, San Jorge, Río Otún, Perimetro Ur"
+  },
+  "Aeropuerto Internacional Matecaña": {
+    "lat": 4.812519,
+    "lon": -75.74028,
+    "display": "Aeropuerto Internacional Matecaña, Variante Romelia - El Pollo, Ferrocarril, Perimetro Urb"
+  },
+  "Viaducto César Gaviria Trujillo": {
+    "lat": 4.817411,
+    "lon": -75.686213,
+    "display": "Viaducto César Gaviria Trujillo, Carrera 5, Sector Parque La Libertad, Centro, AMCO, Area "
+  },
+  "UTP Pereira": {
+    "lat": 4.794315,
+    "lon": -75.688892,
+    "display": "Universidad Tecnológica de Pereira, Calle 11, Los Alamos, Universidad, Perimetro Urbano Pe"
+  },
+  "Estadio Hernán Ramírez Villegas": {
+    "lat": 4.804637,
+    "lon": -75.752152,
+    "display": "Estadio Hernán Ramírez Villegas, Plaza Risaralda, Comuna Olímpica, Perimetro Urbano Pereir"
+  },
+  "Hospital Santa Mónica Dosquebradas": {
+    "lat": 4.823853,
+    "lon": -75.680004,
+    "display": "IPS ESE Hospital Santa Mónica, Acceso Urgencias Hospital Santa Monica, Santa Monica, AMCO,"
+  },
+  "Plaza de Bolívar Pereira": {
+    "lat": 4.814351,
+    "lon": -75.694647,
+    "display": "Plaza de Bolivar, Centro, AMCO, Area Metropolitana Centro Occidente, Pereira, Risaralda, R"
+  },
+  "Parque de Cuba Pereira": {
+    "lat": 4.804376,
+    "lon": -75.739134,
+    "display": "Parque Guadalupe Zapata, Cuba, Perimetro Urbano Pereira, Pereira, Risaralda, RAP Eje Cafet"
+  },
+  "Estación Bomberos Cuba Pereira": {
+    "lat": 4.807487,
+    "lon": -75.739087,
+    "display": "Estación de Bomberos San Fernando, Carrera 21, San Fernando, Cuba, Perimetro Urbano Pereir"
+  },
+  "Villa Santana Pereira": {
+    "lat": 4.795914,
+    "lon": -75.667081,
+    "display": "Villa Santana, Villasantana, Perimetro Urbano Pereira, Pereira, Risaralda, RAP Eje Cafeter"
+  },
+  "La Badea Dosquebradas": {
+    "lat": 4.823463,
+    "lon": -75.696477,
+    "display": "Cárcel de mujeres La Badea, Calle 9, La Esneda, Dosquebradas, Risaralda, RAP Eje Cafetero,"
+  },
+  "Frailes Dosquebradas": {
+    "lat": 4.812174,
+    "lon": -75.661766,
+    "display": "Frailes, Camilo Mejia Duque, AMCO, Area Metropolitana Centro Occidente, Risaralda, RAP Eje"
+  },
+  "Santa Mónica Dosquebradas": {
+    "lat": 4.824922,
+    "lon": -75.679588,
+    "display": "Santa Monica, Dosquebradas, Risaralda, RAP Eje Cafetero, 661001, Colombia"
+  },
+  "La Pradera Dosquebradas": {
+    "lat": 4.825881,
+    "lon": -75.674954,
+    "display": "La Pradera, Villavicencio, Oriente, Dosquebradas, Risaralda, RAP Eje Cafetero, 661001, Col"
+  },
+  "Bosques de la Acuarela Dosquebradas": {
+    "lat": 4.855532,
+    "lon": -75.661828,
+    "display": "CAI de Policía Bosques de la Acuarela, Transversal 10, El Rosal, AMCO, Area Metropolitana "
+  },
+  "Romelia Dosquebradas": {
+    "lat": 4.856221,
+    "lon": -75.655989,
+    "display": "La Romelia, Dosquebradas, Risaralda, RAP Eje Cafetero, 661001, Colombia"
+  },
+  "Hotel Dibeni Pereira": {
+    "lat": 4.812699,
+    "lon": -75.684434,
+    "display": "Carrera 8, Villavicencio, AMCO, Area Metropolitana Centro Occidente, Pereira, Risaralda, R"
+  },
+  "Parque Olaya Herrera Pereira": {
+    "lat": 4.809316,
+    "lon": -75.696232,
+    "display": "Parque Olaya Herrera, Centro, Olaya Herrera, Centro, Perimetro Urbano Pereira, Pereira, Ri"
+  },
+  "Dosquebradas CAM": {
+    "lat": 4.833784,
+    "lon": -75.670919,
+    "display": "Centro Administrativo Municipal, Calle 36, Av Simon Bolivar, Dosquebradas, Risaralda, RAP "
+  },
+  "Ciudadela del Cafe Cuba": {
+    "lat": 4.805377,
+    "lon": -75.73924,
+    "display": "Cuba, Perimetro Urbano Pereira, Pereira, Risaralda, RAP Eje Cafetero, Colombia"
+  },
+  "Parque Industrial Pereira": {
+    "lat": 4.823145,
+    "lon": -75.731057,
+    "display": "Parque Industrial, AMCO, Area Metropolitana Centro Occidente, Pereira, Risaralda, RAP Eje "
+  },
+  "Alamos Pereira": {
+    "lat": 4.798192,
+    "lon": -75.68948,
+    "display": "Los Alamos, Universidad, AMCO, Area Metropolitana Centro Occidente, Pereira, Risaralda, RA"
+  }
+}

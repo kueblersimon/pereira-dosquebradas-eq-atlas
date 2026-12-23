@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.pereira-dosquebradas-eq-atlas/schema/layers.schema.json",
+  "title": "Earthquake Atlas Polygon / Contour / Hypothesis GeoJSON FeatureCollection",
+  "type": "object",
+  "required": ["type", "features"],
+  "properties": {
+    "type": { "const": "FeatureCollection" },
+    "name": { "type": "string" },
+    "crs": { "type": "object" },
+    "metadata": { "type": "object" },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "geometry", "properties"],
+        "properties": {
+          "type": { "const": "Feature" },
+          "geometry": {
+            "type": "object",
+            "properties": {
+              "type": { "enum": ["Point", "MultiPoint", "LineString", "MultiLineString", "Polygon", "MultiPolygon"] },
+              "coordinates": { "type": "array" }
+            },
+            "required": ["type", "coordinates"]
+          },
+          "properties": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "category",
+              "municipality",
+              "confidence_tier",
+              "geometry_precision",
+              "cutoff_date",
+              "source_ids",
+              "source_notes"
+            ],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "name": { "type": "string", "minLength": 1 },
+              "category": {
+                "enum": [
+                  "impact_point",
+                  "infrastructure",
+                  "microzonation",
+                  "comuna",
+                  "fault_context",
+                  "satellite_coverage",
+                  "seismic_station",
+                  "scientific_hypothesis"
+                ]
+              },
+              "municipality": { "enum": ["Pereira", "Dosquebradas", "Regional"] },
+              "confidence_tier": {
+                "enum": [
+                  "verified_official",
+                  "satellite_unvalidated",
+                  "citizen_reported",
+                  "approximate_digitized",
+                  "unverified_gap",
+                  "scientific_hypothesis"
+                ]
+              },
+              "geometry_precision": {
+                "enum": [
+                  "exact_coords",
+                  "landmark_centroid",
+                  "comuna_approx",
+                  "digitized_polygon",
+                  "missing_geometry"
+                ]
+              },
+              "cutoff_date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "source_ids": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "^SRC-\\d{3}$" }
+              },
+              "source_notes": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    }
+  }
+}
