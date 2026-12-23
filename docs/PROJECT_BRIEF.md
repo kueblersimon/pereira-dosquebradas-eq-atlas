@@ -13,14 +13,14 @@ Build a **local-first, reproducible, interactive geospatial atlas** (plus data-i
 - **Bilingual (`EN` / `ES`):** Full toggle defaulting to English while retaining official Spanish decree/agency titles.
 - **Mobile-optimized (Android priority):** Designed to work smoothly on an Android phone's default browser (Chrome) over HTTPS, with a bottom navigation bar, bottom-sheet Provenance Drawer, collapsible layer picker, touch swipe comparison, and a zero-WebGL 2D Canvas compatibility fallback (`?fallback=1`).
 - **Informed Scientific Speculation Layer:** Explicitly requested by the user — implemented as `HYP-001` through `HYP-005` (`confidence_tier: "scientific_hypothesis"`, `is_speculative: true`), visually separated with dashed indigo corridors, proposed causal mechanisms, source anchors, and falsification/verification tests.
-- **Explainer Animations:** Interactive animated **West-to-East Geological Wave-Trapping Profile**, **Building-Resonance Sway Simulator** (comparing Decreto 932 spectra vs. real Aug 10 SGC accelerograph peaks), **32-day UNGRD RUD Surge Scrubber**, and animated **Regional Epicenter Inset**.
+- **Explainer Animations:** Interactive animated **West-to-East Geological Wave-Trapping Profile**, **Building-Resonance Sway Simulator** (comparing Decreto 932 spectra vs. real Aug 10 SGC accelerograph peaks), **UNGRD RUD registry timeline**, and animated **Regional Epicenter Inset**.
 - **Less-Obvious & Cross-Correlated Sources:** Specifically sought insights discovered by correlating across datasets, including:
   - **Fasecolda COM-16B (`SRC-014`):** Risaralda = COP `$1.09T` (`43.6%` of Colombia payouts); Pereira `#1` (`$841.4B`) & Dosquebradas `#3` (`$219.7B`) vs. `55,327` RUD-registered families.
-  - **Javeriana Cali Table 2 (`SRC-013`):** Pereira AOI02 = `9.58` damaged buildings / `10,000` hab. (`45×` Cali Norte) despite greater epicentral distance than Istmina (`4.35`).
-  - **SGC Accelerographs (`SRC-002`):** `CM.FLND` (`0.98 g` @ `0.3 s`), `CM.CIRS` (`0.78 g` @ `0.3 s`), `CM.SLNT` (`0.73 g` @ `1.0 s`) vs. rock baseline `CM.NIZA` (`0.06 g` @ `1.0 s`); plus flagged `CM.CBOCA` (`6.6 km` from Pereira, `pga=null` in ShakeMap summary despite horizontal channel data).
+  - **Javeriana Cali Table 2 (`SRC-013`):** Pereira AOI02 = `9.58` damaged buildings / `10,000` hab. against `4.35` in Istmina at nearly the same hypocentral distance (132 vs. 130 km). Avoid the `45×` Cali Norte comparison: Cali is about 200 km away.
+  - **SGC Accelerographs (`SRC-002`):** `CM.FLND` (`0.98 g` @ `0.3 s`), `CM.CIRS` (`0.78 g` @ `0.3 s`), `CM.SLNT` (`0.73 g` @ `1.0 s`) vs. `CM.NIZA` (`0.06 g` @ `1.0 s`, Vs30 570 m/s, so not a rock reference); plus `CM.CBOCA` (`6.5 km` from Pereira), which USGS manually flagged and withheld.
   - **Pereira RUD anomaly (`SRC-008`):** `viv_averiadas = 0` alongside `23,873` `nohabitables` (municipal coding convention, not zero damage).
   - **Copernicus vs. ICube-SERTIT disagreements:** `137` point-to-point matches (≤ 20 m) with `41` severity disagreements (vs. `108` / `48–49` via polygon snapping on `datosdelterremoto.org`).
-  - **ChatMap radius deduplication:** `521` overlapping points between query radii → `532` unique union split along Río Otún (`487` Pereira / `45` Dosquebradas).
+  - **ChatMap radius deduplication:** `521` overlapping points between query radii → `532` unique union assigned by municipal boundary (`474` Pereira / `38` Dosquebradas / `20` elsewhere).
 
 ---
 

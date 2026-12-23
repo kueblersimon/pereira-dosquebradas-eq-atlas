@@ -29,21 +29,25 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 
 ## Key Features
 - **Interactive Map (`MapLibre GL JS` + `Esri World Light Gray` + open `AWS Terrarium` DEM hillshade)**
-  - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **hatched dashed polygons** = `approximate_digitized` microzonation & sectors, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas satellite blind spot), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
+  - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **hatched dashed polygons** = `approximate_digitized` microzonation & sectors, **hollow circles** = the source names only an area, not a building, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas outside the Copernicus area), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
+  - **Damage per 1,000 buildings**: 250 m cells dividing Copernicus damage by Overture building footprints. Cells outside the assessed area are grey, never zero.
+  - **Felt intensity**: USGS 1 km cells, faint where fewer than 3 people responded.
   - **Swipe Compare Mode**: Touch-draggable split divider comparing *Observed Impacts & Gaps* against *Soils & Terrain*.
   - **Audit Mode**: Spotlights every approximate, gap, and speculative layer across the map.
   - **Regional Epicenter Inset**: Animated wave-propagation link from San José del Palmar (`us6000tjl2`) to Pereira–Dosquebradas (~62 km epicentral / ~132 km hypocentral).
 - **Click-to-Trace Provenance Drawer**: Every feature opens exact metrics, underlying microzone correlation, caveats, clickable `source_ids`, SHA-256 hashes, and **Verify Source**.
 - **Physics & Why Lab**:
   - Interactive animated **West-to-East Geological Profile & Wave-Trapping Explainer**.
+  - **Measured terrain profile** from Cuba through the centre to La Romelia (open elevation tiles).
   - **Period-Matching Resonance Chart & Animated Building-Sway Simulator** plotting verbatim **Decreto 932 de 2011** spectra against **real Aug 10, 2026 SGC accelerograph peaks** (`CM.FLND`, `CM.CIRS`, `CM.SLNT`, `CM.NIZA`).
 - **Who & Impact Panel**:
-  - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage against Dosquebradas' 0-building satellite blind spot.
-  - **32-Day UNGRD/RUD Surge Scrubber** (Aug 16 – Sept 17, 2026).
+  - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage with Dosquebradas, where 97% of mapped buildings lie outside the Copernicus area.
+  - **UNGRD/RUD registry timeline** (Aug 16 – Sept 17, 2026), with unpublished days shown as gaps.
+  - **Damage rate by comuna** and a searchable list of **243 press-reported places** (no coordinates, private homes withheld).
   - **Fasecolda Private Insurance Payouts** (`$841.4B` Pereira #1, `$219.7B` Dosquebradas #3, `$1.09T` Risaralda #1) vs. uninsured RUD households.
   - **Zero Silent Fabrication** card showing `IE Popular Diocesano` (1,221 students, total collapse, missing coordinates in MEN/SISE).
 - **Scientific Hypotheses (`HYP-001`–`HYP-005`)**: Dedicated speculative synthesis tab with evidence anchors, proposed mechanisms, map jumps, and concrete falsification/verification tests.
-- **Audit Table & Export**: Search, filter, inspect all 1,050 features & 22 sources, and export **CSV** or **GeoJSON** preserving full provenance fields.
+- **Audit Table & Export**: Search, filter, inspect every feature & source, and export **CSV** or **GeoJSON** preserving full provenance fields.
 
 ---
 
@@ -56,12 +60,14 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-022)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-024)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses
 ├── scripts/
 │   ├── fetch_sources.py
+│   ├── fetch_open_context.py    # Overture footprints/boundaries + elevation (network, extra deps)
+│   ├── exposure_analysis.py     # Damage per building, boundaries, press list
 │   ├── normalize_and_validate.py
 │   └── build_tiles_or_bundles.py
 ├── tests/
