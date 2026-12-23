@@ -6,10 +6,34 @@ import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { LayerControlPanel } from './LayerControlPanel';
 import { RegionalInset } from './RegionalInset';
+import { FallbackCanvasMap } from './FallbackCanvasMap';
 import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
 
 const INITIAL_CENTER: [number, number] = [-75.695, 4.819];
 const INITIAL_ZOOM = 12.15;
+
+function canRunMapLibre(): boolean {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('fallback') === '1') return false;
+    const testCanvas = document.createElement('canvas');
+    const gl2 = testCanvas.getContext('webgl2');
+    if (!gl2) return false;
+    if (typeof Worker === 'undefined' || typeof URL?.createObjectURL !== 'function') return false;
+    // Quick smoke-test to detect CSP/sandbox Blob Worker blocks
+    const blob = new Blob([''], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const w = new Worker(url);
+      w.terminate();
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 function createHatchPattern(strokeColor: string, bgColor: string, size = 14, cross = false): ImageData {
   const c = document.createElement('canvas');
@@ -498,55 +522,79 @@ export const MapCanvas: React.FC = () => {
   const compareMapRef = useRef<MapLibreMap | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [compareReady, setCompareReady] = useState(false);
+  const [useFallbackMap, setUseFallbackMap] = useState<boolean>(() => !canRunMapLibre());
   const [splitPct, setSplitPct] = useState(50);
   const draggingRef = useRef(false);
 
-  // Initialize main map
+  // Initialize main map (WebGL2 MapLibre with automatic 2D Canvas fallback)
   useEffect(() => {
-    if (!data || !mainContainerRef.current || mainMapRef.current) return;
-    const map = new maplibregl.Map({
-      container: mainContainerRef.current,
-      style: buildBaseStyle(),
-      center: INITIAL_CENTER,
-      zoom: INITIAL_ZOOM,
-      maxZoom: 18,
-      minZoom: 7,
-      attributionControl: { compact: true },
-    });
-    map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
-    map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'top-right');
-    map.on('load', () => {
-      registerAtlasLayers(map, data, setSelectedFeature);
-      applyLayerVisibility(map, visibleLayers, auditMode);
-      setMapReady(true);
-    });
-    mainMapRef.current = map;
+    if (useFallbackMap || !data || !mainContainerRef.current || mainMapRef.current) return;
+    let map: MapLibreMap | null = null;
+    try {
+      map = new maplibregl.Map({
+        container: mainContainerRef.current,
+        style: buildBaseStyle(),
+        center: INITIAL_CENTER,
+        zoom: INITIAL_ZOOM,
+        maxZoom: 18,
+        minZoom: 7,
+        attributionControl: { compact: true },
+      });
+      map.addControl(new maplibregl.NavigationControl({ showCompass: true }), 'top-right');
+      map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'top-right');
+      map.on('error', (ev) => {
+        const msg = String((ev as { error?: { message?: string } })?.error?.message || '');
+        if (/webgl|context|worker|shader/i.test(msg)) {
+          console.warn('[MapCanvas] Falling back to 2D Canvas map:', msg);
+          setUseFallbackMap(true);
+        }
+      });
+      map.on('load', () => {
+        if (!map) return;
+        try {
+          registerAtlasLayers(map, data, setSelectedFeature);
+          applyLayerVisibility(map, visibleLayers, auditMode);
+          setMapReady(true);
+        } catch (err) {
+          console.warn('[MapCanvas] Layer init failed, switching to 2D Canvas:', err);
+          setUseFallbackMap(true);
+        }
+      });
+      mainMapRef.current = map;
+    } catch (err) {
+      console.warn('[MapCanvas] MapLibre init threw, switching to 2D Canvas:', err);
+      setUseFallbackMap(true);
+    }
 
     return () => {
-      map.remove();
+      try {
+        map?.remove();
+      } catch {
+        // ignore cleanup error
+      }
       mainMapRef.current = null;
       setMapReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data]);
+  }, [data, useFallbackMap]);
 
   // Sync main layer visibility & audit mode
   useEffect(() => {
-    if (mapReady && mainMapRef.current) {
+    if (!useFallbackMap && mapReady && mainMapRef.current) {
       applyLayerVisibility(mainMapRef.current, visibleLayers, auditMode);
     }
-  }, [mapReady, visibleLayers, auditMode]);
+  }, [useFallbackMap, mapReady, visibleLayers, auditMode]);
 
   // Fly-to requests from Hypotheses / Audit Table
   useEffect(() => {
-    if (flyTarget && mainMapRef.current) {
+    if (!useFallbackMap && flyTarget && mainMapRef.current) {
       mainMapRef.current.flyTo({ center: [flyTarget.lng, flyTarget.lat], zoom: flyTarget.zoom, duration: 950 });
     }
-  }, [flyTarget]);
+  }, [useFallbackMap, flyTarget]);
 
   // Initialize secondary synchronized map for Split/Swipe Comparison Mode
   useEffect(() => {
-    if (!splitMode || !data || !compareContainerRef.current || !mainMapRef.current) return;
+    if (useFallbackMap || !splitMode || !data || !compareContainerRef.current || !mainMapRef.current) return;
     const mMain = mainMapRef.current;
     const cmp = new maplibregl.Map({
       container: compareContainerRef.current,
@@ -605,11 +653,11 @@ export const MapCanvas: React.FC = () => {
       setCompareReady(false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [splitMode, data]);
+  }, [useFallbackMap, splitMode, data]);
 
   // Keep compare map updated with Audit Mode / Hypotheses toggle
   useEffect(() => {
-    if (compareReady && compareMapRef.current) {
+    if (!useFallbackMap && compareReady && compareMapRef.current) {
       applyLayerVisibility(
         compareMapRef.current,
         {
@@ -628,7 +676,7 @@ export const MapCanvas: React.FC = () => {
         auditMode
       );
     }
-  }, [compareReady, auditMode, visibleLayers.hypotheses]);
+  }, [useFallbackMap, compareReady, auditMode, visibleLayers.hypotheses]);
 
   const handlePointerMove = useCallback((e: PointerEvent) => {
     if (!draggingRef.current || !mainContainerRef.current) return;
@@ -661,11 +709,21 @@ export const MapCanvas: React.FC = () => {
         </div>
       )}
 
-      {/* Primary Map */}
-      <div ref={mainContainerRef} className="map-container" aria-label="Interactive Earthquake Map" />
+      {/* Primary Map: MapLibre GL JS (WebGL2) or pure 2D Canvas Fallback */}
+      {useFallbackMap && data ? (
+        <FallbackCanvasMap
+          data={data}
+          visibleLayers={visibleLayers}
+          auditMode={auditMode}
+          onSelect={setSelectedFeature}
+          flyTarget={flyTarget}
+        />
+      ) : (
+        <div ref={mainContainerRef} className="map-container" aria-label="Interactive Earthquake Map" />
+      )}
 
       {/* Synchronized Split/Swipe Right Map */}
-      {splitMode && (
+      {!useFallbackMap && splitMode && (
         <>
           <div
             ref={compareContainerRef}
@@ -699,15 +757,17 @@ export const MapCanvas: React.FC = () => {
       <div className={`map-top-left-controls ${auditMode ? 'audit-offset' : ''}`}>
         <div className="map-floating-bar">
           <LayerControlPanel />
-          <button
-            id="split-compare-toggle"
-            type="button"
-            className={`map-pill-btn ${splitMode ? 'active' : ''}`}
-            onClick={() => setSplitMode(!splitMode)}
-          >
-            <Columns2 size={15} />
-            <span>{splitMode ? t.exitSplit : t.splitCompare}</span>
-          </button>
+          {!useFallbackMap && (
+            <button
+              id="split-compare-toggle"
+              type="button"
+              className={`map-pill-btn ${splitMode ? 'active' : ''}`}
+              onClick={() => setSplitMode(!splitMode)}
+            >
+              <Columns2 size={15} />
+              <span>{splitMode ? t.exitSplit : t.splitCompare}</span>
+            </button>
+          )}
           <button
             id="hypotheses-map-toggle"
             type="button"

@@ -67,6 +67,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let cancelled = false;
     async function loadAll() {
       try {
+        const preloaded = (window as unknown as { __ATLAS_DATA__?: AtlasData }).__ATLAS_DATA__;
+        if (preloaded && preloaded.sources && preloaded.impactsPoints) {
+          if (!cancelled) setData(preloaded);
+          return;
+        }
         const files = [
           'sources.json',
           'event_summary.json',
@@ -84,8 +89,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         ];
         const results = await Promise.all(
           files.map(async (f) => {
-            const res = await fetch(`/data/${f}`);
-            if (!res.ok) throw new Error(`Failed to fetch /data/${f} (${res.status})`);
+            const res = await fetch(`./data/${f}`);
+            if (!res.ok) throw new Error(`Failed to fetch ./data/${f} (${res.status})`);
             return res.json();
           })
         );
