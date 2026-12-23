@@ -1,7 +1,13 @@
 {
-  "generated_at": "2026-12-23T19:35:05Z",
+  "generated_at": "2026-12-23T19:38:36Z",
   "bundle_dir": "app/public/data",
   "files": [
+    {
+      "file": "active_faults.geojson",
+      "bytes": 6418,
+      "sha256": "d61281f0ee441015f7c15e1e456d5e08a5f08644347a2155fa5cf43bc3113c48",
+      "feature_count": 7
+    },
     {
       "file": "comunas_approx.geojson",
       "bytes": 81681,
@@ -95,10 +101,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 21118,
-      "sha256": "61af99c50ee9df2a74e4ff0ea22d266e401ecdb4e49891e10dd2ad02e07886c6",
-      "source_count": 24
+      "bytes": 22138,
+      "sha256": "33cd7bcc73dae20f97674f77cf1e823b91c6a92b484e197ce26af184b3bef15e",
+      "source_count": 25
     }
   ],
-  "total_bytes": 1818641
+  "total_bytes": 1826079
 }

@@ -41,6 +41,7 @@ LAYER_FILES = {
     "hypotheses.geojson",
     "damage_grid.geojson",
     "felt_intensity.geojson",
+    "active_faults.geojson",
 }
 
 

@@ -59,6 +59,20 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
             ? `Based on ${n(p.nresp)} online answer${p.nresp === 1 ? '' : 's'}${Number(p.nresp) < 3 ? ', so take it as a hint, not a measurement' : ''}.`
             : `Basado en ${n(p.nresp)} respuesta${p.nresp === 1 ? '' : 's'} en línea${Number(p.nresp) < 3 ? ', así que es un indicio y no una medición' : ''}.`)
       );
+    case 'fault_context': {
+      const depth = n(Math.round(data?.eventSummary.usgs_final.depth_km ?? 0));
+      if (p.depth_km !== undefined)
+        return T(
+          en ? 'The earthquake started below this point' : 'El sismo empezó debajo de este punto',
+          en ? `The rock broke ${depth} km down. The spot is worked out from many stations and can be off by several kilometres.` : `La roca se quebró a ${depth} km de profundidad. El punto se calcula con muchas estaciones y puede variar varios kilómetros.`
+        );
+      return T(
+        en ? `${name}: a crack in the Earth's crust` : `${name}: una grieta en la corteza terrestre`,
+        en
+          ? `At its closest it runs about ${n(Math.round(Number(p.distance_km)))} km from the centre of Pereira. Scientists list it as able to cause earthquakes. This one was different: it started ${depth} km down, far deeper than faults like this one reach.`
+          : `En su punto más cercano pasa a unos ${n(Math.round(Number(p.distance_km)))} km del centro de Pereira. La ciencia la considera capaz de causar sismos. Este fue distinto: empezó a ${depth} km de profundidad, mucho más abajo de donde llegan fallas como esta.`
+      );
+    }
     case 'satellite_coverage':
       return p.coverage_status === 'unmapped_gap'
         ? T(

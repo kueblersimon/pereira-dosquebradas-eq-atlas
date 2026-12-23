@@ -31,6 +31,7 @@ KEY_MAP = [
     ("hypothesesGeo", "hypotheses.geojson"),
     ("damageGrid", "damage_grid.geojson"),
     ("feltIntensity", "felt_intensity.geojson"),
+    ("activeFaults", "active_faults.geojson"),
     ("pressInventory", "press_inventory.json"),
     ("terrainTransect", "terrain_transect.json"),
 ]

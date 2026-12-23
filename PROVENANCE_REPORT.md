@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-23**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (24 canonical sources, 2,289 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (25 canonical sources, 2,296 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 

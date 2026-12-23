@@ -33,6 +33,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 import exposure_analysis as exposure
+from fetch_faults import distance_km as fault_distance_km
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "data" / "raw"
@@ -458,6 +459,20 @@ def build_sources() -> dict:
             "license": "Open data, attribution required (see Tilezen joerd attribution)",
             "raw_file": "data/raw/terrain_transect.json",
             "notes": "Surface elevation only: it shows landform and says nothing about sediment thickness or bedrock depth. Tiles pre-date the earthquake; the exact survey date is not stated, so the dates here mark the dataset's publication year.",
+        },
+        {
+            "source_id": "SRC-025",
+            "title": "GEM Global Active Faults Database — Mapped Faults within 60 km of Pereira",
+            "publisher": "GEM Foundation (Styron & Pagani 2020); traces from Active Tectonics of the Andes and SARA",
+            "url": "https://github.com/GEMScienceTools/gem-global-active-faults",
+            "publication_date": "2020-10-01",
+            "cutoff_date": "2021-06-24",
+            "access_date": access,
+            "spatial_precision": "regional fault traces with few vertices; can be off by kilometres at street scale",
+            "confidence_tier": "approximate_digitized",
+            "license": "CC BY-SA 4.0",
+            "raw_file": "data/raw/gem_active_faults_pereira.geojson",
+            "notes": "Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: smaller faults near the cities may be missing, and no trace may be used to judge a building plot. Where the database gives a depth, the faults end 23 to 32 km down, far above this earthquake's 116 km focus.",
         },
     ]
 
@@ -988,6 +1003,36 @@ def build_microzonation_layers() -> tuple[dict, dict]:
     dq_fc = to_fc(dosq_zones, "Dosquebradas", ["SRC-012"], "2000-04-01", "microzonation_dosquebradas")
 
     return per_fc, dq_fc
+
+
+def build_active_faults() -> dict:
+    """Mapped active faults near the cities, from the GEM database. Context only: the earthquake started far below them."""
+    first = lambda v: float(v.strip("()").split(",")[0]) if v else None
+    feats = []
+    for f in json.loads((RAW / "gem_active_faults_pereira.geojson").read_text(encoding="utf-8"))["features"]:
+        p = f["properties"]
+        base = p["name"].replace("_", " ").title().removesuffix(" Fault")
+        feats.append({
+            "type": "Feature",
+            "geometry": f["geometry"],
+            "properties": {
+                "id": f"FAULT-{p['catalog_id'].replace('_', '-')}",
+                "name": f"{base} Fault",
+                "name_es": f"Falla {base.replace('Ibague', 'Ibagué')}",
+                "category": "fault_context",
+                "municipality": "Regional",
+                "confidence_tier": "approximate_digitized",
+                "geometry_precision": "digitized_line",
+                "cutoff_date": "2021-06-24",
+                "source_ids": ["SRC-025"],
+                "source_notes": f"{p['catalog_name']} record {p['catalog_id']} in the GEM database. Regional trace: do not use it at street scale.",
+                "distance_km": round(fault_distance_km(f["geometry"]), 1),
+                "slip_type": p.get("slip_type"),
+                "slip_rate_mm_yr": first(p.get("net_slip_rate")),
+                "lower_depth_km": first(p.get("lower_seis_depth")),
+            },
+        })
+    return {"type": "FeatureCollection", "name": "active_faults", "features": sorted(feats, key=lambda x: x["properties"]["distance_km"])}
 
 
 def main() -> int:
@@ -1621,6 +1666,7 @@ def main() -> int:
         "hypotheses.geojson": hyp_fc,
         "damage_grid.geojson": grid_fc,
         "felt_intensity.geojson": dyfi_fc,
+        "active_faults.geojson": build_active_faults(),
         "press_inventory.json": exposure.build_press_inventory(RAW),
         "terrain_transect.json": {**{k: transect[k] for k in ("columns", "waypoints", "points")}, "source_ids": ["SRC-024"]},
         "hypotheses.json": {"disclaimer": "Informed scientific speculation — NOT verified official facts.", "hypotheses": hypotheses_list},
@@ -1642,7 +1688,7 @@ def main() -> int:
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
             return 1
-    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson"):
+    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson"):
         errs = list(lay_val.iter_errors(outputs[fname]))
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)

@@ -35,6 +35,7 @@ export const AuditTablePanel: React.FC = () => {
       ...data.hypothesesGeo.features,
       ...data.shakemapStations.features,
       ...data.impactsPoints.features,
+      ...data.activeFaults.features,
       ...data.feltIntensity.features,
       ...data.damageGrid.features,
     ];

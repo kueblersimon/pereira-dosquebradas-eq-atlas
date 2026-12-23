@@ -165,6 +165,14 @@ export const ProvenanceDrawer: React.FC = () => {
                 <div className="drawer-kv-val mono">{Number(p.buildings_not_assessed).toLocaleString()} / {Number(p.buildings_total).toLocaleString()}</div>
               </div>
             )}
+            {p.category === 'fault_context' && p.distance_km !== undefined && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Movement / rate / base' : 'Movimiento / tasa / base'}</div>
+                <div className="drawer-kv-val mono">
+                  {String(p.slip_type ?? '—')} / {p.slip_rate_mm_yr == null ? '—' : `${p.slip_rate_mm_yr} mm/yr`} / {p.lower_depth_km == null ? '—' : `${p.lower_depth_km} km`}
+                </div>
+              </div>
+            )}
             {p.category === 'felt_intensity' && (
               <div className="drawer-kv">
                 <div className="drawer-kv-label">{lang === 'en' ? 'Responses' : 'Respuestas'}</div>

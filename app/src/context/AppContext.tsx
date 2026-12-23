@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import type {
   ActiveTab,
   AtlasData,
@@ -40,7 +40,7 @@ interface AppContextValue {
   flyToOnMap: (lng: number, lat: number, zoom?: number, enableHyp?: boolean) => void;
 }
 
-export type LayerPreset = 'damage' | 'rate' | 'felt' | 'why' | 'gaps' | 'hypotheses';
+export type LayerPreset = 'damage' | 'rate' | 'felt' | 'why' | 'faults' | 'gaps' | 'hypotheses';
 
 /** A newcomer's first view: damage per building, key places, and what was never checked. */
 export const DEFAULT_LAYERS: LayerVisibility = {
@@ -57,6 +57,7 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   hypotheses: false,
   damageGrid: true,
   feltIntensity: false,
+  activeFaults: false,
   satellitePhoto: false,
 };
 
@@ -75,6 +76,7 @@ const PRESETS: Record<Exclude<LayerPreset, 'hypotheses'>, Partial<LayerVisibilit
     mmiContours: true,
     hillshade: true,
   },
+  faults: { activeFaults: true, hillshade: true },
   gaps: { satelliteDamage: true, citizenReports: true, infrastructure: true, coverageAndGaps: true, seismicStations: true },
 };
 
@@ -94,6 +96,7 @@ const DATA_FILES = {
   hypothesesList: 'hypotheses.json',
   damageGrid: 'damage_grid.geojson',
   feltIntensity: 'felt_intensity.geojson',
+  activeFaults: 'active_faults.geojson',
   pressInventory: 'press_inventory.json',
   terrainTransect: 'terrain_transect.json',
 } satisfies Record<keyof AtlasData, string>;
@@ -160,7 +163,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVisibleLayers((prev) => ({ ...prev, [k]: !prev[k] }));
   }, []);
 
+  const zoomedOut = useRef(false);
   const applyPreset = useCallback((preset: LayerPreset) => {
+    // Faults only make sense in a regional view; every other question is about the two cities
+    const phone = window.innerWidth < 720;
+    if (preset === 'faults') setFlyTarget({ lng: phone ? -76.03 : -75.93, lat: 4.83, zoom: phone ? 8.1 : 9.3, pitch: 0, bearing: 0, ts: Date.now() });
+    else if (zoomedOut.current) setFlyTarget({ lng: -75.695, lat: 4.825, zoom: phone ? 11.3 : 12.2, pitch: 0, bearing: 0, ts: Date.now() });
+    zoomedOut.current = preset === 'faults';
     if (preset === 'hypotheses') {
       setVisibleLayers((prev) => ({
         ...prev,

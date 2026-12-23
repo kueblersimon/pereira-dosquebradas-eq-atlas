@@ -32,6 +32,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
   - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **blurred patches** = `approximate_digitized` microzonation (the hand-placed boxes show in Audit Mode), **dashed polygons** = approximate sectors, **hollow circles** = the source names only an area, not a building, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas outside the Copernicus area), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
   - **Damage per 1,000 buildings**: 250 m cells dividing Copernicus damage by Overture building footprints. Cells outside the assessed area are grey, never zero. Zooming in fades the squares and shows each damaged building.
   - **Felt intensity**: USGS 1 km cells, faint where fewer than 3 people responded.
+  - **Known active faults**: seven mapped traces within 60 km (GEM database) with the epicentre, and why this 116 km deep earthquake did not start on them.
   - **Guided tour**: six steps in everyday language, offered on the first visit.
   - **Icon pins, place names and a legend** that explains only what is switched on; optional 3D relief and satellite photo.
   - **Tap anything**: one plain sentence first, then technical details and sources.
@@ -64,13 +65,14 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-024)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-025)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses
 ├── scripts/
 │   ├── fetch_sources.py
 │   ├── fetch_open_context.py    # Overture footprints/boundaries + elevation (network, extra deps)
+│   ├── fetch_faults.py          # Active faults near Pereira from the GEM database (network)
 │   ├── exposure_analysis.py     # Damage per building, boundaries, press list
 │   ├── normalize_and_validate.py
 │   └── build_tiles_or_bundles.py

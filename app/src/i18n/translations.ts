@@ -14,7 +14,7 @@ export const TIER_MEANING: Record<ConfidenceTier, { en: string; es: string }> = 
   verified_official: { en: 'Comes from an official source.', es: 'Proviene de una fuente oficial.' },
   satellite_unvalidated: { en: 'Seen from space, not checked on the ground.', es: 'Visto desde el espacio, sin verificar en el lugar.' },
   citizen_reported: { en: 'Reported by residents or the press, not officially confirmed.', es: 'Reportado por habitantes o la prensa, sin confirmación oficial.' },
-  approximate_digitized: { en: 'Traced by hand. The true border may be some distance away.', es: 'Trazado a mano. El límite real puede estar a cierta distancia.' },
+  approximate_digitized: { en: 'Traced by hand. The true position may be some distance away.', es: 'Trazado a mano. La posición real puede estar a cierta distancia.' },
   unverified_gap: { en: 'Information is missing here.', es: 'Aquí falta información.' },
   scientific_hypothesis: { en: 'A possible explanation that still has to be tested.', es: 'Una explicación posible que aún hay que comprobar.' },
 };
@@ -26,6 +26,7 @@ export const PRECISION_LABELS: Record<GeometryPrecision, { en: string; es: strin
   landmark_centroid: { en: 'Landmark centroid', es: 'Centroide ref.' },
   comuna_approx: { en: 'Area only, not the building', es: 'Solo el sector, no el edificio' },
   digitized_polygon: { en: 'Digitized polygon', es: 'Polígono digitalizado' },
+  digitized_line: { en: 'Digitized line', es: 'Línea digitalizada' },
   missing_geometry: { en: 'Missing geometry', es: 'Sin coordenadas' },
 };
 
@@ -49,6 +50,7 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     presetRate: 'Where was it worst?',
     presetFelt: 'How strong did it feel?',
     presetWhy: 'What is the ground like?',
+    presetFaults: 'Are there faults nearby?',
     presetGaps: 'What was not checked?',
     presetHyp: 'What might explain it?',
     epicenterInset: 'Where it started',
@@ -92,6 +94,7 @@ export const UI_TEXT: Record<Language, Record<string, string>> = {
     presetRate: '¿Dónde fue peor?',
     presetFelt: '¿Qué tan fuerte se sintió?',
     presetWhy: '¿Cómo es el suelo?',
+    presetFaults: '¿Hay fallas cerca?',
     presetGaps: '¿Qué quedó sin revisar?',
     presetHyp: '¿Qué podría explicarlo?',
     epicenterInset: 'Dónde empezó',

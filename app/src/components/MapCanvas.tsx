@@ -14,6 +14,7 @@ import { DEFAULT_LAYERS, NO_LAYERS } from '../context/AppContext';
 import { prefersReducedMotion } from '../lib/hooks';
 import { explain } from '../lib/explain';
 import { ALL_ICONS, iconId, iconImage } from '../lib/mapIcons';
+import { epicentre } from '../lib/epicentre';
 import { softZones } from '../lib/softZones';
 import { PLACES } from '../lib/places';
 import { buildStory } from '../lib/story';
@@ -38,6 +39,7 @@ const compareLayers = (hypotheses: boolean): LayerVisibility => ({
   hypotheses,
   damageGrid: false,
   feltIntensity: false,
+  activeFaults: false,
   satellitePhoto: false,
 });
 
@@ -275,6 +277,7 @@ function registerAtlasLayers(
     stations: withIcon(filterValidFeatures(data.shakemapStations)),
     damageGrid: filterValidFeatures(data.damageGrid),
     feltIntensity: filterValidFeatures(data.feltIntensity),
+    activeFaults: { ...data.activeFaults, features: [...data.activeFaults.features, epicentre(data)] },
   };
 
   for (const [id, geo] of Object.entries(sources)) {
@@ -426,6 +429,14 @@ function registerAtlasLayers(
     },
   });
 
+  // Active faults: a wide invisible line makes the thin one easy to tap
+  const isLine = ['!=', ['geometry-type'], 'Point'] as unknown as maplibregl.ExpressionSpecification;
+  const isPoint = ['==', ['geometry-type'], 'Point'] as unknown as maplibregl.ExpressionSpecification;
+  map.addLayer({ id: 'faults-hit', type: 'line', source: 'activeFaults', filter: isLine, paint: { 'line-color': '#000', 'line-width': 22, 'line-opacity': 0 } });
+  map.addLayer({ id: 'faults-case', type: 'line', source: 'activeFaults', filter: isLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FFF', 'line-width': 5.5, 'line-opacity': 0.8 } });
+  map.addLayer({ id: 'faults-line', type: 'line', source: 'activeFaults', filter: isLine, layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#4A2C17', 'line-width': 2.8 } });
+  map.addLayer({ id: 'epicentre-pt', type: 'circle', source: 'activeFaults', filter: isPoint, paint: { 'circle-radius': 18, 'circle-opacity': 0 } }); // tap area over the epicentre label's own dot
+
   // 6. Informed Scientific Hypotheses (strictly dashed indigo)
   map.addLayer({
     id: 'hyp-fill',
@@ -548,6 +559,8 @@ function registerAtlasLayers(
     'official-inc-pts',
     'sat-pts',
     'citizen-pts',
+    'epicentre-pt',
+    'faults-hit',
     'hyp-fill',
     'grid-fill',
     'dyfi-fill',
@@ -604,6 +617,7 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['hyp-fill', 'hyp-line'], v.hypotheses);
   setVis(['grid-fill', 'grid-line'], v.damageGrid);
   setVis(['dyfi-fill', 'dyfi-line'], v.feltIntensity);
+  setVis(['faults-hit', 'faults-case', 'faults-line', 'epicentre-pt'], v.activeFaults);
 
   // Audit Mode: dim verified/satellite points & spotlight approximate, gap, and hypothesis layers
   if (map.getLayer('sat-pts')) {

@@ -72,7 +72,7 @@
                   "address_interpolated",
                   "landmark_centroid",
                   "comuna_approx",
-                  "digitized_polygon",
+                  "digitized_polygon", "digitized_line",
                   "missing_geometry"
                 ]
               },

@@ -20,6 +20,7 @@ const PRESET_ORDER: Array<{ id: LayerPreset; label: string; swatch: string }> = 
   { id: 'damage', label: 'presetDamage', swatch: '#C83E2B' },
   { id: 'felt', label: 'presetFelt', swatch: 'linear-gradient(90deg,#D9D3F0,#7462C2,#43319A)' },
   { id: 'why', label: 'presetWhy', swatch: '#D97706' },
+  { id: 'faults', label: 'presetFaults', swatch: '#4A2C17' },
   { id: 'gaps', label: 'presetGaps', swatch: '#526071' },
   { id: 'hypotheses', label: 'presetHyp', swatch: '#4F46E5' },
 ];
@@ -58,6 +59,7 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
         { key: 'feltIntensity', en: 'How strong people felt it', es: 'Qué tan fuerte lo sintió la gente', techEn: `USGS "Did You Feel It?", ${count(data?.feltIntensity)} squares`, techEs: `USGS "Did You Feel It?", ${count(data?.feltIntensity)} cuadros`, style: { background: 'linear-gradient(90deg, #D9D3F0, #7462C2, #43319A)' } },
         { key: 'microzonationPereira', en: 'Types of ground in Pereira', es: 'Tipos de suelo en Pereira', techEn: 'Microzonation, Decree 932/2011, approximate', techEs: 'Microzonificación, Decreto 932/2011, aproximada', swatch: 'hatched' },
         { key: 'microzonationDosquebradas', en: 'Types of ground in Dosquebradas', es: 'Tipos de suelo en Dosquebradas', techEn: 'Microzonation, CARDER study, approximate', techEs: 'Microzonificación, estudio CARDER, aproximada', swatch: 'hatched', style: { borderColor: '#C83E2B' } },
+        { key: 'activeFaults', en: 'Known active faults', es: 'Fallas activas conocidas', techEn: `GEM database, ${count(data?.activeFaults)} within 60 km, zoom out`, techEs: `Base de datos GEM, ${count(data?.activeFaults)} a menos de 60 km, aleja el mapa`, style: { background: 'transparent', border: '2px solid #4A2C17' } },
         { key: 'seismicStations', en: 'Instruments that measured the shaking', es: 'Instrumentos que midieron la sacudida', techEn: `SGC accelerographs, ${count(data?.shakemapStations)} within 130 km`, techEs: `Acelerógrafos del SGC, ${count(data?.shakemapStations)} a menos de 130 km`, swatch: 'circle', style: { background: '#4A3AA7' } },
         { key: 'mmiContours', en: 'Calculated shaking across the region', es: 'Sacudida calculada en la región', techEn: 'USGS ShakeMap MMI contours 4.5–8.0', techEs: 'Contornos MMI 4,5–8,0 del ShakeMap (USGS)', style: { background: 'transparent', border: '2px solid #D97706' } },
         { key: 'hypotheses', en: 'Ideas still being tested', es: 'Ideas aún por comprobar', techEn: '5 scientific hypotheses, speculative', techEs: '5 hipótesis científicas, especulativas', swatch: 'hypothesis' },

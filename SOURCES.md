@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (24 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (25 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -28,6 +28,7 @@ Generated automatically from `data/sources.json` (24 canonical sources, access d
 | **SRC-022** | [Informed Scientific Synthesis & Speculative Hypotheses (Atlas Analytical Layer)](https://github.com/local-atlas/pereira-dosquebradas-eq-atlas#hypotheses) | Pereira–Dosquebradas EQ Atlas Analytical Synthesis | `2026-12-23` | `scientific_hypothesis` | `—` |
 | **SRC-023** | [Overture Maps 2026-12-16.0 — Building Footprints, Boundaries, Streets & Río Otún](https://docs.overturemaps.org/release-calendar/) | Overture Maps Foundation (OpenStreetMap, Google Open Buildings, Microsoft ML Buildings, geoBoundaries) | `2026-12-16` | `approximate_digitized` | `b57381c184b2` |
 | **SRC-024** | [Terrain Tiles on AWS (Terrarium) — Elevation Transect Cuba–Centro–Dosquebradas](https://registry.opendata.aws/terrain-tiles/) | Mapzen / Tilezen, hosted by AWS Open Data | `2017-01-01` | `approximate_digitized` | `728cd1e6bf99` |
+| **SRC-025** | [GEM Global Active Faults Database — Mapped Faults within 60 km of Pereira](https://github.com/GEMScienceTools/gem-global-active-faults) | GEM Foundation (Styron & Pagani 2020); traces from Active Tectonics of the Andes and SARA | `2021-06-24` | `approximate_digitized` | `7c0b77ffd4f4` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -265,3 +266,13 @@ Generated automatically from `data/sources.json` (24 canonical sources, access d
 - **License:** Open data, attribution required (see Tilezen joerd attribution)
 - **Archived Snapshot:** `data/raw/terrain_transect.json` (SHA-256: `728cd1e6bf99d95ffaf6cc24721249d6a7433c77bc4c8921b9459bdb2131827e`)
 - **Caveats / Notes:** Surface elevation only: it shows landform and says nothing about sediment thickness or bedrock depth. Tiles pre-date the earthquake; the exact survey date is not stated, so the dates here mark the dataset's publication year.
+
+### SRC-025 — GEM Global Active Faults Database — Mapped Faults within 60 km of Pereira
+- **Publisher:** GEM Foundation (Styron & Pagani 2020); traces from Active Tectonics of the Andes and SARA
+- **URL:** https://github.com/GEMScienceTools/gem-global-active-faults
+- **Publication / Cutoff / Access:** `2020-10-01` / `2021-06-24` / `2026-12-23`
+- **Spatial Precision:** regional fault traces with few vertices; can be off by kilometres at street scale
+- **Confidence Tier:** `approximate_digitized`
+- **License:** CC BY-SA 4.0
+- **Archived Snapshot:** `data/raw/gem_active_faults_pereira.geojson` (SHA-256: `7c0b77ffd4f44bbba91e013293a4c88e97665d5ec1f8c39ec5e524213e1fbb2d`)
+- **Caveats / Notes:** Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: smaller faults near the cities may be missing, and no trace may be used to judge a building plot. Where the database gives a depth, the faults end 23 to 32 km down, far above this earthquake's 116 km focus.

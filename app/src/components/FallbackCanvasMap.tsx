@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Minus, Plus, Compass } from 'lucide-react';
 import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, stepColor } from './mapScales';
 import { drawIcon, iconFor } from '../lib/mapIcons';
+import { epicentre } from '../lib/epicentre';
 import { softZones } from '../lib/softZones';
 import { PLACES } from '../lib/places';
 import type { AtlasData, FlyTarget, GeoFeature, LayerVisibility } from '../types/atlas';
@@ -319,6 +320,31 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     }
 
     // 5. ShakeMap MMI lines
+    if (visibleLayers.activeFaults) {
+      for (const f of data.activeFaults.features) {
+        const g = f.geometry;
+        if (!g) continue;
+        const lines = (g.type === 'LineString' ? [g.coordinates] : g.coordinates) as number[][][];
+        for (const line of lines) {
+          const pts = line.map(([ln, lt]) => toScreen(ln, lt));
+          for (const [color, w] of [['#FFFFFF', 5.5], ['#4A2C17', 2.8]] as const) {
+            ctx.beginPath();
+            pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+            ctx.strokeStyle = color;
+            ctx.lineWidth = w;
+            ctx.stroke();
+          }
+          // Tappable band, 11 px to each side of every segment
+          const rings = pts.slice(1).map(([x2, y2], i): Array<[number, number]> => {
+            const [x1, y1] = pts[i];
+            const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+            const [ox, oy] = [(-(y2 - y1) / len) * 11, ((x2 - x1) / len) * 11];
+            return [[x1 + ox, y1 + oy], [x2 + ox, y2 + oy], [x2 - ox, y2 - oy], [x1 - ox, y1 - oy]];
+          });
+          hitPolys.push({ rings, feature: f });
+        }
+      }
+    }
     if (visibleLayers.mmiContours) {
       for (const f of data.shakemapMmi.features) {
         if (!f.geometry) continue;
@@ -416,6 +442,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     }
     if (visibleLayers.seismicStations) drawPins(data.shakemapStations.features, pinSize - 3);
 
+    if (visibleLayers.activeFaults) drawPts([epicentre(data)], () => ({ r: 10, fill: '#C83E2B', stroke: '#FFFFFF', lw: 3, alpha: 1 }));
     for (const w of waves) {
       ctx.save();
       ctx.beginPath();

@@ -361,6 +361,21 @@
       "raw_file": "data/raw/terrain_transect.json",
       "notes": "Surface elevation only: it shows landform and says nothing about sediment thickness or bedrock depth. Tiles pre-date the earthquake; the exact survey date is not stated, so the dates here mark the dataset's publication year.",
       "sha256": "728cd1e6bf99d95ffaf6cc24721249d6a7433c77bc4c8921b9459bdb2131827e"
+    },
+    {
+      "source_id": "SRC-025",
+      "title": "GEM Global Active Faults Database — Mapped Faults within 60 km of Pereira",
+      "publisher": "GEM Foundation (Styron & Pagani 2020); traces from Active Tectonics of the Andes and SARA",
+      "url": "https://github.com/GEMScienceTools/gem-global-active-faults",
+      "publication_date": "2020-10-01",
+      "cutoff_date": "2021-06-24",
+      "access_date": "2026-12-23",
+      "spatial_precision": "regional fault traces with few vertices; can be off by kilometres at street scale",
+      "confidence_tier": "approximate_digitized",
+      "license": "CC BY-SA 4.0",
+      "raw_file": "data/raw/gem_active_faults_pereira.geojson",
+      "notes": "Seven traces pass within 60 km of Plaza de Bolívar. This is a worldwide compilation made for hazard models, not a local fault map: smaller faults near the cities may be missing, and no trace may be used to judge a building plot. Where the database gives a depth, the faults end 23 to 32 km down, far above this earthquake's 116 km focus.",
+      "sha256": "7c0b77ffd4f44bbba91e013293a4c88e97665d5ec1f8c39ec5e524213e1fbb2d"
     }
   ]
 }

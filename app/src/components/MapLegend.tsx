@@ -62,6 +62,10 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
     rows.push([pin('station'), en ? 'Shaking sensor' : 'Sensor de sacudida']);
     rows.push([pin('station', true), en ? 'Sensor with a discarded reading' : 'Sensor con lectura descartada']);
   }
+  if (v.activeFaults) {
+    rows.push([<span key="f" style={{ width: 18, borderTop: '3px solid #4A2C17' }} />, en ? 'Known active fault' : 'Falla activa conocida']);
+    rows.push([dot('#C83E2B', 13), en ? 'Here, 116 km down, it started' : 'Aquí empezó, a 116 km de profundidad']);
+  }
   if (v.mmiContours) rows.push([<span key="m" style={{ width: 18, borderTop: '2.5px solid #D97706' }} />, en ? 'Lines of equal calculated shaking' : 'Líneas de igual sacudida calculada']);
   if (v.hypotheses) rows.push([box('hypothesis'), en ? 'Idea being tested, not a fact' : 'Idea por comprobar, no un hecho']);
 
@@ -87,7 +91,7 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
             <Ramp
               title={en ? 'How strong it felt, out of 10' : 'Qué tan fuerte se sintió, de 10'}
               steps={FELT_STEPS}
-              note={en ? 'Published only per 1 km square, to protect privacy. Faint and dashed: fewer than 3 answers.' : 'Solo se publica por cuadros de 1 km, para proteger la privacidad. Tenue y punteado: menos de 3 respuestas.'}
+              note={en ? 'The US Geological Survey groups answers in 1 km squares. Faint and dashed: fewer than 3 answers.' : 'El Servicio Geológico de EE. UU. agrupa las respuestas en cuadros de 1 km. Tenue y punteado: menos de 3 respuestas.'}
             />
           )}
           {rows.length > 0 && (

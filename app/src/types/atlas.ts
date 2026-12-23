@@ -13,6 +13,7 @@ export type GeometryPrecision =
   | 'landmark_centroid'
   | 'comuna_approx'
   | 'digitized_polygon'
+  | 'digitized_line'
   | 'missing_geometry';
 
 export type Language = 'en' | 'es';
@@ -356,6 +357,7 @@ export interface LayerVisibility {
   hypotheses: boolean;
   damageGrid: boolean;
   feltIntensity: boolean;
+  activeFaults: boolean;
   satellitePhoto: boolean;
 }
 
@@ -384,6 +386,7 @@ export interface AtlasData {
   hypothesesList: HypothesisRecord[];
   damageGrid: GeoFeatureCollection;
   feltIntensity: GeoFeatureCollection;
+  activeFaults: GeoFeatureCollection;
   pressInventory: PressInventory;
   terrainTransect: TerrainTransect;
 }
