@@ -84,6 +84,15 @@ def check_underground() -> list[str]:
     for a in u["section"]["anchors"]:
         if a["high"] is None and a["id"] != "centro":
             errs.append(f"underground.json: section anchor {a['id']} lost its lower limit")
+    rec = {s["id"]: s["sa_g"] for s in load("pereira_records.json")["stations"]}
+    usgs = next(f["properties"] for f in load("shakemap_stations.geojson")["features"] if f["properties"]["id"] == "CM.CBOCA")
+    periods = load("pereira_records.json")["periods_s"]
+    for t, key in ((0.3, "sa_0p3_pct_g"), (1, "sa_1p0_pct_g")):
+        ratio = 100 * rec["CBOCA"][periods.index(t)] / usgs[key]
+        if not 0.7 < ratio < 1.03:  # RotD50 never exceeds the larger channel by more than reading error
+            errs.append(f"pereira_records.json: chart reading at {t} s is {ratio:.2f} of the USGS value")
+    if rec["CPER4"][periods.index(5)] is not None:
+        errs.append("pereira_records.json: a value hidden in the published chart was filled in")
     faults = [f["properties"] for f in load("active_faults.geojson")["features"]]
     if min(f["distance_km"] for f in faults if f["catalog"] == "sgc_mapped") > 2.5:
         errs.append("active_faults.geojson: official faults near the centre are missing")
@@ -233,7 +242,7 @@ def main() -> int:
     errors += check_claims() + check_underground()
 
     # Check JSON non-GeoJSON processed files reference valid sources
-    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "terrain_transect.json", "underground.json"):
+    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "terrain_transect.json", "underground.json", "pereira_records.json"):
         jpath = PROC_DIR / jname
         if not jpath.exists():
             errors.append(f"Missing processed JSON: {jname}")

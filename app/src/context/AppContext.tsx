@@ -101,6 +101,7 @@ const DATA_FILES = {
   activeFaults: 'active_faults.geojson',
   geologyUnits: 'geology_units.geojson',
   underground: 'underground.json',
+  pereiraRecords: 'pereira_records.json',
   pressInventory: 'press_inventory.json',
   terrainTransect: 'terrain_transect.json',
 } satisfies Record<keyof AtlasData, string>;

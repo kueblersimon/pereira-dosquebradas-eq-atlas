@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-23**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (30 canonical sources, 3,025 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (33 canonical sources, 3,025 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -27,7 +27,7 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (30 canon
 4. **Pereira RUD `viv_averiadas = 0` Coding Anomaly:**  
    Pereira's UNGRD RUD capture (`2026-09-17`) records `4,341` destroyed, `23,873` uninhabitable, `18,798` habitable, and **`0` `viv_averiadas`**, reflecting a municipal coding convention rather than zero damaged dwellings.
 5. **No Trusted Urban Strong-Motion Record (`CM.CBOCA`):**  
-   The closest accelerograph (6.5 km) recorded only `1.83%g`, and USGS marked all its amplitudes `ManuallyFlagged` and withheld it from the ShakeMap. The file does not say why, so its low readings must not be read as weak shaking. Of the 23 felt-intensity cells within 15 km, 15 rest on one response. The 8 with three or more agree on intensity 7.5–8.2.
+   The closest accelerograph (6.5 km) recorded only `1.83%g`, and USGS marked all its amplitudes `ManuallyFlagged` and withheld it from the ShakeMap. The file does not say why, so its low readings must not be read as weak shaking. A preprint (`SRC-031`, not peer reviewed) uses it as a rock reference and shows three stations on soft ground in Pereira with peaks of 0.19 to 0.29 g. Their coordinates are not published, and the values here were read off the chart. Of the 23 felt-intensity cells within 15 km, 15 rest on one response. The 8 with three or more agree on intensity 7.5–8.2.
 6. **Damage per Building, Zone 3A:**  
    Raw counts (684 of 977 points inside the hand-drawn Zone 3A) mostly reflect where buildings and observers are. Per building, Copernicus damage is **6.7 per 1,000 inside Zone 3A against 2.7 in the rest of the assessed area (2.5 times)**. Shifting the outline by 300 m gives 1.5 to 2.7 times. Building height, age and material are not controlled for. 27 points lie in more than one hand-drawn zone and are marked `microzone_ambiguous`.
 7. **Fasecolda Insurance Concentration (COM-16B, Dec 2, 2026):**  
@@ -49,7 +49,7 @@ To replace `approximate_digitized` and `unverified_gap` records with official GI
    No public Rapid Mapping activation covered Dosquebradas; optical or InSAR damage proxy maps are required to close the satellite blind spot.
 5. **Verified GPS Coordinate for `IE Popular Diocesano` (`166170000256`):**  
    Confirm field entrance coordinate along Vía Turín–La Popa (La Badea) from Secretaría de Educación de Dosquebradas.
-6. **Raw SGC Accelerogram Waveforms (Pereira/Dosquebradas urban stations + `CM.CBOCA` audit):**  
-   Request MiniSEED waveforms from **Servicio Geológico Colombiano (RNAC)** to test `HYP-001`, `HYP-002`, and `HYP-004`.
+6. **Raw Accelerogram Waveforms (`CPER4`–`CPER6`, the fourth Pereira recording, `CM.CBOCA` audit):**  
+   Ask the authors of `SRC-031` for station coordinates and the data supplement, and request MiniSEED waveforms from **Servicio Geológico Colombiano (RNAC)** to test `HYP-001`, `HYP-002`, and `HYP-004`.
 7. **OCR Extraction of `uniandes_pereira_ash_response.pdf` (SRC-020):**  
    Archived PDF is image-scanned; run Tesseract OCR to extract exact 1999 volcanic ash dynamic curve tables.

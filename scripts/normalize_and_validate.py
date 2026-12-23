@@ -544,6 +544,48 @@ def build_sources() -> dict:
             "raw_file": None,
             "notes": "Five gravity and magnetic profiles, ten electrical tomographies and one seismic line longer than 2 km. Pereira formation up to 300 m thick on the seismic line and up to 750 m in the El Agrado sector; top of the Cretaceous basement down to 991 m in the west. Figures 3 and 4 show the seismic section and a generalised block model. Published December 2009; the day is a placeholder.",
         },
+        {
+            "source_id": "SRC-031",
+            "title": "Engineering attributes of ground motions from the August 2026 San José del Palmar, Colombia, earthquake (preprint)",
+            "publisher": "Macedo & Liu, Georgia Institute of Technology, via Research Square",
+            "url": "https://doi.org/10.21203/rs.3.rs-11130668/v1",
+            "publication_date": "2026-09-23",
+            "cutoff_date": "2026-09-23",
+            "access_date": access,
+            "spatial_precision": "three stations in Pereira and one on rock; the study gives no coordinates for the three",
+            "confidence_tier": "approximate_digitized",
+            "license": "CC BY 4.0",
+            "raw_file": "data/raw/preprint_fig15b_pereira.png",
+            "notes": "Not peer reviewed. The values were read off Figure 15(b) by scripts/digitize_pereira_spectra.py because the study's data files could not be reached. At station CBOCA the reading matches the USGS station list. A fourth Pereira recording is mentioned but not shown. The text describes CPER4 as richer in slow shaking and CPER5 in quick shaking, while the chart shows the reverse, so the two names may be swapped.",
+        },
+        {
+            "source_id": "SRC-032",
+            "title": "Multiple plates subducting beneath Colombia, as illuminated by seismicity and velocity from the joint inversion of seismic and gravity data",
+            "publisher": "Syracuse, Maceira, Prieto, Zhang & Ammon, Earth and Planetary Science Letters (2016); accepted manuscript via OSTI",
+            "url": "https://doi.org/10.1016/j.epsl.2016.03.050",
+            "publication_date": "2016-08-31",
+            "cutoff_date": "2016-08-31",
+            "access_date": access,
+            "spatial_precision": "model nodes every 0.5 degrees (about 55 km)",
+            "confidence_tier": "approximate_digitized",
+            "license": "Accepted manuscript, approved for public release. Only findings are cited; no figure is copied.",
+            "raw_file": None,
+            "notes": "Peer reviewed. Tomography from earthquake waves and gravity: a tear in the Nazca plate at 5 degrees N, with deep seismicity shifted by about 250 km across it. South of it the plate dips about 40 degrees at 100 km depth. The date is that of the released manuscript.",
+        },
+        {
+            "source_id": "SRC-033",
+            "title": "Deep geometry of subduction below the Andean belt of Colombia as revealed by seismic tomography",
+            "publisher": "Seccia, doctoral thesis, Università di Bologna",
+            "url": "https://amsdottorato.unibo.it/id/eprint/4290/",
+            "publication_date": "2012-12-31",
+            "cutoff_date": "2009-12-31",
+            "access_date": access,
+            "spatial_precision": "regional tomography; well constrained in central and western Colombia down to 160 km",
+            "confidence_tier": "approximate_digitized",
+            "license": "No licence stated. Only findings are cited; no figure is copied.",
+            "raw_file": None,
+            "notes": "10,813 P and 8,614 S arrival times from 1,405 earthquakes recorded in 2006-2009. Infers a plate tear at 5 degrees N and a possible second one at 3 degrees N. The year is from the thesis; the day is a placeholder.",
+        },
     ]
 
     for s in raw_specs:
@@ -1588,11 +1630,11 @@ def main() -> int:
             "municipality": "Pereira",
             "summary_en": "Pereira's satellite-mapped damage rate (9.58 buildings per 10,000 people) is about twice Istmina's (4.35) at nearly the same distance from the hypocentre (132 vs. 130 km), so distance alone does not set the pattern. We hypothesize that Pereira's 10–35 m volcanic ash layers (Vs < 280 m/s; Zones 2B, 3A, 4) amplified shaking at 0.3–1.0 s. Counted per building, mapped damage inside the approximate Zone 3A outline is about 2.5 times the rest of the mapped area (1.5–2.7 times if the outline is moved 300 m). The centre may also hold taller and older buildings, which this comparison cannot separate from soil.",
             "summary_es": "La tasa de daño satelital de Pereira (9,58 edificios por 10.000 hab.) es cerca del doble de la de Istmina (4,35) a casi la misma distancia del hipocentro (132 y 130 km), así que la distancia por sí sola no explica el patrón. Hipotetizamos que los 10–35 m de cenizas volcánicas de Pereira (Vs < 280 m/s; Zonas 2B, 3A, 4) amplificaron la sacudida entre 0,3 y 1,0 s. Por edificio, el daño mapeado dentro del contorno aproximado de la Zona 3A es unas 2,5 veces el del resto del área mapeada (1,5–2,7 veces si el contorno se desplaza 300 m). El centro también puede tener edificios más altos y antiguos, algo que esta comparación no separa del suelo.",
-            "causal_mechanism_en": "Stations at similar distances from the hypocentre (137–147 km) recorded very different shaking: CM.FLND reached 0.98 g at 0.3 s and CM.SLNT 0.73 g at 1.0 s, against 0.09 g and 0.06 g at CM.NIZA. That points to strong local effects. It does not yet point to ash: USGS lists similar Vs30 values for all three (467–570 m/s), and this atlas holds no site geology for them.",
-            "causal_mechanism_es": "Estaciones a distancias parecidas del hipocentro (137–147 km) registraron sacudidas muy distintas: CM.FLND alcanzó 0,98 g en 0,3 s y CM.SLNT 0,73 g en 1,0 s, frente a 0,09 g y 0,06 g en CM.NIZA. Eso apunta a efectos locales fuertes, pero todavía no a la ceniza: el USGS asigna valores de Vs30 similares a las tres (467–570 m/s) y este atlas no tiene la geología de esos sitios.",
+            "causal_mechanism_en": "Stations at similar distances from the hypocentre (137–147 km) recorded very different shaking: CM.FLND reached 0.98 g at 0.3 s and CM.SLNT 0.73 g at 1.0 s, against 0.09 g and 0.06 g at CM.NIZA. That points to strong local effects. It does not yet point to ash: USGS lists similar Vs30 values for all three (467–570 m/s), and this atlas holds no site geology for them. A preprint adds three recordings on soft ground inside Pereira. They peak between 0.15 and 0.75 s and reach 0.6 to 1.1 g, which fits the idea. It is not proof, because the only rock station to compare them with is disputed.",
+            "causal_mechanism_es": "Estaciones a distancias parecidas del hipocentro (137–147 km) registraron sacudidas muy distintas: CM.FLND alcanzó 0,98 g en 0,3 s y CM.SLNT 0,73 g en 1,0 s, frente a 0,09 g y 0,06 g en CM.NIZA. Eso apunta a efectos locales fuertes, pero todavía no a la ceniza: el USGS asigna valores de Vs30 similares a las tres (467–570 m/s) y este atlas no tiene la geología de esos sitios. Un estudio preliminar suma tres registros sobre suelo blando dentro de Pereira. Sus picos están entre 0,15 y 0,75 s y llegan a entre 0,6 y 1,1 g, lo que encaja con la idea. No es una prueba, porque la única estación en roca para comparar está en disputa.",
             "verification_test_en": "Retrieve raw SGC accelerogram waveforms (HVSR / SSR spectral ratios) for Pereira urban stations and compare against Decree 932 Zones 2B, 3A, 4 soil columns.",
             "verification_test_es": "Obtener los registros crudos de acelerógrafos urbanos del SGC en Pereira (cocientes HVSR / SSR) y contrastarlos con las columnas de suelo de las Zonas 2B, 3A y 4 del Decreto 932.",
-            "source_ids": ["SRC-001", "SRC-002", "SRC-004", "SRC-006", "SRC-011", "SRC-013", "SRC-020", "SRC-022", "SRC-023"],
+            "source_ids": ["SRC-001", "SRC-002", "SRC-004", "SRC-006", "SRC-011", "SRC-013", "SRC-020", "SRC-022", "SRC-023", "SRC-031"],
             "coords": [[[-75.748, 4.812], [-75.680, 4.818], [-75.676, 4.792], [-75.748, 4.792], [-75.748, 4.812]]],
         },
         {
@@ -1627,17 +1669,17 @@ def main() -> int:
         },
         {
             "id": "HYP-004",
-            "title_en": "The Urban Strong-Motion Gap: No Usable Record Inside Pereira–Dosquebradas",
-            "title_es": "Vacío acelerográfico urbano: sin registro utilizable dentro de Pereira–Dosquebradas",
+            "title_en": "The Urban Strong-Motion Gap: No Reviewed Record Inside Pereira–Dosquebradas",
+            "title_es": "Vacío acelerográfico urbano: sin registro revisado dentro de Pereira–Dosquebradas",
             "confidence_level": "moderate_hypothesis",
             "municipality": "Regional",
-            "summary_en": "The nearest accelerograph (CM.CBOCA, 6.5 km away) recorded a peak of only 1.83%g, while CM.FLND, 16.6 km away, recorded 43%g. USGS marked every CBOCA amplitude 'ManuallyFlagged' and left the station out of the ShakeMap, which suggests a suspected instrument or metadata fault. Felt reports do not fill the gap: 15 of the 23 cells within 15 km rest on a single response, and the 8 cells with three or more agree on intensity 7.5–8.2. We hypothesize that real shaking varied across the city in ways the ShakeMap cannot show.",
-            "summary_es": "El acelerógrafo más cercano (CM.CBOCA, a 6,5 km) registró un pico de solo 1,83%g, mientras CM.FLND, a 16,6 km, registró 43%g. El USGS marcó todas las amplitudes de CBOCA como 'ManuallyFlagged' y excluyó la estación del ShakeMap, lo que sugiere una posible falla del instrumento o de sus metadatos. Los reportes ciudadanos no llenan el vacío: 15 de las 23 celdas a menos de 15 km dependen de una sola respuesta, y las 8 con tres o más coinciden en intensidad 7,5–8,2. Hipotetizamos que la sacudida real varió dentro de la ciudad de formas que el ShakeMap no puede mostrar.",
-            "causal_mechanism_en": "Without a trusted record in the city, the ShakeMap estimate leans on more distant stations, felt reports and a generic Vs30 grid, which smooths over narrow valleys and ash pockets.",
+            "summary_en": "The nearest accelerograph (CM.CBOCA, 6.5 km away) recorded a peak of only 1.83%g, while CM.FLND, 16.6 km away, recorded 43%g. USGS marked every CBOCA amplitude 'ManuallyFlagged' and left the station out of the ShakeMap, which suggests a suspected instrument or metadata fault. Felt reports do not fill the gap: 15 of the 23 cells within 15 km rest on a single response, and the 8 cells with three or more agree on intensity 7.5–8.2. A preprint of September 2026 shows three recordings from inside Pereira that differ clearly from one another, and it uses CBOCA as a sound rock reference, against the USGS decision. We hypothesize that real shaking varied across the city in ways the ShakeMap cannot show.",
+            "summary_es": "El acelerógrafo más cercano (CM.CBOCA, a 6,5 km) registró un pico de solo 1,83%g, mientras CM.FLND, a 16,6 km, registró 43%g. El USGS marcó todas las amplitudes de CBOCA como 'ManuallyFlagged' y excluyó la estación del ShakeMap, lo que sugiere una posible falla del instrumento o de sus metadatos. Los reportes ciudadanos no llenan el vacío: 15 de las 23 celdas a menos de 15 km dependen de una sola respuesta, y las 8 con tres o más coinciden en intensidad 7,5–8,2. Un estudio preliminar de septiembre de 2026 muestra tres registros dentro de Pereira que difieren claramente entre sí, y usa CBOCA como referencia válida en roca, en contra de la decisión del USGS. Hipotetizamos que la sacudida real varió dentro de la ciudad de formas que el ShakeMap no puede mostrar.",
+            "causal_mechanism_en": "Without a record it accepted in the city, the ShakeMap estimate leans on more distant stations, felt reports and a generic Vs30 grid, which smooths over narrow valleys and ash pockets.",
             "causal_mechanism_es": "Sin un registro confiable en la ciudad, el ShakeMap se apoya en estaciones más lejanas, reportes ciudadanos y una malla genérica de Vs30, que suaviza valles angostos y bolsillos de ceniza.",
-            "verification_test_en": "Ask SGC why CM.CBOCA was flagged (gain, orientation or site metadata) and whether other instruments in the city (UTP, CARDER) recorded the event.",
-            "verification_test_es": "Preguntar al SGC por qué se marcó CM.CBOCA (ganancia, orientación o metadatos del sitio) y si otros instrumentos de la ciudad (UTP, CARDER) registraron el evento.",
-            "source_ids": ["SRC-002", "SRC-003", "SRC-022"],
+            "verification_test_en": "Ask SGC why CM.CBOCA was flagged (gain, orientation or site metadata) and request the coordinates and waveforms of CPER4, CPER5, CPER6 and the fourth Pereira recording.",
+            "verification_test_es": "Preguntar al SGC por qué se marcó CM.CBOCA (ganancia, orientación o metadatos del sitio) y pedir las coordenadas y los registros de CPER4, CPER5, CPER6 y el cuarto registro de Pereira.",
+            "source_ids": ["SRC-002", "SRC-003", "SRC-022", "SRC-031"],
             "coords": [[[-75.665, 4.805], [-75.625, 4.805], [-75.625, 4.765], [-75.665, 4.765], [-75.665, 4.805]]],
         },
         {
@@ -1693,6 +1735,24 @@ def main() -> int:
 
     usgs_event = json.loads((RAW / "usgs_us6000tjl2.json").read_text(encoding="utf-8"))
 
+    # Shaking recorded inside Pereira, read off a published chart
+    spectra = json.loads((RAW / "pereira_spectra_digitized.json").read_text(encoding="utf-8"))
+    cboca = json.loads((RAW / "usgs_shakemap_stationlist.json").read_text(encoding="utf-8"))["features"]
+    cboca = next(f for f in cboca if f["id"] == "CM.CBOCA")["properties"]["predictions"]
+    records = {
+        "source_ids": ["SRC-031", "SRC-002"],
+        "confidence_tier": "approximate_digitized",
+        "peer_reviewed": False,
+        "locations_published": False,
+        "quantity": spectra["quantity"],
+        "periods_s": spectra["periods_s"],
+        "usgs_expected_rock_pga_g": round(next(q for q in cboca if q["name"] == "pga")["value_rock"] / 100, 2),
+        "stations": [
+            {"id": sid, "ground": ground, "sa_g": spectra["sa_g"][sid]}
+            for sid, ground in (("CPER4", "volcanic"), ("CPER5", "volcanic"), ("CPER6", "fill"), ("CBOCA", "rock"))
+        ],
+    }
+
     # Write all processed files
     outputs: dict[str, Any] = {
         "event_summary.json": event_summary,
@@ -1711,6 +1771,7 @@ def main() -> int:
         "active_faults.geojson": underground.build_faults(RAW, tuple(usgs_event["geometry"]["coordinates"])),
         "geology_units.geojson": underground.build_units(RAW),
         "underground.json": underground.build_underground(RAW, usgs_event),
+        "pereira_records.json": records,
         "press_inventory.json": exposure.build_press_inventory(RAW),
         "terrain_transect.json": {**{k: transect[k] for k in ("columns", "waypoints", "points")}, "source_ids": ["SRC-024"]},
         "hypotheses.json": {"disclaimer": "Informed scientific speculation — NOT verified official facts.", "hypotheses": hypotheses_list},

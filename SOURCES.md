@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (30 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (33 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -34,6 +34,9 @@ Generated automatically from `data/sources.json` (30 canonical sources, access d
 | **SRC-028** | [USGS Earthquake Catalogue — magnitude 4 and above around Pereira, 1970 to 2026](https://earthquake.usgs.gov/earthquakes/search/) | United States Geological Survey (ComCat) | `2026-12-22` | `verified_official` | `13bc34ba156d` |
 | **SRC-029** | [USGS Slab2 — Subduction Zone Geometry Model, South America Region](https://doi.org/10.5066/F7PV6JNV) | United States Geological Survey (Hayes, 2018) | `2018-02-23` | `approximate_digitized` | `5812cd231d4b` |
 | **SRC-030** | [Uso de métodos geofísicos e isotópicos en la construcción de un modelo hidrogeológico conceptual para los acuíferos de Pereira y Dosquebradas](https://repositorio.catie.ac.cr/handle/11554/6887) | Recursos Naturales y Ambiente 58 (CATIE), with survey data by CARDER and Universidad Nacional de Colombia (2007) | `2007-12-31` | `approximate_digitized` | `—` |
+| **SRC-031** | [Engineering attributes of ground motions from the August 2026 San José del Palmar, Colombia, earthquake (preprint)](https://doi.org/10.21203/rs.3.rs-11130668/v1) | Macedo & Liu, Georgia Institute of Technology, via Research Square | `2026-09-23` | `approximate_digitized` | `f702dce643d7` |
+| **SRC-032** | [Multiple plates subducting beneath Colombia, as illuminated by seismicity and velocity from the joint inversion of seismic and gravity data](https://doi.org/10.1016/j.epsl.2016.03.050) | Syracuse, Maceira, Prieto, Zhang & Ammon, Earth and Planetary Science Letters (2016); accepted manuscript via OSTI | `2016-08-31` | `approximate_digitized` | `—` |
+| **SRC-033** | [Deep geometry of subduction below the Andean belt of Colombia as revealed by seismic tomography](https://amsdottorato.unibo.it/id/eprint/4290/) | Seccia, doctoral thesis, Università di Bologna | `2009-12-31` | `approximate_digitized` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -330,3 +333,31 @@ Generated automatically from `data/sources.json` (30 canonical sources, access d
 - **Confidence Tier:** `approximate_digitized`
 - **License:** No licence stated. Only facts are cited here; figures are linked, not copied.
 - **Caveats / Notes:** Five gravity and magnetic profiles, ten electrical tomographies and one seismic line longer than 2 km. Pereira formation up to 300 m thick on the seismic line and up to 750 m in the El Agrado sector; top of the Cretaceous basement down to 991 m in the west. Figures 3 and 4 show the seismic section and a generalised block model. Published December 2009; the day is a placeholder.
+
+### SRC-031 — Engineering attributes of ground motions from the August 2026 San José del Palmar, Colombia, earthquake (preprint)
+- **Publisher:** Macedo & Liu, Georgia Institute of Technology, via Research Square
+- **URL:** https://doi.org/10.21203/rs.3.rs-11130668/v1
+- **Publication / Cutoff / Access:** `2026-09-23` / `2026-09-23` / `2026-12-23`
+- **Spatial Precision:** three stations in Pereira and one on rock; the study gives no coordinates for the three
+- **Confidence Tier:** `approximate_digitized`
+- **License:** CC BY 4.0
+- **Archived Snapshot:** `data/raw/preprint_fig15b_pereira.png` (SHA-256: `f702dce643d7c83cf4053f8e31b145bd900c5c57d2869c0a444f1987147132dd`)
+- **Caveats / Notes:** Not peer reviewed. The values were read off Figure 15(b) by scripts/digitize_pereira_spectra.py because the study's data files could not be reached. At station CBOCA the reading matches the USGS station list. A fourth Pereira recording is mentioned but not shown. The text describes CPER4 as richer in slow shaking and CPER5 in quick shaking, while the chart shows the reverse, so the two names may be swapped.
+
+### SRC-032 — Multiple plates subducting beneath Colombia, as illuminated by seismicity and velocity from the joint inversion of seismic and gravity data
+- **Publisher:** Syracuse, Maceira, Prieto, Zhang & Ammon, Earth and Planetary Science Letters (2016); accepted manuscript via OSTI
+- **URL:** https://doi.org/10.1016/j.epsl.2016.03.050
+- **Publication / Cutoff / Access:** `2016-08-31` / `2016-08-31` / `2026-12-23`
+- **Spatial Precision:** model nodes every 0.5 degrees (about 55 km)
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Accepted manuscript, approved for public release. Only findings are cited; no figure is copied.
+- **Caveats / Notes:** Peer reviewed. Tomography from earthquake waves and gravity: a tear in the Nazca plate at 5 degrees N, with deep seismicity shifted by about 250 km across it. South of it the plate dips about 40 degrees at 100 km depth. The date is that of the released manuscript.
+
+### SRC-033 — Deep geometry of subduction below the Andean belt of Colombia as revealed by seismic tomography
+- **Publisher:** Seccia, doctoral thesis, Università di Bologna
+- **URL:** https://amsdottorato.unibo.it/id/eprint/4290/
+- **Publication / Cutoff / Access:** `2012-12-31` / `2009-12-31` / `2026-12-23`
+- **Spatial Precision:** regional tomography; well constrained in central and western Colombia down to 160 km
+- **Confidence Tier:** `approximate_digitized`
+- **License:** No licence stated. Only findings are cited; no figure is copied.
+- **Caveats / Notes:** 10,813 P and 8,614 S arrival times from 1,405 earthquakes recorded in 2006-2009. Infers a plate tear at 5 degrees N and a possible second one at 3 degrees N. The year is from the thesis; the day is a placeholder.

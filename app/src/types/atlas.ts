@@ -414,6 +414,14 @@ export interface FlyTarget {
   ts: number;
 }
 
+export interface PereiraRecords {
+  source_ids: string[];
+  quantity: string;
+  periods_s: number[];
+  usgs_expected_rock_pga_g: number;
+  stations: Array<{ id: string; ground: 'volcanic' | 'fill' | 'rock'; sa_g: Array<number | null> }>;
+}
+
 export interface AtlasData {
   sources: SourcesDoc;
   eventSummary: EventSummary;
@@ -433,6 +441,7 @@ export interface AtlasData {
   activeFaults: GeoFeatureCollection;
   geologyUnits: GeoFeatureCollection;
   underground: Underground;
+  pereiraRecords: PereiraRecords;
   pressInventory: PressInventory;
   terrainTransect: TerrainTransect;
 }

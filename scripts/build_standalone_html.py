@@ -34,6 +34,7 @@ KEY_MAP = [
     ("activeFaults", "active_faults.geojson"),
     ("geologyUnits", "geology_units.geojson"),
     ("underground", "underground.json"),
+    ("pereiraRecords", "pereira_records.json"),
     ("pressInventory", "press_inventory.json"),
     ("terrainTransect", "terrain_transect.json"),
 ]

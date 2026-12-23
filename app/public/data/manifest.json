@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T20:31:33Z",
+  "generated_at": "2026-12-23T20:51:57Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -39,14 +39,14 @@
     },
     {
       "file": "hypotheses.geojson",
-      "bytes": 16294,
-      "sha256": "15729e8edfa25cc8d238779332500a5dffd13d0b8ca01ba55ad2e5c6af06e6da",
+      "bytes": 17434,
+      "sha256": "f699237d534645799c57c2f26b577ba30df3aac649d45b420dd5696da296f989",
       "feature_count": 5
     },
     {
       "file": "hypotheses.json",
-      "bytes": 11637,
-      "sha256": "58d8c1ae6606a72c281da762f1a1cdcb0424a88aec3559656a438c18486dddef"
+      "bytes": 12572,
+      "sha256": "1e87f9c8e7e1b519d59f31246dd1f6ddc0a0bc58e744e47bc1d60065dcb1b24e"
     },
     {
       "file": "impacts_points.geojson",
@@ -78,6 +78,11 @@
       "sha256": "1837f564c5bbd1b229b0992237d612e063bbc85e7012eb4ffb0a1a5b65a94837"
     },
     {
+      "file": "pereira_records.json",
+      "bytes": 1013,
+      "sha256": "de0ebf45df647d622fa5386bbbde15a14b1036be7998b86ed40ebe63bf28b69c"
+    },
+    {
       "file": "press_inventory.json",
       "bytes": 63485,
       "sha256": "3b26fe33842fa46789b97d08c50d8d13bfacce0162fb5f3a6d609370804e20f6"
@@ -107,15 +112,15 @@
     },
     {
       "file": "underground.json",
-      "bytes": 83618,
-      "sha256": "47c2a4db71844ae6dd1d6ea9eeee4002f31e981ef20a272d468c865d9b7f30c4"
+      "bytes": 83638,
+      "sha256": "e61ea4853ef9805faef9ba03602524dbc12ecdc5d512c33b643f2236e48af74c"
     },
     {
       "file": "sources.json",
-      "bytes": 27190,
-      "sha256": "0f2bc012924acc4cdfdfe112ee3e20cdec993559e9969b8b043641fe178da63a",
-      "source_count": 30
+      "bytes": 30053,
+      "sha256": "4c359485524133d1abf66ba7ae8436ed2bd4a586dc3cfb0ac676671583f071df",
+      "source_count": 33
     }
   ],
-  "total_bytes": 2856461
+  "total_bytes": 2862432
 }
