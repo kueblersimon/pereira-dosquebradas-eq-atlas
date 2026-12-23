@@ -7,9 +7,12 @@ Archive official geology, the USGS rupture model and regional relief under data/
   usgs_finite_fault.geojson     USGS finite-fault model of us6000tjl2, unchanged
   usgs_finite_fault.fsp         the same model with its layered Earth model, unchanged
   usgs_catalog_block.geojson    USGS catalogue, magnitude 4+, 1970 to 2026-12-22, inside the 3D block, unchanged
+  slab2_block.json              USGS Slab2: top, uncertainty and thickness of the sinking plate inside the block, values unchanged
+  section_profile.json          ground height every ~150 m along the west-east section through Pereira
   regional_block.json           3 km grid of elevation and surface unit for the 3D underground view
 
 Usage: python3 scripts/fetch_geology.py [path to an already downloaded agc2023.gdb.zip]
+       python3 scripts/fetch_geology.py --plate-and-section   (only the two files that need no geodatabase)
 Extra dependencies (not needed to rebuild the atlas): pyogrio, shapely >= 2.1, pillow.
 """
 
@@ -34,6 +37,8 @@ RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 AGC_URL = "https://www2.sgc.gov.co/MGC/Documents/Atlas_2023/agc2023.gdb.zip"
 FFM_URL = "https://earthquake.usgs.gov/product/finite-fault/us6000tjl2_1/us/1786734841617/FFM.geojson"
 CATALOG_URL = "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&starttime=1970-01-01&endtime=2026-12-23&minlatitude=3.9&maxlatitude=5.4&minlongitude=-77.1&maxlongitude=-75.2&minmagnitude=4&orderby=time"
+SLAB_ITEM = "https://www.sciencebase.gov/catalog/item/5aa41473e4b0b1c392eaaf2d?format=json"
+SECTION = (-75.90, -75.62, 4.812)
 CITY = (-76.02, 4.55, -75.36, 5.10)
 BLOCK = (-77.10, 3.90, -75.20, 5.40)
 STEP_KM = 3.0
@@ -125,7 +130,50 @@ def build_block(gdb: str) -> None:
     write("regional_block.json", {"bounds": BLOCK, "nx": nx, "ny": ny, "order": "rows south to north, columns west to east", "elevation_m": elev, "symbols": names, "symbol_index": [names.index(s) if s else -1 for s in sym]})
 
 
+def build_plate() -> None:
+    with urllib.request.urlopen(SLAB_ITEM, timeout=60) as r:
+        files = {f["name"]: f["url"] for f in json.load(r)["files"]}
+    west, south, east, north = BLOCK
+    step, nx, ny = 0.05, round((east - west) / 0.05) + 1, round((north - south) / 0.05) + 1
+    doc = {"source_url": SLAB_ITEM, "bounds": BLOCK, "step_deg": step, "nx": nx, "ny": ny, "order": "rows south to north, columns west to east", "source_sha256": {}}
+    for key, code in (("top_km", "dep"), ("uncertainty_km", "unc"), ("thickness_km", "thk")):
+        name = f"sam_slab2_{code}_02.23.18.xyz"
+        with urllib.request.urlopen(files[name], timeout=120) as r:
+            raw = r.read()
+        doc["source_sha256"][name] = hashlib.sha256(raw).hexdigest()
+        grid: list = [None] * (nx * ny)
+        for line in raw.decode().splitlines():
+            x, y, v = (float(c) for c in line.replace(",", " ").split()[:3])
+            i, j = round((x - 360 - west) / step), round((y - south) / step)
+            if 0 <= i < nx and 0 <= j < ny and not math.isnan(v):
+                grid[j * nx + i] = round(abs(v), 2)
+        doc[key] = grid
+    write("slab2_block.json", doc)
+
+
+def build_section() -> None:
+    west, east, lat = SECTION
+    zoom, n, count = 12, 2**12, 208
+    tiles: dict[int, Image.Image] = {}
+    fy = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n * 256
+    pts = []
+    for k in range(count):
+        lon = west + (east - west) * k / (count - 1)
+        fx = (lon + 180) / 360 * n * 256
+        tx = int(fx) // 256
+        if tx not in tiles:
+            with urllib.request.urlopen(f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{zoom}/{tx}/{int(fy) // 256}.png", timeout=60) as r:
+                tiles[tx] = Image.open(io.BytesIO(r.read())).convert("RGB")
+        r_, g, b = tiles[tx].getpixel((int(fx) % 256, int(fy) % 256))
+        pts.append([round(lon, 5), round(r_ * 256 + g + b / 256 - 32768)])
+    write("section_profile.json", {"lat": lat, "zoom": zoom, "points": pts})
+
+
 def main() -> None:
+    build_plate()
+    build_section()
+    if "--plate-and-section" in sys.argv:
+        return
     with urllib.request.urlopen(FFM_URL, timeout=60) as r:
         (RAW / "usgs_finite_fault.geojson").write_bytes(r.read())
     with urllib.request.urlopen(FFM_URL.replace("FFM.geojson", "complete_inversion.fsp"), timeout=60) as r:

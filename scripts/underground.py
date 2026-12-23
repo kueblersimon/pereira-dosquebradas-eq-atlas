@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from shapely.affinity import scale
-from shapely.geometry import Point, shape
+from shapely.geometry import LineString, Point, shape
 
 PEREIRA = (-75.6946, 4.8144)
 KY = 110.57
@@ -147,6 +147,51 @@ def build_units(raw: Path) -> dict:
     return {"type": "FeatureCollection", "name": "geology_units", "features": feats}
 
 
+# Depth in metres to the base of the old volcanic debris along the section. "low" to "high" is the range the source gives;
+# high None means the base was not reached. West and east limits are approximate, because the sources name areas, not lines.
+SECTION_ANCHORS = [
+    {"id": "cerritos", "from": -75.90, "to": -75.79, "low": 40, "high": 750, "source": "SRC-030"},
+    {"id": "olimpica", "from": -75.758, "to": -75.754, "low": 150, "high": 220, "source": "SRC-011"},
+    {"id": "airport", "from": -75.746, "to": -75.726, "low": 40, "high": 70, "source": "SRC-011"},
+    {"id": "centro", "from": -75.704, "to": -75.684, "low": 150, "high": None, "source": "SRC-011"},
+    {"id": "santana", "from": -75.672, "to": -75.659, "low": 8, "high": 22, "source": "SRC-011"},
+]
+
+
+def build_section(raw: Path) -> dict:
+    """West-east cut through Pereira: height and surface unit are data, everything below comes from SECTION_ANCHORS."""
+    prof = load(raw, "section_profile.json")
+    lat, pts = prof["lat"], prof["points"]
+    line = LineString([(pts[0][0], lat), (pts[-1][0], lat)])
+    strips = []
+    for f in load(raw, "sgc_agc2023_units.geojson")["features"]:
+        cut = shape(f["geometry"]).intersection(line)
+        for g in getattr(cut, "geoms", [cut]):
+            if g.geom_type == "LineString" and not g.is_empty:
+                xs = [c[0] for c in g.coords]
+                strips.append({"from": round(min(xs), 4), "to": round(max(xs), 4), "group": group_of(f["properties"]["symbol"]), "symbol": f["properties"]["symbol"]})
+    strips.sort(key=lambda s: s["from"])
+    rock = next(s for s in strips if s["group"] == "magma")
+    return {"source_ids": ["SRC-011", "SRC-024", "SRC-026", "SRC-030"], "lat": lat, "points": pts, "strips": strips, "rock_from": rock["from"], "anchors": SECTION_ANCHORS}
+
+
+def build_plate(raw: Path, lon: float, lat: float) -> dict:
+    """Top of the sinking plate (USGS Slab2), thinned to 0.1 degrees, and its values at the epicentre."""
+    s = load(raw, "slab2_block.json")
+    w, south = s["bounds"][:2]
+    fx, fy = (lon - w) / s["step_deg"], (lat - south) / s["step_deg"]
+    i, j = int(fx), int(fy)
+    a, b = fx - i, fy - j
+    at = lambda k: sum(s[k][(j + q) * s["nx"] + i + p] * (a if p else 1 - a) * (b if q else 1 - b) for p in (0, 1) for q in (0, 1))
+    cols, rws = range(0, s["nx"], 2), range(0, s["ny"], 2)
+    pick = [s["top_km"][r * s["nx"] + c] for r in rws for c in cols]
+    return {
+        "bounds": [w, south, round(w + cols[-1] * s["step_deg"], 2), round(south + rws[-1] * s["step_deg"], 2)], "nx": len(cols), "ny": len(rws),
+        "top_km": [None if v is None else round(v, 1) for v in pick],
+        "at_start": {"top_km": round(at("top_km")), "uncertainty_km": round(at("uncertainty_km")), "thickness_km": round(at("thickness_km"))},
+    }
+
+
 def build_underground(raw: Path, event: dict) -> dict:
     """Everything the 3D view draws: relief with surface geology, and the USGS rupture model with slip and timing."""
     block = load(raw, "regional_block.json")
@@ -195,7 +240,7 @@ def build_underground(raw: Path, event: dict) -> dict:
     ffm = event["properties"]["products"]["finite-fault"][0]["properties"]
     hypo = model["metadata"]["hypocenter"]
     return {
-        "source_ids": ["SRC-001", "SRC-024", "SRC-026", "SRC-027", "SRC-028", "SRC-005"],
+        "source_ids": ["SRC-001", "SRC-024", "SRC-026", "SRC-027", "SRC-028", "SRC-029", "SRC-005"],
         "groups": [{"id": k, "color": v[0], "en": v[1], "es": v[2]} for k, v in GROUPS.items()],
         "block": {**{k: block[k] for k in ("bounds", "nx", "ny", "elevation_m")}, "group": [by_symbol[i] if i >= 0 else -1 for i in block["symbol_index"]]},
         "origin": {
@@ -212,5 +257,7 @@ def build_underground(raw: Path, event: dict) -> dict:
             "t05_s": marks[0.05], "t95_s": marks[0.95], "crust_base_km": round(crust),
         },
         "quakes": quakes,
+        "plate": build_plate(raw, olon, olat),
+        "section": build_section(raw),
         "patches": [{k: p[k] for k in ("c", "slip", "t")} for p in patches],
     }

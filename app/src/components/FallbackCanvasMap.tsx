@@ -4,7 +4,7 @@ import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, stepColor } from './mapScales
 import { drawIcon, iconFor } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
 import { softZones } from '../lib/softZones';
-import { PLACES } from '../lib/places';
+import { PLACES, STREET_ZOOM } from '../lib/places';
 import type { AtlasData, FlyTarget, GeoFeature, LayerVisibility } from '../types/atlas';
 
 interface Props {
@@ -198,7 +198,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
           `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${tz}/${ty}/${wx}`
         );
         if (baseImg) ctx.drawImage(baseImg, sx, sy, drawTileSize + 0.5, drawTileSize + 0.5);
-        const refImg = getTile(
+        const refImg = zoom >= STREET_ZOOM && getTile(
           `ref_${tz}_${wx}_${ty}`,
           `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/${tz}/${ty}/${wx}`
         );
@@ -478,7 +478,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     for (const p of PLACES) {
       if (p.name === 'Dosquebradas' && zoom < 10.9) continue;
       if (p.kind === 'city') label(p.name, p.lon, p.lat, "700 16px 'IBM Plex Sans', sans-serif", '#131A22');
-      else if (zoom >= 12.7) label(p.name, p.lon, p.lat, "600 12.5px 'IBM Plex Sans', sans-serif", '#3E4A59');
+      else if (p.kind === 'town' ? zoom < 11.8 : zoom >= 12.7 && zoom < STREET_ZOOM) label(p.name, p.lon, p.lat, "600 12.5px 'IBM Plex Sans', sans-serif", '#3E4A59');
     }
     const ev = data.eventSummary.usgs_final;
     const [ex, ey] = toScreen(ev.lon, ev.lat);

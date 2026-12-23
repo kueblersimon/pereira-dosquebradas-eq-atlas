@@ -16,7 +16,7 @@ import { explain } from '../lib/explain';
 import { ALL_ICONS, iconId, iconImage } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
 import { softZones } from '../lib/softZones';
-import { PLACES } from '../lib/places';
+import { PLACES, STREET_ZOOM } from '../lib/places';
 import { buildStory } from '../lib/story';
 import { P_SPEED_KM_S, S_SPEED_KM_S, ring, surfaceRadius } from '../lib/waves';
 import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
@@ -172,6 +172,7 @@ function buildBaseStyle(): maplibregl.StyleSpecification {
       {
         id: 'basemap-esri-ref',
         type: 'raster',
+        minzoom: STREET_ZOOM,
         source: 'esriRef',
         paint: { 'raster-opacity': 0.9 },
       },
@@ -219,7 +220,8 @@ function addPlaceLabels(map: MapLibreMap, epicentre: { lon: number; lat: number 
   for (const p of PLACES) add(p.name, p.lon, p.lat, p.kind);
   add(label, epicentre.lon, epicentre.lat, 'epicentre');
   const sync = () => {
-    map.getContainer().classList.toggle('hide-districts', map.getZoom() < 11.8);
+    map.getContainer().classList.toggle('hide-districts', map.getZoom() < 11.8 || map.getZoom() >= STREET_ZOOM);
+    map.getContainer().classList.toggle('hide-towns', map.getZoom() >= 11.8);
     map.getContainer().classList.toggle('far-out', map.getZoom() < 10);
   };
   map.on('zoom', sync);

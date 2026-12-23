@@ -1011,6 +1011,7 @@
   box-shadow: 0 0 0 2px var(--accent-damage);
 }
 .hide-districts .place-label.district,
+.hide-towns .place-label.town,
 .far-out .place-label.second { display: none; }
 .map-tip .maplibregl-popup-content {
   padding: 7px 11px;
