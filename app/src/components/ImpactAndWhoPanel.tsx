@@ -2,12 +2,18 @@ import React, { useEffect, useState } from 'react';
 import { MapPinOff, Pause, Play, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
+import { DamageRateCard } from './DamageRateCard';
 import { DataAsymmetryBanner } from './DataAsymmetryBanner';
+import { PressInventoryCard } from './PressInventoryCard';
+import type { RudDay } from '../types/atlas';
+
+const DAY_MS = 86_400_000;
+const num = (v: number | null) => (v === null ? '—' : v.toLocaleString());
 
 export const ImpactAndWhoPanel: React.FC = () => {
   const { data, lang, openVerifySources } = useAtlas();
   const t = UI_TEXT[lang];
-  const [dayIdx, setDayIdx] = useState(31);
+  const [dayIdx, setDayIdx] = useState(999);
   const [playing, setPlaying] = useState(false);
 
   const series = data?.municipalComparison.rud_daily_series ?? [];
@@ -32,7 +38,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
   const dq = data.municipalComparison.municipalities.Dosquebradas;
   const fas = data.municipalComparison.fasecolda_national_dec2_2026;
   const curDay = series[Math.min(dayIdx, maxIdx)];
-  const emsrTable = data.eventSummary.national_context.emsr916_comparison_table;
+  const emsrTable = [...data.eventSummary.national_context.emsr916_comparison_table].sort((a, b) => b.per_10k - a.per_10k);
 
   // RUD chart geometry
   const W = 680;
@@ -40,18 +46,29 @@ export const ImpactAndWhoPanel: React.FC = () => {
   const pad = { l: 54, r: 20, t: 18, b: 34 };
   const pw = W - pad.l - pad.r;
   const ph = H - pad.t - pad.b;
-  const maxFam = Math.max(1, ...series.map((d) => d.pereira_familias));
-  const rx = (i: number) => pad.l + (i / Math.max(1, maxIdx)) * pw;
+  const day0 = Date.parse(series[0]?.date ?? '');
+  const span = Math.max(DAY_MS, Date.parse(series[maxIdx]?.date ?? '') - day0);
+  const maxFam = Math.max(1, ...series.map((d) => d.pereira_familias ?? 0));
+  const idx = Math.min(dayIdx, maxIdx);
+  const rx = (i: number) => pad.l + ((Date.parse(series[i].date) - day0) / span) * pw;
   const ry = (v: number) => pad.t + ph - (v / maxFam) * ph;
 
-  const perPath = series
-    .slice(0, dayIdx + 1)
-    .map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.pereira_familias).toFixed(1)}`)
-    .join(' ');
-  const dqPath = series
-    .slice(0, dayIdx + 1)
-    .map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.dosq_familias).toFixed(1)}`)
-    .join(' ');
+  // Lines break wherever a day has no published figure; nothing is interpolated.
+  const linePath = (key: 'pereira_familias' | 'dosq_familias', upto: number) => {
+    let prev: RudDay | null = null;
+    let d = '';
+    series.slice(0, upto + 1).forEach((row, i) => {
+      const v = row[key];
+      if (v === null) {
+        prev = null;
+        return;
+      }
+      const joined = prev !== null && Date.parse(row.date) - Date.parse(prev.date) <= DAY_MS;
+      d += `${joined ? 'L' : 'M'} ${rx(i).toFixed(1)} ${ry(v).toFixed(1)} `;
+      prev = row;
+    });
+    return d;
+  };
 
   return (
     <div className="panel-scroll-view" id="impact-panel">
@@ -102,13 +119,13 @@ export const ImpactAndWhoPanel: React.FC = () => {
             <div>
               <h2 className="card-title">
                 {lang === 'en'
-                  ? '32-Day Official Registry Surge (UNGRD RUD: Aug 16 – Sep 17, 2026)'
-                  : 'Evolución en 32 días del registro oficial (RUD: 16 ago – 17 sep 2026)'}
+                  ? 'Families in the Official Registry (UNGRD RUD, Aug 16 to Sep 17, 2026)'
+                  : 'Familias en el registro oficial (RUD de la UNGRD, 16 ago a 17 sep 2026)'}
               </h2>
               <p className="card-subtitle">
                 {lang === 'en'
-                  ? 'RUD measures administrative intake speed, NOT instantaneous damage. Play or drag to watch registrations climb.'
-                  : 'El RUD mide velocidad de inscripción administrativa, NO daño instantáneo. Reproduce o desliza para ver el avance.'}
+                  ? 'The jumps look like batch uploads by the municipalities, not new damage. Pereira has no figure before Aug 20 and rises from 1 family to 20,770 on Aug 24. Aug 26 was not published. Figures stop changing after Sep 13.'
+                  : 'Los saltos parecen cargues por lotes de los municipios, no daño nuevo. Pereira no tiene cifra antes del 20 ago y pasa de 1 familia a 20.770 el 24 ago. El 26 ago no se publicó. Las cifras dejan de cambiar desde el 13 sep.'}
               </p>
             </div>
             <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-008'])}>
@@ -139,19 +156,21 @@ export const ImpactAndWhoPanel: React.FC = () => {
             ))}
 
             {/* Faded full reference */}
-            <path d={series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.pereira_familias).toFixed(1)}`).join(' ')} fill="none" stroke="#C83E2B" strokeWidth="1.2" opacity="0.2" />
-            <path d={series.map((d, i) => `${i === 0 ? 'M' : 'L'} ${rx(i).toFixed(1)} ${ry(d.dosq_familias).toFixed(1)}`).join(' ')} fill="none" stroke="#0E6BA8" strokeWidth="1.2" opacity="0.2" />
+            <path d={linePath('pereira_familias', maxIdx)} fill="none" stroke="#C83E2B" strokeWidth="1.2" opacity="0.25" />
+            <path d={linePath('dosq_familias', maxIdx)} fill="none" stroke="#0E6BA8" strokeWidth="1.2" opacity="0.25" />
+            <text x={W - pad.r - 12} y={ry(series[maxIdx]?.pereira_familias ?? 0) + 15} textAnchor="end" fontSize="10.5" fontWeight="600" fill="#3E4A59">Pereira</text>
+            <text x={W - pad.r - 12} y={ry(series[maxIdx]?.dosq_familias ?? 0) - 8} textAnchor="end" fontSize="10.5" fontWeight="600" fill="#3E4A59">Dosquebradas</text>
 
             {/* Animated active curves */}
-            {perPath && <path d={perPath} fill="none" stroke="#C83E2B" strokeWidth="2.8" />}
-            {dqPath && <path d={dqPath} fill="none" stroke="#0E6BA8" strokeWidth="2.8" />}
+            <path d={linePath('pereira_familias', idx)} fill="none" stroke="#C83E2B" strokeWidth="2.4" strokeLinejoin="round" />
+            <path d={linePath('dosq_familias', idx)} fill="none" stroke="#0E6BA8" strokeWidth="2.4" strokeLinejoin="round" />
 
             {/* Active cursor */}
             {curDay && (
               <g>
-                <line x1={rx(dayIdx)} y1={pad.t} x2={rx(dayIdx)} y2={H - pad.b} stroke="#131A22" strokeWidth="1" strokeDasharray="3 3" />
-                <circle cx={rx(dayIdx)} cy={ry(curDay.pereira_familias)} r="5" fill="#C83E2B" stroke="#fff" strokeWidth="1.5" />
-                <circle cx={rx(dayIdx)} cy={ry(curDay.dosq_familias)} r="5" fill="#0E6BA8" stroke="#fff" strokeWidth="1.5" />
+                <line x1={rx(idx)} y1={pad.t} x2={rx(idx)} y2={H - pad.b} stroke="#131A22" strokeWidth="1" strokeDasharray="3 3" />
+                {curDay.pereira_familias !== null && <circle cx={rx(idx)} cy={ry(curDay.pereira_familias)} r="5" fill="#C83E2B" stroke="#fff" strokeWidth="2" />}
+                {curDay.dosq_familias !== null && <circle cx={rx(idx)} cy={ry(curDay.dosq_familias)} r="5" fill="#0E6BA8" stroke="#fff" strokeWidth="2" />}
               </g>
             )}
           </svg>
@@ -173,7 +192,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
               type="range"
               min={0}
               max={maxIdx}
-              value={dayIdx}
+              value={idx}
               onChange={(e) => {
                 setPlaying(false);
                 setDayIdx(Number(e.target.value));
@@ -190,19 +209,19 @@ export const ImpactAndWhoPanel: React.FC = () => {
               <div className="drawer-kv" style={{ borderLeft: '3px solid #C83E2B' }}>
                 <div className="drawer-kv-label">Pereira · {curDay.date}</div>
                 <div className="drawer-kv-val mono">
-                  {curDay.pereira_familias.toLocaleString()} fam · {curDay.pereira_personas.toLocaleString()} pers
+                  {num(curDay.pereira_familias)} fam · {num(curDay.pereira_personas)} pers
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  {curDay.pereira_destruidas.toLocaleString()} destroyed · {curDay.pereira_nohabitables.toLocaleString()} uninhabitable
+                  {num(curDay.pereira_destruidas)} {lang === 'en' ? 'destroyed' : 'destruidas'} · {num(curDay.pereira_nohabitables)} {lang === 'en' ? 'uninhabitable' : 'no habitables'}
                 </div>
               </div>
               <div className="drawer-kv" style={{ borderLeft: '3px solid #0E6BA8' }}>
                 <div className="drawer-kv-label">Dosquebradas · {curDay.date}</div>
                 <div className="drawer-kv-val mono">
-                  {curDay.dosq_familias.toLocaleString()} fam · {curDay.dosq_personas.toLocaleString()} pers
+                  {num(curDay.dosq_familias)} fam · {num(curDay.dosq_personas)} pers
                 </div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  {curDay.dosq_destruidas.toLocaleString()} destroyed · {curDay.dosq_nohabitables.toLocaleString()} uninhabitable
+                  {num(curDay.dosq_destruidas)} {lang === 'en' ? 'destroyed' : 'destruidas'} · {num(curDay.dosq_nohabitables)} {lang === 'en' ? 'uninhabitable' : 'no habitables'}
                 </div>
               </div>
             </div>
@@ -268,11 +287,11 @@ export const ImpactAndWhoPanel: React.FC = () => {
                 </h2>
                 <p className="card-subtitle">
                   {lang === 'en'
-                    ? 'Javeriana Cali Table 2 (Copernicus EMSR916) — why distance fails to explain Pereira.'
-                    : 'Tabla 2 Javeriana Cali (EMSR916) — por qué la distancia no explica Pereira.'}
+                    ? 'Javeriana Cali, Table 2, with distance to the hypocentre and USGS intensity added. Pereira and Istmina are equally far, yet Pereira shook harder and has about twice the rate. Rates depend on how tightly each area was drawn.'
+                    : 'Javeriana Cali, Tabla 2, con distancia al hipocentro e intensidad USGS añadidas. Pereira e Istmina están igual de lejos, pero Pereira sacudió más y tiene cerca del doble de tasa. Las tasas dependen de cómo se trazó cada área.'}
                 </p>
               </div>
-              <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-013'])}>
+              <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-013', 'SRC-004'])}>
                 <ShieldCheck size={12} /> {t.verifySource}
               </button>
             </div>
@@ -285,7 +304,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
                       <span style={{ fontWeight: isPer ? 700 : 500 }}>{row.aoi}</span>
                       <span className="mono" style={{ fontWeight: isPer ? 700 : 500 }}>
-                        {row.per_10k.toFixed(2)} <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>({row.damaged_buildings} bldgs)</span>
+                        {row.per_10k.toFixed(2)} <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>· {row.hypocentral_km} km · MMI {row.pager_mmi.toFixed(1)}</span>
                       </span>
                     </div>
                     <div style={{ height: 8, background: 'var(--bg-subtle)', borderRadius: 99, overflow: 'hidden' }}>
@@ -303,11 +322,15 @@ export const ImpactAndWhoPanel: React.FC = () => {
               })}
               <div style={{ borderTop: '1px dashed var(--border-medium)', paddingTop: 7, fontSize: '0.76rem', color: 'var(--tier-gap)' }}>
                 <strong>Dosquebradas:</strong>{' '}
-                {lang === 'en' ? 'NOT IN TABLE — Zero Copernicus AOI coverage.' : 'FUERA DE TABLA — Sin cobertura AOI de Copernicus.'}
+                {lang === 'en' ? 'not in this table, because no satellite area was drawn for it.' : 'no figura en la tabla, porque no se trazó un área satelital para el municipio.'}
               </div>
             </div>
           </div>
         </div>
+
+        <DamageRateCard />
+
+        <PressInventoryCard />
 
         {/* Unlocated Records — Zero Silent Fabrication Showcase */}
         {data.municipalComparison.unlocated_records.length > 0 && (

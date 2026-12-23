@@ -132,6 +132,42 @@ export const ProvenanceDrawer: React.FC = () => {
                 <div className="drawer-kv-val mono">{Number(p.enrolled_students).toLocaleString()}</div>
               </div>
             )}
+            {p.category === 'comuna' && Boolean(p.building_footprints) && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Buildings (footprints)' : 'Edificios (huellas)'}</div>
+                <div className="drawer-kv-val mono">{Number(p.building_footprints).toLocaleString()}</div>
+              </div>
+            )}
+            {p.category === 'comuna' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Damage per 1,000' : 'Daño por 1.000'}</div>
+                <div className="drawer-kv-val mono">{typeof p.copernicus_per_1000 === 'number' ? p.copernicus_per_1000 : lang === 'en' ? 'not assessed' : 'sin evaluar'}</div>
+              </div>
+            )}
+            {p.category === 'exposure_grid' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Damage per 1,000' : 'Daño por 1.000'}</div>
+                <div className="drawer-kv-val mono">{typeof p.per_1000 === 'number' ? p.per_1000 : lang === 'en' ? 'not assessed' : 'sin evaluar'}</div>
+              </div>
+            )}
+            {typeof p.buildings_not_assessed === 'number' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Buildings not assessed' : 'Edificios sin evaluar'}</div>
+                <div className="drawer-kv-val mono">{Number(p.buildings_not_assessed).toLocaleString()} / {Number(p.buildings_total).toLocaleString()}</div>
+              </div>
+            )}
+            {p.category === 'felt_intensity' && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'Responses' : 'Respuestas'}</div>
+                <div className="drawer-kv-val mono">{String(p.nresp)}</div>
+              </div>
+            )}
+            {Array.isArray(p.shakemap_flags) && p.shakemap_flags.length > 0 && (
+              <div className="drawer-kv">
+                <div className="drawer-kv-label">{lang === 'en' ? 'USGS flag' : 'Marca del USGS'}</div>
+                <div className="drawer-kv-val mono">{(p.shakemap_flags as string[]).join(', ')}</div>
+              </div>
+            )}
             {Boolean(p.channel_max_pga_pct_g) && (
               <div className="drawer-kv">
                 <div className="drawer-kv-label">Peak PGA / Sa(0.3s)</div>
@@ -155,6 +191,14 @@ export const ProvenanceDrawer: React.FC = () => {
               </div>
             )}
           </div>
+
+          {microzone && p.microzone_ambiguous === true && (
+            <div className="gap-box">
+              {lang === 'en'
+                ? 'The hand-drawn soil zones overlap here, so this point could belong to more than one zone.'
+                : 'Las zonas de suelo dibujadas a mano se superponen aquí: este punto podría pertenecer a más de una.'}
+            </div>
+          )}
 
           {damageCounts && (
             <div className="card" style={{ padding: 11, background: 'var(--bg-elevated)' }}>

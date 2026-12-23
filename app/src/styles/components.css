@@ -876,3 +876,203 @@
   clip: rect(0, 0, 0, 0);
   border: 0;
 }
+
+/* Colour-ramp legend for the damage-rate and felt-intensity layers */
+.ramp-legend {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-map-ui);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
+  padding: 8px 11px;
+  font-size: 0.72rem;
+}
+
+.ramp-legend small {
+  color: var(--text-secondary);
+}
+
+.ramp-steps {
+  display: flex;
+  gap: 2px;
+  margin: 5px 0 3px;
+}
+
+.ramp-steps span {
+  display: flex;
+  flex-direction: column;
+  min-width: 34px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.ramp-steps i {
+  height: 9px;
+  margin-bottom: 2px;
+}
+
+/* Damage rate by comuna */
+.rate-list,
+.press-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rate-list li {
+  display: grid;
+  grid-template-columns: 112px 1fr 42px;
+  gap: 1px 10px;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 0.82rem;
+}
+
+.rate-track {
+  height: 10px;
+}
+
+.rate-track i {
+  display: block;
+  height: 100%;
+  min-width: 1px;
+  background: #c2432f;
+  border-radius: 0 4px 4px 0;
+}
+
+.rate-value {
+  text-align: right;
+  font-weight: 600;
+}
+
+.rate-meta {
+  grid-column: 2 / -1;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+/* Press inventory */
+.press-bar-row {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 7px;
+  font-size: 0.82rem;
+}
+
+.press-bar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+}
+
+.press-bar i {
+  flex-basis: 0;
+}
+
+.press-legend,
+.press-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.press-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.press-filters input {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.press-list li {
+  display: grid;
+  grid-template-columns: 5px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-light);
+  font-size: 0.82rem;
+}
+
+.press-list strong {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.press-list span {
+  font-size: 0.73rem;
+  color: var(--text-secondary);
+}
+
+.terrain-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #faf9f6;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+  touch-action: pan-y;
+}
+
+.terrain-readout {
+  margin-top: 6px;
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+}
+
+/* Phones: every control is at least 44 px in both directions */
+@media (max-width: 639px) {
+  .lang-btn,
+  .audit-toggle-btn,
+  .icon-btn,
+  .maplibregl-ctrl-group button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .lang-toggle {
+    padding: 0;
+  }
+
+  .audit-toggle-btn {
+    justify-content: center;
+  }
+
+  .verify-btn {
+    min-width: 44px;
+  }
+
+  .verify-btn,
+  .btn-primary,
+  .btn-outline,
+  .map-pill-btn,
+  .preset-btn,
+  .layer-row,
+  .chip-btn,
+  .chip-row .badge,
+  .search-input,
+  .filter-select,
+  .epicenter-inset-hdr,
+  .playback-bar button,
+  .playback-bar input[type='range'] {
+    min-height: 44px !important;
+  }
+
+  .ramp-legend {
+    bottom: 66px;
+  }
+}

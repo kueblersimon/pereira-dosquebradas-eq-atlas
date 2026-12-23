@@ -4,6 +4,12 @@ import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { CrossSectionCard } from './CrossSectionCard';
 import { ResonanceChart } from './ResonanceChart';
+import { TerrainProfileCard } from './TerrainProfileCard';
+
+const FLAG_LABEL: Record<string, { en: string; es: string }> = {
+  ManuallyFlagged: { en: 'Withheld by USGS reviewer', es: 'Excluida por revisor del USGS' },
+  Outlier: { en: 'Excluded as outlier', es: 'Excluida por atípica' },
+};
 
 export const WaveAndResonanceLab: React.FC = () => {
   const { data, lang, openVerifySources } = useAtlas();
@@ -24,8 +30,8 @@ export const WaveAndResonanceLab: React.FC = () => {
           </h1>
           <p>
             {lang === 'en'
-              ? `The August 10, 2026 Mww ${ev.magnitude} rupture struck ${ev.distance_to_pereira.epicentral_km} km away at ${ev.usgs_final.depth_km.toFixed(0)} km depth (intraslab Nazca plate) — yet Pereira recorded 9.58 damaged buildings per 10,000 inhabitants (45× Cali Norte). Distance alone cannot explain the damage.`
-              : `La ruptura Mww ${ev.magnitude} del 10 de agosto de 2026 ocurrió a ${ev.distance_to_pereira.epicentral_km} km y ${ev.usgs_final.depth_km.toFixed(0)} km de profundidad (placa de Nazca), pero Pereira tuvo 9,58 edificios dañados por 10.000 hab. (45× Cali Norte). La distancia no explica el patrón.`}
+              ? `The August 10, 2026 Mww ${ev.magnitude} rupture struck ${ev.distance_to_pereira.epicentral_km} km away at ${ev.usgs_final.depth_km.toFixed(0)} km depth (intraslab Nazca plate) — yet Pereira shows about twice the mapped damage rate of Istmina (9.58 against 4.35 buildings per 10,000 people), which lies equally far from the source. Soft ground is a leading explanation, but it has not been proven.`
+              : `La ruptura Mww ${ev.magnitude} del 10 de agosto de 2026 ocurrió a ${ev.distance_to_pereira.epicentral_km} km y ${ev.usgs_final.depth_km.toFixed(0)} km de profundidad (placa de Nazca), pero Pereira muestra cerca del doble de daño mapeado que Istmina (9,58 frente a 4,35 edificios por 10.000 hab.), que está igual de lejos de la fuente. El suelo blando es una explicación probable, pero no está demostrada.`}
           </p>
         </div>
 
@@ -56,6 +62,8 @@ export const WaveAndResonanceLab: React.FC = () => {
         {/* Interactive Wave Trapping Profile */}
         <CrossSectionCard />
 
+        <TerrainProfileCard />
+
         {/* Interactive Building Resonance & Real Accelerographs */}
         <ResonanceChart />
 
@@ -70,8 +78,8 @@ export const WaveAndResonanceLab: React.FC = () => {
               </h2>
               <p className="card-subtitle">
                 {lang === 'en'
-                  ? 'Extracted verbatim from USGS ShakeMap stationlist.json. Notice CM.CBOCA (6.6 km) is flagged pga=null in the summary despite channel data!'
-                  : 'Extraído literalmente de stationlist.json (USGS ShakeMap). Note que CM.CBOCA (6,6 km) aparece con pga=null pese a tener canales registrados.'}
+                  ? 'From the USGS ShakeMap station list. USGS withheld the nearest station, CM.CBOCA, so its low readings may come from a faulty instrument and should not be read as weak shaking.'
+                  : 'De la lista de estaciones del ShakeMap (USGS). El USGS excluyó la estación más cercana, CM.CBOCA: sus lecturas bajas pueden venir de un instrumento defectuoso y no deben leerse como sacudida débil.'}
               </p>
             </div>
             <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-002'])}>
@@ -82,13 +90,14 @@ export const WaveAndResonanceLab: React.FC = () => {
             <table className="audit-table">
               <thead>
                 <tr>
-                  <th>Station</th>
+                  <th>{lang === 'en' ? 'Station' : 'Estación'}</th>
                   <th>Dist (km)</th>
                   <th>Max PGA (%g)</th>
                   <th>Sa(0.3s) (%g)</th>
                   <th>Sa(1.0s) (%g)</th>
                   <th>PGV (cm/s)</th>
-                  <th>ShakeMap Status</th>
+                  <th>Vs30 (m/s)</th>
+                  <th>{lang === 'en' ? 'ShakeMap status' : 'Estado en ShakeMap'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -104,13 +113,14 @@ export const WaveAndResonanceLab: React.FC = () => {
                       {s.sa_1p0_pct_g ?? '—'}
                     </td>
                     <td className="mono">{s.channel_max_pgv_cm_s ?? '—'}</td>
+                    <td className="mono">{s.vs30_m_s === null ? '—' : Math.round(s.vs30_m_s)}</td>
                     <td>
                       {s.flagged_in_shakemap ? (
                         <span className="badge badge-approximate_digitized">
-                          <AlertTriangle size={10} /> pga=null flag
+                          <AlertTriangle size={10} /> {s.shakemap_flags.map((x) => FLAG_LABEL[x]?.[lang] ?? x).join(', ') || (lang === 'en' ? 'Not used' : 'No usada')}
                         </span>
                       ) : (
-                        <span className="badge badge-verified_official">Included</span>
+                        <span className="badge badge-verified_official">{lang === 'en' ? 'Used' : 'Usada'}</span>
                       )}
                     </td>
                   </tr>

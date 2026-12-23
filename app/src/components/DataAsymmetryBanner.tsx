@@ -10,6 +10,9 @@ export const DataAsymmetryBanner: React.FC = () => {
 
   const per = data.municipalComparison.municipalities.Pereira;
   const dq = data.municipalComparison.municipalities.Dosquebradas;
+  const cov = data.municipalComparison.exposure_analysis.coverage;
+  const en = lang === 'en';
+  const n = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO');
   const cc = data.municipalComparison.cross_correlations;
 
   return (
@@ -23,7 +26,7 @@ export const DataAsymmetryBanner: React.FC = () => {
               : 'Punto ciego: Un municipio sin satélite NO es un municipio sin daño'}
           </strong>
         </div>
-        <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-006', 'SRC-007', 'SRC-008'])}>
+        <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-006', 'SRC-007', 'SRC-008', 'SRC-023'])}>
           <ShieldCheck size={12} /> {t.verifySource}
         </button>
       </div>
@@ -33,27 +36,29 @@ export const DataAsymmetryBanner: React.FC = () => {
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
             <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>Pereira (DANE {per.dane_code})</span>
             <span className="badge badge-satellite_unvalidated">
-              <Satellite size={10} /> 2 Services
+              <Satellite size={10} /> {en ? '2 services' : '2 servicios'}
             </span>
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, display: 'grid', gap: 3 }}>
-            <div>Copernicus EMSR916: <strong className="mono">{per.satellite_copernicus}</strong> pts ({per.satellite_copernicus_buildings} bldgs + {per.satellite_copernicus_roads} roads)</div>
-            <div>ICube-SERTIT (Charter 1048): <strong className="mono">{per.satellite_sertit}</strong> pts ({per.satellite_sertit_destroyed} destroyed)</div>
-            <div>Cross-match (≤20 m): <strong className="mono">{cc.cop_sertit_20m_matches_computed}</strong> overlapping pts, <strong className="mono">{cc.cop_sertit_severity_disagreements_computed}</strong> severity disagreements*</div>
-            <div>RUD Anomaly: <strong className="mono">viv_averiadas = {per.rud_viv_averiadas}</strong> vs. <strong className="mono">{per.rud_nohabitables.toLocaleString()}</strong> uninhabitable</div>
+            <div>Copernicus EMSR916: <strong className="mono">{per.satellite_copernicus}</strong> {en ? 'points' : 'puntos'} ({per.satellite_copernicus_buildings} {en ? 'buildings' : 'edificios'} + {per.satellite_copernicus_roads} {en ? 'roads' : 'vías'})</div>
+            <div>ICube-SERTIT (Charter 1048): <strong className="mono">{per.satellite_sertit}</strong> {en ? 'points' : 'puntos'} ({per.satellite_sertit_destroyed} {en ? 'destroyed' : 'destruidos'})</div>
+            <div>{en ? 'Both services within 20 m' : 'Ambos servicios a menos de 20 m'}: <strong className="mono">{cc.cop_sertit_20m_matches_computed}</strong>, {en ? 'severity differs in' : 'con severidad distinta en'} <strong className="mono">{cc.cop_sertit_severity_disagreements_computed}</strong>*</div>
+            <div>{en ? 'Buildings in Copernicus area' : 'Edificios en el área Copernicus'}: <strong className="mono">{n(cov.Pereira.footprints_in_copernicus_aoi)}</strong>. {en ? 'Cuba, San Joaquín, Villa Santana and other comunas were not covered' : 'Cuba, San Joaquín, Villa Santana y otras comunas no fueron cubiertas'}</div>
+            <div>{en ? 'RUD oddity' : 'Rareza del RUD'}: <strong className="mono">{per.rud_viv_averiadas}</strong> {en ? 'homes "damaged" against' : 'viviendas "averiadas" frente a'} <strong className="mono">{n(per.rud_nohabitables)}</strong> {en ? 'uninhabitable' : 'no habitables'}</div>
           </div>
         </div>
 
         <div style={{ background: '#EDF0F3', border: '1.5px dashed #526071', borderRadius: 8, padding: 11 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
             <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>Dosquebradas (DANE {dq.dane_code})</span>
-            <span className="badge badge-unverified_gap">0 Satellites</span>
+            <span className="badge badge-unverified_gap">{Math.round((100 * cov.Dosquebradas.footprints_unassessed) / cov.Dosquebradas.footprints)}% {en ? 'not assessed' : 'sin evaluar'}</span>
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, display: 'grid', gap: 3 }}>
-            <div>Copernicus / SERTIT / UNOSAT: <strong className="mono">0</strong> buildings analyzed</div>
-            <div>RUD Destroyed + Uninhabitable: <strong className="mono">{dq.rud_unusable_total.toLocaleString()}</strong> homes ({dq.rud_viv_destruidas} destroyed)</div>
-            <div>MEN/SISE Schools Affected: <strong className="mono">{dq.men_schools_affected}</strong> schools (<strong className="mono">{dq.men_students_enrolled.toLocaleString()}</strong> students)</div>
-            <div>ChatMap (Río Otún split): <strong className="mono">{dq.chatmap_reports_otun_split}</strong> pins north of river ({dq.chatmap_reports_raw_radius} raw radius)</div>
+            <div>{en ? 'Buildings outside the Copernicus area' : 'Edificios fuera del área Copernicus'}: <strong className="mono">{n(cov.Dosquebradas.footprints_unassessed)}</strong> {en ? 'of' : 'de'} <strong className="mono">{n(cov.Dosquebradas.footprints)}</strong></div>
+            <div>{en ? 'Copernicus points on the Dosquebradas riverbank' : 'Puntos Copernicus en la ribera de Dosquebradas'}: <strong className="mono">{dq.copernicus_points_on_river_edge}</strong></div>
+            <div>{en ? 'RUD destroyed + uninhabitable' : 'RUD destruidas + no habitables'}: <strong className="mono">{n(dq.rud_unusable_total)}</strong> {en ? 'homes' : 'viviendas'} ({dq.rud_viv_destruidas} {en ? 'destroyed' : 'destruidas'})</div>
+            <div>{en ? 'Schools affected (MEN)' : 'Colegios afectados (MEN)'}: <strong className="mono">{dq.men_schools_affected}</strong> (<strong className="mono">{n(dq.men_students_enrolled)}</strong> {en ? 'students' : 'estudiantes'})</div>
+            <div>{en ? 'Citizen reports inside the municipal boundary' : 'Reportes ciudadanos dentro del límite municipal'}: <strong className="mono">{dq.chatmap_reports_in_boundary}</strong></div>
           </div>
         </div>
       </div>

@@ -19,31 +19,50 @@ export const LayerControlPanel: React.FC = () => {
   const [open, setOpen] = useState(false);
   const t = UI_TEXT[lang];
 
+  const count = (fc?: { features: unknown[] }) => fc?.features.length ?? 0;
+  const impacts = data?.impactsPoints.features ?? [];
+  const satPts = impacts.filter((f) => f.properties.confidence_tier === 'satellite_unvalidated').length;
+  const citizenPts = impacts.filter((f) => f.properties.dataset === 'chatmap_osm').length;
+  const sites = [...(data?.infrastructureNodes.features ?? []), ...impacts.filter((f) => f.properties.dataset === 'landmark_incident')];
+  const located = sites.filter((f) => f.geometry).length;
+
+  const dqCov = data?.municipalComparison.exposure_analysis.coverage.Dosquebradas;
+  const gapPct = dqCov ? Math.round((100 * dqCov.footprints_unassessed) / dqCov.footprints) : 0;
+
   const items: LayerItem[] = [
     {
       key: 'satelliteDamage',
       labelEn: 'Satellite Damage (Copernicus + SERTIT)',
       labelEs: 'Daño satelital (Copernicus + SERTIT)',
-      metaEn: `${(data?.municipalComparison.municipalities.Pereira.satellite_copernicus ?? 193) + (data?.municipalComparison.municipalities.Pereira.satellite_sertit ?? 252)} pts · unvalidated`,
-      metaEs: `${(data?.municipalComparison.municipalities.Pereira.satellite_copernicus ?? 193) + (data?.municipalComparison.municipalities.Pereira.satellite_sertit ?? 252)} pts · sin validar`,
+      metaEn: `${satPts} pts · unvalidated`,
+      metaEs: `${satPts} pts · sin validar`,
       swatchClass: 'layer-swatch circle',
       swatchStyle: { background: '#C83E2B', border: '1.5px solid #fff' },
+    },
+    {
+      key: 'damageGrid',
+      labelEn: 'Damage per 1,000 Buildings',
+      labelEs: 'Daño por cada 1.000 edificios',
+      metaEn: '250 m cells · grey = not assessed',
+      metaEs: 'celdas de 250 m · gris = sin evaluar',
+      swatchClass: 'layer-swatch',
+      swatchStyle: { background: 'linear-gradient(90deg, #F2C3B6, #C2432F, #741A10)' },
     },
     {
       key: 'citizenReports',
       labelEn: 'ChatMap Citizen Reports',
       labelEs: 'Reportes ciudadanos ChatMap',
-      metaEn: '532 unique · crowd',
-      metaEs: '532 únicos · comunidad',
+      metaEn: `${citizenPts} unique · crowd`,
+      metaEs: `${citizenPts} únicos · comunidad`,
       swatchClass: 'layer-swatch circle',
       swatchStyle: { background: '#D97706', border: '1.5px solid #fff' },
     },
     {
       key: 'infrastructure',
-      labelEn: 'Hospitals, Schools & Lifelines',
-      labelEs: 'Hospitales, colegios y líneas vitales',
-      metaEn: '8 located · 1 missing',
-      metaEs: '8 ubic. · 1 sin coord.',
+      labelEn: 'Hospitals, Schools, Collapses & Lifelines',
+      labelEs: 'Hospitales, colegios, colapsos y líneas vitales',
+      metaEn: `${located} located · ${sites.length - located} missing`,
+      metaEs: `${located} ubic. · ${sites.length - located} sin coord.`,
       swatchClass: 'layer-swatch circle',
       swatchStyle: { background: '#131A22', border: '2px solid #0F766E' },
     },
@@ -51,8 +70,8 @@ export const LayerControlPanel: React.FC = () => {
       key: 'coverageAndGaps',
       labelEn: 'Satellite AOI vs. Blind Spot',
       labelEs: 'AOI satelital vs. Punto ciego',
-      metaEn: 'Pereira OK · Dosq GAP',
-      metaEs: 'Pereira OK · Dosq BRECHA',
+      metaEn: `${gapPct}% of Dosquebradas not assessed`,
+      metaEs: `${gapPct}% de Dosquebradas sin evaluar`,
       swatchClass: 'layer-swatch gap',
     },
     {
@@ -74,19 +93,28 @@ export const LayerControlPanel: React.FC = () => {
     },
     {
       key: 'comunas',
-      labelEn: 'Urban Sectors & Curfew Zones',
-      labelEs: 'Sectores urbanos y toques de queda',
-      metaEn: '9 sectors · approx.',
-      metaEs: '9 sectores · aprox.',
+      labelEn: 'Comunas, Sectors & Curfew Zones',
+      labelEs: 'Comunas, sectores y toques de queda',
+      metaEn: `${count(data?.comunasApprox)} outlines · OpenStreetMap`,
+      metaEs: `${count(data?.comunasApprox)} contornos · OpenStreetMap`,
       swatchClass: 'layer-swatch',
       swatchStyle: { background: 'rgba(14, 107, 168, 0.14)', border: '1.5px solid #0E6BA8' },
+    },
+    {
+      key: 'feltIntensity',
+      labelEn: 'Felt Intensity (USGS reports)',
+      labelEs: 'Intensidad sentida (reportes USGS)',
+      metaEn: `${count(data?.feltIntensity)} cells · faint = few responses`,
+      metaEs: `${count(data?.feltIntensity)} celdas · tenue = pocas respuestas`,
+      swatchClass: 'layer-swatch',
+      swatchStyle: { background: 'linear-gradient(90deg, #D9D3F0, #7462C2, #43319A)' },
     },
     {
       key: 'seismicStations',
       labelEn: 'SGC Accelerograph Stations',
       labelEs: 'Acelerógrafos SGC (red CM)',
-      metaEn: '22 stations <= 130 km',
-      metaEs: '22 estaciones <= 130 km',
+      metaEn: `${count(data?.shakemapStations)} stations ≤ 130 km`,
+      metaEs: `${count(data?.shakemapStations)} estaciones ≤ 130 km`,
       swatchClass: 'layer-swatch circle',
       swatchStyle: { background: '#0F766E', border: '1.5px solid #fff' },
     },
@@ -147,6 +175,12 @@ export const LayerControlPanel: React.FC = () => {
           <div className="preset-row">
             <button type="button" className="preset-btn" onClick={() => applyPreset('damage')}>
               {t.presetDamage}
+            </button>
+            <button type="button" className="preset-btn" onClick={() => applyPreset('rate')}>
+              {t.presetRate}
+            </button>
+            <button type="button" className="preset-btn" onClick={() => applyPreset('felt')}>
+              {t.presetFelt}
             </button>
             <button type="button" className="preset-btn" onClick={() => applyPreset('why')}>
               {t.presetWhy}

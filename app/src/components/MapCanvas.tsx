@@ -7,10 +7,28 @@ import { UI_TEXT } from '../i18n/translations';
 import { LayerControlPanel } from './LayerControlPanel';
 import { RegionalInset } from './RegionalInset';
 import { FallbackCanvasMap } from './FallbackCanvasMap';
+import { FELT_STEPS, RATE_STEPS, RampLegend, UNASSESSED_COLOR } from './mapScales';
 import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
 
 const INITIAL_CENTER: [number, number] = [-75.695, 4.819];
 const INITIAL_ZOOM = 12.15;
+
+/** Soil-and-terrain view shown on the right half of the swipe comparison. */
+const compareLayers = (hypotheses: boolean): LayerVisibility => ({
+  satelliteDamage: false,
+  citizenReports: false,
+  infrastructure: true,
+  microzonationPereira: true,
+  microzonationDosquebradas: true,
+  comunas: false,
+  coverageAndGaps: false,
+  seismicStations: true,
+  mmiContours: true,
+  hillshade: true,
+  hypotheses,
+  damageGrid: false,
+  feltIntensity: false,
+});
 
 function canRunMapLibre(): boolean {
   try {
@@ -174,17 +192,19 @@ function registerAtlasLayers(
     citizenPoints: {
       type: 'FeatureCollection',
       features: data.impactsPoints.features.filter(
-        (f) => f.geometry !== null && f.properties.confidence_tier === 'citizen_reported'
+        (f) => f.geometry !== null && f.properties.dataset === 'chatmap_osm'
       ),
     },
-    officialIncidents: {
+    incidents: {
       type: 'FeatureCollection',
       features: data.impactsPoints.features.filter(
-        (f) => f.geometry !== null && f.properties.confidence_tier === 'verified_official'
+        (f) => f.geometry !== null && f.properties.dataset === 'landmark_incident'
       ),
     },
     infra: filterValidFeatures(data.infrastructureNodes),
     stations: filterValidFeatures(data.shakemapStations),
+    damageGrid: filterValidFeatures(data.damageGrid),
+    feltIntensity: filterValidFeatures(data.feltIntensity),
   };
 
   for (const [id, geo] of Object.entries(sources)) {
@@ -201,8 +221,14 @@ function registerAtlasLayers(
     paint: {
       'fill-color': ['case', ['==', ['get', 'coverage_status'], 'unmapped_gap'], '#64748B', '#0F766E'],
       'fill-opacity': ['case', ['==', ['get', 'coverage_status'], 'unmapped_gap'], 0.22, 0.08],
-      'fill-pattern': ['case', ['==', ['get', 'coverage_status'], 'unmapped_gap'], 'hatch-gap', ''],
     },
+  });
+  map.addLayer({
+    id: 'sat-cov-hatch',
+    type: 'fill',
+    source: 'satCov',
+    filter: ['==', ['get', 'coverage_status'], 'unmapped_gap'],
+    paint: { 'fill-pattern': 'hatch-gap', 'fill-opacity': 0.5 },
   });
   map.addLayer({
     id: 'sat-cov-line',
@@ -213,6 +239,45 @@ function registerAtlasLayers(
       'line-width': ['case', ['==', ['get', 'coverage_status'], 'unmapped_gap'], 2.4, 2.0],
       'line-dasharray': [5, 3],
     },
+  });
+
+  // Mapped damage per 1,000 buildings (250 m cells); cells Copernicus did not cover stay grey
+  map.addLayer({
+    id: 'grid-fill',
+    type: 'fill',
+    source: 'damageGrid',
+    paint: {
+      'fill-color': [
+        'case',
+        ['!', ['get', 'assessed']], UNASSESSED_COLOR,
+        ['step', ['get', 'per_1000'], RATE_STEPS[0].color, ...RATE_STEPS.slice(1).flatMap((s) => [s.min, s.color])],
+      ] as unknown as maplibregl.ExpressionSpecification,
+      'fill-opacity': ['case', ['get', 'assessed'], 0.82, 0.3],
+    },
+  });
+  map.addLayer({
+    id: 'grid-line',
+    type: 'line',
+    source: 'damageGrid',
+    paint: { 'line-color': '#FFFFFF', 'line-width': 0.6, 'line-opacity': 0.7 },
+  });
+
+  // Felt intensity (DYFI). Cells with fewer than 3 responses are faint and dashed
+  map.addLayer({
+    id: 'dyfi-fill',
+    type: 'fill',
+    source: 'feltIntensity',
+    paint: {
+      'fill-color': ['step', ['get', 'cdi'], FELT_STEPS[0].color, ...FELT_STEPS.slice(1).flatMap((s) => [s.min, s.color])] as unknown as maplibregl.ExpressionSpecification,
+      'fill-opacity': ['case', ['>=', ['get', 'nresp'], 3], 0.75, 0.25],
+    },
+  });
+  map.addLayer({
+    id: 'dyfi-line',
+    type: 'line',
+    source: 'feltIntensity',
+    filter: ['<', ['get', 'nresp'], 3],
+    paint: { 'line-color': '#4A3AA7', 'line-width': 1, 'line-dasharray': [3, 3] },
   });
 
   // 2. Microzonation — Pereira (hatched approximate_digitized)
@@ -368,12 +433,13 @@ function registerAtlasLayers(
   map.addLayer({
     id: 'official-inc-pts',
     type: 'circle',
-    source: 'officialIncidents',
+    source: 'incidents',
     paint: {
       'circle-radius': 7,
-      'circle-color': '#9B2819',
-      'circle-stroke-color': '#FFFFFF',
-      'circle-stroke-width': 2,
+      // Hollow = the pin marks an area, not a building
+      'circle-color': ['match', ['get', 'geometry_precision'], 'comuna_approx', '#FFFFFF', '#9B2819'],
+      'circle-stroke-color': ['match', ['get', 'geometry_precision'], 'comuna_approx', '#9B2819', '#FFFFFF'],
+      'circle-stroke-width': 2.4,
     },
   });
 
@@ -419,6 +485,8 @@ function registerAtlasLayers(
     'sat-pts',
     'citizen-pts',
     'hyp-fill',
+    'grid-fill',
+    'dyfi-fill',
     'comunas-fill',
     'mz-dq-fill',
     'mz-per-fill',
@@ -440,7 +508,7 @@ function registerAtlasLayers(
     const raw = feats[0];
     const props = { ...(raw.properties ?? {}) } as Record<string, unknown>;
     // Parse JSON-serialized nested objects from MapLibre vector feature queries
-    for (const k of ['source_ids', 'spectral', 'damage_counts', 't0_est_s']) {
+    for (const k of ['source_ids', 'spectral', 'damage_counts', 't0_est_s', 'shakemap_flags']) {
       if (typeof props[k] === 'string') {
         try {
           props[k] = JSON.parse(props[k] as string);
@@ -475,11 +543,13 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['mz-per-fill', 'mz-per-hatch', 'mz-per-line'], v.microzonationPereira);
   setVis(['mz-dq-fill', 'mz-dq-hatch', 'mz-dq-line'], v.microzonationDosquebradas);
   setVis(['comunas-fill', 'comunas-line'], v.comunas);
-  setVis(['sat-cov-fill', 'sat-cov-line'], v.coverageAndGaps);
+  setVis(['sat-cov-fill', 'sat-cov-hatch', 'sat-cov-line'], v.coverageAndGaps);
   setVis(['stations-pts'], v.seismicStations);
   setVis(['mmi-line'], v.mmiContours);
   setVis(['dem-hillshade'], v.hillshade);
   setVis(['hyp-fill', 'hyp-line'], v.hypotheses);
+  setVis(['grid-fill', 'grid-line'], v.damageGrid);
+  setVis(['dyfi-fill', 'dyfi-line'], v.feltIntensity);
 
   // Audit Mode: dim verified/satellite points & spotlight approximate, gap, and hypothesis layers
   if (map.getLayer('sat-pts')) {
@@ -549,7 +619,8 @@ export const MapCanvas: React.FC = () => {
           setUseFallbackMap(true);
         }
       });
-      map.on('load', () => {
+      // 'style.load', not 'load': 'load' waits for every basemap tile, so one stalled tile would hide all data layers
+      map.on('style.load', () => {
         if (!map) return;
         try {
           registerAtlasLayers(map, data, setSelectedFeature);
@@ -607,23 +678,9 @@ export const MapCanvas: React.FC = () => {
       interactive: true,
     });
 
-    const rightLayers: LayerVisibility = {
-      satelliteDamage: false,
-      citizenReports: false,
-      infrastructure: true,
-      microzonationPereira: true,
-      microzonationDosquebradas: true,
-      comunas: false,
-      coverageAndGaps: false,
-      seismicStations: true,
-      mmiContours: true,
-      hillshade: true,
-      hypotheses: visibleLayers.hypotheses,
-    };
-
-    cmp.on('load', () => {
+    cmp.on('style.load', () => {
       registerAtlasLayers(cmp, data, setSelectedFeature);
-      applyLayerVisibility(cmp, rightLayers, auditMode);
+      applyLayerVisibility(cmp, compareLayers(visibleLayers.hypotheses), auditMode);
       setCompareReady(true);
     });
 
@@ -660,19 +717,7 @@ export const MapCanvas: React.FC = () => {
     if (!useFallbackMap && compareReady && compareMapRef.current) {
       applyLayerVisibility(
         compareMapRef.current,
-        {
-          satelliteDamage: false,
-          citizenReports: false,
-          infrastructure: true,
-          microzonationPereira: true,
-          microzonationDosquebradas: true,
-          comunas: false,
-          coverageAndGaps: false,
-          seismicStations: true,
-          mmiContours: true,
-          hillshade: true,
-          hypotheses: visibleLayers.hypotheses,
-        },
+        compareLayers(visibleLayers.hypotheses),
         auditMode
       );
     }
@@ -783,6 +828,10 @@ export const MapCanvas: React.FC = () => {
       {/* Regional Epicenter Inset (hidden when split badges occupy bottom-left) */}
       {!splitMode && <RegionalInset />}
 
+      {!splitMode && (visibleLayers.damageGrid || visibleLayers.feltIntensity) && (
+        <RampLegend kind={visibleLayers.damageGrid ? 'rate' : 'felt'} lang={lang} />
+      )}
+
       {/* Compact Legend (desktop) */}
       {!splitMode && (
         <div className="map-legend">
@@ -802,12 +851,16 @@ export const MapCanvas: React.FC = () => {
             <span>{lang === 'en' ? 'Critical infra / CM station' : 'Infraestructura / Estación CM'}</span>
           </div>
           <div className="legend-item">
+            <span className="layer-swatch circle" style={{ width: 11, height: 11, background: '#fff', border: '2.4px solid #9B2819' }} />
+            <span>{lang === 'en' ? 'Collapse, area known only' : 'Colapso, solo se conoce el sector'}</span>
+          </div>
+          <div className="legend-item">
             <span className="layer-swatch hatched" style={{ width: 14, height: 11 }} />
             <span>{lang === 'en' ? 'Microzonation (approx. digitized)' : 'Microzonificación (aprox.)'}</span>
           </div>
           <div className="legend-item">
             <span className="layer-swatch gap" style={{ width: 14, height: 11 }} />
-            <span>{lang === 'en' ? 'Dosquebradas satellite gap' : 'Brecha satelital Dosquebradas'}</span>
+            <span>{lang === 'en' ? 'Not assessed by satellite' : 'Sin evaluación satelital'}</span>
           </div>
           <div className="legend-item">
             <span className="layer-swatch hypothesis" style={{ width: 14, height: 11 }} />

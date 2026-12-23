@@ -21,8 +21,8 @@ const STRATA: StratumInfo[] = [
     labelEs: 'Pereira — Cuba (Zona 2B)',
     depth: '10–20 m ash over 20–30 m terraces',
     vs: '< 280 m/s',
-    ampEn: 'Flat plain slows shear waves; soft ash + terrace contact amplifies mid-to-short periods. Site of Casa de Justicia collapse & curfew.',
-    ampEs: 'Planicie que desacelera ondas S; el contacto ceniza + terraza amplifica periodos cortos/medios. Colapso de Casa de Justicia.',
+    ampEn: 'Flat plain slows shear waves; soft ash + terrace contact amplifies mid-to-short periods. The Casa de Justicia collapsed in this sector.',
+    ampEs: 'Planicie que desacelera ondas S; el contacto ceniza + terraza amplifica periodos cortos/medios. La Casa de Justicia colapsó en este sector.',
     sources: ['SRC-011', 'SRC-016'],
   },
   {
@@ -31,9 +31,9 @@ const STRATA: StratumInfo[] = [
     labelEs: 'Pereira — Centro (Zona 3A)',
     depth: '20–25 m volcanic ash over >150 m conglomerate',
     vs: '< 280 m/s',
-    ampEn: '684 of 977 real Pereira impact/report points fall in this zone. High Fv = 2.40 amplifies 3–9 story buildings and aging masonry.',
-    ampEs: '684 de 977 puntos reales de Pereira caen en esta zona. Alto Fv = 2,40 amplifica edificios de 3–9 pisos y mampostería antigua.',
-    sources: ['SRC-011', 'SRC-006', 'SRC-007'],
+    ampEn: 'High design factor Fv = 2.40, which matters most for 3–9 story buildings.',
+    ampEs: 'Factor de diseño alto, Fv = 2,40, que afecta sobre todo a edificios de 3–9 pisos.',
+    sources: ['SRC-011', 'SRC-006', 'SRC-023'],
   },
   {
     id: 'fill',
@@ -51,8 +51,8 @@ const STRATA: StratumInfo[] = [
     labelEs: 'Cuenca Dosquebradas (Zona 3)',
     depth: 'Up to ~70 m fluvio-lacustrine & marshy silt',
     vs: 'Soft saturated clay/silt',
-    ampEn: 'Deep valley traps & reflects S-waves inside the basin, extending shaking duration beyond 25 s and targeting 0.7–1.2 s structures.',
-    ampEs: 'El valle profundo atrapa y refleja ondas S, extendiendo la duración más allá de 25 s y golpeando periodos de 0,7–1,2 s.',
+    ampEn: 'A deep soft valley can trap S-waves and lengthen shaking, mostly for structures with periods of 0.7–1.2 s. The USGS list has no instrument inside the basin, so here it remains a hypothesis.',
+    ampEs: 'Un valle profundo y blando puede atrapar ondas S y alargar la sacudida, sobre todo en estructuras con periodos de 0,7–1,2 s. La lista del USGS no tiene ningún instrumento dentro de la cuenca, así que aquí sigue siendo una hipótesis.',
     sources: ['SRC-012', 'SRC-008', 'SRC-010'],
   },
   {
@@ -68,7 +68,7 @@ const STRATA: StratumInfo[] = [
 ];
 
 export const CrossSectionCard: React.FC = () => {
-  const { lang, openVerifySources } = useAtlas();
+  const { data, lang, openVerifySources } = useAtlas();
   const t = UI_TEXT[lang];
   const [playing, setPlaying] = useState(true);
   const [phase, setPhase] = useState(0); // 0..100
@@ -90,6 +90,14 @@ export const CrossSectionCard: React.FC = () => {
 
   const active = STRATA.find((s) => s.id === selectedId) ?? STRATA[3];
 
+  const z = data?.municipalComparison.exposure_analysis.zone_3a_test;
+  const zoneNote =
+    z && active.id === 'centro'
+      ? lang === 'en'
+        ? ` Counted per building, mapped damage inside this zone is ${z.ratio.toFixed(1)} times the rest of the mapped area (${z.inside.per_1000} against ${z.rest_of_aoi.per_1000} per 1,000). The zone outline is approximate: moving it ${z.shift_m} m gives ${z.ratio_min.toFixed(1)} to ${z.ratio_max.toFixed(1)} times. Taller and older buildings in the centre could explain part of it.`
+        : ` Por edificio, el daño mapeado en esta zona es ${z.ratio.toFixed(1)} veces el del resto del área mapeada (${z.inside.per_1000} frente a ${z.rest_of_aoi.per_1000} por 1.000). El contorno es aproximado: al moverlo ${z.shift_m} m da entre ${z.ratio_min.toFixed(1)} y ${z.ratio_max.toFixed(1)} veces. Los edificios más altos y antiguos del centro podrían explicar una parte.`
+      : '';
+
   // Wave front elevation (0=deep bedrock, 1=surface trapped)
   const waveY = 232 - Math.min(1, phase / 68) * 165;
   const trapped = phase >= 62;
@@ -106,8 +114,8 @@ export const CrossSectionCard: React.FC = () => {
           </h2>
           <p className="card-subtitle">
             {lang === 'en'
-              ? 'West-to-East transect across Pereira into Dosquebradas. Tap any stratum to inspect thickness, Vs & provenance.'
-              : 'Corte oeste-este desde Pereira hasta Dosquebradas. Toca cualquier estrato para ver espesor, Vs y fuente.'}
+              ? 'A drawing, not to scale. Tap any stratum to inspect thickness, Vs & provenance.'
+              : 'Dibujo sin escala. Toca cualquier estrato para ver espesor, Vs y fuente.'}
           </p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-011', 'SRC-012'])}>
@@ -220,7 +228,7 @@ export const CrossSectionCard: React.FC = () => {
           ~70 m Fluvio-Lacustrine
         </text>
         <text x="545" y="160" textAnchor="middle" fill="#FFE8A3" fontSize="8.3" fontFamily="IBM Plex Mono" fontWeight="600">
-          {lang === 'en' ? '0 satellite pts (GAP)' : '0 pts satelitales'}
+          {lang === 'en' ? 'not assessed by satellite' : 'sin evaluación satelital'}
         </text>
 
         {/* Eastern steep hillside */}
@@ -329,6 +337,7 @@ export const CrossSectionCard: React.FC = () => {
         </div>
         <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
           {lang === 'en' ? active.ampEn : active.ampEs}
+          {zoneNote}
         </p>
         <div style={{ marginTop: 4 }}>
           <button type="button" className="verify-btn" onClick={() => openVerifySources(active.sources)}>

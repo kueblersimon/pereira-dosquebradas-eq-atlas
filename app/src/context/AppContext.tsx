@@ -23,7 +23,7 @@ interface AppContextValue {
   visibleLayers: LayerVisibility;
   setVisibleLayers: React.Dispatch<React.SetStateAction<LayerVisibility>>;
   toggleLayer: (k: keyof LayerVisibility) => void;
-  applyPreset: (preset: 'damage' | 'why' | 'gaps' | 'hypotheses') => void;
+  applyPreset: (preset: LayerPreset) => void;
   selectedFeature: GeoFeature | null;
   setSelectedFeature: (f: GeoFeature | null) => void;
   activeSourceIds: string[] | null;
@@ -33,6 +33,8 @@ interface AppContextValue {
   flyTarget: { lng: number; lat: number; zoom: number; ts: number } | null;
   flyToOnMap: (lng: number, lat: number, zoom?: number, enableHyp?: boolean) => void;
 }
+
+export type LayerPreset = 'damage' | 'rate' | 'felt' | 'why' | 'gaps' | 'hypotheses';
 
 const DEFAULT_LAYERS: LayerVisibility = {
   satelliteDamage: true,
@@ -46,7 +48,47 @@ const DEFAULT_LAYERS: LayerVisibility = {
   mmiContours: false,
   hillshade: true,
   hypotheses: false,
+  damageGrid: false,
+  feltIntensity: false,
 };
+
+const NO_LAYERS = Object.fromEntries(Object.keys(DEFAULT_LAYERS).map((k) => [k, false])) as unknown as LayerVisibility;
+
+const PRESETS: Record<Exclude<LayerPreset, 'hypotheses'>, Partial<LayerVisibility>> = {
+  damage: { satelliteDamage: true, citizenReports: true, infrastructure: true, comunas: true, coverageAndGaps: true },
+  rate: { damageGrid: true, coverageAndGaps: true },
+  felt: { feltIntensity: true, seismicStations: true, mmiContours: true },
+  why: {
+    satelliteDamage: true,
+    infrastructure: true,
+    microzonationPereira: true,
+    microzonationDosquebradas: true,
+    seismicStations: true,
+    mmiContours: true,
+    hillshade: true,
+  },
+  gaps: { satelliteDamage: true, citizenReports: true, infrastructure: true, coverageAndGaps: true, seismicStations: true },
+};
+
+const DATA_FILES = {
+  sources: 'sources.json',
+  eventSummary: 'event_summary.json',
+  municipalComparison: 'municipal_comparison.json',
+  impactsPoints: 'impacts_points.geojson',
+  infrastructureNodes: 'infrastructure_nodes.geojson',
+  satelliteCoverage: 'satellite_coverage.geojson',
+  shakemapMmi: 'shakemap_mmi.geojson',
+  shakemapStations: 'shakemap_stations.geojson',
+  microzonationPereira: 'microzonation_pereira.geojson',
+  microzonationDosquebradas: 'microzonation_dosquebradas.geojson',
+  comunasApprox: 'comunas_approx.geojson',
+  hypothesesGeo: 'hypotheses.geojson',
+  hypothesesList: 'hypotheses.json',
+  damageGrid: 'damage_grid.geojson',
+  feltIntensity: 'felt_intensity.geojson',
+  pressInventory: 'press_inventory.json',
+  terrainTransect: 'terrain_transect.json',
+} satisfies Record<keyof AtlasData, string>;
 
 const AppContext = createContext<AppContextValue | null>(null);
 
@@ -72,44 +114,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (!cancelled) setData(preloaded);
           return;
         }
-        const files = [
-          'sources.json',
-          'event_summary.json',
-          'municipal_comparison.json',
-          'impacts_points.geojson',
-          'infrastructure_nodes.geojson',
-          'satellite_coverage.geojson',
-          'shakemap_mmi.geojson',
-          'shakemap_stations.geojson',
-          'microzonation_pereira.geojson',
-          'microzonation_dosquebradas.geojson',
-          'comunas_approx.geojson',
-          'hypotheses.geojson',
-          'hypotheses.json',
-        ];
-        const results = await Promise.all(
-          files.map(async (f) => {
+        const entries = await Promise.all(
+          Object.entries(DATA_FILES).map(async ([key, f]) => {
             const res = await fetch(`./data/${f}`);
             if (!res.ok) throw new Error(`Failed to fetch ./data/${f} (${res.status})`);
-            return res.json();
+            const doc = await res.json();
+            return [key, key === 'hypothesesList' ? doc.hypotheses : doc];
           })
         );
         if (cancelled) return;
-        setData({
-          sources: results[0],
-          eventSummary: results[1],
-          municipalComparison: results[2],
-          impactsPoints: results[3],
-          infrastructureNodes: results[4],
-          satelliteCoverage: results[5],
-          shakemapMmi: results[6],
-          shakemapStations: results[7],
-          microzonationPereira: results[8],
-          microzonationDosquebradas: results[9],
-          comunasApprox: results[10],
-          hypothesesGeo: results[11],
-          hypothesesList: results[12].hypotheses,
-        });
+        setData(Object.fromEntries(entries) as AtlasData);
       } catch (e) {
         if (!cancelled) setError(e instanceof Error ? e.message : String(e));
       } finally {
@@ -136,52 +150,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVisibleLayers((prev) => ({ ...prev, [k]: !prev[k] }));
   }, []);
 
-  const applyPreset = useCallback((preset: 'damage' | 'why' | 'gaps' | 'hypotheses') => {
-    if (preset === 'damage') {
-      setVisibleLayers({
-        satelliteDamage: true,
-        citizenReports: true,
-        infrastructure: true,
-        microzonationPereira: false,
-        microzonationDosquebradas: false,
-        comunas: true,
-        coverageAndGaps: true,
-        seismicStations: false,
-        mmiContours: false,
-        hillshade: false,
-        hypotheses: false,
-      });
-      setAuditMode(false);
-    } else if (preset === 'why') {
-      setVisibleLayers({
-        satelliteDamage: true,
-        citizenReports: false,
-        infrastructure: true,
-        microzonationPereira: true,
-        microzonationDosquebradas: true,
-        comunas: false,
-        coverageAndGaps: false,
-        seismicStations: true,
-        mmiContours: true,
-        hillshade: true,
-        hypotheses: false,
-      });
-    } else if (preset === 'gaps') {
-      setVisibleLayers({
-        satelliteDamage: true,
-        citizenReports: true,
-        infrastructure: true,
-        microzonationPereira: false,
-        microzonationDosquebradas: false,
-        comunas: false,
-        coverageAndGaps: true,
-        seismicStations: true,
-        mmiContours: false,
-        hillshade: false,
-        hypotheses: false,
-      });
-      setAuditMode(true);
-    } else {
+  const applyPreset = useCallback((preset: LayerPreset) => {
+    if (preset === 'hypotheses') {
       setVisibleLayers((prev) => ({
         ...prev,
         hypotheses: true,
@@ -189,7 +159,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         microzonationDosquebradas: true,
         coverageAndGaps: true,
       }));
+      return;
     }
+    setVisibleLayers({ ...NO_LAYERS, ...PRESETS[preset] });
+    setAuditMode(preset === 'gaps');
   }, []);
 
   const openVerifySources = useCallback((ids: string[]) => {

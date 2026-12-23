@@ -191,7 +191,7 @@ export const ResonanceChart: React.FC = () => {
               )}
               {st.id === 'CM.NIZA' && (
                 <text x={x(1.0) + 6} y={y(sa10) + 4} fontSize="7.8" fontFamily="IBM Plex Mono" fill="#526071">
-                  NIZA rock 0.06g
+                  NIZA 0.06g
                 </text>
               )}
             </g>

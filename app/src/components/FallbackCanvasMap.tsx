@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Minus, Plus, Compass } from 'lucide-react';
+import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, stepColor } from './mapScales';
 import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
 
 interface Props {
@@ -259,6 +260,30 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
       }
     }
 
+    if (visibleLayers.damageGrid) {
+      for (const assessed of [false, true]) {
+        drawPolys(data.damageGrid.features.filter((f) => f.properties.assessed === assessed), {
+          fill: (f) => (assessed ? stepColor(RATE_STEPS, Number(f.properties.per_1000)) : UNASSESSED_COLOR),
+          alpha: assessed ? 0.82 : 0.3,
+          stroke: () => 'rgba(255,255,255,0.7)',
+          lw: 0.6,
+          hit: true,
+        });
+      }
+    }
+    if (visibleLayers.feltIntensity) {
+      for (const solid of [false, true]) {
+        drawPolys(data.feltIntensity.features.filter((f) => Number(f.properties.nresp) >= 3 === solid), {
+          fill: (f) => stepColor(FELT_STEPS, Number(f.properties.cdi)),
+          alpha: solid ? 0.75 : 0.25,
+          stroke: () => (solid ? 'transparent' : '#4A3AA7'),
+          dash: solid ? [] : [4, 4],
+          lw: 1,
+          hit: true,
+        });
+      }
+    }
+
     // 3. Microzonation Pereira & Dosquebradas
     if (visibleLayers.microzonationPereira) {
       drawPolys(data.microzonationPereira.features, {
@@ -356,7 +381,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
 
     if (visibleLayers.citizenReports) {
       drawPts(
-        data.impactsPoints.features.filter((f) => f.properties.confidence_tier === 'citizen_reported'),
+        data.impactsPoints.features.filter((f) => f.properties.dataset === 'chatmap_osm'),
         () => ({ r: zoom >= 13 ? 4.8 : 3.8, fill: '#D97706', stroke: '#FFFFFF', lw: 0.9, alpha: auditMode ? 0.24 : 0.78 })
       );
     }
@@ -377,8 +402,11 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     }
     if (visibleLayers.infrastructure) {
       drawPts(
-        data.impactsPoints.features.filter((f) => f.properties.confidence_tier === 'verified_official'),
-        () => ({ r: 6.5, fill: '#9B2819', stroke: '#FFFFFF', lw: 1.8, alpha: 0.95 })
+        data.impactsPoints.features.filter((f) => f.properties.dataset === 'landmark_incident'),
+        (f) => {
+          const areaOnly = f.properties.geometry_precision === 'comuna_approx';
+          return { r: 6.5, fill: areaOnly ? '#FFFFFF' : '#9B2819', stroke: areaOnly ? '#9B2819' : '#FFFFFF', lw: 2.2, alpha: 0.95 };
+        }
       );
       drawPts(data.infrastructureNodes.features, (f) => {
         const it = String(f.properties.infra_type ?? '');
