@@ -67,10 +67,10 @@ export const RegionalInset: React.FC = () => {
               strokeDasharray="4 3"
             />
             <text
-              x={(epi.x + per.x) / 2}
-              y={(epi.y + per.y) / 2 - 5}
+              x={epi.x * 0.38 + per.x * 0.62}
+              y={(epi.y + per.y) / 2 - 7}
               textAnchor="middle"
-              fontSize="7.2"
+              fontSize="9.5"
               fontFamily="IBM Plex Mono"
               fontWeight="600"
               fill="#9B2819"
@@ -107,23 +107,23 @@ export const RegionalInset: React.FC = () => {
             {/* Pereira & Dosquebradas */}
             <circle cx={per.x} cy={per.y} r="4.2" fill="#131A22" stroke="#fff" strokeWidth="1.2" />
             <circle cx={dq.x} cy={dq.y} r="3" fill="#0E6BA8" stroke="#fff" strokeWidth="1" />
-            <text x={per.x + 6} y={per.y + 4} fontSize="7.4" fontWeight="700" fontFamily="IBM Plex Sans" fill="#131A22">
-              Pereira / Dosq.
+            <text x={per.x + 6} y={per.y + 4} fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Sans" fill="#131A22">
+              Pereira
             </text>
 
             {/* Epicenter star */}
             <circle cx={epi.x} cy={epi.y} r="4.6" fill="#C83E2B" stroke="#fff" strokeWidth="1.2" />
-            <text x={epi.x} y={epi.y - 8} textAnchor="middle" fontSize="6.8" fontWeight="700" fontFamily="IBM Plex Sans" fill="#9B2819">
-              M 7.4 · {ev.usgs_final.depth_km.toFixed(0)} km
+            <text x={epi.x} y={epi.y - 8} textAnchor="middle" fontSize="9.5" fontWeight="700" fontFamily="IBM Plex Sans" fill="#9B2819">
+              {ev.usgs_final.depth_km.toFixed(0)} km ↓
             </text>
-            <text x={epi.x} y={epi.y + 13} textAnchor="middle" fontSize="6" fontFamily="IBM Plex Sans" fill="#526071">
+            <text x={epi.x} y={epi.y + 13} textAnchor="middle" fontSize="9.5" fontFamily="IBM Plex Sans" fill="#526071">
               San José del Palmar
             </text>
           </svg>
           <div
             style={{
               padding: '5px 8px',
-              fontSize: '0.62rem',
+              fontSize: '0.7rem',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -132,7 +132,7 @@ export const RegionalInset: React.FC = () => {
             }}
           >
             <span className="mono" style={{ color: 'var(--text-muted)' }}>
-              Hypo: {ev.distance_to_pereira.hypocentral_km} km
+              {lang === 'en' ? 'Straight line' : 'Línea recta'}: {ev.distance_to_pereira.hypocentral_km} km
             </span>
             <button
               type="button"
@@ -141,7 +141,7 @@ export const RegionalInset: React.FC = () => {
                 background: 'none',
                 color: 'var(--accent-geo)',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.62rem',
+                fontSize: '0.7rem',
                 fontWeight: 600,
                 padding: 0,
               }}

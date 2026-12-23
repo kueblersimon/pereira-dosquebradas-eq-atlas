@@ -53,6 +53,8 @@ python3 scripts/build_standalone_html.py
 ## 3. Frontend Architecture & Known Pitfalls (Do Not Regress!)
 
 - **Stack:** Vite 6 + React 19 + TypeScript + MapLibre GL JS v5 + **Vanilla CSS** (`app/src/styles/tokens.css`, `layout.css`, `components.css`). Do **not** introduce TailwindCSS unless the user explicitly asks.
+- **Plain Language First:** Readers are residents, not engineers. Every view opens with everyday words in `EN` and `ES`; technical names, factors and codes go inside `TechDetails` or the drawer's technical section. Never drop a detail, and never let the simple sentence claim more than the data. Map text lives in `lib/story.ts` (tour) and `lib/explain.ts` (tapped features). Animations must respect `prefers-reduced-motion`.
+- **No false precision:** Microzonation polygons are hand-placed boxes. `lib/softZones.ts` draws them with fading edges; the raw boxes appear only in Audit Mode, and statistics use the raw geometry. Replace them once the official vector plan is obtained.
 - **Language & Device Priority:** Bilingual `EN`/`ES` toggle (default `en`, preserving official Spanish decree/agency titles). **Mobile-first for Android**: bottom navigation bar, swipe/tap-expandable bottom-sheet `ProvenanceDrawer`, collapsible layer panel, touch targets `>= 44px`, and zero horizontal overflow (`scrollWidth <= innerWidth` at `390px`).
 - **Basemap — DO NOT switch back to CARTO:** CARTO raster tiles returned an **`"API KEY REQUIRED — carto.com/basemaps/apikey"`** watermark. Keep zero-API-key **`Esri World Light Gray Base`** + **`World Light Gray Reference`** (above hillshade) + open **`AWS Terrarium DEM`** hillshade.
 - **Android WebView & Proxy Safety:** Keep all four protections intact:

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ExternalLink, MapPinOff, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
-import { PRECISION_LABELS, TIER_LABELS, UI_TEXT } from '../i18n/translations';
+import { explain } from '../lib/explain';
+import { PRECISION_LABELS, TIER_LABELS, TIER_MEANING, UI_TEXT } from '../i18n/translations';
 
 export const ProvenanceDrawer: React.FC = () => {
   const { selectedFeature, setSelectedFeature, lang, sourceMap, openVerifySources, data } = useAtlas();
@@ -10,6 +11,7 @@ export const ProvenanceDrawer: React.FC = () => {
   if (!selectedFeature) return null;
   const p = selectedFeature.properties;
   const t = UI_TEXT[lang];
+  const plain = explain(selectedFeature, lang, data);
   const displayName = lang === 'es' && p.name_es ? p.name_es : p.name;
 
   // Lookup correlated microzone if impact point carries microzone_id
@@ -58,15 +60,8 @@ export const ProvenanceDrawer: React.FC = () => {
                 {!isHyp && !isGap && p.confidence_tier === 'verified_official' && <ShieldCheck size={10} />}
                 {TIER_LABELS[p.confidence_tier]?.[lang] ?? p.confidence_tier}
               </span>
-              <span className="badge" style={{ background: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}>
-                {PRECISION_LABELS[p.geometry_precision]?.[lang] ?? p.geometry_precision}
-              </span>
             </div>
-            <h3 style={{ fontSize: '1.08rem', lineHeight: 1.2 }}>{displayName}</h3>
-            <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
-              {p.id} · {p.municipality}
-              {coords ? ` · ${coords[1].toFixed(5)}°, ${coords[0].toFixed(5)}°` : ''}
-            </div>
+            <h3 style={{ fontSize: '1.16rem', lineHeight: 1.22 }}>{plain?.title ?? displayName}</h3>
           </div>
 
           <button
@@ -81,6 +76,8 @@ export const ProvenanceDrawer: React.FC = () => {
         </div>
 
         <div className="drawer-body">
+          {plain && <p className="drawer-plain">{plain.text}</p>}
+          <p className="drawer-trust">{TIER_MEANING[p.confidence_tier]?.[lang]}</p>
           {isHyp && (
             <div className="banner-hypothesis" style={{ padding: '10px 12px' }}>
               <strong style={{ fontSize: '0.78rem', color: 'var(--tier-hypothesis)' }}>
@@ -104,6 +101,18 @@ export const ProvenanceDrawer: React.FC = () => {
               <span>{t.noCoordinatesNotice}</span>
             </div>
           )}
+
+          <details className="tech-details">
+            <summary>{lang === 'en' ? 'Technical details and limits' : 'Detalles técnicos y límites'}</summary>
+            <div className="tech-body">
+          <div className="mono" style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            {displayName}
+            <br />
+            {p.id} · {p.municipality}
+            {coords ? ` · ${coords[1].toFixed(5)}°, ${coords[0].toFixed(5)}°` : ''}
+            <br />
+            {t.geometryPrecision}: {PRECISION_LABELS[p.geometry_precision]?.[lang] ?? p.geometry_precision}
+          </div>
 
           <div className="drawer-kv-grid">
             <div className="drawer-kv">
@@ -254,6 +263,8 @@ export const ProvenanceDrawer: React.FC = () => {
             </strong>
             {p.source_notes}
           </div>
+            </div>
+          </details>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>

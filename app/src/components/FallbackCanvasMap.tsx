@@ -1,20 +1,25 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Minus, Plus, Compass } from 'lucide-react';
 import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, stepColor } from './mapScales';
-import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
+import { drawIcon, iconFor } from '../lib/mapIcons';
+import { softZones } from '../lib/softZones';
+import { PLACES } from '../lib/places';
+import type { AtlasData, FlyTarget, GeoFeature, LayerVisibility } from '../types/atlas';
 
 interface Props {
   data: AtlasData;
   visibleLayers: LayerVisibility;
   auditMode: boolean;
   onSelect: (f: GeoFeature) => void;
-  flyTarget: { lng: number; lat: number; zoom: number; ts: number } | null;
+  flyTarget: FlyTarget | null;
+  waves: Array<{ kind: 'p' | 's'; ring: number[][] }>;
+  cardOffset: boolean;
 }
 
 const TILE_SIZE = 256;
 const INIT_LNG = -75.695;
 const INIT_LAT = 4.819;
-const INIT_ZOOM = 12.1;
+const INIT_ZOOM = typeof window !== 'undefined' && window.innerWidth < 720 ? 12.2 : 13;
 
 function lngToWorldX(lng: number, zoom: number): number {
   return ((lng + 180) / 360) * TILE_SIZE * Math.pow(2, zoom);
@@ -48,7 +53,7 @@ function pointInPoly(px: number, py: number, pts: Array<[number, number]>): bool
   return inside;
 }
 
-export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget }) => {
+export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget, waves, cardOffset }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [center, setCenter] = useState<[number, number]>([INIT_LNG, INIT_LAT]);
@@ -72,9 +77,15 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
 
   useEffect(() => {
     if (flyTarget) {
-      setCenter([flyTarget.lng, flyTarget.lat]);
-      setZoom(Math.max(8, Math.min(16, flyTarget.zoom)));
+      // this map uses 256 px tiles, so it needs about one zoom level more than MapLibre for the same view
+      const z = Math.max(8, Math.min(16, flyTarget.zoom + 0.95));
+      const phone = window.innerWidth < 720;
+      const dx = cardOffset && !phone ? -210 : 0;
+      const dy = cardOffset && phone ? 150 : 0;
+      setCenter([worldXToLng(lngToWorldX(flyTarget.lng, z) + dx, z), worldYToLat(latToWorldY(flyTarget.lat, z) + dy, z)]);
+      setZoom(z);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flyTarget]);
 
   useEffect(() => {
@@ -264,7 +275,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
       for (const assessed of [false, true]) {
         drawPolys(data.damageGrid.features.filter((f) => f.properties.assessed === assessed), {
           fill: (f) => (assessed ? stepColor(RATE_STEPS, Number(f.properties.per_1000)) : UNASSESSED_COLOR),
-          alpha: assessed ? 0.82 : 0.3,
+          alpha: zoom >= 14.8 ? (assessed ? 0.22 : 0.18) : assessed ? 0.82 : 0.3,
           stroke: () => 'rgba(255,255,255,0.7)',
           lw: 0.6,
           hit: true,
@@ -285,28 +296,15 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     }
 
     // 3. Microzonation Pereira & Dosquebradas
-    if (visibleLayers.microzonationPereira) {
-      drawPolys(data.microzonationPereira.features, {
-        fill: (f) => String(f.properties.color ?? '#B86B00'),
-        alpha: 0.22,
-        pat: approxPat,
-        stroke: (f) => String(f.properties.color ?? '#B86B00'),
-        dash: [4, 3],
-        lw: auditMode ? 3 : 1.5,
-        hit: true,
-      });
-    }
-    if (visibleLayers.microzonationDosquebradas) {
-      drawPolys(data.microzonationDosquebradas.features, {
-        fill: (f) => String(f.properties.color ?? '#C83E2B'),
-        alpha: 0.24,
-        pat: approxPat,
-        stroke: (f) => String(f.properties.color ?? '#C83E2B'),
-        dash: [4, 3],
-        lw: auditMode ? 3.2 : 1.7,
-        hit: true,
-      });
-    }
+    const drawSoil = (fc: AtlasData['microzonationPereira']) => {
+      const soft = softZones(fc).features;
+      const color = (f: GeoFeature) => String(f.properties.color ?? '#B86B00');
+      drawPolys(soft, { fill: color, alpha: 0.1, stroke: () => 'transparent', lw: 0 });
+      drawPolys(soft.filter((f) => f.properties.soft_step === 1), { stroke: () => 'transparent', lw: 0, hit: true });
+      if (auditMode) drawPolys(fc.features, { pat: approxPat, stroke: color, dash: [4, 3], lw: 3 });
+    };
+    if (visibleLayers.microzonationPereira) drawSoil(data.microzonationPereira);
+    if (visibleLayers.microzonationDosquebradas) drawSoil(data.microzonationDosquebradas);
 
     // 4. Urban sectors
     if (visibleLayers.comunas) {
@@ -379,13 +377,24 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
       }
     };
 
+    const drawPins = (features: GeoFeature[], px: number) => {
+      for (const f of features) {
+        if (f.geometry?.type !== 'Point') continue;
+        const [x, y] = toScreen(...(f.geometry.coordinates as [number, number]));
+        if (x < -20 || y < -20 || x > size.w + 20 || y > size.h + 20) continue;
+        const { kind, hollow } = iconFor(f.properties);
+        drawIcon(ctx, kind, hollow, x, y, px);
+        hitPoints.push({ x, y, r: 20, feature: f });
+      }
+    };
+
     if (visibleLayers.citizenReports) {
       drawPts(
         data.impactsPoints.features.filter((f) => f.properties.dataset === 'chatmap_osm'),
         () => ({ r: zoom >= 13 ? 4.8 : 3.8, fill: '#D97706', stroke: '#FFFFFF', lw: 0.9, alpha: auditMode ? 0.24 : 0.78 })
       );
     }
-    if (visibleLayers.satelliteDamage) {
+    if (visibleLayers.satelliteDamage || (visibleLayers.damageGrid && zoom >= 14.8)) {
       drawPts(
         data.impactsPoints.features.filter((f) => f.properties.confidence_tier === 'satellite_unvalidated'),
         (f) => {
@@ -400,33 +409,56 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
         }
       );
     }
+    const pinSize = zoom >= 13.2 ? 30 : 23;
     if (visibleLayers.infrastructure) {
-      drawPts(
-        data.impactsPoints.features.filter((f) => f.properties.dataset === 'landmark_incident'),
-        (f) => {
-          const areaOnly = f.properties.geometry_precision === 'comuna_approx';
-          return { r: 6.5, fill: areaOnly ? '#FFFFFF' : '#9B2819', stroke: areaOnly ? '#9B2819' : '#FFFFFF', lw: 2.2, alpha: 0.95 };
-        }
-      );
-      drawPts(data.infrastructureNodes.features, (f) => {
-        const it = String(f.properties.infra_type ?? '');
-        const fill = it === 'hospital' ? '#0F766E' : it === 'school' ? '#B86B00' : it === 'airport' ? '#0E6BA8' : '#131A22';
-        return { r: 7.2, fill, stroke: '#FFFFFF', lw: 2, alpha: 1 };
-      });
+      drawPins(data.impactsPoints.features.filter((f) => f.properties.dataset === 'landmark_incident'), pinSize);
+      drawPins(data.infrastructureNodes.features, pinSize);
     }
-    if (visibleLayers.seismicStations) {
-      drawPts(data.shakemapStations.features, (f) => ({
-        r: 6.5,
-        fill: f.properties.flagged_in_shakemap ? '#B86B00' : '#0F766E',
-        stroke: '#131A22',
-        lw: 1.8,
-        alpha: 1,
-      }));
+    if (visibleLayers.seismicStations) drawPins(data.shakemapStations.features, pinSize - 3);
+
+    for (const w of waves) {
+      ctx.save();
+      ctx.beginPath();
+      w.ring.forEach(([ln, lt], i) => (i === 0 ? ctx.moveTo(...toScreen(ln, lt)) : ctx.lineTo(...toScreen(ln, lt))));
+      if (w.kind === 's') {
+        ctx.fillStyle = 'rgba(200, 62, 43, 0.1)';
+        ctx.fill();
+      }
+      ctx.strokeStyle = w.kind === 's' ? '#C83E2B' : '#0E6BA8';
+      ctx.lineWidth = w.kind === 's' ? 5 : 2.5;
+      ctx.stroke();
+      ctx.restore();
     }
+
+    const label = (text: string, lon: number, lat: number, font: string, color: string, dy = 0) => {
+      const [x, y] = toScreen(lon, lat);
+      ctx.save();
+      ctx.font = font;
+      ctx.textAlign = 'center';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.lineWidth = 4;
+      ctx.strokeText(text, x, y + dy);
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y + dy);
+      ctx.restore();
+    };
+    for (const p of PLACES) {
+      if (p.name === 'Dosquebradas' && zoom < 10.9) continue;
+      if (p.kind === 'city') label(p.name, p.lon, p.lat, "700 16px 'IBM Plex Sans', sans-serif", '#131A22');
+      else if (zoom >= 12.7) label(p.name, p.lon, p.lat, "600 12.5px 'IBM Plex Sans', sans-serif", '#3E4A59');
+    }
+    const ev = data.eventSummary.usgs_final;
+    const [ex, ey] = toScreen(ev.lon, ev.lat);
+    ctx.beginPath();
+    ctx.arc(ex, ey, 7, 0, Math.PI * 2);
+    ctx.fillStyle = '#C83E2B';
+    ctx.fill();
+    label(`San José del Palmar, ${Math.round(ev.depth_km)} km ↓`, ev.lon, ev.lat, "700 13px 'IBM Plex Sans', sans-serif", '#741A10', 24);
 
     hitPointsRef.current = hitPoints;
     hitPolysRef.current = hitPolys;
-  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern]);
+  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern, waves]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);

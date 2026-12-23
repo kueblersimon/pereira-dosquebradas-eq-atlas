@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Satellite, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
+import { TechDetails } from './Plain';
 import { UI_TEXT } from '../i18n/translations';
 
 export const DataAsymmetryBanner: React.FC = () => {
@@ -22,8 +23,8 @@ export const DataAsymmetryBanner: React.FC = () => {
           <AlertTriangle size={18} color="var(--tier-approx)" />
           <strong style={{ fontSize: '0.94rem', color: '#5A3400' }}>
             {lang === 'en'
-              ? 'Observation Blind Spot: A City Without Satellite Mapping Is NOT a City Without Damage'
-              : 'Punto ciego: Un municipio sin satélite NO es un municipio sin daño'}
+              ? 'Not checked does not mean not damaged'
+              : 'Sin revisar no significa sin daño'}
           </strong>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-006', 'SRC-007', 'SRC-008', 'SRC-023'])}>
@@ -31,7 +32,13 @@ export const DataAsymmetryBanner: React.FC = () => {
         </button>
       </div>
 
-      <div className="grid-2" style={{ marginTop: 4 }}>
+      <p style={{ fontSize: '0.95rem' }}>
+        {en
+          ? `Satellite teams looked closely at central Pereira. In Dosquebradas, ${n(cov.Dosquebradas.footprints_unassessed)} of ${n(cov.Dosquebradas.footprints)} buildings were outside the area Copernicus studied. Official records still list ${n(dq.rud_unusable_total)} homes there that people cannot live in, and ${dq.men_schools_affected} damaged schools with ${n(dq.men_students_enrolled)} students.`
+          : `Los equipos satelitales miraron de cerca el centro de Pereira. En Dosquebradas, ${n(cov.Dosquebradas.footprints_unassessed)} de ${n(cov.Dosquebradas.footprints)} edificios quedaron fuera del área que estudió Copernicus. Aun así, los registros oficiales suman allí ${n(dq.rud_unusable_total)} viviendas en las que no se puede vivir y ${dq.men_schools_affected} colegios dañados con ${n(dq.men_students_enrolled)} estudiantes.`}
+      </p>
+      <TechDetails title={en ? 'Compare the data for both cities' : 'Comparar los datos de las dos ciudades'}>
+      <div className="grid-2">
         <div style={{ background: '#fff', border: '1px solid #E9C484', borderRadius: 8, padding: 11 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
             <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>Pereira (DANE {per.dane_code})</span>
@@ -68,6 +75,7 @@ export const DataAsymmetryBanner: React.FC = () => {
           ? '*Computed directly from archived raw GeoJSON coordinates (≤20 m). Official datosdelterremoto.org monitor uses building-footprint snapping (108 overlaps / 48–49 severity disagreements).'
           : '*Calculado directamente desde los GeoJSON originales (≤20 m). El monitor oficial datosdelterremoto.org usa polígonos de tejado (108 solapes / 48–49 desacuerdos).'}
       </p>
+      </TechDetails>
     </div>
   );
 };

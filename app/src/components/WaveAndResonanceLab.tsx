@@ -2,9 +2,10 @@ import React from 'react';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
-import { CrossSectionCard } from './CrossSectionCard';
-import { ResonanceChart } from './ResonanceChart';
-import { TerrainProfileCard } from './TerrainProfileCard';
+import { BuildingRhythm } from './BuildingRhythm';
+import { GroundSection } from './GroundSection';
+import { TechDetails } from './Plain';
+import { QuakeJourney } from './QuakeJourney';
 
 const FLAG_LABEL: Record<string, { en: string; es: string }> = {
   ManuallyFlagged: { en: 'Withheld by USGS reviewer', es: 'Excluida por revisor del USGS' },
@@ -25,48 +26,26 @@ export const WaveAndResonanceLab: React.FC = () => {
         <div className="section-hero">
           <h1>
             {lang === 'en'
-              ? 'Why Did the Ground Shake So Hard Here?'
-              : '¿Por qué sacudió con tanta fuerza el suelo?'}
+              ? 'It started far away. Why did it hit so hard here?'
+              : 'Empezó lejos. ¿Por qué golpeó tan fuerte aquí?'}
           </h1>
           <p>
             {lang === 'en'
-              ? `The August 10, 2026 Mww ${ev.magnitude} rupture struck ${ev.distance_to_pereira.epicentral_km} km away at ${ev.usgs_final.depth_km.toFixed(0)} km depth (intraslab Nazca plate) — yet Pereira shows about twice the mapped damage rate of Istmina (9.58 against 4.35 buildings per 10,000 people), which lies equally far from the source. Soft ground is a leading explanation, but it has not been proven.`
-              : `La ruptura Mww ${ev.magnitude} del 10 de agosto de 2026 ocurrió a ${ev.distance_to_pereira.epicentral_km} km y ${ev.usgs_final.depth_km.toFixed(0)} km de profundidad (placa de Nazca), pero Pereira muestra cerca del doble de daño mapeado que Istmina (9,58 frente a 4,35 edificios por 10.000 hab.), que está igual de lejos de la fuente. El suelo blando es una explicación probable, pero no está demostrada.`}
+              ? 'The town of Istmina is just as far from the source as Pereira. Yet for its population, Pereira shows about twice as many damaged buildings on satellite photos. Soft ground is the leading explanation. It has not been proven.'
+              : 'El municipio de Istmina está igual de lejos del origen que Pereira. Sin embargo, para su población, Pereira muestra cerca del doble de edificios dañados en las fotos satelitales. El suelo blando es la explicación principal. No está demostrada.'}
           </p>
         </div>
 
-        {/* Multi-agency Event Parameters */}
-        <div className="grid-4">
-          <div className="kpi-card">
-            <span className="kpi-label">USGS Final (us6000tjl2)</span>
-            <span className="kpi-value mono">M {ev.magnitude}</span>
-            <span className="kpi-note">{ev.usgs_final.depth_km.toFixed(1)} km · PAGER {ev.usgs_final.pager_alert.toUpperCase()}</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">SGC Colombia</span>
-            <span className="kpi-value mono">M {ev.sgc_reported.revised_mag}</span>
-            <span className="kpi-note">{ev.sgc_reported.revised_depth_km_range} km ({lang === 'en' ? 'init.' : 'inic.'} M {ev.sgc_reported.preliminary_mag} / 82 km)</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">{lang === 'en' ? 'Source Duration' : 'Duración de fuente'}</span>
-            <span className="kpi-value mono">{ev.moment_tensor.source_duration_s} s</span>
-            <span className="kpi-note">M₀ = {ev.moment_tensor.scalar_moment_nm} N·m</span>
-          </div>
-          <div className="kpi-card">
-            <span className="kpi-label">{lang === 'en' ? 'Hypocentral Distance' : 'Distancia hipocentral'}</span>
-            <span className="kpi-value mono">{ev.distance_to_pereira.hypocentral_km} km</span>
-            <span className="kpi-note">{ev.distance_to_pereira.epicentral_km} km {lang === 'en' ? 'epicentral' : 'epicentral'}</span>
-          </div>
-        </div>
+        <QuakeJourney />
+        <GroundSection />
+        <BuildingRhythm />
 
-        {/* Interactive Wave Trapping Profile */}
-        <CrossSectionCard />
-
-        <TerrainProfileCard />
-
-        {/* Interactive Building Resonance & Real Accelerographs */}
-        <ResonanceChart />
-
+        <TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
+          <p>
+            {lang === 'en'
+              ? 'Damage rate behind the comparison above: 9.58 mapped buildings per 10,000 people in Pereira, 4.35 in Istmina (Javeriana Cali, Table 2).'
+              : 'Tasa de daño detrás de la comparación: 9,58 edificios mapeados por 10.000 habitantes en Pereira y 4,35 en Istmina (Javeriana Cali, Tabla 2).'}
+          </p>
         {/* Regional Accelerograph Evidence Table */}
         <div className="card">
           <div className="card-header">
@@ -129,6 +108,7 @@ export const WaveAndResonanceLab: React.FC = () => {
             </table>
           </div>
         </div>
+        </TechDetails>
       </div>
     </div>
   );

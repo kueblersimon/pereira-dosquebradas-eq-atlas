@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, useCallback, use
 import type {
   ActiveTab,
   AtlasData,
+  FlyTarget,
   GeoFeature,
   Language,
   LayerVisibility,
@@ -30,33 +31,40 @@ interface AppContextValue {
   openVerifySources: (ids: string[]) => void;
   closeVerifySources: () => void;
   sourceMap: Record<string, SourceRecord>;
-  flyTarget: { lng: number; lat: number; zoom: number; ts: number } | null;
+  flyTarget: FlyTarget | null;
+  storyStep: number | null;
+  setStoryStep: (i: number | null) => void;
+  terrain3d: boolean;
+  setTerrain3d: (v: boolean) => void;
+  setFlyTarget: (t: FlyTarget | null) => void;
   flyToOnMap: (lng: number, lat: number, zoom?: number, enableHyp?: boolean) => void;
 }
 
 export type LayerPreset = 'damage' | 'rate' | 'felt' | 'why' | 'gaps' | 'hypotheses';
 
-const DEFAULT_LAYERS: LayerVisibility = {
-  satelliteDamage: true,
-  citizenReports: true,
+/** A newcomer's first view: damage per building, key places, and what was never checked. */
+export const DEFAULT_LAYERS: LayerVisibility = {
+  satelliteDamage: false,
+  citizenReports: false,
   infrastructure: true,
-  microzonationPereira: true,
-  microzonationDosquebradas: true,
+  microzonationPereira: false,
+  microzonationDosquebradas: false,
   comunas: false,
   coverageAndGaps: true,
   seismicStations: false,
   mmiContours: false,
   hillshade: true,
   hypotheses: false,
-  damageGrid: false,
+  damageGrid: true,
   feltIntensity: false,
+  satellitePhoto: false,
 };
 
-const NO_LAYERS = Object.fromEntries(Object.keys(DEFAULT_LAYERS).map((k) => [k, false])) as unknown as LayerVisibility;
+export const NO_LAYERS = Object.fromEntries(Object.keys(DEFAULT_LAYERS).map((k) => [k, false])) as unknown as LayerVisibility;
 
 const PRESETS: Record<Exclude<LayerPreset, 'hypotheses'>, Partial<LayerVisibility>> = {
   damage: { satelliteDamage: true, citizenReports: true, infrastructure: true, comunas: true, coverageAndGaps: true },
-  rate: { damageGrid: true, coverageAndGaps: true },
+  rate: { damageGrid: true, coverageAndGaps: true, infrastructure: true },
   felt: { feltIntensity: true, seismicStations: true, mmiContours: true },
   why: {
     satelliteDamage: true,
@@ -103,7 +111,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [visibleLayers, setVisibleLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
   const [selectedFeature, setSelectedFeature] = useState<GeoFeature | null>(null);
   const [activeSourceIds, setActiveSourceIds] = useState<string[] | null>(null);
-  const [flyTarget, setFlyTarget] = useState<{ lng: number; lat: number; zoom: number; ts: number } | null>(null);
+  const [flyTarget, setFlyTarget] = useState<FlyTarget | null>(null);
+  const [storyStep, setStoryStep] = useState<number | null>(null);
+  const [terrain3d, setTerrain3d] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -161,7 +171,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }));
       return;
     }
-    setVisibleLayers({ ...NO_LAYERS, ...PRESETS[preset] });
+    setVisibleLayers((prev) => ({ ...NO_LAYERS, hillshade: prev.hillshade, satellitePhoto: prev.satellitePhoto, ...PRESETS[preset] }));
     setAuditMode(preset === 'gaps');
   }, []);
 
@@ -204,6 +214,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         closeVerifySources,
         sourceMap,
         flyTarget,
+        setFlyTarget,
+        storyStep,
+        setStoryStep,
+        terrain3d,
+        setTerrain3d,
         flyToOnMap,
       }}
     >

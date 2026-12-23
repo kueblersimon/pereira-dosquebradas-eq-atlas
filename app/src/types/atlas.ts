@@ -356,6 +356,16 @@ export interface LayerVisibility {
   hypotheses: boolean;
   damageGrid: boolean;
   feltIntensity: boolean;
+  satellitePhoto: boolean;
+}
+
+export interface FlyTarget {
+  lng: number;
+  lat: number;
+  zoom: number;
+  pitch?: number;
+  bearing?: number;
+  ts: number;
 }
 
 export interface AtlasData {

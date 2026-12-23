@@ -1,0 +1,142 @@
+import type { AtlasData, GeoFeature, Language } from '../types/atlas';
+
+export interface Plain {
+  title: string;
+  text: string;
+}
+
+const DAMAGE_ES: Record<string, string> = {
+  'Major Damage (~COP $32B)': 'Daño grave, con reparaciones por unos 32.000 millones de pesos',
+  'Temporary Closure / Ceiling Damage': 'Cierre temporal y daños en el techo',
+  'Post-Quake Inspection (Critical Link)': 'Inspeccionado después del sismo',
+  'Building Collapse (Fac. Ambiental)': 'Colapso de un edificio de la Facultad de Ciencias Ambientales',
+  'Severe Wall Damage': 'Daño grave en los muros',
+  'Affected / Inspection': 'Afectado y en inspección',
+};
+const DAMAGE_EN: Record<string, string> = {
+  'Major Damage (~COP $32B)': 'Badly damaged, with repairs estimated at about 32 billion pesos',
+  'Temporary Closure / Ceiling Damage': 'Closed for a time, with damage to the ceiling',
+  'Post-Quake Inspection (Critical Link)': 'Inspected after the earthquake. It is the main link between the two cities',
+  'Building Collapse (Fac. Ambiental)': 'One building of the environmental sciences faculty collapsed',
+  'Severe Wall Damage': 'Serious damage to the walls',
+  'Affected / Inspection': 'Affected and under inspection',
+  'Colapso total': 'Total collapse',
+  'Colapso parcial': 'Partial collapse',
+};
+
+/** One or two everyday sentences about whatever was tapped. The technical record stays below it. */
+export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): Plain | null {
+  const p = f.properties;
+  const en = lang === 'en';
+  const n = (v: unknown) => Number(v).toLocaleString(en ? 'en-US' : 'es-CO');
+  const name = String((!en && p.name_es) || p.name);
+  const T = (title: string, text: string): Plain => ({ title, text });
+
+  switch (p.category) {
+    case 'exposure_grid':
+      if (!p.assessed)
+        return T(
+          en ? 'Not checked by the satellite team' : 'Sin revisión del equipo satelital',
+          en
+            ? `This square holds about ${n(p.footprints)} buildings. The Copernicus satellite team did not study it, so we do not know from this map whether they were damaged.`
+            : `Este cuadro tiene unos ${n(p.footprints)} edificios. El equipo satelital de Copernicus no lo estudió, así que este mapa no dice si sufrieron daños.`
+        );
+      return T(
+        Number(p.copernicus_buildings) === 0
+          ? en ? 'No damage seen from space' : 'Sin daño visible desde el espacio'
+          : en ? `${n(p.copernicus_buildings)} of ${n(p.footprints)} buildings look damaged` : `${n(p.copernicus_buildings)} de ${n(p.footprints)} edificios se ven dañados`,
+        en
+          ? 'Experts compared satellite photos for this 250 by 250 metre square. From above you mostly see roofs, so cracked walls can be missed.'
+          : 'Expertos compararon fotos satelitales de este cuadro de 250 por 250 metros. Desde arriba se ven sobre todo techos, así que pueden faltar muros agrietados.'
+      );
+    case 'felt_intensity':
+      return T(
+        en ? `People here rated the shaking ${p.cdi} out of 10` : `Aquí la gente calificó la sacudida con ${p.cdi} de 10`,
+        (Number(p.cdi) >= 7.5
+          ? en ? 'At 8, ordinary buildings can be badly damaged and heavy furniture falls over. ' : 'Con 8, los edificios corrientes pueden sufrir daños graves y los muebles pesados se caen. '
+          : '') +
+          (en
+            ? `Based on ${n(p.nresp)} online answer${p.nresp === 1 ? '' : 's'}${Number(p.nresp) < 3 ? ', so take it as a hint, not a measurement' : ''}.`
+            : `Basado en ${n(p.nresp)} respuesta${p.nresp === 1 ? '' : 's'} en línea${Number(p.nresp) < 3 ? ', así que es un indicio y no una medición' : ''}.`)
+      );
+    case 'satellite_coverage':
+      return p.coverage_status === 'unmapped_gap'
+        ? T(
+            en ? 'Outside the main satellite survey. That does not mean undamaged' : 'Fuera del estudio satelital principal. Eso no significa sin daños',
+            en
+              ? `${n(p.buildings_not_assessed)} of ${n(p.buildings_total)} buildings in Dosquebradas were outside the area the satellite team studied. Official records still list ${n(Number(p.rud_destroyed) + Number(p.rud_uninhabitable))} homes here that people cannot live in.`
+              : `${n(p.buildings_not_assessed)} de ${n(p.buildings_total)} edificios de Dosquebradas quedaron fuera del área que estudió el equipo satelital. Aun así, los registros oficiales suman aquí ${n(Number(p.rud_destroyed) + Number(p.rud_uninhabitable))} viviendas en las que no se puede vivir.`
+          )
+        : T(
+            en ? 'The area satellites checked' : 'El área que revisaron los satélites',
+            en ? 'Experts looked for damaged buildings inside this outline, in photos taken after the earthquake.' : 'Los expertos buscaron edificios dañados dentro de este contorno, en fotos tomadas después del sismo.'
+          );
+    case 'comuna': {
+      const c = p.copernicus_per_1000;
+      return T(
+        name,
+        (typeof c === 'number'
+          ? en ? `Satellite photos show about ${n(c)} damaged buildings in every 1,000 here. ` : `Las fotos satelitales muestran aquí unos ${n(c)} edificios dañados por cada 1.000. `
+          : en ? 'This neighbourhood was not checked by the Copernicus satellite team, so we have no damage rate for it. ' : 'El equipo satelital de Copernicus no revisó esta zona, así que no hay tasa de daño. ') +
+          (p.curfew_zone ? (en ? 'A night curfew was declared here after the earthquake.' : 'Aquí se declaró toque de queda nocturno después del sismo.') : '')
+      );
+    }
+    case 'microzonation': {
+      const s = p.spectral as { Fv?: number } | undefined;
+      const fv = Math.round(Number(s?.Fv ?? 0) * 10) / 10;
+      return T(
+        en ? (fv >= 2 ? 'Soft ground: slow shaking grows here' : 'Firmer ground: slow shaking grows less here') : fv >= 2 ? 'Suelo blando: aquí crece la sacudida lenta' : 'Suelo más firme: aquí crece menos la sacudida lenta',
+        (en
+          ? `Building rules assume slow, rolling shaking gets about ${n(fv)} times stronger on this ground than on rock. That matters most for taller buildings.`
+          : `Las normas suponen que la sacudida lenta se hace unas ${n(fv)} veces más fuerte en este suelo que en roca. Eso afecta sobre todo a los edificios más altos.`) +
+          (en ? ' The edge is blurred because we do not have the official border map.' : ' El borde es difuso porque no tenemos el mapa oficial de límites.')
+      );
+    }
+    case 'infrastructure': {
+      const st = String(p.damage_status ?? '');
+      return T(
+        name.replace(/^IE (MEGACOLEGIO )?/, en ? 'School: ' : 'Colegio: '),
+        `${(en ? DAMAGE_EN[st] : DAMAGE_ES[st]) ?? st}.` +
+          (p.enrolled_students ? (en ? ` ${n(p.enrolled_students)} students were enrolled here.` : ` Aquí estudiaban ${n(p.enrolled_students)} estudiantes.`) : '')
+      );
+    }
+    case 'impact_point':
+      if (p.dataset === 'landmark_incident')
+        return T(
+          name,
+          p.geometry_precision === 'comuna_approx'
+            ? en ? 'Reported in this neighbourhood. The exact building is not known to us, so the pin only marks the area.' : 'Reportado en este barrio. No conocemos el edificio exacto, así que el marcador solo señala el sector.'
+            : en ? 'Placed from its street address.' : 'Ubicado a partir de su dirección.'
+        );
+      if (p.dataset === 'chatmap_osm')
+        return T(
+          en ? 'A resident sent this report' : 'Un habitante envió este reporte',
+          en ? 'It came in by WhatsApp and nobody has checked it on site. Places with more phones and more helpers get more reports.' : 'Llegó por WhatsApp y nadie lo ha verificado en el lugar. Donde hay más teléfonos y voluntarios llegan más reportes.'
+        );
+      return T(
+        p.severity === 'Destroyed'
+          ? en ? 'This building looks destroyed' : 'Este edificio se ve destruido'
+          : p.severity === 'Road interruption'
+            ? en ? 'The road looks blocked' : 'La vía se ve bloqueada'
+            : p.severity === 'Possibly damaged'
+              ? en ? 'This building may be damaged' : 'Este edificio podría estar dañado'
+              : en ? 'This building looks damaged' : 'Este edificio se ve dañado',
+        en ? 'Seen in satellite photos taken after the earthquake. Nobody has confirmed it on the ground for this map.' : 'Visto en fotos satelitales tomadas después del sismo. Para este mapa, nadie lo ha confirmado en el lugar.'
+      );
+    default:
+      if (p.channel_max_pga_pct_g !== undefined) {
+        const flagged = p.flagged_in_shakemap === true;
+        return T(
+          en ? 'A station that measures shaking' : 'Una estación que mide la sacudida',
+          flagged
+            ? en ? 'Its reading was set aside by the US Geological Survey, possibly because of a fault. Do not read it as weak shaking.' : 'El Servicio Geológico de EE. UU. descartó su lectura, quizá por una falla. No debe leerse como sacudida débil.'
+            : en ? `At its strongest, the ground here pushed sideways with ${n(Math.round(Number(p.channel_max_pga_pct_g)))}% of the force of gravity.` : `En el momento más fuerte, el suelo empujó de lado con el ${n(Math.round(Number(p.channel_max_pga_pct_g)))}% de la fuerza de la gravedad.`
+        );
+      }
+      if (p.confidence_tier === 'scientific_hypothesis') {
+        const h = data?.hypothesesList.find((x) => x.id === p.id);
+        return h ? T(en ? 'An idea, not a proven fact' : 'Una idea, no un hecho comprobado', en ? h.title_en : h.title_es) : null;
+      }
+      return null;
+  }
+}
