@@ -59,6 +59,7 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   feltIntensity: false,
   activeFaults: false,
   geologyUnits: false,
+  newsReports: false,
   satellitePhoto: false,
 };
 
@@ -103,6 +104,8 @@ const DATA_FILES = {
   underground: 'underground.json',
   pereiraRecords: 'pereira_records.json',
   pressInventory: 'press_inventory.json',
+  newsReports: 'news_reports.geojson',
+  newsList: 'news_reports.json',
   terrainTransect: 'terrain_transect.json',
 } satisfies Record<keyof AtlasData, string>;
 

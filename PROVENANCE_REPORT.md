@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-23**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (33 canonical sources, 3,025 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (44 canonical sources, 3,065 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -10,8 +10,8 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (33 canon
 |---|---:|---|
 | `verified_official` | 39 | SGC/USGS seismic stations (`<=130 km`), ShakeMap MMI contours, Copernicus AOI polygon, official hospitals/airport/viaduct/schools, MinJusticia Cuba collapse |
 | `satellite_unvalidated` | 600 | **155** assessed 250 m damage-rate cells, plus **193** Copernicus EMSR916 points (Pereira AOI02) + **252** ICube-SERTIT Charter 1048 UrbanP points (Pereira) — NOT field-validated |
-| `citizen_reported` | 559 | **23** USGS felt-intensity cells, plus **532** deduplicated ChatMap / OSM Colombia WhatsApp pins + **4** press-compiled landmark incidents (`mapadelterremoto.com`) |
-| `approximate_digitized` | 37 | **10** Pereira Decreto 932 zones + **5** Dosquebradas CARDER zones + **22** comuna and sector outlines from OpenStreetMap |
+| `citizen_reported` | 599 | **40** neighbourhoods named in the news (centre of the neighbourhood, off by default), **23** USGS felt-intensity cells, plus **532** deduplicated ChatMap / OSM Colombia WhatsApp pins + **4** press-compiled landmark incidents (`mapadelterremoto.com`) |
+| `approximate_digitized` | 773 | **692** fault traces + **44** surface rock units + **10** Pereira Decreto 932 zones + **5** Dosquebradas CARDER zones + **22** comuna and sector outlines from OpenStreetMap |
 | `unverified_gap` | 1,049 | **1,047** grid cells outside the Copernicus area + Dosquebradas outside-area polygon + `IE Popular Diocesano` (`geometry: null`, missing coords in MEN/SISE) |
 | `scientific_hypothesis` | 5 | `HYP-001` through `HYP-005` (`is_speculative: true`, clearly separated dashed indigo corridors) |
 

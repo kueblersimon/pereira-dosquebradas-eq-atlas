@@ -69,6 +69,13 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
       ],
     },
     {
+      en: 'Less certain: news and social media',
+      es: 'Menos seguro: noticias y redes sociales',
+      items: [
+        { key: 'newsReports', en: 'Neighbourhoods named in the news', es: 'Barrios nombrados en las noticias', techEn: `${count(data?.newsReports)} areas from newspapers and city notices, not checked by us`, techEs: `${count(data?.newsReports)} zonas según prensa y comunicados, sin verificar por nosotros`, swatch: 'circle', style: { background: '#fff', border: '2.5px solid #8A2F6B' } },
+      ],
+    },
+    {
       en: 'Background',
       es: 'Fondo',
       items: [

@@ -4,7 +4,7 @@ import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import type { PressItem } from '../types/atlas';
 
-const SEVERITY: Array<{ key: PressItem['severity']; en: string; es: string; color: string }> = [
+export const SEVERITY: Array<{ key: PressItem['severity']; en: string; es: string; color: string }> = [
   { key: 'Colapso', en: 'Collapse', es: 'Colapso', color: '#741A10' },
   { key: 'Grave', en: 'Severe', es: 'Grave', color: '#C2432F' },
   { key: 'Moderado', en: 'Moderate', es: 'Moderado', color: '#E08A76' },
@@ -57,8 +57,8 @@ export const PressInventoryCard: React.FC = () => {
           </h2>
           <p className="card-subtitle">
             {en
-              ? `Compiled by mapadelterremoto from news in the first two weeks (to Aug 26). The archive has no coordinates, so nothing here is pinned on the map. ${inv.excluded.names_withheld} titles of private homes or businesses are withheld, and ${inv.excluded.retracted} retracted reports are left out.`
-              : `Recopilado por mapadelterremoto a partir de noticias de las dos primeras semanas (hasta el 26 ago). El archivo no trae coordenadas, así que nada de esto aparece en el mapa. Se reservan ${inv.excluded.names_withheld} títulos de viviendas o negocios particulares y se omiten ${inv.excluded.retracted} reportes descartados.`}
+              ? `Compiled by mapadelterremoto from news in the first two weeks (to Aug 26). The archive has no coordinates. The map only counts these reports per neighbourhood, in the news layer. ${inv.excluded.names_withheld} titles of private homes or businesses are withheld, and ${inv.excluded.retracted} retracted reports are left out.`
+              : `Recopilado por mapadelterremoto a partir de noticias de las dos primeras semanas (hasta el 26 ago). El archivo no trae coordenadas. El mapa solo cuenta estos reportes por barrio, en la capa de noticias. Se reservan ${inv.excluded.names_withheld} títulos de viviendas o negocios particulares y se omiten ${inv.excluded.retracted} reportes descartados.`}
           </p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(inv.source_ids)}>

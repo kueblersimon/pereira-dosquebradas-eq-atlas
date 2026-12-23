@@ -33,6 +33,7 @@ from shapely.geometry import shape
 from shapely.ops import unary_union
 
 import exposure_analysis as exposure
+import news_reports
 import underground
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -556,7 +557,7 @@ def build_sources() -> dict:
             "confidence_tier": "approximate_digitized",
             "license": "CC BY 4.0",
             "raw_file": "data/raw/preprint_fig15b_pereira.png",
-            "notes": "Not peer reviewed. The values were read off Figure 15(b) by scripts/digitize_pereira_spectra.py because the study's data files could not be reached. At station CBOCA the reading matches the USGS station list. A fourth Pereira recording is mentioned but not shown. The text describes CPER4 as richer in slow shaking and CPER5 in quick shaking, while the chart shows the reverse, so the two names may be swapped.",
+            "notes": "Not peer reviewed. The values were read off Figure 15(b) by scripts/digitize_pereira_spectra.py because the study's page lists no data files. At station CBOCA the reading matches the USGS station list. A fourth Pereira recording is mentioned but not shown. The text describes CPER4 as richer in slow shaking and CPER5 in quick shaking, while the chart shows the reverse, so the two names may be swapped.",
         },
         {
             "source_id": "SRC-032",
@@ -585,6 +586,160 @@ def build_sources() -> dict:
             "license": "No licence stated. Only findings are cited; no figure is copied.",
             "raw_file": None,
             "notes": "10,813 P and 8,614 S arrival times from 1,405 earthquakes recorded in 2006-2009. Infers a plate tear at 5 degrees N and a possible second one at 3 degrees N. The year is from the thesis; the day is a placeholder.",
+        },
+        {
+            "source_id": "SRC-034",
+            "title": 'La reconstrucción de Pereira duraría 5 años y costaría cerca de $10 billones',
+            "publisher": "La Patria",
+            "url": "https://www.lapatria.com/eje-cafetero/la-reconstruccion-de-pereira-duraria-5-anos-y-costaria-cerca-de-10-billones-hay-120",
+            "publication_date": "2026-08-19",
+            "cutoff_date": "2026-08-19",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'Names the zones hit hardest in Pereira. No count per zone.',
+        },
+        {
+            "source_id": "SRC-035",
+            "title": 'Report on deaths and affected homes in Dosquebradas, 11 August 2026',
+            "publisher": "La Patria",
+            "url": "https://www.lapatria.com/eje-cafetero/al-menos-7-personas-han-muerto-en-dosquebradas-250-casas-afectadas",
+            "publication_date": "2026-08-11",
+            "cutoff_date": "2026-08-11",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'Written the day after the earthquake. Says Portal del Parque was destroyed; SRC-039, two days later, describes towers with structural damage and a possible risk of collapse.',
+        },
+        {
+            "source_id": "SRC-036",
+            "title": 'Barrios y zonas más afectadas tras el sismo',
+            "publisher": "La República",
+            "url": "https://www.larepublica.co/especiales/catastrofe-nacional/barrios-y-zonas-mas-afectadas-tras-el-sismo-hay-cinco-capitales-con-alerta-roja-4457811",
+            "publication_date": "2026-08-13",
+            "cutoff_date": "2026-08-13",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'National summary based on Asocapitales. Also names la Circunvalar, an avenue that cannot be reduced to one pin.',
+        },
+        {
+            "source_id": "SRC-037",
+            "title": 'Report from Pereira on the day after the earthquake',
+            "publisher": "El Colombiano",
+            "url": "https://www.elcolombiano.com/colombia/todo-cayo-antes-de-que-pudiera-sacarla-pereira-destruida-temblor-FC39808739",
+            "publication_date": "2026-08-11",
+            "cutoff_date": "2026-08-11",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'Eyewitness report. The article names private people; this atlas does not repeat any name.',
+        },
+        {
+            "source_id": "SRC-038",
+            "title": 'Tras el terremoto, Pereira se despide de su emblemático edificio Invico',
+            "publisher": "La Opinión",
+            "url": "https://laopinion.co/colombia/tras-el-terremoto-pereira-se-despide-de-su-emblematico-edificio-invico-asi-sera-su",
+            "publication_date": "2026-11-28",
+            "cutoff_date": "2026-11-28",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'Announces a demolition for 29 November 2026. Whether it took place was not checked.',
+        },
+        {
+            "source_id": "SRC-039",
+            "title": 'Dosquebradas: decretan toque de queda nocturno por emergencia tras el terremoto',
+            "publisher": "Risaralda Hoy",
+            "url": "https://risaraldahoy.com/dosquebradas-decretan-toque-de-queda-nocturno-hasta-el-viernes-por-emergencia-tras-el-terremoto/",
+            "publication_date": "2026-08-13",
+            "cutoff_date": "2026-08-13",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'Reports statements by the city about Portal del Parque that differ from SRC-035.',
+        },
+        {
+            "source_id": "SRC-040",
+            "title": 'Dosquebradas refuerza atención en La Graciela y Miraflores',
+            "publisher": "Alcaldía de Dosquebradas",
+            "url": "https://dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9988-dosquebradas-refuerza-atencion-en-la-graciela-y-miraflores",
+            "publication_date": "2026-08-17",
+            "cutoff_date": "2026-08-17",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'City press notice. The slope failure is not explicitly attributed to the earthquake.',
+        },
+        {
+            "source_id": "SRC-041",
+            "title": 'Alcaldía de Dosquebradas ha entregado más de 3.000 ayudas humanitarias y avanza en las visitas técnicas a predios',
+            "publisher": "Alcaldía de Dosquebradas",
+            "url": "https://www.dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9977-alcaldia-de-dosquebradas-ha-entregado-mas-de-3000-ayudas-humanitarias-y-avanza-en-las-visitas-tecnicas-a-predios",
+            "publication_date": "2026-08-13",
+            "cutoff_date": "2026-08-13",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'City press notice. Lists where inspections were concentrated, not how much damage was found. San Rafael is named but has no position in the open map.',
+        },
+        {
+            "source_id": "SRC-042",
+            "title": 'Serviciudad entrega parte de tranquilidad sobre el acueducto en Dosquebradas',
+            "publisher": "Alcaldía de Dosquebradas / Serviciudad",
+            "url": "https://www.dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9971-serviciudad-entrega-parte-de-tranquilidad-y-mantiene-estable-la-infraestructura-principal-de-acueducto-en-dosquebradas",
+            "publication_date": "2026-08-11",
+            "cutoff_date": "2026-08-11",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": "Notice by the city's water company.",
+        },
+        {
+            "source_id": "SRC-043",
+            "title": 'Fact-check: a video of a collapsing building shared as Peru was filmed in Pereira',
+            "publisher": "Chequeado",
+            "url": "https://chequeado.com/ultimas-noticias/no-este-video-del-derrumbe-de-un-edificio-no-es-del-terremoto-en-peru/",
+            "publication_date": "2026-08-21",
+            "cutoff_date": "2026-08-21",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'Social media video, place checked by fact-checkers. The video itself is not copied here.',
+        },
+        {
+            "source_id": "SRC-044",
+            "title": 'Fact-check: video of builders holding on to steel bars during the earthquake',
+            "publisher": "Maldita.es",
+            "url": "https://maldita.es/desinfo/20260813/este-video-muestra-obreros-aferrados-a-las-cabillas-durante-el-sismo-de-colombia-de-2026/",
+            "publication_date": "2026-08-13",
+            "cutoff_date": "2026-08-13",
+            "access_date": access,
+            "spatial_precision": "neighbourhood or street named in the text",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
+            "raw_file": None,
+            "notes": 'Social media video, place checked by fact-checkers. The page carries a correction of its first verdict.',
         },
     ]
 
@@ -1753,6 +1908,9 @@ def main() -> int:
         ],
     }
 
+    press = exposure.build_press_inventory(RAW)
+    news_fc, news_list = news_reports.build(RAW, press)
+
     # Write all processed files
     outputs: dict[str, Any] = {
         "event_summary.json": event_summary,
@@ -1772,7 +1930,9 @@ def main() -> int:
         "geology_units.geojson": underground.build_units(RAW),
         "underground.json": underground.build_underground(RAW, usgs_event),
         "pereira_records.json": records,
-        "press_inventory.json": exposure.build_press_inventory(RAW),
+        "press_inventory.json": press,
+        "news_reports.geojson": news_fc,
+        "news_reports.json": news_list,
         "terrain_transect.json": {**{k: transect[k] for k in ("columns", "waypoints", "points")}, "source_ids": ["SRC-024"]},
         "hypotheses.json": {"disclaimer": "Informed scientific speculation — NOT verified official facts.", "hypotheses": hypotheses_list},
     }
@@ -1793,7 +1953,7 @@ def main() -> int:
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
             return 1
-    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson"):
+    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson", "news_reports.geojson"):
         errs = list(lay_val.iter_errors(outputs[fname]))
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)

@@ -1268,3 +1268,23 @@
 @media (min-width: 720px) {
   .block3d-sure > div { grid-template-columns: 190px minmax(0, 1fr); }
 }
+
+/* News and social media: always looks different from checked data */
+.news-list { list-style: none; margin: 10px 0; padding: 0; }
+.news-list li {
+  padding: 10px 0 10px 12px;
+  border-left: 3px dotted #8a2f6b;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.news-list strong { display: block; margin: 4px 0; }
+.news-list strong svg { vertical-align: -2px; color: #8a2f6b; }
+.news-list p { margin: 3px 0; color: var(--text-secondary); }
+.news-kind { display: inline-block; padding: 1px 8px; border: 1px solid #8a2f6b; border-radius: 99px; font-size: 0.74rem; font-weight: 600; color: #8a2f6b; }
+.news-list .news-disputed { color: #7a4a00; font-weight: 600; }
+.news-link { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; }
+.news-counts { font-size: 0.88rem; }
+.news-counts ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; padding: 0; }
+.news-counts i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+@media (max-width: 719px) { .news-link { min-height: 44px; } }

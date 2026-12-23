@@ -43,6 +43,7 @@ LAYER_FILES = {
     "felt_intensity.geojson",
     "active_faults.geojson",
     "geology_units.geojson",
+    "news_reports.geojson",
 }
 
 
@@ -146,6 +147,26 @@ def check_claims() -> list[str]:
             errs.append(f"{i['code']} was retracted by the source but is listed")
         if not i["withheld"] and re.search(r"\bfamilia\b|\brescate de\b|donde viv|músico|propiedad de", i["title"]):
             errs.append(f"{i['code']} title may identify a private person")
+
+    # News stays unconfirmed, marks areas only, and never reveals where a withheld private home is
+    withheld = {i["code"] for i in load("press_inventory.json")["items"] if i["withheld"]}
+    listed = {r["id"]: r for r in load("news_reports.json")["reports"]}
+    used: set[str] = set()
+    for f in load("news_reports.geojson")["features"]:
+        p = f["properties"]
+        used |= set(p["reports"])
+        if p["confidence_tier"] != "citizen_reported" or p["geometry_precision"] != "comuna_approx":
+            errs.append(f"{p['id']}: a news report claims more certainty than it has")
+        if withheld & set(p["press_codes"]):
+            errs.append(f"{p['id']} places a withheld private home")
+        if not p["reports"] and not p["press_codes"]:
+            errs.append(f"{p['id']} has no report behind it")
+    if used != {k for k, r in listed.items() if r["pinned"]}:
+        errs.append("news_reports: the pins and the list disagree about what is on the map")
+    if any(not r["pinned"] and not r.get("where_en") for r in listed.values()):
+        errs.append("news_reports: a report without a pin must say where it is about")
+    if "newsReports: false" not in (ROOT / "app/src/context/AppContext.tsx").read_text(encoding="utf-8"):
+        errs.append("the news layer must be off when the page opens")
     return errs
 
 
@@ -242,7 +263,7 @@ def main() -> int:
     errors += check_claims() + check_underground()
 
     # Check JSON non-GeoJSON processed files reference valid sources
-    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "terrain_transect.json", "underground.json", "pereira_records.json"):
+    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "news_reports.json", "terrain_transect.json", "underground.json", "pereira_records.json"):
         jpath = PROC_DIR / jname
         if not jpath.exists():
             errors.append(f"Missing processed JSON: {jname}")

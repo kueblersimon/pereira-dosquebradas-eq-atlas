@@ -36,6 +36,8 @@ KEY_MAP = [
     ("underground", "underground.json"),
     ("pereiraRecords", "pereira_records.json"),
     ("pressInventory", "press_inventory.json"),
+    ("newsReports", "news_reports.geojson"),
+    ("newsList", "news_reports.json"),
     ("terrainTransect", "terrain_transect.json"),
 ]
 

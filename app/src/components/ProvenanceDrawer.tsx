@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { AlertTriangle, ExternalLink, MapPinOff, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { explain } from '../lib/explain';
+import { NewsItem, PressCounts } from './NewsReportsCard';
 import { PRECISION_LABELS, TIER_LABELS, TIER_MEANING, UI_TEXT } from '../i18n/translations';
 
 export const ProvenanceDrawer: React.FC = () => {
@@ -78,6 +79,16 @@ export const ProvenanceDrawer: React.FC = () => {
         <div className="drawer-body">
           {plain && <p className="drawer-plain">{plain.text}</p>}
           <p className="drawer-trust">{TIER_MEANING[p.confidence_tier]?.[lang]}</p>
+          {p.category === 'news_report' && data && (
+            <>
+              <ul className="news-list">
+                {data.newsList.reports.filter((r) => (p.reports as string[]).includes(r.id)).map((r) => (
+                  <NewsItem key={r.id} report={r} url={sourceMap[r.source]?.url} lang={lang} />
+                ))}
+              </ul>
+              <PressCounts items={data.pressInventory.items.filter((i) => (p.press_codes as string[]).includes(i.code))} url={sourceMap['SRC-017']?.url} lang={lang} />
+            </>
+          )}
           {isHyp && (
             <div className="banner-hypothesis" style={{ padding: '10px 12px' }}>
               <strong style={{ fontSize: '0.78rem', color: 'var(--tier-hypothesis)' }}>
