@@ -71,6 +71,7 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
     rows.push([<span key="f" style={{ width: 18, borderTop: '3px solid #4A2C17' }} />, en ? 'Known active fault' : 'Falla activa conocida']);
     rows.push([dot('#C83E2B', 13), en ? 'Here, 116 km down, it started' : 'Aquí empezó, a 116 km de profundidad']);
   }
+  if (v.newsReports) rows.push([pin('news', true), en ? 'Neighbourhood named in the news, not checked' : 'Barrio nombrado en las noticias, sin verificar']);
   if (v.mmiContours) rows.push([<span key="m" style={{ width: 18, borderTop: '2.5px solid #D97706' }} />, en ? 'Lines of equal calculated shaking' : 'Líneas de igual sacudida calculada']);
   if (v.hypotheses) rows.push([box('hypothesis'), en ? 'Idea being tested, not a fact' : 'Idea por comprobar, no un hecho']);
 

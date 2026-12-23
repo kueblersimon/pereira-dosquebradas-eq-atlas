@@ -240,7 +240,7 @@ def build_underground(raw: Path, event: dict) -> dict:
     ffm = event["properties"]["products"]["finite-fault"][0]["properties"]
     hypo = model["metadata"]["hypocenter"]
     return {
-        "source_ids": ["SRC-001", "SRC-024", "SRC-026", "SRC-027", "SRC-028", "SRC-029", "SRC-005"],
+        "source_ids": ["SRC-001", "SRC-024", "SRC-026", "SRC-027", "SRC-028", "SRC-029", "SRC-032", "SRC-033", "SRC-005"],
         "groups": [{"id": k, "color": v[0], "en": v[1], "es": v[2]} for k, v in GROUPS.items()],
         "block": {**{k: block[k] for k in ("bounds", "nx", "ny", "elevation_m")}, "group": [by_symbol[i] if i >= 0 else -1 for i in block["symbol_index"]]},
         "origin": {

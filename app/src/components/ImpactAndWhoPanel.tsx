@@ -7,6 +7,7 @@ import { DataAsymmetryBanner } from './DataAsymmetryBanner';
 import { TechDetails } from './Plain';
 import { PeoplePictogram } from './PeoplePictogram';
 import { useWidth } from '../lib/hooks';
+import { NewsReportsCard } from './NewsReportsCard';
 import { PressInventoryCard } from './PressInventoryCard';
 import type { RudDay } from '../types/atlas';
 
@@ -315,6 +316,8 @@ export const ImpactAndWhoPanel: React.FC = () => {
         <DamageRateCard />
 
         <PressInventoryCard />
+
+        <NewsReportsCard />
 
         {/* Unlocated Records — Zero Silent Fabrication Showcase */}
         {data.municipalComparison.unlocated_records.length > 0 && (

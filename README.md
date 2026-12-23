@@ -52,6 +52,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
   - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage with Dosquebradas, where 97% of mapped buildings lie outside the Copernicus area.
   - **UNGRD/RUD registry timeline** (Aug 16 – Sept 17, 2026), with unpublished days shown as gaps.
   - **Damage rate by comuna** and a searchable list of **243 press-reported places** (no coordinates, private homes withheld).
+  - **What news and social media said** (off by default on the map): 13 reports retold in our own words with links, plus counts from the press list, pinned per neighbourhood and never per building. Reports that disagree are shown side by side, private names are left out, and social media posts appear only where fact-checkers had located them.
   - **Fasecolda Private Insurance Payouts** (`$841.4B` Pereira #1, `$219.7B` Dosquebradas #3, `$1.09T` Risaralda #1) vs. uninsured RUD households.
   - **Zero Silent Fabrication** card showing `IE Popular Diocesano` (1,221 students, total collapse, missing coordinates in MEN/SISE).
 - **Scientific Hypotheses (`HYP-001`–`HYP-005`)**: Dedicated speculative synthesis tab with evidence anchors, proposed mechanisms, map jumps, and concrete falsification/verification tests.
@@ -68,7 +69,7 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-030)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-044)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses
@@ -79,6 +80,7 @@ pereira-dosquebradas-eq-atlas/
 │   ├── fetch_geology.py         # National geology, USGS rupture model and catalogue, relief block (network, extra deps)
 │   ├── underground.py           # Builds the geology, fault and 3D layers from data/raw
 │   ├── exposure_analysis.py     # Damage per building, boundaries, press list
+│   ├── news_reports.py          # Hand-read news reports, grouped by neighbourhood
 │   ├── normalize_and_validate.py
 │   └── build_tiles_or_bundles.py
 ├── tests/

@@ -90,6 +90,10 @@ function drawSurface(ctx: CanvasRenderingContext2D, u: Underground, cam: ReturnT
   }
 }
 
+/** Latitude of the plate tear in Syracuse et al. (2016) and Seccia (2012), both "at 5° N". */
+const TEAR_LAT = 5;
+const TEAR = '#4F46E5';
+
 export const UndergroundView: React.FC = () => {
   const { data, lang, openVerifySources } = useAtlas();
   const [box, W] = useWidth<HTMLDivElement>(640);
@@ -195,6 +199,19 @@ export const UndergroundView: React.FC = () => {
           ctx.fill();
           ctx.stroke();
         }
+      // Two studies place a tear in the plate at about this latitude. Dashed, because it is an interpretation
+      const j = ((TEAR_LAT - s) / (n - s)) * (g.ny - 1);
+      const tear = Array.from({ length: g.nx }, (_, i): P3 => {
+        const [p, q] = [pt(i, Math.floor(j)), pt(i, Math.ceil(j))];
+        const k = j - Math.floor(j);
+        return [p[0], p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+      }).filter((p) => p[2] >= -FLOOR_KM);
+      path(tear, false);
+      ctx.setLineDash([8, 6]);
+      ctx.strokeStyle = TEAR;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
 
     // The modelled break
@@ -303,6 +320,7 @@ export const UndergroundView: React.FC = () => {
   const share = Math.floor(m.main_band_share * 100);
   const phase = second < m.t05_s ? 0 : second < m.t95_s ? 1 : 2;
   const apart = Math.round(Math.hypot((u.origin.lon - m.lon) * KX, (u.origin.lat - m.lat) * KY));
+  const tearKm = Math.round(Math.abs(TEAR_LAT - u.origin.lat) * KY);
   const tilts = active.map((f) => f.properties);
   const need = tilts.map((p) => Number(p.needed_dip_deg));
 
@@ -435,6 +453,7 @@ export const UndergroundView: React.FC = () => {
         ))}
         <li><i style={{ background: '#4A2C17' }} />{en ? 'Active fault' : 'Falla activa'}</li>
         {plate && <li><i style={{ background: 'rgba(14,107,168,0.3)' }} />{en ? 'Top of the sinking plate (model)' : 'Techo de la placa que se hunde (modelo)'}</li>}
+        {plate && <li><i style={{ height: 0, borderRadius: 0, borderTop: `3px dashed ${TEAR}`, width: 20 }} />{en ? 'Possible tear in the plate' : 'Posible desgarre de la placa'}</li>}
         {past && <li><i style={{ background: '#0E6BA8', borderRadius: '50%' }} />{en ? 'Earlier earthquake, 60 km or deeper' : 'Sismo anterior, a 60 km o más'}</li>}
         {past && <li><i style={{ background: '#6E543A', borderRadius: '50%' }} />{en ? 'Earlier earthquake, shallower' : 'Sismo anterior, menos profundo'}</li>}
         {surface === 'rock' && u.groups.map((g) => <li key={g.id}><i style={{ background: g.color }} />{en ? g.en : g.es}</li>)}
@@ -451,6 +470,20 @@ export const UndergroundView: React.FC = () => {
           {en
             ? `It has happened here before. The earthquake of 23 November 1979 is listed only about ${twin?.km} km away from this one, ${twin?.p[2]} km down. Both positions can be off by more than that. The 1999 Armenia earthquake was the other kind: only ${armenia?.p[2]} km deep, in the crust.`
             : `Aquí ya había pasado. El sismo del 23 de noviembre de 1979 figura a solo unos ${twin?.km} km de este, a ${twin?.p[2]} km de profundidad. Ambas posiciones pueden variar más que eso. El sismo de Armenia de 1999 fue del otro tipo: a solo ${armenia?.p[2]} km, en la corteza.`}
+        </p>
+      </div>
+
+      <div className="illo-answer" id="plate-tear">
+        <strong>{en ? 'Is the sinking plate torn here?' : '¿Está rasgada aquí la placa que se hunde?'}</strong>
+        <p>
+          {en
+            ? 'Probably, somewhere near here. Two studies used the waves of many earthquakes to look inside the Earth, much like an ultrasound. Both find that the plate is torn at about 5 degrees north. South of the tear it sinks steeply. North of it, it lies much flatter, and there are no volcanoes above it.'
+            : 'Probablemente, en algún lugar cercano. Dos estudios usaron las ondas de muchos sismos para mirar dentro de la Tierra, como en una ecografía. Ambos encuentran que la placa está rasgada a unos 5 grados norte. Al sur del desgarre se hunde con fuerza. Al norte queda mucho más plana, y encima no hay volcanes.'}
+        </p>
+        <p>
+          {en
+            ? `This earthquake started close to that line: about 1 km from it by the Colombian position, about ${tearKm} km by the USGS one. The line itself can be off by tens of kilometres. Whether the tear played any part in this earthquake is not known. Both studies are older than the earthquake.`
+            : `Este sismo empezó cerca de esa línea: a cerca de 1 km según la posición colombiana y a unos ${tearKm} km según la del USGS. La línea misma puede variar decenas de kilómetros. No se sabe si el desgarre tuvo algo que ver con este sismo. Los dos estudios son anteriores a él.`}
         </p>
       </div>
 
@@ -490,6 +523,11 @@ export const UndergroundView: React.FC = () => {
           {en
             ? 'If the modelled plane were extended straight up, it would meet the surface along a line that starts a few kilometres from Pereira and runs southwest. The model gives no sign that it did: sliding fades to about 0.1 m at its upper edge. Below ground the block has the same scale in all directions. Hills are drawn 3 times taller. Fault planes assume one constant tilt.'
             : 'Si el plano modelado se prolongara hacia arriba, tocaría la superficie en una línea que empieza a pocos kilómetros de Pereira y va hacia el suroeste. El modelo no da señales de que haya ocurrido: el deslizamiento baja a unos 0,1 m en su borde superior. Bajo tierra el bloque tiene la misma escala en todas las direcciones. Las montañas se dibujan 3 veces más altas. Los planos de falla suponen una inclinación constante.'}
+        </p>
+        <p>
+          {en
+            ? 'Plate tear: Syracuse et al. (2016, peer reviewed) invert body waves, surface waves and gravity on a 0.5° grid and find deep seismicity shifted by about 250 km across 5° N. They measure a 40° dip at 100 km depth to the south. Seccia (2012, doctoral thesis) infers the same tear from 1,405 earthquakes, and a possible second one at 3° N. Slab2, the surface drawn here, is continuous and shows no tear. The dashed line only marks the latitude on it.'
+            : 'Desgarre de la placa: Syracuse et al. (2016, con revisión de pares) invierten ondas de cuerpo, ondas superficiales y gravedad en una malla de 0,5° y encuentran la sismicidad profunda desplazada unos 250 km a través de los 5° N. Miden un buzamiento de 40° a 100 km de profundidad hacia el sur. Seccia (2012, tesis doctoral) infiere el mismo desgarre con 1.405 sismos, y un posible segundo a 3° N. Slab2, la superficie dibujada aquí, es continua y no muestra ningún desgarre. La línea discontinua solo marca la latitud sobre ella.'}
         </p>
         <div style={{ overflowX: 'auto' }}>
           <table className="audit-table">

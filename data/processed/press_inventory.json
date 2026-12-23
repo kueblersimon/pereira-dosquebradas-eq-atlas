@@ -4,7 +4,7 @@
   ],
   "confidence_tier": "citizen_reported",
   "geometry_precision": "missing_geometry",
-  "note": "Press compilation from the first two weeks after the earthquake. The archive carries no coordinates, so entries are listed and not mapped. Titles of private homes are withheld.",
+  "note": "Press compilation from the first two weeks after the earthquake. The archive carries no coordinates. Entries are listed here, and the news layer only counts them per neighbourhood. Titles of private homes are withheld.",
   "excluded": {
     "not_physical": 110,
     "retracted": 3,

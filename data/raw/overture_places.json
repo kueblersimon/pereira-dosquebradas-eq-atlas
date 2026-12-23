@@ -1,0 +1,392 @@
+{
+"release": "2026-12-16.0",
+"places": [
+{
+"municipality": "Dosquebradas",
+"name": "Camilo Torres",
+"lon": -75.65783,
+"lat": 4.84413,
+"overture_id": "8b43a517-e3c0-4904-974f-1931c14a0379",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "El Crucero",
+"lon": -75.66684,
+"lat": 4.83795,
+"overture_id": "ea70c5f4-0ade-4c25-9239-f39332a17f3d",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "El Japón",
+"lon": -75.67952,
+"lat": 4.81699,
+"overture_id": "aedb0483-9986-478b-9d18-d6d25456d1f9",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Guadalupe",
+"lon": -75.67294,
+"lat": 4.83675,
+"overture_id": "d7dfa02a-ba73-470a-964e-eebb1f9793fa",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "La Capilla",
+"lon": -75.66046,
+"lat": 4.84482,
+"overture_id": "4244d9d4-c34b-49e0-8a89-ab20ad6d035b",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "La Graciela",
+"lon": -75.69726,
+"lat": 4.82731,
+"overture_id": "fac9e735-6785-4ab6-b501-4dcc46a356b8",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "La Popa",
+"lon": -75.68325,
+"lat": 4.82102,
+"overture_id": "c9377332-f756-42eb-9c04-12ee417126af",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "La Pradera",
+"lon": -75.67534,
+"lat": 4.82575,
+"overture_id": "c84b1754-b156-4d1a-93e7-29159a45b61c",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Los Molinos",
+"lon": -75.66603,
+"lat": 4.8339,
+"overture_id": "85863d87-4ff4-47c3-ae8d-20fb3699ddc9",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Los Pinos",
+"lon": -75.6615,
+"lat": 4.86079,
+"overture_id": "e31dc732-2e7c-40d6-8c18-5d1a562a3cbc",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Olaya Herrera",
+"lon": -75.67286,
+"lat": 4.81688,
+"overture_id": "ad6d5f10-775b-4f80-ba98-41bdca63f02b",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "San Diego",
+"lon": -75.66427,
+"lat": 4.83929,
+"overture_id": "3f020dcb-d264-4217-b477-6b305b680e39",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Santa Isabel I Etapa",
+"lon": -75.6779,
+"lat": 4.83897,
+"overture_id": "1e9d1688-3697-4b95-811b-13493a875466",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Santa Monica",
+"lon": -75.67931,
+"lat": 4.82458,
+"overture_id": "f5786713-1a57-4b30-a848-81ec6151a779",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Santa Teresita",
+"lon": -75.66473,
+"lat": 4.84341,
+"overture_id": "5017b573-a64f-4ab6-a7aa-aefe46d62ebb",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Dosquebradas",
+"name": "Valher",
+"lon": -75.68221,
+"lat": 4.82351,
+"overture_id": "4c2f3caa-c981-41f8-82fa-9effbc33ed7f",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Altagracia",
+"lon": -75.71283,
+"lat": 4.73837,
+"overture_id": "76e02c16-0b13-43b4-97f5-77ed5caa28c7",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Arabia",
+"lon": -75.71566,
+"lat": 4.71916,
+"overture_id": "9152ba1a-958b-4694-904f-6c795cdcb727",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Belalcázar",
+"lon": -75.69549,
+"lat": 4.8059,
+"overture_id": "3756cd83-6d25-4894-9ce0-ce5910b58cd8",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Bellavista",
+"lon": -75.67034,
+"lat": 4.80418,
+"overture_id": "1d9d7da1-7003-41e3-aa6a-a2f496a33056",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Berlin",
+"lon": -75.68226,
+"lat": 4.81037,
+"overture_id": "e6101693-9818-48be-8aae-606914bed192",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Boston",
+"lon": -75.69649,
+"lat": 4.79983,
+"overture_id": "84a8596e-4e8a-46e2-bc1f-68db2c37572e",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Centro",
+"lon": -75.69967,
+"lat": 4.81391,
+"overture_id": "09187331-5e46-4cf7-a45e-9195d3d5daee",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Ciudadela Tokio",
+"lon": -75.67826,
+"lat": 4.79224,
+"overture_id": "4f17724a-8352-4575-9423-fc04e1ef912a",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Corocito",
+"lon": -75.68603,
+"lat": 4.81054,
+"overture_id": "65dad9bc-bb20-4d18-bf59-9048664f132a",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Cuba",
+"lon": -75.73848,
+"lat": 4.80553,
+"overture_id": "619b07f7-35a7-4298-99bf-6c2386828a44",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Kennedy",
+"lon": -75.67111,
+"lat": 4.80841,
+"overture_id": "64dc9ed9-6e12-4565-a3e2-bc13da2a1c4e",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "La Lorena",
+"lon": -75.69719,
+"lat": 4.80598,
+"overture_id": "813442c2-8723-4354-92d4-73a6d88308c3",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Los Alamos",
+"lon": -75.68999,
+"lat": 4.79796,
+"overture_id": "6435caf3-4426-4b9f-9c8f-02f21b86eee1",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Maraya",
+"lon": -75.71765,
+"lat": 4.81427,
+"overture_id": "60acd055-0e1c-4305-913a-b3439613b754",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Mejia Robledo",
+"lon": -75.6938,
+"lat": 4.80664,
+"overture_id": "582eae68-a520-4f45-863f-759dc757afa8",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Olaya Herrera",
+"lon": -75.69511,
+"lat": 4.80838,
+"overture_id": "30776eda-2b30-4bce-8013-0ae32135e080",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Perla del Otún",
+"lon": -75.73048,
+"lat": 4.7962,
+"overture_id": "40c03542-57c6-4710-99d7-887cc07c159e",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Pinares de San Martín",
+"lon": -75.68794,
+"lat": 4.80372,
+"overture_id": "8c678794-23d1-46d8-b15d-e7c09c0cb80b",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Primero de Febrero",
+"lon": -75.70628,
+"lat": 4.8154,
+"overture_id": "603e5fa3-a93e-4a07-9dd3-d10363935bb4",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Providencia",
+"lon": -75.69767,
+"lat": 4.80337,
+"overture_id": "ccdee244-5c07-4546-a372-7852a29b6297",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Rincon de La Villa",
+"lon": -75.74999,
+"lat": 4.80605,
+"overture_id": "a66cb7c4-cb13-4217-9e8a-3cac2855a990",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Rocio Alto",
+"lon": -75.70094,
+"lat": 4.79153,
+"overture_id": "9fdf74ca-9f00-40a1-9d82-e02c3c80d92e",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "San Nicolás",
+"lon": -75.70383,
+"lat": 4.8084,
+"overture_id": "14cd4ea4-b16c-429e-ae9d-8a15b87fa56d",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Sector Parque La Libertad",
+"lon": -75.68835,
+"lat": 4.81497,
+"overture_id": "c62fcf45-64f0-457a-b15e-37fdf0ff3341",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Universidad",
+"lon": -75.68732,
+"lat": 4.80069,
+"overture_id": "984c8ba7-77b6-4068-891e-b754294bfbff",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Villasantana",
+"lon": -75.67064,
+"lat": 4.79155,
+"overture_id": "fbc3760a-87c7-4eaf-b867-fa4119ac603a",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+},
+{
+"municipality": "Pereira",
+"name": "Villavicencio",
+"lon": -75.68459,
+"lat": 4.81267,
+"overture_id": "b57daf57-7a28-4253-81fe-cc8cd36fcf7e",
+"dataset": "OpenStreetMap",
+"license": "ODbL-1.0"
+}
+]
+}

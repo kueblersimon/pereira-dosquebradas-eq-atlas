@@ -79,11 +79,11 @@ export function buildStory(data: AtlasData, lang: Language): StoryStep[] {
     {
       title: en ? 'What is still unknown' : 'Lo que aún no se sabe',
       text: en
-        ? 'The US Geological Survey lists no trusted recording from inside the two cities. Many districts were outside the main satellite survey. We found no exact digital soil map that is public. Tap anything on the map to see what it means and where it comes from.'
-        : 'El Servicio Geológico de EE. UU. no incluye ningún registro confiable dentro de las dos ciudades. Muchos barrios quedaron fuera del estudio satelital principal. No encontramos un mapa digital exacto del suelo que sea público. Toca cualquier cosa en el mapa para ver qué significa y de dónde sale.',
+        ? 'The US Geological Survey lists no trusted recording from inside the two cities. A new study shows three from Pereira, but other scientists have not checked it yet and it does not say where they stood. Many districts were outside the main satellite survey. We found no exact digital soil map that is public. Tap anything on the map to see what it means and where it comes from.'
+        : 'El Servicio Geológico de EE. UU. no incluye ningún registro confiable dentro de las dos ciudades. Un estudio nuevo muestra tres de Pereira, pero otros científicos aún no lo han revisado y no dice dónde estaban. Muchos barrios quedaron fuera del estudio satelital principal. No encontramos un mapa digital exacto del suelo que sea público. Toca cualquier cosa en el mapa para ver qué significa y de dónde sale.',
       layers: { damageGrid: true, coverageAndGaps: true, infrastructure: true },
       view: { lng: -75.695, lat: 4.819, zoom: 12.1, mobileZoom: 11.1 },
-      sources: ['SRC-002', 'SRC-006', 'SRC-011'],
+      sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-011'],
     },
   ];
 }

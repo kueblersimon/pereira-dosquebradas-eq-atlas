@@ -236,6 +236,28 @@ export interface PressInventory {
   items: PressItem[];
 }
 
+export interface NewsReport {
+  id: string;
+  source: string;
+  outlet: string;
+  date: string;
+  kind: 'press' | 'authority' | 'social';
+  en: string;
+  es: string;
+  /** Only for reports without a pin */
+  where_en?: string;
+  where_es?: string;
+  /** Another report says something different about the same place */
+  disputed: boolean;
+  pinned: boolean;
+  places: Array<{ municipality: string; name: string }>;
+}
+
+export interface NewsList {
+  source_ids: string[];
+  reports: NewsReport[];
+}
+
 /** Data for the 3D view: relief with surface geology, and the USGS rupture model. */
 export interface Underground {
   source_ids: string[];
@@ -402,6 +424,7 @@ export interface LayerVisibility {
   feltIntensity: boolean;
   activeFaults: boolean;
   geologyUnits: boolean;
+  newsReports: boolean;
   satellitePhoto: boolean;
 }
 
@@ -412,6 +435,14 @@ export interface FlyTarget {
   pitch?: number;
   bearing?: number;
   ts: number;
+}
+
+export interface PereiraRecords {
+  source_ids: string[];
+  quantity: string;
+  periods_s: number[];
+  usgs_expected_rock_pga_g: number;
+  stations: Array<{ id: string; ground: 'volcanic' | 'fill' | 'rock'; sa_g: Array<number | null> }>;
 }
 
 export interface AtlasData {
@@ -433,6 +464,9 @@ export interface AtlasData {
   activeFaults: GeoFeatureCollection;
   geologyUnits: GeoFeatureCollection;
   underground: Underground;
+  pereiraRecords: PereiraRecords;
   pressInventory: PressInventory;
+  newsReports: GeoFeatureCollection;
+  newsList: NewsList;
   terrainTransect: TerrainTransect;
 }

@@ -43,6 +43,7 @@ LAYER_FILES = {
     "felt_intensity.geojson",
     "active_faults.geojson",
     "geology_units.geojson",
+    "news_reports.geojson",
 }
 
 
@@ -84,6 +85,15 @@ def check_underground() -> list[str]:
     for a in u["section"]["anchors"]:
         if a["high"] is None and a["id"] != "centro":
             errs.append(f"underground.json: section anchor {a['id']} lost its lower limit")
+    rec = {s["id"]: s["sa_g"] for s in load("pereira_records.json")["stations"]}
+    usgs = next(f["properties"] for f in load("shakemap_stations.geojson")["features"] if f["properties"]["id"] == "CM.CBOCA")
+    periods = load("pereira_records.json")["periods_s"]
+    for t, key in ((0.3, "sa_0p3_pct_g"), (1, "sa_1p0_pct_g")):
+        ratio = 100 * rec["CBOCA"][periods.index(t)] / usgs[key]
+        if not 0.7 < ratio < 1.03:  # RotD50 never exceeds the larger channel by more than reading error
+            errs.append(f"pereira_records.json: chart reading at {t} s is {ratio:.2f} of the USGS value")
+    if rec["CPER4"][periods.index(5)] is not None:
+        errs.append("pereira_records.json: a value hidden in the published chart was filled in")
     faults = [f["properties"] for f in load("active_faults.geojson")["features"]]
     if min(f["distance_km"] for f in faults if f["catalog"] == "sgc_mapped") > 2.5:
         errs.append("active_faults.geojson: official faults near the centre are missing")
@@ -137,6 +147,26 @@ def check_claims() -> list[str]:
             errs.append(f"{i['code']} was retracted by the source but is listed")
         if not i["withheld"] and re.search(r"\bfamilia\b|\brescate de\b|donde viv|músico|propiedad de", i["title"]):
             errs.append(f"{i['code']} title may identify a private person")
+
+    # News stays unconfirmed, marks areas only, and never reveals where a withheld private home is
+    withheld = {i["code"] for i in load("press_inventory.json")["items"] if i["withheld"]}
+    listed = {r["id"]: r for r in load("news_reports.json")["reports"]}
+    used: set[str] = set()
+    for f in load("news_reports.geojson")["features"]:
+        p = f["properties"]
+        used |= set(p["reports"])
+        if p["confidence_tier"] != "citizen_reported" or p["geometry_precision"] != "comuna_approx":
+            errs.append(f"{p['id']}: a news report claims more certainty than it has")
+        if withheld & set(p["press_codes"]):
+            errs.append(f"{p['id']} places a withheld private home")
+        if not p["reports"] and not p["press_codes"]:
+            errs.append(f"{p['id']} has no report behind it")
+    if used != {k for k, r in listed.items() if r["pinned"]}:
+        errs.append("news_reports: the pins and the list disagree about what is on the map")
+    if any(not r["pinned"] and not r.get("where_en") for r in listed.values()):
+        errs.append("news_reports: a report without a pin must say where it is about")
+    if "newsReports: false" not in (ROOT / "app/src/context/AppContext.tsx").read_text(encoding="utf-8"):
+        errs.append("the news layer must be off when the page opens")
     return errs
 
 
@@ -233,7 +263,7 @@ def main() -> int:
     errors += check_claims() + check_underground()
 
     # Check JSON non-GeoJSON processed files reference valid sources
-    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "terrain_transect.json", "underground.json"):
+    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "news_reports.json", "terrain_transect.json", "underground.json", "pereira_records.json"):
         jpath = PROC_DIR / jname
         if not jpath.exists():
             errors.append(f"Missing processed JSON: {jname}")

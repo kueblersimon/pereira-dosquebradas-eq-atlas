@@ -6,6 +6,7 @@ import { BuildingRhythm } from './BuildingRhythm';
 import { CrossSection } from './CrossSection';
 import { GroundSection } from './GroundSection';
 import { TechDetails } from './Plain';
+import { PereiraRecordings } from './PereiraRecordings';
 import { UndergroundView } from './UndergroundView';
 import { QuakeJourney } from './QuakeJourney';
 
@@ -42,6 +43,7 @@ export const WaveAndResonanceLab: React.FC = () => {
         <UndergroundView />
         <CrossSection />
         <GroundSection />
+        <PereiraRecordings />
         <BuildingRhythm />
 
         <TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
@@ -61,8 +63,8 @@ export const WaveAndResonanceLab: React.FC = () => {
               </h2>
               <p className="card-subtitle">
                 {lang === 'en'
-                  ? 'From the USGS ShakeMap station list. USGS withheld the nearest station, CM.CBOCA, so its low readings may come from a faulty instrument and should not be read as weak shaking.'
-                  : 'De la lista de estaciones del ShakeMap (USGS). El USGS excluyó la estación más cercana, CM.CBOCA: sus lecturas bajas pueden venir de un instrumento defectuoso y no deben leerse como sacudida débil.'}
+                  ? 'From the USGS ShakeMap station list. USGS withheld the nearest station, CM.CBOCA, so its low readings may come from a faulty instrument and should not be read as weak shaking. A preprint of September 2026 disagrees and uses it as a rock reference.'
+                  : 'De la lista de estaciones del ShakeMap (USGS). El USGS excluyó la estación más cercana, CM.CBOCA: sus lecturas bajas pueden venir de un instrumento defectuoso y no deben leerse como sacudida débil. Un estudio preliminar de septiembre de 2026 no está de acuerdo y la usa como referencia en roca.'}
               </p>
             </div>
             <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-002'])}>

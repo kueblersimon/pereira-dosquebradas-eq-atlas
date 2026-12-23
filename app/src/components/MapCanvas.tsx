@@ -41,6 +41,7 @@ const compareLayers = (hypotheses: boolean): LayerVisibility => ({
   feltIntensity: false,
   activeFaults: false,
   geologyUnits: false,
+  newsReports: false,
   satellitePhoto: false,
 });
 
@@ -195,7 +196,7 @@ const withIcon = (fc: { type: 'FeatureCollection'; features: GeoFeature[] }) => 
 /** MapLibre hands nested properties back as JSON strings. */
 function toFeature(raw: { geometry: unknown; properties: Record<string, unknown> }): GeoFeature {
   const props = { ...raw.properties };
-  for (const k of ['source_ids', 'spectral', 'damage_counts', 't0_est_s', 'shakemap_flags']) {
+  for (const k of ['source_ids', 'spectral', 'damage_counts', 't0_est_s', 'shakemap_flags', 'reports', 'press_codes']) {
     if (typeof props[k] === 'string') {
       try {
         props[k] = JSON.parse(props[k] as string);
@@ -278,6 +279,7 @@ function registerAtlasLayers(
     }),
     infra: withIcon(filterValidFeatures(data.infrastructureNodes)),
     stations: withIcon(filterValidFeatures(data.shakemapStations)),
+    news: withIcon(filterValidFeatures(data.newsReports)),
     damageGrid: filterValidFeatures(data.damageGrid),
     feltIntensity: filterValidFeatures(data.feltIntensity),
     geologyUnits: filterValidFeatures(data.geologyUnits),
@@ -542,6 +544,19 @@ function registerAtlasLayers(
     },
   });
 
+  // 12. News and city notices, one pin per neighbourhood. Off by default, and drawn below every checked pin
+  map.addLayer({
+    id: 'news-pts',
+    type: 'symbol',
+    source: 'news',
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.55, 13, 0.85, 16, 1.1],
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+    },
+  }, 'official-inc-pts');
+
   // Travelling wave fronts, only used by the first step of the tour
   map.addSource('waves', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
   map.addLayer({
@@ -567,6 +582,7 @@ function registerAtlasLayers(
     'infra-pts',
     'stations-pts',
     'official-inc-pts',
+    'news-pts',
     'sat-pts',
     'citizen-pts',
     'epicentre-pt',
@@ -630,6 +646,7 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['dyfi-fill', 'dyfi-line'], v.feltIntensity);
   setVis(['faults-hit', 'faults-case', 'faults-line', 'faults-mapped', 'faults-covered', 'epicentre-pt'], v.activeFaults);
   setVis(['geology-fill', 'geology-line'], v.geologyUnits);
+  setVis(['news-pts'], v.newsReports);
 
   // Audit Mode: dim verified/satellite points & spotlight approximate, gap, and hypothesis layers
   if (map.getLayer('sat-pts')) {

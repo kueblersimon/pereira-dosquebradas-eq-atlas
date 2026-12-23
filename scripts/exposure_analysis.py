@@ -263,6 +263,6 @@ def build_press_inventory(raw: Path) -> dict:
     items.sort(key=lambda r: (r["municipality"] != "Pereira", order[r["severity"]], -r["n_sources"], r["code"]))
     return {
         "source_ids": ["SRC-017"], "confidence_tier": "citizen_reported", "geometry_precision": "missing_geometry",
-        "note": "Press compilation from the first two weeks after the earthquake. The archive carries no coordinates, so entries are listed and not mapped. Titles of private homes are withheld.",
+        "note": "Press compilation from the first two weeks after the earthquake. The archive carries no coordinates. Entries are listed here, and the news layer only counts them per neighbourhood. Titles of private homes are withheld.",
         "excluded": dropped, "items": items,
     }

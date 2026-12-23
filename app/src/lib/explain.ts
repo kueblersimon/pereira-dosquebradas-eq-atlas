@@ -139,6 +139,17 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
           (p.enrolled_students ? (en ? ` ${n(p.enrolled_students)} students were enrolled here.` : ` Aquí estudiaban ${n(p.enrolled_students)} estudiantes.`) : '')
       );
     }
+    case 'news_report': {
+      const r = (p.reports as string[]).length;
+      const c = (p.press_codes as string[]).length;
+      const read = en ? `${r} report${r === 1 ? '' : 's'} we read` : `${r} reporte${r === 1 ? '' : 's'} que leímos`;
+      const list = en ? `${c} entr${c === 1 ? 'y' : 'ies'} in a list compiled from the press` : `${c} entrada${c === 1 ? '' : 's'} de una lista recopilada de la prensa`;
+      return T(
+        en ? `${name}: named in the news` : `${name}: nombrado en las noticias`,
+        (en ? `This comes from ${[r && read, c && list].filter(Boolean).join(' and ')}. Several can describe the same damage. ` : `Proviene de ${[r && read, c && list].filter(Boolean).join(' y ')}. Varios pueden describir el mismo daño. `) +
+          (en ? 'The pin marks the middle of the neighbourhood, not a building.' : 'El marcador señala el centro del barrio, no un edificio.')
+      );
+    }
     case 'impact_point':
       if (p.dataset === 'landmark_incident')
         return T(

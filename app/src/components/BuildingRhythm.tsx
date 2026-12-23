@@ -6,7 +6,7 @@ import { ResonanceChart } from './ResonanceChart';
 import { TechDetails, Term } from './Plain';
 
 const DAMPING = 0.05;
-const BUILDINGS = [
+export const BUILDINGS = [
   { floors: 2, T: 0.22 },
   { floors: 6, T: 0.62 },
   { floors: 12, T: 1.15 },

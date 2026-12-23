@@ -4,6 +4,7 @@ Archive open geographic context for the atlas under data/raw/ (network required)
 
   overture_context.geojson       municipal boundaries, comunas, selected barrios, Rio Otun, a few streets
   overture_buildings.csv.gz      building-footprint centroids (lon, lat, footprint m2, contributing dataset)
+  overture_places.json           middle of each neighbourhood named in the news layer (alone: --places)
   terrain_transect.json          elevations sampled from AWS Terrain Tiles along a Cuba-Centro-Dosquebradas line
 
 The Overture release is pinned so that a re-run reproduces the archived snapshot.
@@ -19,6 +20,7 @@ import io
 import json
 import math
 import os
+import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -138,6 +140,28 @@ def build_context(fs) -> None:
     print("context features:", len(feats))
 
 
+def build_places(fs) -> None:
+    """Middle of the neighbourhoods named in news reports. A name that means two different places in one city is refused."""
+    global BBOX
+    from news_reports import PLACES
+
+    keep, BBOX = BBOX, (-75.92, 4.62, -75.52, 4.93)
+    muni = {r["name"]: r["geom"] for r in read_type(fs, "divisions", "division_area") if r["subtype"] == "county" and r["name"] in ("Pereira", "Dosquebradas")}
+    rows = [r for kind in ("division_area", "division") for r in read_type(fs, "divisions", kind) if r["subtype"] in ("neighborhood", "macrohood", "locality")]
+    BBOX, out = keep, []
+    for city, name in sorted({(m, n) for (m, _), n in PLACES.items()}):
+        hits = [r for r in rows if r["name"] == name and muni[city].contains(r["geom"].centroid)]
+        if not hits:
+            raise SystemExit(f"{name} ({city}) is not in the open map")
+        pts = [r["geom"].centroid for r in hits]
+        spread = max(math.hypot((p.x - pts[0].x) * 110.9, (p.y - pts[0].y) * 110.6) for p in pts)
+        if spread > 0.85:
+            raise SystemExit(f"{name} ({city}) stands for places {spread:.1f} km apart")
+        out.append({"municipality": city, "name": name, "lon": round(pts[0].x, 5), "lat": round(pts[0].y, 5), "overture_id": hits[0]["id"], "dataset": hits[0]["dataset"], "license": hits[0]["license"]})
+    (RAW / "overture_places.json").write_text(json.dumps({"release": RELEASE, "places": out}, ensure_ascii=False, indent=0), encoding="utf-8")
+    print("places:", len(out))
+
+
 def build_buildings(fs) -> None:
     m2 = 111320 * 110570 * math.cos(math.radians(4.82))
     buf = io.StringIO()
@@ -192,6 +216,9 @@ def build_terrain() -> None:
 
 if __name__ == "__main__":
     fs = s3()
+    build_places(fs)
+    if "--places" in sys.argv:
+        raise SystemExit(0)
     build_context(fs)
     build_buildings(fs)
     build_terrain()

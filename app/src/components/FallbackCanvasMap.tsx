@@ -441,6 +441,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
       );
     }
     const pinSize = zoom >= 13.2 ? 30 : 23;
+    if (visibleLayers.newsReports) drawPins(data.newsReports.features, pinSize - 3);
     if (visibleLayers.infrastructure) {
       drawPins(data.impactsPoints.features.filter((f) => f.properties.dataset === 'landmark_incident'), pinSize);
       drawPins(data.infrastructureNodes.features, pinSize);

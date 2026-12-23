@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (30 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (44 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -34,6 +34,20 @@ Generated automatically from `data/sources.json` (30 canonical sources, access d
 | **SRC-028** | [USGS Earthquake Catalogue — magnitude 4 and above around Pereira, 1970 to 2026](https://earthquake.usgs.gov/earthquakes/search/) | United States Geological Survey (ComCat) | `2026-12-22` | `verified_official` | `13bc34ba156d` |
 | **SRC-029** | [USGS Slab2 — Subduction Zone Geometry Model, South America Region](https://doi.org/10.5066/F7PV6JNV) | United States Geological Survey (Hayes, 2018) | `2018-02-23` | `approximate_digitized` | `5812cd231d4b` |
 | **SRC-030** | [Uso de métodos geofísicos e isotópicos en la construcción de un modelo hidrogeológico conceptual para los acuíferos de Pereira y Dosquebradas](https://repositorio.catie.ac.cr/handle/11554/6887) | Recursos Naturales y Ambiente 58 (CATIE), with survey data by CARDER and Universidad Nacional de Colombia (2007) | `2007-12-31` | `approximate_digitized` | `—` |
+| **SRC-031** | [Engineering attributes of ground motions from the August 2026 San José del Palmar, Colombia, earthquake (preprint)](https://doi.org/10.21203/rs.3.rs-11130668/v1) | Macedo & Liu, Georgia Institute of Technology, via Research Square | `2026-09-23` | `approximate_digitized` | `f702dce643d7` |
+| **SRC-032** | [Multiple plates subducting beneath Colombia, as illuminated by seismicity and velocity from the joint inversion of seismic and gravity data](https://doi.org/10.1016/j.epsl.2016.03.050) | Syracuse, Maceira, Prieto, Zhang & Ammon, Earth and Planetary Science Letters (2016); accepted manuscript via OSTI | `2016-08-31` | `approximate_digitized` | `—` |
+| **SRC-033** | [Deep geometry of subduction below the Andean belt of Colombia as revealed by seismic tomography](https://amsdottorato.unibo.it/id/eprint/4290/) | Seccia, doctoral thesis, Università di Bologna | `2009-12-31` | `approximate_digitized` | `—` |
+| **SRC-034** | [La reconstrucción de Pereira duraría 5 años y costaría cerca de $10 billones](https://www.lapatria.com/eje-cafetero/la-reconstruccion-de-pereira-duraria-5-anos-y-costaria-cerca-de-10-billones-hay-120) | La Patria | `2026-08-19` | `citizen_reported` | `—` |
+| **SRC-035** | [Report on deaths and affected homes in Dosquebradas, 11 August 2026](https://www.lapatria.com/eje-cafetero/al-menos-7-personas-han-muerto-en-dosquebradas-250-casas-afectadas) | La Patria | `2026-08-11` | `citizen_reported` | `—` |
+| **SRC-036** | [Barrios y zonas más afectadas tras el sismo](https://www.larepublica.co/especiales/catastrofe-nacional/barrios-y-zonas-mas-afectadas-tras-el-sismo-hay-cinco-capitales-con-alerta-roja-4457811) | La República | `2026-08-13` | `citizen_reported` | `—` |
+| **SRC-037** | [Report from Pereira on the day after the earthquake](https://www.elcolombiano.com/colombia/todo-cayo-antes-de-que-pudiera-sacarla-pereira-destruida-temblor-FC39808739) | El Colombiano | `2026-08-11` | `citizen_reported` | `—` |
+| **SRC-038** | [Tras el terremoto, Pereira se despide de su emblemático edificio Invico](https://laopinion.co/colombia/tras-el-terremoto-pereira-se-despide-de-su-emblematico-edificio-invico-asi-sera-su) | La Opinión | `2026-11-28` | `citizen_reported` | `—` |
+| **SRC-039** | [Dosquebradas: decretan toque de queda nocturno por emergencia tras el terremoto](https://risaraldahoy.com/dosquebradas-decretan-toque-de-queda-nocturno-hasta-el-viernes-por-emergencia-tras-el-terremoto/) | Risaralda Hoy | `2026-08-13` | `citizen_reported` | `—` |
+| **SRC-040** | [Dosquebradas refuerza atención en La Graciela y Miraflores](https://dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9988-dosquebradas-refuerza-atencion-en-la-graciela-y-miraflores) | Alcaldía de Dosquebradas | `2026-08-17` | `citizen_reported` | `—` |
+| **SRC-041** | [Alcaldía de Dosquebradas ha entregado más de 3.000 ayudas humanitarias y avanza en las visitas técnicas a predios](https://www.dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9977-alcaldia-de-dosquebradas-ha-entregado-mas-de-3000-ayudas-humanitarias-y-avanza-en-las-visitas-tecnicas-a-predios) | Alcaldía de Dosquebradas | `2026-08-13` | `citizen_reported` | `—` |
+| **SRC-042** | [Serviciudad entrega parte de tranquilidad sobre el acueducto en Dosquebradas](https://www.dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9971-serviciudad-entrega-parte-de-tranquilidad-y-mantiene-estable-la-infraestructura-principal-de-acueducto-en-dosquebradas) | Alcaldía de Dosquebradas / Serviciudad | `2026-08-11` | `citizen_reported` | `—` |
+| **SRC-043** | [Fact-check: a video of a collapsing building shared as Peru was filmed in Pereira](https://chequeado.com/ultimas-noticias/no-este-video-del-derrumbe-de-un-edificio-no-es-del-terremoto-en-peru/) | Chequeado | `2026-08-21` | `citizen_reported` | `—` |
+| **SRC-044** | [Fact-check: video of builders holding on to steel bars during the earthquake](https://maldita.es/desinfo/20260813/este-video-muestra-obreros-aferrados-a-las-cabillas-durante-el-sismo-de-colombia-de-2026/) | Maldita.es | `2026-08-13` | `citizen_reported` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -330,3 +344,130 @@ Generated automatically from `data/sources.json` (30 canonical sources, access d
 - **Confidence Tier:** `approximate_digitized`
 - **License:** No licence stated. Only facts are cited here; figures are linked, not copied.
 - **Caveats / Notes:** Five gravity and magnetic profiles, ten electrical tomographies and one seismic line longer than 2 km. Pereira formation up to 300 m thick on the seismic line and up to 750 m in the El Agrado sector; top of the Cretaceous basement down to 991 m in the west. Figures 3 and 4 show the seismic section and a generalised block model. Published December 2009; the day is a placeholder.
+
+### SRC-031 — Engineering attributes of ground motions from the August 2026 San José del Palmar, Colombia, earthquake (preprint)
+- **Publisher:** Macedo & Liu, Georgia Institute of Technology, via Research Square
+- **URL:** https://doi.org/10.21203/rs.3.rs-11130668/v1
+- **Publication / Cutoff / Access:** `2026-09-23` / `2026-09-23` / `2026-12-23`
+- **Spatial Precision:** three stations in Pereira and one on rock; the study gives no coordinates for the three
+- **Confidence Tier:** `approximate_digitized`
+- **License:** CC BY 4.0
+- **Archived Snapshot:** `data/raw/preprint_fig15b_pereira.png` (SHA-256: `f702dce643d7c83cf4053f8e31b145bd900c5c57d2869c0a444f1987147132dd`)
+- **Caveats / Notes:** Not peer reviewed. The values were read off Figure 15(b) by scripts/digitize_pereira_spectra.py because the study's page lists no data files. At station CBOCA the reading matches the USGS station list. A fourth Pereira recording is mentioned but not shown. The text describes CPER4 as richer in slow shaking and CPER5 in quick shaking, while the chart shows the reverse, so the two names may be swapped.
+
+### SRC-032 — Multiple plates subducting beneath Colombia, as illuminated by seismicity and velocity from the joint inversion of seismic and gravity data
+- **Publisher:** Syracuse, Maceira, Prieto, Zhang & Ammon, Earth and Planetary Science Letters (2016); accepted manuscript via OSTI
+- **URL:** https://doi.org/10.1016/j.epsl.2016.03.050
+- **Publication / Cutoff / Access:** `2016-08-31` / `2016-08-31` / `2026-12-23`
+- **Spatial Precision:** model nodes every 0.5 degrees (about 55 km)
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Accepted manuscript, approved for public release. Only findings are cited; no figure is copied.
+- **Caveats / Notes:** Peer reviewed. Tomography from earthquake waves and gravity: a tear in the Nazca plate at 5 degrees N, with deep seismicity shifted by about 250 km across it. South of it the plate dips about 40 degrees at 100 km depth. The date is that of the released manuscript.
+
+### SRC-033 — Deep geometry of subduction below the Andean belt of Colombia as revealed by seismic tomography
+- **Publisher:** Seccia, doctoral thesis, Università di Bologna
+- **URL:** https://amsdottorato.unibo.it/id/eprint/4290/
+- **Publication / Cutoff / Access:** `2012-12-31` / `2009-12-31` / `2026-12-23`
+- **Spatial Precision:** regional tomography; well constrained in central and western Colombia down to 160 km
+- **Confidence Tier:** `approximate_digitized`
+- **License:** No licence stated. Only findings are cited; no figure is copied.
+- **Caveats / Notes:** 10,813 P and 8,614 S arrival times from 1,405 earthquakes recorded in 2006-2009. Infers a plate tear at 5 degrees N and a possible second one at 3 degrees N. The year is from the thesis; the day is a placeholder.
+
+### SRC-034 — La reconstrucción de Pereira duraría 5 años y costaría cerca de $10 billones
+- **Publisher:** La Patria
+- **URL:** https://www.lapatria.com/eje-cafetero/la-reconstruccion-de-pereira-duraria-5-anos-y-costaria-cerca-de-10-billones-hay-120
+- **Publication / Cutoff / Access:** `2026-08-19` / `2026-08-19` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Names the zones hit hardest in Pereira. No count per zone.
+
+### SRC-035 — Report on deaths and affected homes in Dosquebradas, 11 August 2026
+- **Publisher:** La Patria
+- **URL:** https://www.lapatria.com/eje-cafetero/al-menos-7-personas-han-muerto-en-dosquebradas-250-casas-afectadas
+- **Publication / Cutoff / Access:** `2026-08-11` / `2026-08-11` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Written the day after the earthquake. Says Portal del Parque was destroyed; SRC-039, two days later, describes towers with structural damage and a possible risk of collapse.
+
+### SRC-036 — Barrios y zonas más afectadas tras el sismo
+- **Publisher:** La República
+- **URL:** https://www.larepublica.co/especiales/catastrofe-nacional/barrios-y-zonas-mas-afectadas-tras-el-sismo-hay-cinco-capitales-con-alerta-roja-4457811
+- **Publication / Cutoff / Access:** `2026-08-13` / `2026-08-13` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** National summary based on Asocapitales. Also names la Circunvalar, an avenue that cannot be reduced to one pin.
+
+### SRC-037 — Report from Pereira on the day after the earthquake
+- **Publisher:** El Colombiano
+- **URL:** https://www.elcolombiano.com/colombia/todo-cayo-antes-de-que-pudiera-sacarla-pereira-destruida-temblor-FC39808739
+- **Publication / Cutoff / Access:** `2026-08-11` / `2026-08-11` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Eyewitness report. The article names private people; this atlas does not repeat any name.
+
+### SRC-038 — Tras el terremoto, Pereira se despide de su emblemático edificio Invico
+- **Publisher:** La Opinión
+- **URL:** https://laopinion.co/colombia/tras-el-terremoto-pereira-se-despide-de-su-emblematico-edificio-invico-asi-sera-su
+- **Publication / Cutoff / Access:** `2026-11-28` / `2026-11-28` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Announces a demolition for 29 November 2026. Whether it took place was not checked.
+
+### SRC-039 — Dosquebradas: decretan toque de queda nocturno por emergencia tras el terremoto
+- **Publisher:** Risaralda Hoy
+- **URL:** https://risaraldahoy.com/dosquebradas-decretan-toque-de-queda-nocturno-hasta-el-viernes-por-emergencia-tras-el-terremoto/
+- **Publication / Cutoff / Access:** `2026-08-13` / `2026-08-13` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Reports statements by the city about Portal del Parque that differ from SRC-035.
+
+### SRC-040 — Dosquebradas refuerza atención en La Graciela y Miraflores
+- **Publisher:** Alcaldía de Dosquebradas
+- **URL:** https://dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9988-dosquebradas-refuerza-atencion-en-la-graciela-y-miraflores
+- **Publication / Cutoff / Access:** `2026-08-17` / `2026-08-17` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** City press notice. The slope failure is not explicitly attributed to the earthquake.
+
+### SRC-041 — Alcaldía de Dosquebradas ha entregado más de 3.000 ayudas humanitarias y avanza en las visitas técnicas a predios
+- **Publisher:** Alcaldía de Dosquebradas
+- **URL:** https://www.dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9977-alcaldia-de-dosquebradas-ha-entregado-mas-de-3000-ayudas-humanitarias-y-avanza-en-las-visitas-tecnicas-a-predios
+- **Publication / Cutoff / Access:** `2026-08-13` / `2026-08-13` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** City press notice. Lists where inspections were concentrated, not how much damage was found. San Rafael is named but has no position in the open map.
+
+### SRC-042 — Serviciudad entrega parte de tranquilidad sobre el acueducto en Dosquebradas
+- **Publisher:** Alcaldía de Dosquebradas / Serviciudad
+- **URL:** https://www.dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9971-serviciudad-entrega-parte-de-tranquilidad-y-mantiene-estable-la-infraestructura-principal-de-acueducto-en-dosquebradas
+- **Publication / Cutoff / Access:** `2026-08-11` / `2026-08-11` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Notice by the city's water company.
+
+### SRC-043 — Fact-check: a video of a collapsing building shared as Peru was filmed in Pereira
+- **Publisher:** Chequeado
+- **URL:** https://chequeado.com/ultimas-noticias/no-este-video-del-derrumbe-de-un-edificio-no-es-del-terremoto-en-peru/
+- **Publication / Cutoff / Access:** `2026-08-21` / `2026-08-21` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Social media video, place checked by fact-checkers. The video itself is not copied here.
+
+### SRC-044 — Fact-check: video of builders holding on to steel bars during the earthquake
+- **Publisher:** Maldita.es
+- **URL:** https://maldita.es/desinfo/20260813/este-video-muestra-obreros-aferrados-a-las-cabillas-durante-el-sismo-de-colombia-de-2026/
+- **Publication / Cutoff / Access:** `2026-08-13` / `2026-08-13` / `2026-12-23`
+- **Spatial Precision:** neighbourhood or street named in the text
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Social media video, place checked by fact-checkers. The page carries a correction of its first verdict.
