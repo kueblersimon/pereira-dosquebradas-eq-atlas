@@ -271,19 +271,19 @@ export const StoryView: React.FC = () => {
             ? [
                 ['How hard did it shake inside the cities?', 'USGS lists no trusted recording there. A new study shows three from Pereira, but other scientists have not checked it yet.'],
                 ['How bad was it in Dosquebradas?', 'We found no public satellite survey of the city after the earthquake.'],
-                ['Where exactly does each kind of ground begin?', 'Pereira publishes an official digital map. We found it late, so the outlines here are still placed by hand and differ from it. For Dosquebradas we found none.'],
+                ['Where exactly does each kind of ground begin?', 'For Pereira we use the city\'s own map, though it does not say how precisely it was surveyed. For Dosquebradas we found no public map, so its outlines are placed by hand.'],
                 ['Was it really the ground?', 'Older and taller buildings also stand in the centre. Nobody has yet separated the two effects.'],
               ]
             : [
                 ['¿Qué tan fuerte se movió dentro de las ciudades?', 'El USGS no incluye allí ningún registro confiable. Un estudio nuevo muestra tres de Pereira, pero otros científicos aún no lo han revisado.'],
                 ['¿Qué tan grave fue en Dosquebradas?', 'No encontramos un estudio satelital público de la ciudad después del sismo.'],
-                ['¿Dónde empieza exactamente cada tipo de suelo?', 'Pereira publica un mapa digital oficial. Lo encontramos tarde: los contornos de aquí todavía están puestos a mano y difieren de él. De Dosquebradas no encontramos ninguno.'],
+                ['¿Dónde empieza exactamente cada tipo de suelo?', 'Para Pereira usamos el mapa de la propia ciudad, que no indica con qué precisión se levantó. Para Dosquebradas no encontramos un mapa público, así que sus contornos están puestos a mano.'],
                 ['¿De verdad fue el suelo?', 'En el centro también están los edificios más antiguos y altos. Nadie ha separado todavía los dos efectos.'],
               ]
           ).map(([q, a]) => <li key={q}><strong>{q}</strong><span>{a}</span></li>)}
         </ul>
       ),
-      sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-011'],
+      sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-011', 'SRC-066'],
       deeper: { label: en ? 'Five ideas that need proof' : 'Cinco ideas que necesitan pruebas', go: () => setActiveTab('hypotheses') },
     },
     {

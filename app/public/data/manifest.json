@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T04:48:44Z",
+  "generated_at": "2026-12-24T05:04:43Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -39,19 +39,19 @@
     },
     {
       "file": "hypotheses.geojson",
-      "bytes": 17434,
-      "sha256": "f699237d534645799c57c2f26b577ba30df3aac649d45b420dd5696da296f989",
+      "bytes": 18456,
+      "sha256": "a5043023d58b75bccdb0e8676d8981d68d1ed5350268f4d1121cc17be5af9fe6",
       "feature_count": 5
     },
     {
       "file": "hypotheses.json",
-      "bytes": 12572,
-      "sha256": "1e87f9c8e7e1b519d59f31246dd1f6ddc0a0bc58e744e47bc1d60065dcb1b24e"
+      "bytes": 13271,
+      "sha256": "8acc0cf5bfa9a4ac57db1974ae39ccf9b52d5e389ec8153275388be05e65ae9a"
     },
     {
       "file": "impacts_points.geojson",
-      "bytes": 652834,
-      "sha256": "eb3ad5b31786a6bb06c1e47d87a2a3adb0b13fbdf8f32310d8045ee0715d6b81",
+      "bytes": 651894,
+      "sha256": "6551ce08089cd33a9d2a80e4902b38ed63dcdba985cd86e45e8ec1954528cd17",
       "feature_count": 982
     },
     {
@@ -68,19 +68,19 @@
     {
       "file": "microzonation_dosquebradas.geojson",
       "bytes": 6515,
-      "sha256": "7df4074a1500ac73c01ee9990dd449dc113659aa65bcd66298c8f2cd82d0c89b",
+      "sha256": "dbd669c97d970fca766731b9dc17805fb71f40d65b3b3875a683176a7fa2c01e",
       "feature_count": 5
     },
     {
       "file": "microzonation_pereira.geojson",
-      "bytes": 11738,
-      "sha256": "1efa0801ad3f72156e51074a463fed0753ce91ec10fbfe74ad7a7d03e31ceb56",
-      "feature_count": 10
+      "bytes": 259168,
+      "sha256": "8cb64a6474d88d7a29bc08cb3689bcd9f51e8ebca5328ae3c72a5ac059896d8b",
+      "feature_count": 7
     },
     {
       "file": "municipal_comparison.json",
-      "bytes": 15923,
-      "sha256": "1837f564c5bbd1b229b0992237d612e063bbc85e7012eb4ffb0a1a5b65a94837"
+      "bytes": 16660,
+      "sha256": "1bf75df62791c476275d3a1a4c2a8f728925230fae941cb3d7664470b9fe124a"
     },
     {
       "file": "news_reports.geojson",
@@ -149,10 +149,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 55767,
-      "sha256": "06ca35d0b71666079b5f7444774cb18dcad93757f030db86dad3843be2c971b0",
-      "source_count": 65
+      "bytes": 57016,
+      "sha256": "ebf82a03582029e67d847762aa1d29c26e23915cf71433ca27845132579e9b9b",
+      "source_count": 66
     }
   ],
-  "total_bytes": 3073306
+  "total_bytes": 3323503
 }

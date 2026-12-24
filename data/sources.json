@@ -164,7 +164,7 @@
       "confidence_tier": "verified_official",
       "license": "Colombian Municipal Decree (Public Domain)",
       "raw_file": "data/raw/decreto_932_2011.pdf",
-      "notes": "EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — map polygons are approximate_digitized.",
+      "notes": "EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — the map uses the city's own polygons from SRC-066 instead.",
       "sha256": "ee13a00b149851f7a9aa096242e5d37b48409e438dcddd7a8a32e8e555549033"
     },
     {
@@ -976,6 +976,21 @@
       "raw_file": null,
       "notes": "Lists four large city shelters in August 2026: Parque El Oso, Parque Olaya, the Mora Mora stadium and the Coliseo Mayor. The article names private people; this atlas does not repeat any name.",
       "sha256": null
+    },
+    {
+      "source_id": "SRC-066",
+      "title": "Microzonificación Sísmica (layer of the land-use plan)",
+      "publisher": "Alcaldía de Pereira, Portal Geográfico de Pereira",
+      "url": "https://mapas-pereira.opendata.arcgis.com/datasets/bbed923714c8462aac5322862752a9a3_2",
+      "publication_date": "2016-11-11",
+      "cutoff_date": "2019-11-21",
+      "access_date": "2026-12-24",
+      "spatial_precision": "polygons published by the city; survey scale not stated",
+      "confidence_tier": "verified_official",
+      "license": "Public open data portal of the city; no licence text given",
+      "raw_file": "data/raw/pereira_microzonation.geojson",
+      "notes": "Seven zones with a legend that gives ash thickness, tagged POT (land-use plan). The portal does not say whether it is Plano 14C of Decree 932. We link the decree's values by zone number: the ash thickness agrees for zones 1 to 4 and 7, zone 6 is fill in both, and the places the decree names for zones 2, 3, 5 and 7 lie in the zones of the same number. In zone 5 the wording differs (5 m of ash plus alluvium against 8 to 15 m of alluvium). Zone 6 is drawn over the others on 2.2 km2; there this atlas counts it as fill. Edges are simplified by up to 3 m for display.",
+      "sha256": "8e71cf28ab0861554725994afe5823cbd0d0454dcfff5451a29b55e2f5563e45"
     }
   ]
 }

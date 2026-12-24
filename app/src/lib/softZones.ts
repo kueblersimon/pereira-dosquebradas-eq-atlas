@@ -18,7 +18,7 @@ function round(ring: number[][]): number[][] {
 }
 
 /**
- * The soil zones are hand-placed boxes, because the official border plan is not in our sources.
+ * The soil zones of Dosquebradas are hand-placed boxes, because we found no public border map.
  * Drawing them as stacked, fading shapes says "roughly here" instead of suggesting a surveyed edge.
  * Display only: counts and statistics keep using the original geometry.
  */

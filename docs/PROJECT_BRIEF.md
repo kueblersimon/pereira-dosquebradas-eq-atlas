@@ -45,7 +45,7 @@ Build a **local-first, reproducible, interactive geospatial atlas** (plus data-i
 The current app works fully standalone with no additional files required. When the user later gathers official GIS layers from a laptop (free under Colombia's *Ley 1712 de 2014* — 10 business days via online PQRSD), follow these steps:
 
 ### Official Files to Request (Spanish PQRSD Copy-Paste)
-1. **Pereira Microzonation (`Plano No. 14C` — Alcaldía de Pereira / AMCO):** *found online on 24 December 2026, not built in yet. See the note on microzonation in `AGENTS.md`. The request below is only needed to confirm that it is Plano 14C.*
+1. **Pereira Microzonation (`Plano No. 14C` — Alcaldía de Pereira / AMCO):** *done with the city's public layer (`SRC-066`), found on 24 December 2026. The request below is only needed to confirm that it is Plano 14C and to get the subzones (2A, 3A and so on).*
    > *Solicito en formato abierto vectorial (Shapefile `.zip`, GeoPackage `.gpkg` o GeoJSON, indicando proyección MAGNA-SIRGAS / EPSG) la capa oficial del **Plano No. 14C — Microzonificación Sísmica de Pereira** (Decreto 932 de 2011, Art. 6; Acuerdos 18 de 2000 y 23 de 2006).*
 2. **Dosquebradas Microzonation (Zones 1–5 + `Tabla 5-2` — CARDER / Alcaldía de Dosquebradas):**
    > *Solicito la capa vectorial oficial (Shapefile/GeoPackage/GeoJSON) y la **Tabla 5-2 de coeficientes espectrales de diseño** del estudio de **Microzonificación Sísmica de Dosquebradas** (CARDER / Universidad de los Andes, 1999–2000, Proyecto para la Mitigación de Riesgo Sísmico de Pereira, Dosquebradas y Santa Rosa de Cabal).*
@@ -57,5 +57,5 @@ The current app works fully standalone with no additional files required. When t
 ### How to Plug New Vectors Into This Repo
 1. Save raw files under `data/raw/` and register SHA-256 + metadata in `data/sources.json`.
 2. Reproject from MAGNA-SIRGAS (`EPSG:3115` / `EPSG:9377`) to `EPSG:4326`.
-3. Update `build_microzonation_layers()` in `scripts/normalize_and_validate.py` to load the official polygons, flip `confidence_tier` from `approximate_digitized` → `verified_official` and `geometry_precision` → `exact_coords`.
+3. For Dosquebradas, load the official polygons the way `build_microzonation()` in `scripts/official_maps.py` does for Pereira, and flip `confidence_tier` from `approximate_digitized` → `verified_official` and `geometry_precision` → `digitized_polygon`.
 4. Re-run `normalize_and_validate.py`, `build_tiles_or_bundles.py`, `tests/verify_provenance.py`, `npm --prefix app run build`, `build_standalone_html.py`, and redeploy `gh-pages`.

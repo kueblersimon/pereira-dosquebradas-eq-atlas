@@ -250,14 +250,6 @@ export const ProvenanceDrawer: React.FC = () => {
             )}
           </div>
 
-          {microzone && p.microzone_ambiguous === true && (
-            <div className="gap-box">
-              {lang === 'en'
-                ? 'The hand-drawn soil zones overlap here, so this point could belong to more than one zone.'
-                : 'Las zonas de suelo dibujadas a mano se superponen aquí: este punto podría pertenecer a más de una.'}
-            </div>
-          )}
-
           {damageCounts && (
             <div className="card" style={{ padding: 11, background: 'var(--bg-elevated)' }}>
               <div className="mono" style={{ fontSize: '0.66rem', color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 6 }}>

@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Any
 
 from jsonschema import Draft202012Validator
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 from shapely.ops import unary_union
 
 import exposure_analysis as exposure
@@ -95,33 +95,6 @@ def haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
     dl = math.radians(lon2 - lon1)
     a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
     return 2 * r * math.asin(math.sqrt(a))
-
-
-def point_in_ring(lon: float, lat: float, ring: list[list[float]]) -> bool:
-    inside = False
-    n = len(ring)
-    j = n - 1
-    for i in range(n):
-        xi, yi = ring[i][0], ring[i][1]
-        xj, yj = ring[j][0], ring[j][1]
-        intersects = ((yi > lat) != (yj > lat)) and (
-            lon < (xj - xi) * (lat - yi) / ((yj - yi) or 1e-12) + xi
-        )
-        if intersects:
-            inside = not inside
-        j = i
-    return inside
-
-
-def point_in_geom(lon: float, lat: float, geom: dict | None) -> bool:
-    if not geom:
-        return False
-    gtype = geom.get("type")
-    if gtype == "Polygon":
-        return point_in_ring(lon, lat, geom["coordinates"][0])
-    if gtype == "MultiPolygon":
-        return any(point_in_ring(lon, lat, poly[0]) for poly in geom["coordinates"])
-    return False
 
 
 def build_sources() -> dict:
@@ -279,7 +252,7 @@ def build_sources() -> dict:
             "confidence_tier": "verified_official",
             "license": "Colombian Municipal Decree (Public Domain)",
             "raw_file": "data/raw/decreto_932_2011.pdf",
-            "notes": "EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — map polygons are approximate_digitized.",
+            "notes": "EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — the map uses the city's own polygons from SRC-066 instead.",
         },
         {
             "source_id": "SRC-012",
@@ -1037,6 +1010,20 @@ def build_sources() -> dict:
             "raw_file": None,
             "notes": 'Lists four large city shelters in August 2026: Parque El Oso, Parque Olaya, the Mora Mora stadium and the Coliseo Mayor. The article names private people; this atlas does not repeat any name.',
         },
+        {
+            "source_id": "SRC-066",
+            "title": 'Microzonificación Sísmica (layer of the land-use plan)',
+            "publisher": 'Alcaldía de Pereira, Portal Geográfico de Pereira',
+            "url": 'https://mapas-pereira.opendata.arcgis.com/datasets/bbed923714c8462aac5322862752a9a3_2',
+            "publication_date": "2016-11-11",
+            "cutoff_date": "2019-11-21",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'polygons published by the city; survey scale not stated',
+            "confidence_tier": "verified_official",
+            "license": 'Public open data portal of the city; no licence text given',
+            "raw_file": 'data/raw/pereira_microzonation.geojson',
+            "notes": 'Seven zones with a legend that gives ash thickness, tagged POT (land-use plan). The portal does not say whether it is Plano 14C of Decree 932. We link the decree\'s values by zone number: the ash thickness agrees for zones 1 to 4 and 7, zone 6 is fill in both, and the places the decree names for zones 2, 3, 5 and 7 lie in the zones of the same number. In zone 5 the wording differs (5 m of ash plus alluvium against 8 to 15 m of alluvium). Zone 6 is drawn over the others on 2.2 km2; there this atlas counts it as fill. Edges are simplified by up to 3 m for display.',
+        },
     ]
 
     for s in raw_specs:
@@ -1303,8 +1290,8 @@ def build_event_summary_and_shakemap() -> tuple[dict, dict, dict, dict]:
 
 def build_microzonation_layers() -> tuple[dict, dict]:
     """
-    Build approximate_digitized microzonation polygons for Pereira (Decreto 932 de 2011)
-    and Dosquebradas (CARDER / Uniandes 1999-2000).
+    Pereira: the city's own polygons (SRC-066). Dosquebradas: hand-placed boxes after CARDER / Uniandes 1999-2000,
+    because no public vector map is known.
     Spectral parameters for Pereira come VERBATIM from Tabla 1 (pp. 25-26) of Decreto 932 de 2011.
     """
     d932_table = {
@@ -1317,148 +1304,52 @@ def build_microzonation_layers() -> tuple[dict, dict]:
         "Z7": {"To": 0.15, "Tc": 0.70, "TL": 6.2, "Aa": 0.25, "Av": 0.25, "Fa": 1.76, "Fv": 2.57, "plateau_g": 1.10},
     }
 
-    pereira_zones = [
-        {
-            "id": "PER-MZ-Z1",
-            "zone_code": "Zona 1",
-            "name": "Zona 1 — San Jorge",
-            "subzone": "San Jorge",
-            "color": "#2E7D6F",
-            "spectral": d932_table["Z1"],
+    # One entry per zone of the official layer. Ranges join the decree's subzones (2A/2B, 3A/3B/3D, 5A/5B/5C, 7A/7B),
+    # which the layer does not tell apart. "t0_est_s" is this atlas's estimate, not a published value.
+    pereira_zones = {
+        "1": {
+            "name": "Zona 1 — San Jorge", "subzone": "San Jorge", "color": "#2E7D6F",
             "soil_summary_en": "Volcanic ash (2–10 m) interlayered with conglomerate lenses over stiff conglomerates (>120 m deep). Moderate slopes.",
             "soil_summary_es": "Cenizas volcánicas (2–10 m) intercaladas con lentes de conglomerado sobre conglomerados rígidos (>120 m). Pendientes moderadas.",
-            "vs_note": "Ash/residual >=10 m exhibits Vs < 280 m/s (Art. 3)",
-            "t0_est_s": [0.25, 0.45],
-            "coords": [[[-75.706, 4.8195], [-75.698, 4.8210], [-75.696, 4.8155], [-75.705, 4.8145], [-75.706, 4.8195]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 32) & Tabla 1 (pp. 25–26). Polygon approximate_digitized; official Plano 14C shapefile required.",
+            "vs_note": "Ash/residual >=10 m exhibits Vs < 280 m/s (Art. 3)", "t0_est_s": [0.25, 0.45], "pages": "p. 32",
         },
-        {
-            "id": "PER-MZ-Z2A",
-            "zone_code": "Zona 2A",
-            "name": "Zona 2A — Aeropuerto / Batallón",
-            "subzone": "Aeropuerto–Batallón",
-            "color": "#3A86A8",
-            "spectral": d932_table["Z2"],
-            "soil_summary_en": "Semi-flat ridge with 10–20 m volcanic ash over stiff conglomerates; dense rock at 40–70 m depth.",
-            "soil_summary_es": "Relieve semiplano con cenizas volcánicas (10–20 m) sobre conglomerados rígidos; roca densa a 40–70 m.",
-            "vs_note": "Vs < 280 m/s where ash >= 10 m",
-            "t0_est_s": [0.35, 0.55],
-            "coords": [[[-75.752, 4.819], [-75.724, 4.819], [-75.722, 4.808], [-75.750, 4.806], [-75.752, 4.819]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 32) & Tabla 1. Approximate polygon pending official Plano 14C vector.",
+        "2": {
+            "name": "Zona 2 — Aeropuerto / Batallón / Cuba", "subzone": "2A Aeropuerto–Batallón, 2B Cuba", "color": "#3A86A8",
+            "soil_summary_en": "10–20 m of volcanic ash. Below it stiff conglomerates with dense rock at 40–70 m (2A, airport) or semi-consolidated river terraces to 20–30 m (2B, Cuba).",
+            "soil_summary_es": "10–20 m de cenizas volcánicas. Debajo, conglomerados rígidos con roca densa a 40–70 m (2A, aeropuerto) o terrazas aluviales semiconsolidadas hasta 20–30 m (2B, Cuba).",
+            "vs_note": "Vs < 280 m/s where ash >= 10 m", "t0_est_s": [0.35, 0.65], "pages": "p. 32",
         },
-        {
-            "id": "PER-MZ-Z2B",
-            "zone_code": "Zona 2B",
-            "name": "Zona 2B — Cuba",
-            "subzone": "Cuba",
-            "color": "#2C6E91",
-            "spectral": d932_table["Z2"],
-            "soil_summary_en": "Flat low-dissection plain; 10–20 m volcanic ash over semi-consolidated alluvial terraces down to 20–30 m.",
-            "soil_summary_es": "Topografía plana de baja disección; cenizas volcánicas (10–20 m) sobre terrazas aluviales semiconsolidadas hasta 20–30 m.",
-            "vs_note": "Soft terrace + ash >= 10 m (Vs < 280 m/s); post-quake curfew zone",
-            "t0_est_s": [0.40, 0.65],
-            "coords": [[[-75.749, 4.806], [-75.726, 4.806], [-75.724, 4.793], [-75.748, 4.793], [-75.749, 4.806]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 32) & Tabla 1. Major 2026 impact & curfew sector (incl. collapsed Casa de Justicia de Cuba, SRC-016).",
+        "3": {
+            "name": "Zona 3 — Centro / Álamos / El Poblado / Villa Olímpica", "subzone": "3A Centro–Álamos–Parque Industrial, 3B/3D El Poblado y Villa Olímpica–Galicia", "color": "#D97706",
+            "soil_summary_en": "20–25 m of volcanic ash on the city's map (10–25 m in some subzones of the decree) over stiff cemented conglomerates, more than 150 m deep.",
+            "soil_summary_es": "20–25 m de cenizas volcánicas según el mapa de la ciudad (10–25 m en algunas subzonas del decreto) sobre conglomerados rígidos cementados de más de 150 m.",
+            "vs_note": "Deep ash column, Vs < 280 m/s, high Fv = 2.40", "t0_est_s": [0.50, 0.85], "pages": "p. 33",
         },
-        {
-            "id": "PER-MZ-Z3A",
-            "zone_code": "Zona 3A",
-            "name": "Zona 3A — Centro / Álamos / Parque Industrial",
-            "subzone": "Centro–Álamos–Parque Industrial",
-            "color": "#D97706",
-            "spectral": d932_table["Z3"],
-            "soil_summary_en": "Gently rounded hills with 20–25 m volcanic ash over stiff cemented conglomerates (>150 m deep). Highest historic building concentration.",
-            "soil_summary_es": "Colinas suaves con 20–25 m de cenizas volcánicas sobre conglomerados rígidos (>150 m). Mayor concentración de edificaciones históricas y medias.",
-            "vs_note": "Deep ash column (20–25 m), Vs < 280 m/s, high Fv = 2.40",
-            "t0_est_s": [0.55, 0.85],
-            "coords": [[[-75.706, 4.8155], [-75.680, 4.8165], [-75.676, 4.8015], [-75.704, 4.8020], [-75.706, 4.8155]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Hand-drawn outline, so point counts inside it are indicative only.",
-        },
-        {
-            "id": "PER-MZ-Z3B",
-            "zone_code": "Zona 3B/3D",
-            "name": "Zona 3B/3D — El Poblado & Villa Olímpica–Galicia",
-            "subzone": "El Poblado / Villa Olímpica",
-            "color": "#E08E26",
-            "spectral": d932_table["Z3"],
-            "soil_summary_en": "Volcanic ash 10–25 m over stiff conglomerates (150–220 m deep). Includes Stadium Hernán Ramírez Villegas corridor.",
-            "soil_summary_es": "Cenizas volcánicas de 10–25 m sobre conglomerados (150–220 m). Incluye el eje Villa Olímpica / Estadio.",
-            "vs_note": "Fv = 2.40, Tc = 0.80 s",
-            "t0_est_s": [0.50, 0.80],
-            "coords": [[[-75.760, 4.809], [-75.749, 4.809], [-75.748, 4.794], [-75.761, 4.794], [-75.760, 4.809]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Approximate polygon pending Plano 14C.",
-        },
-        {
-            "id": "PER-MZ-Z4",
-            "zone_code": "Zona 4",
-            "name": "Zona 4 — Ciudadela Perla del Otún / Naranjito",
-            "subzone": "Perla del Otún–Naranjito",
-            "color": "#C83E2B",
-            "spectral": d932_table["Z4"],
+        "4": {
+            "name": "Zona 4 — Perla del Otún / Naranjito", "subzone": "Perla del Otún–Naranjito", "color": "#C83E2B",
             "soil_summary_en": "Thickest mapped volcanic ash deposits in Pereira (25–35 m) over conglomerates (>150 m). Longest soil plateau Tc = 0.90 s.",
             "soil_summary_es": "Depósitos más espesos de cenizas volcánicas en Pereira (25–35 m) sobre conglomerados (>150 m). Meseta más larga Tc = 0.90 s.",
-            "vs_note": "25–35 m ash, To = 0.19 s, Tc = 0.90 s, Fv = 2.40",
-            "t0_est_s": [0.70, 1.05],
-            "coords": [[[-75.726, 4.808], [-75.704, 4.808], [-75.704, 4.792], [-75.724, 4.792], [-75.726, 4.808]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 33) & Tabla 1. Approximate polygon pending Plano 14C.",
+            "vs_note": "25–35 m ash, To = 0.19 s, Tc = 0.90 s, Fv = 2.40", "t0_est_s": [0.70, 1.05], "pages": "p. 33",
         },
-        {
-            "id": "PER-MZ-Z5A",
-            "zone_code": "Zona 5A",
-            "name": "Zona 5A — Río Otún Alluvial Corridor",
-            "subzone": "Río Otún",
-            "color": "#1E847F",
-            "spectral": d932_table["Z5"],
-            "soil_summary_en": "Semi-consolidated alluvial deposits (8–15 m) over stiff conglomerates (>150 m). Short-period spectral peak (Tc = 0.32 s).",
-            "soil_summary_es": "Depósitos aluviales semiconsolidados (8–15 m) sobre conglomerados rígidos (>150 m). Pico en periodos cortos (Tc = 0.32 s).",
-            "vs_note": "Fa = 1.76, Fv = 1.17, Tc = 0.32 s",
-            "t0_est_s": [0.20, 0.38],
-            "coords": [[[-75.725, 4.8225], [-75.676, 4.8190], [-75.676, 4.8148], [-75.725, 4.8188], [-75.725, 4.8225]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 34) & Tabla 1. Approximate river corridor polygon.",
+        "5": {
+            "name": "Zona 5 — Río Otún / Río Consota / Q. El Oso", "subzone": "5A Otún, 5B/5C Consota y El Oso", "color": "#1E847F",
+            "soil_summary_en": "River deposits: 8–15 m of semi-consolidated alluvium in the decree, 5 m of ash plus alluvium on the city's map, over stiff conglomerates (>150 m). Swampy layers in places.",
+            "soil_summary_es": "Depósitos de río: 8–15 m de aluvión semiconsolidado según el decreto, 5 m de ceniza más aluvial según el mapa de la ciudad, sobre conglomerados rígidos (>150 m). A trechos con capas pantanosas.",
+            "vs_note": "Fa = 1.76, Fv = 1.17, Tc = 0.32 s. Marshy layers may soften it locally", "t0_est_s": [0.20, 0.50], "pages": "p. 34",
         },
-        {
-            "id": "PER-MZ-Z5B",
-            "zone_code": "Zona 5B/5C",
-            "name": "Zona 5B/5C — Río Consota & Quebrada El Oso",
-            "subzone": "Consota–Mercasa–Asturias",
-            "color": "#159895",
-            "spectral": d932_table["Z5"],
-            "soil_summary_en": "Flat alluvial deposits (8–15 m), locally interlayered with swampy/marshy layers over conglomerates (>150 m).",
-            "soil_summary_es": "Depósitos aluviales planos (8–15 m), localmente intercalados con depósitos pantanosos sobre conglomerados (>150 m).",
-            "vs_note": "Local marshy intercalations may soften effective Vs",
-            "t0_est_s": [0.25, 0.50],
-            "coords": [[[-75.735, 4.793], [-75.695, 4.794], [-75.694, 4.787], [-75.735, 4.787], [-75.735, 4.793]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 34) & Tabla 1. Approximate valley polygon.",
-        },
-        {
-            "id": "PER-MZ-Z6",
-            "zone_code": "Zona 6",
-            "name": "Zona 6 — Llenos (Anthropic Fills)",
-            "subzone": "Llenos antrópicos (representative pockets)",
-            "color": "#9B2819",
-            "spectral": d932_table["Z6"],
+        "6": {
+            "name": "Zona 6 — Llenos (Anthropic Fills)", "subzone": "Llenos antrópicos", "color": "#6D2A56",
             "soil_summary_en": "Soft to very soft man-made fills (6–15 m) placed in depressions over up to 20 m volcanic ash. Highest Fv (2.67) and TL (6.4 s) in Pereira.",
             "soil_summary_es": "Rellenos antrópicos blandos a muy blandos (6–15 m) sobre cenizas volcánicas hasta 20 m. Mayor Fv (2.67) y TL (6.4 s) de Pereira.",
-            "vs_note": "HIGHEST amplification factor Fv = 2.67; heterogeneous compaction",
-            "t0_est_s": [0.65, 1.15],
-            "coords": [[[-75.716, 4.8135], [-75.706, 4.8135], [-75.706, 4.8078], [-75.716, 4.8078], [-75.716, 4.8135]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (pp. 34–35) & Tabla 1. Representative pocket ONLY — official fill pockets are distributed citywide in Plano 14C!",
+            "vs_note": "HIGHEST amplification factor Fv = 2.67; heterogeneous compaction", "t0_est_s": [0.65, 1.15], "pages": "pp. 34–35",
         },
-        {
-            "id": "PER-MZ-Z7A",
-            "zone_code": "Zona 7A",
-            "name": "Zona 7A/7B — Canceles / Villa Santana / Q. Erazo",
-            "subzone": "Canceles–Villa Santana",
-            "color": "#B86B00",
-            "spectral": d932_table["Z7"],
+        "7": {
+            "name": "Zona 7 — Canceles / Villa Santana / Q. Erazo", "subzone": "7A/7B Canceles–Villa Santana", "color": "#8A7F6D",
             "soil_summary_en": "Moderate-to-steep slopes: <8 m volcanic ash over clayey residual soil (up to 22 m) on dense rock. Topographic + slope-failure hazard.",
             "soil_summary_es": "Pendientes moderadas a altas: cenizas volcánicas <8 m sobre suelo residual arcilloso (hasta 22 m) y roca densa. Efecto topográfico y deslizamientos.",
-            "vs_note": "Fa = 1.76, Fv = 2.57, TL = 6.2 s + slope instability",
-            "t0_est_s": [0.45, 0.75],
-            "coords": [[[-75.677, 4.810], [-75.656, 4.810], [-75.655, 4.788], [-75.680, 4.790], [-75.677, 4.810]]],
-            "source_notes": "Decreto 932 de 2011, Art. 5 (p. 35) & Tabla 1. Approximate hillside polygon pending Plano 14C.",
+            "vs_note": "Fa = 1.76, Fv = 2.57, TL = 6.2 s + slope instability", "t0_est_s": [0.45, 0.75], "pages": "p. 35",
         },
-    ]
+    }
 
     dosq_zones = [
         {
@@ -1522,7 +1413,7 @@ def build_microzonation_layers() -> tuple[dict, dict]:
             "zone_code": "Zona 5",
             "name": "Zona 5 — Anthropic Fills (Playa Rica / Acuarela / San Félix)",
             "subzone": "Llenos antrópicos",
-            "color": "#9B2819",
+            "color": "#6D2A56",
             "spectral": {"To": 0.18, "Tc": 0.85, "TL": 5.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.60, "Fv": 2.70, "plateau_g": 1.00, "note": "Schematic estimate; verify CARDER Tabla 5-2"},
             "soil_summary_en": "Rudimentary & mechanically compacted anthropic fills placed in stream valleys (incl. Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
             "soil_summary_es": "Llenos antrópicos de compactación rudimentaria y tecnificada en drenajes (Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
@@ -1562,10 +1453,10 @@ def build_microzonation_layers() -> tuple[dict, dict]:
             })
         return {"type": "FeatureCollection", "name": name, "features": feats}
 
-    per_fc = to_fc(pereira_zones, "Pereira", ["SRC-011", "SRC-020"], "2011-10-01", "microzonation_pereira")
+    per_fc, per_shapes = official_maps.build_microzonation(RAW, pereira_zones, d932_table)
     dq_fc = to_fc(dosq_zones, "Dosquebradas", ["SRC-012"], "2000-04-01", "microzonation_dosquebradas")
 
-    return per_fc, dq_fc
+    return per_fc, dq_fc, per_shapes
 
 
 def main() -> int:
@@ -1580,8 +1471,8 @@ def main() -> int:
     event_summary, mmi_fc, sta_fc, dyfi_fc = build_event_summary_and_shakemap()
     print(f"   -> {len(event_summary['regional_stations_130km'])} CM stations within 130 km, {len(mmi_fc['features'])} MMI contours")
 
-    print("3) Building approximate_digitized microzonation layers ...")
-    per_mz, dq_mz = build_microzonation_layers()
+    print("3) Building microzonation layers ...")
+    per_mz, dq_mz, per_shapes = build_microzonation_layers()
     ctx = exposure.Context(RAW)
 
     print("4) Ingesting real Copernicus EMSR916, ICube-SERTIT Charter 1048, ChatMap, and landmark points ...")
@@ -1774,14 +1665,16 @@ def main() -> int:
                 },
             })
 
-    # Assign microzone_id & accumulate counts (first match wins; the hand-drawn zones overlap in places)
+    # Assign microzone_id & accumulate counts (only zones of the municipality the point lies in)
+    # Counts use the city's full outline; the file for the map holds a thinned copy.
     all_mz = per_mz["features"] + dq_mz["features"]
+    zones = {**per_shapes, **{z["properties"]["id"]: shape(z["geometry"]) for z in dq_mz["features"]}}
     for feat in impacts_features:
         lon, lat = feat["geometry"]["coordinates"][:2]
         ds = feat["properties"].get("dataset")
         ds_key = "copernicus" if ds == "copernicus_emsr916" else ("sertit" if ds == "icube_sertit_1048" else "ciudadanos")
         for mz in all_mz:
-            if point_in_geom(lon, lat, mz["geometry"]):
+            if mz["properties"]["municipality"] == feat["properties"]["municipality"] and zones[mz["properties"]["id"]].contains(Point(lon, lat)):
                 feat["properties"]["microzone_id"] = mz["properties"]["id"]
                 mz["properties"]["damage_counts"][ds_key] += 1
                 mz["properties"]["damage_counts"]["total"] += 1
@@ -1791,13 +1684,11 @@ def main() -> int:
     sector_features, comuna_table = exposure.build_sectors(ctx, sets, aoi)
     comunas_fc = {"type": "FeatureCollection", "name": "comunas_approx", "features": sector_features}
     grid_fc = {"type": "FeatureCollection", "name": "damage_grid", "features": exposure.build_grid(ctx, sets, aoi)}
-    zones = {z["properties"]["id"]: shape(z["geometry"]) for z in all_mz}
     exposure_analysis = {
-        "source_ids": ["SRC-006", "SRC-023"],
+        "source_ids": ["SRC-006", "SRC-023", "SRC-066"],
         "coverage": exposure.coverage_summary(ctx, sets, aoi),
         "comunas": comuna_table,
-        "zone_3a_test": exposure.zone_test(ctx, zones["PER-MZ-Z3A"], sets, aoi),
-        "points_in_overlapping_zones": exposure.flag_ambiguous_zones(list(zones.values()), impacts_features),
+        **exposure.soil_rates(ctx, {i[-1]: g for i, g in per_shapes.items()}, sets, aoi),
     }
 
     # Verified Landmark Collapses added to impacts_points (landmark_centroid)
@@ -2079,13 +1970,13 @@ def main() -> int:
             "title_es": "Focalización espectral de las cenizas volcánicas ante un sismo intraplaca intermedio",
             "confidence_level": "exploratory_hypothesis",
             "municipality": "Pereira",
-            "summary_en": "Pereira's satellite-mapped damage rate (9.58 buildings per 10,000 people) is about twice Istmina's (4.35) at nearly the same distance from the hypocentre (132 vs. 130 km), so distance alone does not set the pattern. We hypothesize that Pereira's 10–35 m volcanic ash layers (Vs < 280 m/s; Zones 2B, 3A, 4) amplified shaking at 0.3–1.0 s. Counted per building, mapped damage inside the approximate Zone 3A outline is about 2.5 times the rest of the mapped area (1.5–2.7 times if the outline is moved 300 m). The centre may also hold taller and older buildings, which this comparison cannot separate from soil.",
-            "summary_es": "La tasa de daño satelital de Pereira (9,58 edificios por 10.000 hab.) es cerca del doble de la de Istmina (4,35) a casi la misma distancia del hipocentro (132 y 130 km), así que la distancia por sí sola no explica el patrón. Hipotetizamos que los 10–35 m de cenizas volcánicas de Pereira (Vs < 280 m/s; Zonas 2B, 3A, 4) amplificaron la sacudida entre 0,3 y 1,0 s. Por edificio, el daño mapeado dentro del contorno aproximado de la Zona 3A es unas 2,5 veces el del resto del área mapeada (1,5–2,7 veces si el contorno se desplaza 300 m). El centro también puede tener edificios más altos y antiguos, algo que esta comparación no separa del suelo.",
+            "summary_en": "Pereira's satellite-mapped damage rate (9.58 buildings per 10,000 people) is about twice Istmina's (4.35) at nearly the same distance from the hypocentre (132 vs. 130 km), so distance alone does not set the pattern. We hypothesize that Pereira's 10–35 m volcanic ash layers (Vs < 280 m/s; Zones 2B, 3A, 4) amplified shaking at 0.3–1.0 s. On the city's official soil map, two kinds of ground stand out in the assessed area: deep ash (Zone 3) with 6.5 damaged buildings per 1,000 and man-made fill (Zone 6) with 4.0. All other ground together has 1.1. That is about 5 times less, or 2 to 7 times if the outlines are moved by up to 300 m, and it rests on only 11 damaged buildings outside. Soil alone does not explain the pattern: the building rules expect the strongest slow shaking on fill, yet fill shows less damage than deep ash. The centre may also hold taller and older buildings, which this comparison cannot separate from soil.",
+            "summary_es": "La tasa de daño satelital de Pereira (9,58 edificios por 10.000 hab.) es cerca del doble de la de Istmina (4,35) a casi la misma distancia del hipocentro (132 y 130 km), así que la distancia por sí sola no explica el patrón. Hipotetizamos que los 10–35 m de cenizas volcánicas de Pereira (Vs < 280 m/s; Zonas 2B, 3A, 4) amplificaron la sacudida entre 0,3 y 1,0 s. En el mapa oficial de suelos de la ciudad, dos tipos de suelo destacan dentro del área evaluada: la ceniza profunda (Zona 3), con 6,5 edificios dañados por cada 1.000, y los llenos (Zona 6), con 4,0. Todo el resto del suelo junto tiene 1,1. Es unas 5 veces menos, o entre 2 y 7 veces si los contornos se mueven hasta 300 m, y se apoya en solo 11 edificios dañados por fuera. El suelo por sí solo no explica el patrón: las normas esperan la sacudida lenta más fuerte en los llenos, pero estos muestran menos daño que la ceniza profunda. El centro también puede tener edificios más altos y antiguos, algo que esta comparación no separa del suelo.",
             "causal_mechanism_en": "Stations at similar distances from the hypocentre (137–147 km) recorded very different shaking: CM.FLND reached 0.98 g at 0.3 s and CM.SLNT 0.73 g at 1.0 s, against 0.09 g and 0.06 g at CM.NIZA. That points to strong local effects. It does not yet point to ash: USGS lists similar Vs30 values for all three (467–570 m/s), and this atlas holds no site geology for them. A preprint adds three recordings on soft ground inside Pereira. They peak between 0.15 and 0.75 s and reach 0.6 to 1.1 g, which fits the idea. It is not proof, because the only rock station to compare them with is disputed.",
             "causal_mechanism_es": "Estaciones a distancias parecidas del hipocentro (137–147 km) registraron sacudidas muy distintas: CM.FLND alcanzó 0,98 g en 0,3 s y CM.SLNT 0,73 g en 1,0 s, frente a 0,09 g y 0,06 g en CM.NIZA. Eso apunta a efectos locales fuertes, pero todavía no a la ceniza: el USGS asigna valores de Vs30 similares a las tres (467–570 m/s) y este atlas no tiene la geología de esos sitios. Un estudio preliminar suma tres registros sobre suelo blando dentro de Pereira. Sus picos están entre 0,15 y 0,75 s y llegan a entre 0,6 y 1,1 g, lo que encaja con la idea. No es una prueba, porque la única estación en roca para comparar está en disputa.",
             "verification_test_en": "Retrieve raw SGC accelerogram waveforms (HVSR / SSR spectral ratios) for Pereira urban stations and compare against Decree 932 Zones 2B, 3A, 4 soil columns.",
             "verification_test_es": "Obtener los registros crudos de acelerógrafos urbanos del SGC en Pereira (cocientes HVSR / SSR) y contrastarlos con las columnas de suelo de las Zonas 2B, 3A y 4 del Decreto 932.",
-            "source_ids": ["SRC-001", "SRC-002", "SRC-004", "SRC-006", "SRC-011", "SRC-013", "SRC-020", "SRC-022", "SRC-023", "SRC-031"],
+            "source_ids": ["SRC-001", "SRC-002", "SRC-004", "SRC-006", "SRC-011", "SRC-013", "SRC-020", "SRC-022", "SRC-023", "SRC-031", "SRC-066"],
             "coords": [[[-75.748, 4.812], [-75.680, 4.818], [-75.676, 4.792], [-75.748, 4.792], [-75.748, 4.812]]],
         },
         {
@@ -2264,7 +2155,7 @@ def main() -> int:
     print(f"  ICube-SERTIT 1048 pts  : {len(ser_pts)}")
     print(f"  20m overlap / disagree : {overlap_pairs} / {disagreements}")
     print(f"  ChatMap unique union   : {len(seen_chat)} (Pereira={chat_per_count}, Dosquebradas={chat_dq_count}, other={chat_other_count})")
-    print("  Zone 3A test           :", exposure_analysis["zone_3a_test"])
+    print("  Damage by soil zone    :", {z["zone"]: z["per_1000"] for z in exposure_analysis["soil_zones"]}, exposure_analysis["soil_tests"])
     print("  Coverage               :", exposure_analysis["coverage"])
     print(f"  Unlocated MEN schools  : {len(unlocated_records)}")
     print("  Pereira microzone point counts:", {z['properties']['zone_code']: z['properties']['damage_counts']['total'] for z in per_mz['features']})

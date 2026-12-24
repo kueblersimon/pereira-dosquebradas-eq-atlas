@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (65 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (66 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -69,6 +69,7 @@ Generated automatically from `data/sources.json` (65 canonical sources, access d
 | **SRC-063** | [Refugios temporales de emergencia (layer of the land-use plan)](https://mapas-pereira.opendata.arcgis.com/datasets/42240879c56e486da8c48d1bbccad19a_2) | Alcaldía de Pereira, Portal Geográfico de Pereira | `2018-03-05` | `verified_official` | `e8b6eae9bcef` |
 | **SRC-064** | [Dosquebradas amplía su red de albergues para las familias afectadas por el terremoto](https://dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9980-dosquebradas-amplia-su-red-de-albergues-para-las-familias-afectadas-por-el-terremoto) | Alcaldía de Dosquebradas | `2026-08-14` | `verified_official` | `—` |
 | **SRC-065** | [Entre albergues y carpas en las calles: así se refugian en Pereira los que perdieron sus casas](https://www.elcolombiano.com/colombia/afectados-por-terremoto-en-pereira-colombia-que-perdieron-sus-casas-pasan-la-noche-en-albergues-y-carpas-en-las-calles-AD39901054) | El Colombiano | `2026-08-13` | `citizen_reported` | `—` |
+| **SRC-066** | [Microzonificación Sísmica (layer of the land-use plan)](https://mapas-pereira.opendata.arcgis.com/datasets/bbed923714c8462aac5322862752a9a3_2) | Alcaldía de Pereira, Portal Geográfico de Pereira | `2019-11-21` | `verified_official` | `8e71cf28ab08` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -179,7 +180,7 @@ Generated automatically from `data/sources.json` (65 canonical sources, access d
 - **Confidence Tier:** `verified_official`
 - **License:** Colombian Municipal Decree (Public Domain)
 - **Archived Snapshot:** `data/raw/decreto_932_2011.pdf` (SHA-256: `ee13a00b149851f7a9aa096242e5d37b48409e438dcddd7a8a32e8e555549033`)
-- **Caveats / Notes:** EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — map polygons are approximate_digitized.
+- **Caveats / Notes:** EXACT spectral table (Tabla 1, pp. 25–26) & Zone 1–7 descriptions (pp. 32–35) visually transcribed from scanned PDF. Key rule (Art. 3, p. 28): soils with >=10 m of volcanic ash / residual soil / anthropic fill exhibit Vs < 280 m/s and cannot be assigned NSR-10 profiles A, B, or C. Official Plano 14C vector shapefile is NOT embedded — the map uses the city's own polygons from SRC-066 instead.
 
 ### SRC-012 — Microzonificación Sísmica de Dosquebradas — CARDER / Universidad de los Andes (1999–2000)
 - **Publisher:** CARDER / Universidad de los Andes (cited via EspectroCol & archive PDF)
@@ -684,3 +685,13 @@ Generated automatically from `data/sources.json` (65 canonical sources, access d
 - **Confidence Tier:** `citizen_reported`
 - **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
 - **Caveats / Notes:** Lists four large city shelters in August 2026: Parque El Oso, Parque Olaya, the Mora Mora stadium and the Coliseo Mayor. The article names private people; this atlas does not repeat any name.
+
+### SRC-066 — Microzonificación Sísmica (layer of the land-use plan)
+- **Publisher:** Alcaldía de Pereira, Portal Geográfico de Pereira
+- **URL:** https://mapas-pereira.opendata.arcgis.com/datasets/bbed923714c8462aac5322862752a9a3_2
+- **Publication / Cutoff / Access:** `2016-11-11` / `2019-11-21` / `2026-12-24`
+- **Spatial Precision:** polygons published by the city; survey scale not stated
+- **Confidence Tier:** `verified_official`
+- **License:** Public open data portal of the city; no licence text given
+- **Archived Snapshot:** `data/raw/pereira_microzonation.geojson` (SHA-256: `8e71cf28ab0861554725994afe5823cbd0d0454dcfff5451a29b55e2f5563e45`)
+- **Caveats / Notes:** Seven zones with a legend that gives ash thickness, tagged POT (land-use plan). The portal does not say whether it is Plano 14C of Decree 932. We link the decree's values by zone number: the ash thickness agrees for zones 1 to 4 and 7, zone 6 is fill in both, and the places the decree names for zones 2, 3, 5 and 7 lie in the zones of the same number. In zone 5 the wording differs (5 m of ash plus alluvium against 8 to 15 m of alluvium). Zone 6 is drawn over the others on 2.2 km2; there this atlas counts it as fill. Edges are simplified by up to 3 m for display.

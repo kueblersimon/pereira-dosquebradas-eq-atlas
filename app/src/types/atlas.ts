@@ -206,16 +206,11 @@ export interface ExposureAnalysis {
     { footprints: number; footprints_in_copernicus_aoi: number; footprints_unassessed: number; copernicus_building_points: number }
   >;
   comunas: ComunaExposure[];
-  zone_3a_test: {
-    zone: string;
-    inside: DamageRate;
-    rest_of_aoi: DamageRate;
-    ratio: number;
-    shift_m: number;
-    ratio_min: number;
-    ratio_max: number;
-  };
-  points_in_overlapping_zones: number;
+  soil_zones: Array<DamageRate & { zone: string }>;
+  soil_tests: Record<
+    'deep_ash' | 'deep_ash_and_fill',
+    { zones: string[]; inside: DamageRate; rest_of_aoi: DamageRate; ratio: number; shift_m: number; ratio_min: number; ratio_max: number }
+  >;
 }
 
 export interface PressItem {

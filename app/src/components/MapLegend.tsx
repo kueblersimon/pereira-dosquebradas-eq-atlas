@@ -47,12 +47,14 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
   }
   if (v.coverageAndGaps) rows.push([box('gap'), en ? 'Outside the main satellite survey' : 'Fuera del estudio satelital principal']);
   if (v.microzonationPereira || v.microzonationDosquebradas) {
-    const soil = (c: string) => <span className="layer-swatch" style={{ width: 18, height: 13, background: `${c}55`, border: `1.5px dashed ${c}` }} />;
+    const soil = (c: string) => <span className="layer-swatch" style={{ width: 18, height: 13, background: `${c}55`, border: `1.5px solid ${c}` }} />;
     rows.push([soil('#2E7D6F'), en ? 'Firm ground' : 'Suelo firme']);
     rows.push([soil('#3A86A8'), en ? 'Fairly firm ground' : 'Suelo medianamente firme']);
     rows.push([soil('#D97706'), en ? 'Soft ground' : 'Suelo blando']);
-    rows.push([soil('#C83E2B'), en ? 'Very deep or loose soft ground' : 'Suelo blando muy hondo o suelto']);
-    rows.push([<span key="b" style={{ width: 18, height: 13, borderRadius: 7, background: 'radial-gradient(rgba(82,96,113,.6), rgba(82,96,113,.05))' }} />, en ? 'Blurred edge: exact border not known to us' : 'Borde difuso: no conocemos el límite exacto']);
+    rows.push([soil('#C83E2B'), en ? 'Very deep soft ground' : 'Suelo blando muy hondo']);
+    rows.push([soil('#6D2A56'), en ? 'Man-made fill, loose' : 'Relleno hecho por personas, suelto']);
+    if (v.microzonationPereira) rows.push([soil('#8A7F6D'), en ? 'Thinner soft soil on slopes' : 'Suelo blando más delgado, en laderas']);
+    if (v.microzonationDosquebradas) rows.push([<span key="b" style={{ width: 18, height: 13, borderRadius: 7, background: 'radial-gradient(rgba(82,96,113,.6), rgba(82,96,113,.05))' }} />, en ? 'Blurred edge (Dosquebradas): exact border not known to us' : 'Borde difuso (Dosquebradas): no conocemos el límite exacto']);
   }
   if (v.comunas) {
     rows.push([<span key="c" className="layer-swatch" style={{ width: 18, height: 13, background: 'rgba(200,62,43,.16)', border: '1.5px solid #9B2819' }} />, en ? 'District with a curfew' : 'Comuna con toque de queda']);

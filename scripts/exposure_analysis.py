@@ -190,14 +190,18 @@ def build_grid(ctx: Context, sets: dict, aoi) -> list[dict]:
     return out
 
 
-def zone_test(ctx: Context, zone, sets: dict, aoi) -> dict:
-    """Is mapped damage per building higher inside Zone 3A, and does that survive a badly drawn zone edge?"""
+def soil_rates(ctx: Context, zones: dict, sets: dict, aoi) -> dict:
+    """Mapped damage per building in each official soil zone, and how much two comparisons depend on the outline."""
     def compare(z):
         a, b = rate(ctx, z.intersection(aoi), sets["copernicus"]), rate(ctx, aoi.difference(z), sets["copernicus"])
-        return a, b, round(a["per_1000"] / b["per_1000"], 2)
-    inside, outside, ratio = compare(zone)
-    shifts = [compare(affinity.translate(zone, x / M_LON, y / M_LAT))[2] for x in (-300, 0, 300) for y in (-300, 0, 300)]
-    return {"zone": "Zona 3A", "inside": inside, "rest_of_aoi": outside, "ratio": ratio, "shift_m": 300, "ratio_min": min(shifts), "ratio_max": max(shifts)}
+        return a, b, round(a["per_1000"] / b["per_1000"], 1)
+    tests = {}
+    for name, picked in (("deep_ash", ["3"]), ("deep_ash_and_fill", ["3", "6"])):
+        z = unary_union([zones[k] for k in picked])
+        inside, outside, ratio = compare(z)
+        moved = [compare(affinity.translate(z, x / M_LON, y / M_LAT))[2] for m in (100, 300) for x in (-m, 0, m) for y in (-m, 0, m)]
+        tests[name] = {"zones": picked, "inside": inside, "rest_of_aoi": outside, "ratio": ratio, "shift_m": 300, "ratio_min": min(moved), "ratio_max": max(moved)}
+    return {"soil_zones": [{"zone": z, **rate(ctx, g.intersection(aoi), sets["copernicus"])} for z, g in sorted(zones.items())], "soil_tests": tests}
 
 
 def coverage_summary(ctx: Context, sets: dict, aoi) -> dict:
@@ -207,16 +211,6 @@ def coverage_summary(ctx: Context, sets: dict, aoi) -> dict:
         out[m] = {"footprints": n, "footprints_in_copernicus_aoi": a, "footprints_unassessed": n - a, "copernicus_building_points": _count(g, sets["copernicus"])}
     out["Pereira"]["note"] = "Pereira is clipped to the study window (-75.78, 4.76, -75.61, 4.89); its rural west and south are not counted."
     return out
-
-
-def flag_ambiguous_zones(zones: list, impacts: list[dict]) -> int:
-    """Mark points that fall in more than one hand-drawn soil zone; returns how many."""
-    n = 0
-    for f in impacts:
-        if f["geometry"] and sum(z.contains(shape(f["geometry"])) for z in zones) > 1:
-            f["properties"]["microzone_ambiguous"] = True
-            n += 1
-    return n
 
 
 # --------------------------------------------------------------------------- press inventory

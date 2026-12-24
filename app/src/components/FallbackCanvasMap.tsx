@@ -223,9 +223,9 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
         const ringsScreen: Array<Array<[number, number]>> = [];
         for (const poly of polys) {
           ctx.beginPath();
-          poly.forEach((ring, rIdx) => {
+          poly.forEach((ring) => {
             const pts = ring.map(([ln, lt]) => toScreen(ln, lt));
-            if (rIdx === 0) ringsScreen.push(pts);
+            ringsScreen.push(pts);
             pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
             ctx.closePath();
           });
@@ -233,12 +233,12 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
           if (opts.fill) {
             ctx.globalAlpha = opts.alpha ?? 0.25;
             ctx.fillStyle = opts.fill(f);
-            ctx.fill();
+            ctx.fill('evenodd');
           }
           if (opts.pat) {
             ctx.globalAlpha = 0.85;
             ctx.fillStyle = opts.pat;
-            ctx.fill();
+            ctx.fill('evenodd');
           }
           ctx.restore();
           ctx.save();
@@ -295,15 +295,16 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     // 3. Microzonation Pereira & Dosquebradas
     if (visibleLayers.geologyUnits)
       drawPolys(data.geologyUnits.features, { fill: (f) => String(f.properties.color), alpha: 0.62, stroke: () => 'rgba(92,81,64,0.45)', lw: 0.5, hit: true });
-    const drawSoil = (fc: AtlasData['microzonationPereira']) => {
+    const drawSoftSoil = (fc: AtlasData['microzonationDosquebradas']) => {
       const soft = softZones(fc).features;
       const color = (f: GeoFeature) => String(f.properties.color ?? '#B86B00');
       drawPolys(soft, { fill: color, alpha: 0.1, stroke: () => 'transparent', lw: 0 });
       drawPolys(soft.filter((f) => f.properties.soft_step === 1), { stroke: () => 'transparent', lw: 0, hit: true });
       if (auditMode) drawPolys(fc.features, { pat: approxPat, stroke: color, dash: [4, 3], lw: 3 });
     };
-    if (visibleLayers.microzonationPereira) drawSoil(data.microzonationPereira);
-    if (visibleLayers.microzonationDosquebradas) drawSoil(data.microzonationDosquebradas);
+    if (visibleLayers.microzonationPereira)
+      drawPolys(data.microzonationPereira.features, { fill: (f) => String(f.properties.color), alpha: 0.42, stroke: (f) => String(f.properties.color), lw: 0.8, hit: true });
+    if (visibleLayers.microzonationDosquebradas) drawSoftSoil(data.microzonationDosquebradas);
 
     // 4. Urban sectors
     if (visibleLayers.comunas) {
@@ -512,7 +513,8 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     // Hit-test polygons from top to bottom
     for (let i = hitPolysRef.current.length - 1; i >= 0; i--) {
       const poly = hitPolysRef.current[i];
-      if (poly.rings.some((ring) => pointInPoly(px, py, ring))) {
+      // An odd number of rings around the finger means inside; an even number means outside or in a hole
+      if (poly.rings.filter((ring) => pointInPoly(px, py, ring)).length % 2 === 1) {
         onSelect(poly.feature);
         return;
       }

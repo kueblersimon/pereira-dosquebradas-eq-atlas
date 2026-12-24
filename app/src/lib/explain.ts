@@ -128,7 +128,9 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
         (en
           ? `Building rules assume slow, rolling shaking gets about ${n(fv)} times stronger on this ground than on rock. That matters most for taller buildings.`
           : `Las normas suponen que la sacudida lenta se hace unas ${n(fv)} veces más fuerte en este suelo que en roca. Eso afecta sobre todo a los edificios más altos.`) +
-          (en ? ' The edge is blurred because we do not have the official border map.' : ' El borde es difuso porque no tenemos el mapa oficial de límites.')
+          (p.confidence_tier === 'verified_official'
+            ? en ? ' The outline comes from the city\'s own map. The ground under one house can still differ.' : ' El contorno viene del mapa de la propia ciudad. Aun así, el suelo bajo una casa puede ser distinto.'
+            : en ? ' The edge is blurred because we found no public border map.' : ' El borde es difuso porque no encontramos un mapa público de límites.')
       );
     }
     case 'infrastructure': {

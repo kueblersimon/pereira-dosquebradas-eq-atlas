@@ -132,7 +132,9 @@ export const GeologyBlock: React.FC = () => {
   if (!data) return null;
   const u = data.underground;
   const s = u.section;
-  const z = data.municipalComparison.exposure_analysis.zone_3a_test;
+  const { soil_zones: soils, soil_tests: { deep_ash: ash, deep_ash_and_fill: soft } } = data.municipalComparison.exposure_analysis;
+  const dec = (v: number) => (en ? v.toFixed(1) : v.toFixed(1).replace('.', ','));
+  const rate = (zone: string) => dec(soils.find((k) => k.zone === zone)?.per_1000 ?? 0);
   const place = GROUND.find((p) => p.id === picked)!;
   const n = GROUND.indexOf(place) + 1;
   const color = (id: string) => u.groups.find((g) => g.id === id)?.color ?? '#999';
@@ -210,14 +212,14 @@ export const GeologyBlock: React.FC = () => {
         {place.id === 'centro' && (
           <p>
             {en
-              ? `Counted per building, mapped damage inside this zone is ${z.ratio.toFixed(1)} times the rest of the mapped area (${z.inside.per_1000} against ${z.rest_of_aoi.per_1000} per 1,000). Moving the approximate outline ${z.shift_m} m gives ${z.ratio_min.toFixed(1)} to ${z.ratio_max.toFixed(1)} times. Taller and older buildings in the centre could explain part of it.`
-              : `Por edificio, el daño mapeado en esta zona es ${z.ratio.toFixed(1)} veces el del resto del área mapeada (${z.inside.per_1000} frente a ${z.rest_of_aoi.per_1000} por 1.000). Al mover ${z.shift_m} m el contorno aproximado da entre ${z.ratio_min.toFixed(1)} y ${z.ratio_max.toFixed(1)} veces. Los edificios más altos y antiguos del centro podrían explicar una parte.`}
+              ? `Damaged buildings per 1,000 on the city's soil map: deep ash (zone 3) ${rate('3')}, man-made fill (zone 6) ${rate('6')}, thin ash (zone 1) ${rate('1')}, river deposits (zone 5) ${rate('5')}. Zones 2 and 4 lie outside the satellite survey. Deep ash and fill together have ${soft.ratio.toFixed(1)} times the rate of all other ground. Moving the outlines by up to ${soft.shift_m} m gives ${soft.ratio_min.toFixed(1)} to ${soft.ratio_max.toFixed(1)} times. The other ground holds only ${soft.rest_of_aoi.copernicus_buildings} damaged buildings, so this is rough. Deep ash alone, against everything else, gives ${ash.ratio.toFixed(1)} times, but ${ash.ratio_min.toFixed(1)} to ${ash.ratio_max.toFixed(1)} if moved. Taller and older buildings in the centre could explain part of it.`
+              : `Edificios dañados por cada 1.000 en el mapa de suelos de la ciudad: ceniza profunda (zona 3) ${rate('3')}, llenos (zona 6) ${rate('6')}, ceniza delgada (zona 1) ${rate('1')}, depósitos de río (zona 5) ${rate('5')}. Las zonas 2 y 4 quedan fuera del estudio satelital. La ceniza profunda y los llenos juntos tienen ${dec(soft.ratio)} veces la tasa del resto del suelo. Al mover los contornos hasta ${soft.shift_m} m da entre ${dec(soft.ratio_min)} y ${dec(soft.ratio_max)} veces. En el resto del suelo hay solo ${soft.rest_of_aoi.copernicus_buildings} edificios dañados, así que es un cálculo burdo. La ceniza profunda sola, frente a todo lo demás, da ${dec(ash.ratio)} veces, pero entre ${dec(ash.ratio_min)} y ${dec(ash.ratio_max)} si se mueve. Los edificios más altos y antiguos del centro podrían explicar una parte.`}
           </p>
         )}
         <p>
           {en
-            ? `Section at ${s.lat}° N. City depths: Decree 932 of 2011, zones 2A (dense rock at 40 to 70 m), 3A (conglomerate to more than 150 m), 3D (to 220 m, used between Cerritos and the airport) and 7A (ash under 8 m, residual soil to 22 m). The soil zones lie next to this line, not exactly on it. Where the source gives no lower limit, the debris fades out over 420 m, which is our choice.`
-            : `Corte a ${String(s.lat).replace('.', ',')}° N. Profundidades en la ciudad: Decreto 932 de 2011, zonas 2A (roca densa a 40 a 70 m), 3A (conglomerado a más de 150 m), 3D (hasta 220 m, usada entre Cerritos y el aeropuerto) y 7A (ceniza de menos de 8 m, suelo residual hasta 22 m). Las zonas de suelo están junto a esta línea, no exactamente sobre ella. Donde la fuente no da un límite inferior, los escombros se difuminan a lo largo de 420 m, una elección nuestra.`}
+            ? `Section at ${s.lat}° N. City depths: Decree 932 of 2011, zones 2A (dense rock at 40 to 70 m), 3A (conglomerate to more than 150 m), 3D (to 220 m, used between Cerritos and the airport) and 7A (ash under 8 m, residual soil to 22 m). On the city's soil map this line crosses zones 2, 3, 5 and 6. Zone 7 begins about 900 m south of the point for Villa Santana. Where the source gives no lower limit, the debris fades out over 420 m, which is our choice.`
+            : `Corte a ${String(s.lat).replace('.', ',')}° N. Profundidades en la ciudad: Decreto 932 de 2011, zonas 2A (roca densa a 40 a 70 m), 3A (conglomerado a más de 150 m), 3D (hasta 220 m, usada entre Cerritos y el aeropuerto) y 7A (ceniza de menos de 8 m, suelo residual hasta 22 m). En el mapa de suelos de la ciudad, esta línea cruza las zonas 2, 3, 5 y 6. La zona 7 empieza unos 900 m al sur del punto de Villa Santana. Donde la fuente no da un límite inferior, los escombros se difuminan a lo largo de 420 m, una elección nuestra.`}
         </p>
         <p>
           {en

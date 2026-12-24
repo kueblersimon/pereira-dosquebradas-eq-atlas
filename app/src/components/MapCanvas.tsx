@@ -251,7 +251,6 @@ function registerAtlasLayers(
   // Sources
   const sources: Record<string, object> = {
     mzPereira: filterValidFeatures(data.microzonationPereira),
-    mzPereiraSoft: softZones(data.microzonationPereira),
     mzDosq: filterValidFeatures(data.microzonationDosquebradas),
     mzDosqSoft: softZones(data.microzonationDosquebradas),
     comunas: filterValidFeatures(data.comunasApprox),
@@ -360,26 +359,18 @@ function registerAtlasLayers(
     paint: { 'line-color': '#4A3AA7', 'line-width': 1, 'line-dasharray': [3, 3] },
   });
 
-  // 2. Microzonation — Pereira (hatched approximate_digitized)
+  // 2. Microzonation: the city's own outlines for Pereira, fading hand-placed ones for Dosquebradas
   map.addLayer({
     id: 'mz-per-fill',
     type: 'fill',
-    source: 'mzPereiraSoft',
-    paint: { 'fill-color': ['coalesce', ['get', 'color'], '#B86B00'], 'fill-opacity': 0.1, 'fill-antialias': false },
+    source: 'mzPereira',
+    paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.42 },
   });
-  map.addLayer({
-    id: 'mz-per-hatch',
-    type: 'fill',
-    source: 'mzPereiraSoft',
-    filter: ['==', ['get', 'soft_step'], 3],
-    paint: { 'fill-pattern': 'hatch-approx', 'fill-opacity': 0.35, 'fill-antialias': false },
-  });
-  // The hand-placed box itself, shown in Audit Mode only
   map.addLayer({
     id: 'mz-per-line',
     type: 'line',
     source: 'mzPereira',
-    paint: { 'line-color': ['coalesce', ['get', 'color'], '#B86B00'], 'line-width': 3.2, 'line-dasharray': [3, 2] },
+    paint: { 'line-color': ['get', 'color'], 'line-width': 0.8 },
   });
 
   map.addLayer({
@@ -629,8 +620,7 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   if (map.getLayer('sat-pts')) map.setLayerZoomRange('sat-pts', v.satelliteDamage ? 0 : BUILDING_ZOOM, 24);
   setVis(['citizen-pts'], v.citizenReports);
   setVis(['infra-pts', 'official-inc-pts'], v.infrastructure);
-  setVis(['mz-per-fill', 'mz-per-hatch'], v.microzonationPereira);
-  setVis(['mz-per-line'], v.microzonationPereira && auditMode);
+  setVis(['mz-per-fill', 'mz-per-line'], v.microzonationPereira);
   setVis(['mz-dq-fill', 'mz-dq-hatch'], v.microzonationDosquebradas);
   setVis(['mz-dq-line'], v.microzonationDosquebradas && auditMode);
   setVis(['comunas-fill', 'comunas-line'], v.comunas);
