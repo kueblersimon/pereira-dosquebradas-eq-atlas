@@ -1,64 +1,45 @@
-import React, { useMemo, useState } from 'react';
-import { Layers, X } from 'lucide-react';
+import React from 'react';
 import { useAtlas } from '../context/AppContext';
-import { prefersReducedMotion, useClock } from '../lib/hooks';
 import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
-import { GUESSED_DEPTH_KM, CLOUD_KM, COLORS, KX, KY, SLIP_RAMP, TEAR_LAT, buildScene, drawScene, pick, type LayerId, type Surface } from '../lib/block3d';
-import { buildTour3d } from '../lib/tour3d';
-import { ClockBar } from './ClockBar';
-import { Answer, ChapterFold, HowSure, More, TechDetails } from './Plain';
-import { Key, Stage3D, type Limits } from './Stage3D';
+import { GUESSED_DEPTH_KM, CLOUD_KM, COLORS, KX, KY, SLIP_RAMP, TEAR_LAT, buildScene, type LayerId, type Surface, type pick } from '../lib/block3d';
+import { Answer, HowSure, TechDetails } from './Plain';
 
-const END_S = 90;
-const SPEED = 5;
-const LAYER_IDS: LayerId[] = ['waves', 'break', 'cloud', 'plane2', 'plate', 'tear', 'before', 'after', 'faults', 'sgc', 'crust', 'names'];
-const only = (ids: LayerId[]) => Object.fromEntries(LAYER_IDS.map((id) => [id, ids.includes(id)])) as Record<LayerId, boolean>;
-const LIMITS: Limits = { zoom: [0.5, 40], box: [[-120, 120], [-100, 100], [-150, 20]] };
-const PLATE = 'linear-gradient(90deg, #6E5F55 50%, #A39588 50%)';
+export const PLATE_LOOK = 'linear-gradient(90deg, #6E5F55 50%, #A39588 50%)';
+/** How much faster than life the waves run in the picture. */
+export const WAVE_PACE = 5;
+export type Tapped = NonNullable<ReturnType<typeof pick>>;
 
-type Picked = NonNullable<ReturnType<typeof pick>>;
+/** What stands under a tapped earthquake or fault. */
+export function tappedText(picked: Tapped, en: boolean): [string, string] | null {
+  const num = (v: number) => (en ? String(v) : String(v).replace('.', ','));
+  return picked.quake
+    ? [
+        `${en ? 'Magnitude' : 'Magnitud'} ${num(picked.quake.mag)}`,
+        `${new Date(`${picked.quake.date}T12:00:00Z`).toLocaleDateString(en ? 'en-GB' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, ${picked.quake.p[2]} km ${en ? 'down. The position can be 10 km or more off.' : 'de profundidad. La posición puede variar 10 km o más.'}`,
+      ]
+    : picked.fault
+      ? [
+          String(en ? picked.fault.name : picked.fault.name_es),
+          picked.fault.dip_deg == null
+            ? picked.fault.report_dip_deg == null
+              ? en ? 'Active fault. Nobody knows for sure which way it leans, so we draw only the line.' : 'Falla activa. No se sabe con certeza hacia dónde se inclina, así que solo dibujamos la línea.'
+              : en ? `Active fault. Tilt in a USGS report: ${picked.fault.report_tilt_en}. Its depth is not recorded, so the dashed sheet stops at ${GUESSED_DEPTH_KM} km by our choice.` : `Falla activa. Inclinación según un informe del USGS: ${picked.fault.report_tilt_es}. No hay registro de su profundidad, así que la lámina punteada termina a ${GUESSED_DEPTH_KM} km por decisión nuestra.`
+            : `${en ? `Active fault, recorded down to ${picked.fault.lower_depth_km} km.` : `Falla activa, registrada hasta ${num(Number(picked.fault.lower_depth_km))} km de profundidad.`}${
+                picked.fault.report_dip_dir ? (en ? ' Sources disagree on which way it leans. We draw it leaning east.' : ' Las fuentes no coinciden en hacia dónde se inclina. La dibujamos hacia el este.') : ''
+              }`,
+        ]
+      : null;
 
-export const UndergroundView: React.FC = () => {
+}
+
+/** Switches for every part of the picture. */
+export const BreakLayers: React.FC<{ on: Record<LayerId, boolean>; surface: Surface; onChange: (on: Record<LayerId, boolean>, surface: Surface) => void }> = ({ on, surface, onChange }) => {
   const { data, lang } = useAtlas();
-  const clock = useClock(END_S, SPEED);
-  const [on, setOn] = useState(() => only(['waves', 'break', 'crust']));
-  const [surface, setSurface] = useState<Surface>('plain');
-  const [panel, setPanel] = useState(false);
-  const [step, setStep] = useState(0);
-  const [picked, setPicked] = useState<Picked | null>(null);
+  if (!data) return null;
   const en = lang === 'en';
-  const u = data?.underground;
-  const scene = useMemo(() => (data ? buildScene(data) : null), [data]);
-  const tour = useMemo(() => (u ? buildTour3d(u, lang) : []), [u, lang]);
-  if (!data || !u || !scene) return null;
-  const second = Math.round(clock.t * 5) / 5;
-  const goTo = (i: number) => {
-    setPicked(null);
-    setStep(i);
-    const s = tour[i];
-    setOn(only(s.layers));
-    setSurface(s.surface);
-    setPanel(false);
-    if (s.play && !prefersReducedMotion()) clock.play(s.clock);
-    else clock.seek(s.still ?? s.clock);
-  };
-  const m = u.model;
-  const top = u.plate.at_start;
-  const share = Math.floor(m.main_band_share * 100);
-  const apart = Math.round(Math.hypot((u.origin.lon - m.lon) * KX, (u.origin.lat - m.lat) * KY));
-  const tearKm = Math.round(Math.abs(TEAR_LAT - u.origin.lat) * KY);
-  const tilts = scene.faults.map((f) => f.props);
-  const need = tilts.map((p) => Number(p.needed_dip_deg));
+  const u = data.underground;
   const before = u.quakes.filter((q) => q.date < u.event_date).length;
   const later = u.quakes.length - before;
-  const twin = u.quakes.find((q) => q.date === '1979-11-23');
-  const armenia = u.quakes.find((q) => q.date === '1999-01-25' && q.mag >= 6);
-  const depth = Math.round(u.origin.depth_km);
-  const ev = data.eventSummary;
-  const hypo = ev.distance_to_pereira.hypocentral_km;
-  const [tP, tS] = [P_SPEED_KM_S, S_SPEED_KM_S].map((v) => Math.round(arrival(hypo, v)));
-  const num = (v: number) => (en ? String(v) : String(v).replace('.', ','));
-
   const KIND = {
     measured: { c: '#0F766E', en: 'measured', es: 'medido' },
     mapped: { c: '#9B2819', en: 'from maps, rough', es: 'de mapas, aproximado' },
@@ -83,9 +64,9 @@ export const UndergroundView: React.FC = () => {
     {
       head: en ? 'Inside the Earth' : 'Dentro de la Tierra',
       rows: [
-        ['plate', { background: PLATE }, en ? 'Sinking plate' : 'Placa que se hunde', 'model'],
+        ['plate', { background: PLATE_LOOK }, en ? 'Sinking plate' : 'Placa que se hunde', 'model'],
         ['tear', dash(COLORS.tear), en ? 'Possible tear in the plate' : 'Posible desgarre de la placa', 'study'],
-        ['crust', { background: 'rgba(138,112,84,0.45)' }, en ? 'Base of the crust' : 'Base de la corteza', 'model'],
+        ['crust', { background: 'rgba(138,112,84,0.45)' }, en ? "Bottom of South America's crust" : 'Fondo de la corteza de Suramérica', 'model'],
       ],
     },
     {
@@ -97,27 +78,56 @@ export const UndergroundView: React.FC = () => {
       ],
     },
   ];
-  const flip = (id: LayerId) => {
-    setOn((o) => ({ ...o, [id]: !o[id] }));
-  };
-  const s = tour[step];
-  const pickedText = picked?.quake
-    ? [
-        `${en ? 'Magnitude' : 'Magnitud'} ${num(picked.quake.mag)}`,
-        `${new Date(`${picked.quake.date}T12:00:00Z`).toLocaleDateString(en ? 'en-GB' : 'es-CO', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}, ${picked.quake.p[2]} km ${en ? 'down. The position can be 10 km or more off.' : 'de profundidad. La posición puede variar 10 km o más.'}`,
-      ]
-    : picked?.fault
-      ? [
-          String(en ? picked.fault.name : picked.fault.name_es),
-          picked.fault.dip_deg == null
-            ? picked.fault.report_dip_deg == null
-              ? en ? 'Active fault. Nobody knows for sure which way it leans, so we draw only the line.' : 'Falla activa. No se sabe con certeza hacia dónde se inclina, así que solo dibujamos la línea.'
-              : en ? `Active fault. Tilt in a USGS report: ${picked.fault.report_tilt_en}. Its depth is not recorded, so the dashed sheet stops at ${GUESSED_DEPTH_KM} km by our choice.` : `Falla activa. Inclinación según un informe del USGS: ${picked.fault.report_tilt_es}. No hay registro de su profundidad, así que la lámina punteada termina a ${GUESSED_DEPTH_KM} km por decisión nuestra.`
-            : `${en ? `Active fault, recorded down to ${picked.fault.lower_depth_km} km.` : `Falla activa, registrada hasta ${num(Number(picked.fault.lower_depth_km))} km de profundidad.`}${
-                picked.fault.report_dip_dir ? (en ? ' Sources disagree on which way it leans. We draw it leaning east.' : ' Las fuentes no coinciden en hacia dónde se inclina. La dibujamos hacia el este.') : ''
-              }`,
-        ]
-      : null;
+  return (
+    <div className="block3d-layers" role="group" aria-label={en ? 'Parts of the picture' : 'Partes de la imagen'}>
+        {layerRows.map((g) => (
+          <fieldset key={g.head}>
+            <legend>{g.head}</legend>
+            {g.rows.map(([id, look, name, kind]) => (
+              <label key={id}>
+                <input type="checkbox" checked={on[id]} onChange={() => onChange({ ...on, [id]: !on[id] }, surface)} />
+                <i style={look} />
+                <span>{name}<small style={{ color: KIND[kind].c }}>{KIND[kind][lang]}</small></span>
+              </label>
+            ))}
+            {g === layerRows[2] && (
+              <div className="chip-row">
+                {(['rock', 'plain', 'off'] as Surface[]).map((v) => (
+                  <button key={v} type="button" className={`chip-btn ${surface === v ? 'active' : ''}`} aria-pressed={surface === v} onClick={() => onChange(on, v)}>
+                    {{ rock: en ? 'Rocks' : 'Rocas', plain: en ? 'Plain hills' : 'Solo relieve', off: en ? 'No surface' : 'Sin superficie' }[v]}
+                  </button>
+                ))}
+              </div>
+            )}
+          </fieldset>
+        ))}
+    </div>
+  );
+};
+
+/** Behind the pictures of the break: common questions, how sure we are, technical details. */
+export const BreakDetails: React.FC = () => {
+  const { data, lang } = useAtlas();
+  if (!data) return null;
+  const en = lang === 'en';
+  const u = data.underground;
+  const scene = buildScene(data);
+  const m = u.model;
+  const top = u.plate.at_start;
+  const share = Math.floor(m.main_band_share * 100);
+  const apart = Math.round(Math.hypot((u.origin.lon - m.lon) * KX, (u.origin.lat - m.lat) * KY));
+  const tearKm = Math.round(Math.abs(TEAR_LAT - u.origin.lat) * KY);
+  const tilts = scene.faults.map((f) => f.props);
+  const need = tilts.map((p) => Number(p.needed_dip_deg));
+  const before = u.quakes.filter((q) => q.date < u.event_date).length;
+  const later = u.quakes.length - before;
+  const twin = u.quakes.find((q) => q.date === '1979-11-23');
+  const armenia = u.quakes.find((q) => q.date === '1999-01-25' && q.mag >= 6);
+  const depth = Math.round(u.origin.depth_km);
+  const ev = data.eventSummary;
+  const hypo = ev.distance_to_pereira.hypocentral_km;
+  const [tP, tS] = [P_SPEED_KM_S, S_SPEED_KM_S].map((v) => Math.round(arrival(hypo, v)));
+  const num = (v: number) => (en ? String(v) : String(v).replace('.', ','));
 
   const sure: Array<[string, string, string]> = en
     ? [
@@ -125,6 +135,7 @@ export const UndergroundView: React.FC = () => {
         ['#0F766E', 'Certain: it was deep', `The exact number is not. The US Geological Survey (USGS) says ${depth} km, with an error of about ${u.origin.vertical_error_km} km. The Colombian survey (SGC) says 96 to 103 km. We draw the USGS point.`],
         ['#0E6BA8', 'Very likely: it broke inside the sinking plate', 'Not in a fault near the surface. USGS says "likely".'],
         ['#D97706', 'Models that can be wrong: the plate and the break', `The sinking plate can be off by about ${top.uncertainty_km} km, and single dots by 10 km or more. The same goes for the shape, direction and timing of the break. A computer worked those out from distant stations. USGS says a second plane at another angle also fits, and its two starting points lie ${apart} km apart.`],
+        ['#0E6BA8', 'Calculated: how the stations find the start', `Three real stations of the Colombian network (${scene.stations.map((q) => q.id).join(', ')}). Their waiting times are calculated with the average speeds of our waves, not read off their recordings. That is why the strings meet perfectly. In reality agencies use dozens of stations, speeds change with depth, and the answer keeps an error of several kilometres.`],
         ['#9B2819', 'Rough: surface rocks and fault lines', 'They come from countrywide maps and can be off by hundreds of metres or more. Only three of the seven active faults have both a tilt and a depth on record. For two of those, Armenia and Montenegro, sources disagree on which way they lean.'],
         ['#4F46E5', 'Our own addition: the dashed fault sheets', `An older USGS report gives an average tilt for the Garrapatas and Romeral faults, but no depth. We stop the sheets at ${GUESSED_DEPTH_KM} km. That number is our choice and only shows which way they lean.`],
         ['#4F46E5', 'Our own addition: the soft cloud', `It reaches ${CLOUD_KM} km around the patches that slid 1 metre or more. We chose that distance because positions down there can be off by about as much. It is not a measurement.`],
@@ -134,96 +145,28 @@ export const UndergroundView: React.FC = () => {
         ['#0F766E', 'Seguro: fue profundo', `El número exacto no lo es. El Servicio Geológico de EE. UU. (USGS) dice ${depth} km, con un error de unos ${num(u.origin.vertical_error_km)} km. El Servicio Geológico Colombiano (SGC) dice entre 96 y 103 km. Dibujamos el punto del USGS.`],
         ['#0E6BA8', 'Muy probable: se rompió dentro de la placa que se hunde', 'No en una falla cercana a la superficie. El USGS dice "probablemente".'],
         ['#D97706', 'Modelos que pueden fallar: la placa y la ruptura', `La placa que se hunde puede variar unos ${top.uncertainty_km} km, y cada punto 10 km o más. También la forma, la dirección y los tiempos de la ruptura: una computadora los calculó con estaciones lejanas. El USGS dice que también encaja un segundo plano con otro ángulo, y sus dos puntos de inicio están a ${apart} km entre sí.`],
+        ['#0E6BA8', 'Calculado: cómo las estaciones encuentran el inicio', `Tres estaciones reales de la red colombiana (${scene.stations.map((q) => q.id).join(', ')}). Sus tiempos de espera se calculan con las velocidades medias de nuestras ondas, no se leyeron en sus registros. Por eso las cuerdas se encuentran a la perfección. En la realidad se usan decenas de estaciones, la velocidad cambia con la profundidad y el resultado conserva un error de varios kilómetros.`],
         ['#9B2819', 'Aproximado: rocas de la superficie y líneas de falla', 'Vienen de mapas de todo el país y pueden variar cientos de metros o más. Solo tres de las siete fallas activas tienen inclinación y profundidad registradas. En dos de ellas, Armenia y Montenegro, las fuentes no coinciden en hacia dónde se inclinan.'],
         ['#4F46E5', 'Añadido nuestro: las láminas de falla punteadas', `Un informe antiguo del USGS da una inclinación media para las fallas Garrapatas y Romeral, pero no la profundidad. Cortamos las láminas a ${GUESSED_DEPTH_KM} km. Ese número es decisión nuestra y solo muestra hacia dónde se inclinan.`],
         ['#4F46E5', 'Añadido nuestro: la nube suave', `Llega a ${CLOUD_KM} km alrededor de las zonas que se deslizaron 1 metro o más. Elegimos esa distancia porque allá abajo las posiciones pueden variar más o menos eso. No es una medición.`],
       ];
 
-  const now = clock.t < 1
-    ? en ? 'The rock snaps' : 'La roca se quiebra'
-    : `${Math.floor(clock.t)} s: ${clock.t < tP ? (en ? 'nobody in Pereira feels it yet' : 'en Pereira nadie siente nada aún') : clock.t < tS ? (en ? 'the quick wave is there' : 'llega la onda rápida') : en ? 'the strong shaking is there' : 'llega la sacudida fuerte'}`;
-
   return (
-    <div className="illo" ref={clock.ref}>
-      <Stage3D
-        className="story-stage"
-        home={() => s.view}
-        homeKey={String(step)}
-        limits={LIMITS}
-        label={en ? `3D block: the break lies ${m.top_km} to ${m.bottom_km} km below the surface, far under the faults near Pereira.` : `Bloque 3D: la ruptura está entre ${m.top_km} y ${m.bottom_km} km bajo la superficie, muy por debajo de las fallas cercanas a Pereira.`}
-        draw={(ctx, f) => drawScene(ctx, scene, { ...f, on, surface, t: second, lang })}
-        onTap={(x, y, f) => setPicked(pick(scene, f.view, f.W, f.H, on, x, y))}
-        legend={(
-          <>
-            {on.waves && <Key look={COLORS.p}>{en ? 'quick, weak wave' : 'onda rápida y débil'}</Key>}
-            {on.waves && <Key look={COLORS.s}>{en ? 'strong shaking' : 'sacudida fuerte'}</Key>}
-            {on.break && <Key look={{ width: 40, background: `linear-gradient(90deg, ${[...SLIP_RAMP].reverse().map(([, c]) => c).join(',')})` }}>{en ? 'the break: slid 0.3 to over 3 m' : 'la ruptura: se deslizó de 0,3 a más de 3 m'}</Key>}
-            {on.plate && <Key look={PLATE}>{en ? 'top of the sinking plate' : 'techo de la placa que se hunde'}</Key>}
-            {on.after && <Key look={{ background: COLORS.after, borderRadius: '50%' }}>{en ? 'earthquakes since then' : 'sismos posteriores'}</Key>}
-            {on.before && <Key look={{ background: COLORS.before, borderRadius: '50%' }}>{en ? 'earlier earthquake, deep' : 'sismo anterior, profundo'}</Key>}
-            {on.before && <Key look={{ background: COLORS.beforeShallow, borderRadius: '50%' }}>{en ? 'earlier, less than 60 km deep' : 'anterior, a menos de 60 km'}</Key>}
-            {on.faults && <Key look={COLORS.fault}>{en ? 'active fault' : 'falla activa'}</Key>}
-            {on.faults && <Key look={{ background: 'rgba(79,70,229,0.13)', border: '1.5px dashed #4F46E5' }}>{en ? 'tilt known, depth is our guess' : 'inclinación conocida, profundidad supuesta'}</Key>}
-            {on.faults && <Key look={{ background: '#fff', border: `2px solid ${COLORS.fault}`, borderRadius: '50%' }}>{en ? 'the record ends here' : 'el registro termina aquí'}</Key>}
-            {surface === 'rock' && u.groups.map((g) => <Key key={g.id} look={g.color}>{en ? g.en : g.es}</Key>)}
-            <Key look={{ background: 'transparent', border: '1.5px dashed #131A22' }}>{en ? 'the piece shown in the next chapter' : 'la parte que muestra el próximo capítulo'}</Key>
-          </>
-        )}
-        dock={(
-          <>
-            <ClockBar clock={clock} end={END_S} now={now} label={en ? 'Seconds after the start' : 'Segundos después del inicio'} />
-            <div className="chip-row block3d-chips" id="ask-3d">
-              {tour.map((q, i) => (
-                <button key={q.ask} type="button" className={`chip-btn ${i === step ? 'active' : ''}`} aria-pressed={i === step} onClick={() => goTo(i)}>{q.ask}</button>
-              ))}
-              <button type="button" className={`chip-btn ${panel ? 'active' : ''}`} id="block3d-layers" aria-expanded={panel} onClick={() => setPanel((v) => !v)}><Layers size={15} /> {en ? 'Layers' : 'Capas'}</button>
-            </div>
-            <div className="stage-say" aria-live="polite">
-              <strong>{s.title}</strong>
-              <p>
-                {s.text}
-                {s.more && <More key={step}>{s.more}</More>}
-              </p>
-            </div>
-            {panel && (
-              <div className="block3d-layers" role="group" aria-label={en ? 'Layers' : 'Capas'}>
-                {layerRows.map((g) => (
-                  <fieldset key={g.head}>
-                    <legend>{g.head}</legend>
-                    {g.rows.map(([id, look, name, kind]) => (
-                      <label key={id}>
-                        <input type="checkbox" checked={on[id]} onChange={() => flip(id)} />
-                        <i style={look} />
-                        <span>{name}<small style={{ color: KIND[kind].c }}>{KIND[kind][lang]}</small></span>
-                      </label>
-                    ))}
-                    {g === layerRows[2] && (
-                      <div className="chip-row">
-                        {(['rock', 'plain', 'off'] as Surface[]).map((v) => (
-                          <button key={v} type="button" className={`chip-btn ${surface === v ? 'active' : ''}`} aria-pressed={surface === v} onClick={() => setSurface(v)}>
-                            {{ rock: en ? 'Rocks' : 'Rocas', plain: en ? 'Plain hills' : 'Solo relieve', off: en ? 'No surface' : 'Sin superficie' }[v]}
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </fieldset>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      >
-        {pickedText && (
-          <div className="block3d-picked" role="status">
-            <strong>{pickedText[0]}</strong>
-            <span>{pickedText[1]}</span>
-            <button type="button" className="icon-btn" onClick={() => setPicked(null)} aria-label={en ? 'Close' : 'Cerrar'}><X size={15} /></button>
-          </div>
-        )}
-      </Stage3D>
-
-      <ChapterFold id="break" title={en ? 'More about the break: common questions, how sure we are' : 'Más sobre la ruptura: preguntas frecuentes y qué tan seguro es'}>
+    <>
       <div className="answers">
+      <Answer
+        id="crust-plate"
+        title={en ? 'Does the sinking plate start at the bottom of the crust?' : '¿La placa que se hunde empieza en el fondo de la corteza?'}
+        lead={en ? 'They are two different things that touch in one place: near the left edge of the block, about 40 km down.' : 'Son dos cosas distintas que se tocan en un lugar: cerca del borde izquierdo del bloque, a unos 40 km de profundidad.'}
+      >
+        <p>
+          {en
+            ? `The flat brown sheet is the bottom of South America's own crust, the hard upper layer we live on, about ${m.crust_base_km} km thick here. The striped sheet is the top of the sinking sea floor. West of this block the two slide along each other. From the left edge the plate dives on, and hot mantle rock fills the growing gap in between. Under San José del Palmar the plate is already about ${top.top_km} km down.`
+            : `La lámina marrón y plana es el fondo de la corteza de Suramérica, la capa dura de arriba en la que vivimos, de unos ${m.crust_base_km} km de espesor aquí. La lámina a franjas es el techo del fondo del mar que se hunde. Al oeste de este bloque las dos se deslizan una contra otra. Desde el borde izquierdo la placa sigue bajando, y roca caliente del manto llena el espacio que queda en medio. Bajo San José del Palmar la placa ya está a unos ${top.top_km} km.`}
+        </p>
+        <p>{en ? 'Both depths come from models. The plate can be off by some 20 km, and the bottom of the crust is not really flat.' : 'Las dos profundidades vienen de modelos. La placa puede variar unos 20 km y el fondo de la corteza no es plano en realidad.'}</p>
+      </Answer>
+
       <Answer
         id="flat-sheet"
         title={en ? 'Did it really break in one flat plane?' : '¿De verdad se rompió en un solo plano?'}
@@ -231,8 +174,8 @@ export const UndergroundView: React.FC = () => {
       >
         <p>
           {en
-            ? `The coloured sheet is also not a shock wave. It shows where rock slid, how far, and when. The waves are separate: they leave in all directions, like ripples but in 3D. Turn them on under "Layers".`
-            : `La lámina de colores tampoco es una onda de choque. Muestra dónde se deslizó la roca, cuánto y cuándo. Las ondas son otra cosa: salen en todas las direcciones, como en el agua pero en 3D. Se activan en "Capas".`}
+            ? `The coloured sheet is also not a shock wave. It shows where rock slid, how far, and when. The waves are separate: they leave in all directions, like ripples but in 3D. `
+            : `La lámina de colores tampoco es una onda de choque. Muestra dónde se deslizó la roca, cuánto y cuándo. Las ondas son otra cosa: salen en todas las direcciones, como en el agua pero en 3D. `}
         </p>
         <p>
           {en
@@ -353,8 +296,8 @@ export const UndergroundView: React.FC = () => {
         </div>
         <p>
           {en
-            ? `Arrival in Pereira is calculated, not recorded: about ${tP} s after the start for the quick P wave and ${tS} s for the S wave, on a straight path of ${hypo} km. Real paths bend and speeds change with depth, so expect errors of a few seconds. The rupture lasted about ${ev.moment_tensor.source_duration_s} s. The model puts most of the movement ${Math.round(m.t05_s)} to ${Math.round(m.t95_s)} s after the start and farther southwest, so the strongest shaking may have come later. The clock runs ${SPEED} times faster than real time.`
-            : `La llegada a Pereira es calculada, no registrada: unos ${tP} s después del inicio para la onda P, la rápida, y ${tS} s para la onda S, en un camino recto de ${num(hypo)} km. Los caminos reales se curvan y la velocidad cambia con la profundidad, así que puede haber errores de unos segundos. La ruptura duró unos ${ev.moment_tensor.source_duration_s} s. El modelo ubica la mayor parte del movimiento entre ${Math.round(m.t05_s)} y ${Math.round(m.t95_s)} s después del inicio y más al suroeste, así que la sacudida más fuerte pudo llegar más tarde. El reloj va ${SPEED} veces más rápido que la realidad.`}
+            ? `Arrival in Pereira is calculated, not recorded: about ${tP} s after the start for the quick P wave and ${tS} s for the S wave, on a straight path of ${hypo} km. Real paths bend and speeds change with depth, so expect errors of a few seconds. The rupture lasted about ${ev.moment_tensor.source_duration_s} s. The model puts most of the movement ${Math.round(m.t05_s)} to ${Math.round(m.t95_s)} s after the start and farther southwest, so the strongest shaking may have come later. The clock runs ${WAVE_PACE} times faster than real time.`
+            : `La llegada a Pereira es calculada, no registrada: unos ${tP} s después del inicio para la onda P, la rápida, y ${tS} s para la onda S, en un camino recto de ${num(hypo)} km. Los caminos reales se curvan y la velocidad cambia con la profundidad, así que puede haber errores de unos segundos. La ruptura duró unos ${ev.moment_tensor.source_duration_s} s. El modelo ubica la mayor parte del movimiento entre ${Math.round(m.t05_s)} y ${Math.round(m.t95_s)} s después del inicio y más al suroeste, así que la sacudida más fuerte pudo llegar más tarde. El reloj va ${WAVE_PACE} veces más rápido que la realidad.`}
         </p>
         <div className="grid-4">
           {[
@@ -371,7 +314,6 @@ export const UndergroundView: React.FC = () => {
           ))}
         </div>
       </TechDetails>
-      </ChapterFold>
-    </div>
+    </>
   );
 };

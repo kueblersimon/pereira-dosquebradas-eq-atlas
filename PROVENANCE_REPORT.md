@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-24**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (78 canonical sources, 5,472 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (79 canonical sources, 5,472 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -46,6 +46,9 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (78 canon
    - Past plate motion is calculated from the stage rotations of `SRC-056`, at the trench at 4.85° N. Today and the future use 51.9 mm per year toward N78°E, held constant. Other published values for today are 52.8 and 69.0. The dates for the rock entering the trench (3.3 to 3.6 million years ago) and for Malpelo reaching it (about 7.6 million years ahead) are our arithmetic.
    - Volcano dates come from `SRC-053` (full paper read) and `SRC-054` (a conference abstract, no full paper found). When the Panamá block arrived is disputed.
    - The scene "From the waves to your walls" is calculated, not recorded. Published: ash thickness and maximum depth of the lake deposits (`SRC-011`, `SRC-012`). Assumed by us: wave speeds in the ground, the incoming shaking, building rhythms, and the bend at which cracks are drawn.
+   - The red plate edges on the globe come from the model PB2002 (`SRC-079`), simplified to about 17 km. The names stand where there was room.
+   - "How stations find the place" uses the real positions of CTRUJ, ARMEC and CANSE (`SRC-002`). The waits of 13.0 to 13.4 seconds are calculated with average speeds (7.7 and 4.4 km per second), not read off recordings, so the three distances meet perfectly. Real locations use many more stations and keep an error of several kilometres.
+   - The dashed outline around the break is the edge of the flat plane that `SRC-027` assumes.
 10. **Stretched Heights, Soil Columns and Pictures:**  
    - Heights come from `SRC-024`. The plate scene stretches the land 12 times and lifts it off for show. The city view offers true height, 2 and 4 times.
    - The soil columns use the depth ranges of `SRC-011`, `SRC-012` and `SRC-030`. Where only an upper or lower limit is published, the edge is blurred. The places for Cuba, the airport, filled-in land, the centre and the Otún lie in the matching zone of the city's map. The dot for Villa Santana sits on the drawn line, about 900 m north of the zone it describes. The Dosquebradas valley follows Zone 3 of `SRC-077`.

@@ -26,3 +26,29 @@ export function camera(v: View3D, W: number, H: number) {
   };
 }
 export type Camera = ReturnType<typeof camera>;
+
+const turn = (from: number, to: number) => ((((to - from + 180) % 360) + 360) % 360) - 180;
+/**
+ * One smooth camera move, `k` from 0 to 1. The zoom changes evenly to the eye, and the middle of the picture moves so
+ * that everything on the screen keeps drifting the same way, even from the whole planet down to a street.
+ */
+export function flightPath(from: View3D, to: View3D, k: number): View3D {
+  const e = k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+  const zoom = from.zoom * (to.zoom / from.zoom) ** e;
+  const near = Math.abs(Math.log(to.zoom / from.zoom)) < 0.08 ? e : (1 / zoom - 1 / from.zoom) / (1 / to.zoom - 1 / from.zoom);
+  return {
+    yaw: from.yaw + turn(from.yaw, to.yaw) * e,
+    pitch: from.pitch + (to.pitch - from.pitch) * e,
+    zoom,
+    focus: from.focus.map((f, i) => f + (to.focus[i] - f) * near) as P3,
+  };
+}
+
+/** The same picture, pushed down so that `px` pixels at the top stay free for words. */
+export const below = (home: (W: number, H: number) => View3D, px: (H: number) => number) => (W: number, H: number): View3D => {
+  const free = H > 0 ? px(H) : 0;
+  const v = home(W, H - free);
+  const zoom = (v.zoom * Math.min(W / 290, (H - free) / 240)) / (Math.min(W / 290, H / 240) || 1) || v.zoom;
+  const c = camera({ ...v, zoom }, W, H);
+  return c.s > 0 ? { ...v, zoom, focus: v.focus.map((f, i) => f + (c.up[i] * free) / 2 / c.s) as P3 } : v;
+};

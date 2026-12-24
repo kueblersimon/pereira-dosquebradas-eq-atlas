@@ -314,8 +314,8 @@ def build_tectonics(raw: Path, event: dict) -> dict:
     history = build_history(t["cut_latitudes"]["here"], x0)
     andes_east = ANDES_DRIFT[0] * math.sin(math.radians(ANDES_DRIFT[1]))
     return {
-        "source_ids": ["SRC-045", "SRC-046", "SRC-047", "SRC-048", "SRC-049", "SRC-050", "SRC-051", "SRC-029", "SRC-052", "SRC-053", "SRC-054", "SRC-056"],
-        "window": t["window"], "land": t["land"], "globe": load(raw, "globe_land.json")["land"], "trench": t["trench"], "malpelo": t["malpelo"], "volcanoes": [{"name": n, "lon": x, "lat": y} for n, x, y in VOLCANOES],
+        "source_ids": ["SRC-045", "SRC-046", "SRC-047", "SRC-048", "SRC-049", "SRC-050", "SRC-051", "SRC-029", "SRC-052", "SRC-053", "SRC-054", "SRC-056", "SRC-079"],
+        "window": t["window"], "land": t["land"], "globe": load(raw, "globe_land.json")["land"], "plate_edges": [b["line"] for b in load(raw, "plate_boundaries.json")["boundaries"]], "trench": t["trench"], "malpelo": t["malpelo"], "volcanoes": [{"name": n, "lon": x, "lat": y} for n, x, y in VOLCANOES],
         "speed_mm_yr": speed, "bearing_deg": bearing, "east_mm_yr": round(east, 1), "speed_range_mm_yr": PLATE_SPEED_RANGE, "history": history,
         "cuts": cuts, "cut_lat": t["cut_latitudes"],
         "start": {"x_km": round(start), "depth_km": round(depth)}, "pereira_x_km": round((PEREIRA[0] - x0) * kx), "ruiz_x_km": round((-75.3192 - x0) * kx),

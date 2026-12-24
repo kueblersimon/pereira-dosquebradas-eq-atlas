@@ -1,10 +1,17 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Maximize2, Minus, Plus, RotateCcw, X } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
-import { camera, type P3, type View3D } from '../lib/view3d';
+import { camera, flightPath, type P3, type View3D } from '../lib/view3d';
 import { prefersReducedMotion } from '../lib/hooks';
 
-export interface Frame { W: number; H: number; view: View3D; dpr: number }
+export interface Frame {
+  W: number;
+  H: number;
+  view: View3D;
+  dpr: number;
+  /** Set while the camera flies: where it came from, where it goes and how far it is, 0 to 1. */
+  flight: { from: View3D; to: View3D; k: number } | null;
+}
 export interface Limits {
   /** Smallest and largest zoom, as multiples of the first view. */
   zoom: [number, number];
@@ -30,27 +37,31 @@ const tame = (v: View3D, zoom: number, l: Limits): View3D => ({
 });
 
 /**
- * The frame every 3D scene shares. One finger or the mouse turns it, two fingers or the wheel zoom, two fingers or
+ * The frame around the 3D world. One finger or the mouse turns it, two fingers or the wheel zoom, two fingers or
  * Shift slide it. On the page an up-down swipe keeps scrolling; full screen gives every gesture to the scene.
  */
 export const Stage3D: React.FC<{
   draw: (ctx: CanvasRenderingContext2D, f: Frame) => void;
-  /** The scene's own camera, for a given size of the picture. It may move while the scene plays. */
+  /** The scene's own camera, for a given size of the picture. */
   home: (W: number, H: number) => View3D;
-  /** The camera glides to the new `home` when this changes. */
-  homeKey?: string;
+  /** The camera flies to the new `home` when this changes. */
+  homeKey: string;
+  /** Seconds the flight takes. */
+  flySeconds: number;
   limits: Limits;
   label: string;
   className?: string;
   /** What the colours and signs mean. Always right below the picture. */
   legend?: React.ReactNode;
-  /** Buttons and sliders. They come along to full screen. */
+  /** Text and buttons that come along to full screen. */
   dock?: React.ReactNode;
   /** Point of the picture the zoom buttons move towards, as shares of its width and height. */
   aim?: [number, number];
   onTap?: (x: number, y: number, f: Frame) => void;
+  /** Called when somebody zooms out further than this picture goes. */
+  onOut?: () => void;
   children?: React.ReactNode;
-}> = ({ draw, home, homeKey = '', limits, label, className = '', legend, dock, aim = [0.5, 0.5], onTap, children }) => {
+}> = ({ draw, home, homeKey, flySeconds, limits, label, className = '', legend, dock, aim = [0.5, 0.5], onTap, onOut, children }) => {
   const { lang } = useAtlas();
   const en = lang === 'en';
   const shell = useRef<HTMLDivElement>(null);
@@ -58,41 +69,42 @@ export const Stage3D: React.FC<{
   const canvas = useRef<HTMLCanvasElement>(null);
   const fingers = useRef(new Map<number, { x: number; y: number }>());
   const moved = useRef(0);
-  const glide = useRef(0);
+  const raf = useRef(0);
   const [{ W, H }, setSize] = useState({ W: 0, H: 0 });
   const [hand, setHand] = useState<Hand>(STILL);
+  const [fly, setFly] = useState<{ from: View3D; k: number } | null>(null);
   const [full, setFull] = useState(false);
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   const base = home(W, H);
-  const view = tame(add(base, hand), base.zoom, limits);
-  const now = useRef({ base, view, W, H, limits });
+  const view = fly ? flightPath(fly.from, base, fly.k) : hand === STILL ? base : tame(add(base, hand), base.zoom, limits);
+  const now = useRef({ base, view, W, H, limits, onOut });
   const key = useRef(homeKey);
 
-  /** Lets go of the person's own view step by step. */
-  const release = useCallback((from: Hand) => {
-    cancelAnimationFrame(glide.current);
-    if (prefersReducedMotion()) return setHand(STILL);
-    const t0 = performance.now();
-    setHand(from);
+  const flyFrom = useCallback((from: View3D, seconds: number) => {
+    cancelAnimationFrame(raf.current);
+    setHand(STILL);
+    if (prefersReducedMotion() || !now.current.W) return setFly(null);
+    let begin = 0;
+    setFly({ from, k: 0 });
     const step = (time: number) => {
-      const k = clamp((time - t0) / 1000, 0, 1);
-      const left = 1 - k * k * (3 - 2 * k);
-      setHand(k === 1 ? STILL : { yaw: from.yaw * left, pitch: from.pitch * left, zoom: from.zoom ** left, focus: from.focus.map((f) => f * left) as P3 });
-      if (k < 1) glide.current = requestAnimationFrame(step);
+      begin ||= time;
+      const k = (time - begin) / (seconds * 1000);
+      setFly(k >= 1 ? null : { from, k });
+      if (k < 1) raf.current = requestAnimationFrame(step);
     };
-    glide.current = requestAnimationFrame(step);
+    raf.current = requestAnimationFrame(step);
   }, []);
-  // The view that was on the screen before the scene picked a new camera
+  // The view that was on the screen before the story picked a new camera
   const last = useRef(view);
   useLayoutEffect(() => {
     if (key.current === homeKey) return;
     key.current = homeKey;
-    release(between(base, last.current));
+    flyFrom(last.current, flySeconds);
   });
-  useEffect(() => () => cancelAnimationFrame(glide.current), []);
-  useEffect(() => {
-    now.current = { base, view, W, H, limits };
-    if (key.current === homeKey) last.current = view;
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
+  useLayoutEffect(() => {
+    now.current = { base, view, W, H, limits, onOut };
+    last.current = view;
   });
 
   useEffect(() => {
@@ -116,13 +128,16 @@ export const Stage3D: React.FC<{
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    draw(ctx, { W, H, view, dpr });
+    draw(ctx, { W, H, view, dpr, flight: fly && { from: fly.from, to: base, k: fly.k } });
   });
 
   const change = useCallback((f: (v: View3D, W: number, H: number) => View3D) => {
-    cancelAnimationFrame(glide.current);
+    cancelAnimationFrame(raf.current);
+    setFly(null);
     const s = now.current;
-    const next = tame(f(s.view, s.W, s.H), s.base.zoom, s.limits);
+    const wish = f(s.view, s.W, s.H);
+    if (wish.zoom < s.base.zoom * s.limits.zoom[0] * 0.97 && wish.zoom < s.view.zoom && s.onOut) return s.onOut();
+    const next = tame(wish, s.base.zoom, s.limits);
     s.view = next; // several events can arrive before the next picture
     setHand(between(s.base, next));
   }, []);
@@ -133,7 +148,8 @@ export const Stage3D: React.FC<{
   /** Zooms without moving the point under the finger or the mouse. */
   const zoomAt = useCallback((v: View3D, factor: number, x: number, y: number, w: number, h: number): View3D => {
     const { base: b, limits: l } = now.current;
-    const zoom = clamp(v.zoom * factor, b.zoom * l.zoom[0], b.zoom * l.zoom[1]);
+    // the way out stays open: zooming out past the end leads one level up
+    const zoom = Math.min(v.zoom * factor, b.zoom * l.zoom[1]);
     const k = 1 - zoom / v.zoom;
     return slide({ ...v, zoom }, (x - w / 2) * k, (y - h / 2) * k, w, h);
   }, []);
@@ -163,7 +179,7 @@ export const Stage3D: React.FC<{
     fingers.current.delete(e.pointerId);
     if (e.type !== 'pointerup' || moved.current >= 6) return;
     const r = e.currentTarget.getBoundingClientRect();
-    onTap?.(e.clientX - r.left, e.clientY - r.top, { W, H, view, dpr });
+    onTap?.(e.clientX - r.left, e.clientY - r.top, { W, H, view, dpr, flight: null });
   };
   const onKey = (e: React.KeyboardEvent) => {
     const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
@@ -235,16 +251,16 @@ export const Stage3D: React.FC<{
               : <button type="button" className="tool stage-full" onClick={openFull} aria-label={en ? 'Full screen, move freely' : 'Pantalla completa, mover libremente'} title={en ? 'Full screen' : 'Pantalla completa'}><Maximize2 size={18} /></button>}
             <button type="button" className="tool" onClick={() => change((v, w, h) => zoomAt(v, 1.4, w * aim[0], h * aim[1], w, h))} aria-label={en ? 'Zoom in' : 'Acercar'}><Plus size={19} /></button>
             <button type="button" className="tool" onClick={() => change((v) => ({ ...v, zoom: v.zoom / 1.4 }))} aria-label={en ? 'Zoom out' : 'Alejar'}><Minus size={19} /></button>
-            {touched && <button type="button" className="tool" onClick={() => release(hand)} aria-label={en ? 'Back to the first view' : 'Volver a la vista inicial'}><RotateCcw size={17} /></button>}
+            {touched && <button type="button" className="tool" onClick={() => flyFrom(view, 0.9)} aria-label={en ? 'Back to the first view' : 'Volver a la vista inicial'}><RotateCcw size={17} /></button>}
           </div>
           {children}
         </div>
         {legend && <div className="stage-legend">{legend}</div>}
       </div>
-      {(dock || full) && (
+      {full && (
         <div className="block3d-dock">
           {dock}
-          {full && <p className="block3d-hint">{en ? 'One finger turns. Two fingers zoom and slide. With a mouse: drag, wheel, and Shift + drag.' : 'Un dedo gira. Dos dedos acercan y desplazan. Con ratón: arrastrar, rueda y Mayús + arrastrar.'}</p>}
+          {<p className="block3d-hint">{en ? 'One finger turns. Two fingers zoom and slide. With a mouse: drag, wheel, and Shift + drag.' : 'Un dedo gira. Dos dedos acercan y desplazan. Con ratón: arrastrar, rueda y Mayús + arrastrar.'}</p>}
         </div>
       )}
     </div>

@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (78 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (79 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -82,6 +82,7 @@ Generated automatically from `data/sources.json` (78 canonical sources, access d
 | **SRC-076** | [Áreas afectadas IGAC (affected areas in Pereira and Dosquebradas)](https://www.arcgis.com/home/item.html?id=c987823b4edb43f591d78138d2e0049e) | Instituto Geográfico Agustín Codazzi (IGAC), copy in a public field map of the consultancy IDOM | `2026-12-07` | `satellite_unvalidated` | `f22d04318bdd` |
 | **SRC-077** | [Zonificación sísmica - Dosquebradas (map layer)](https://services5.arcgis.com/a9zm1mBer1rufOmu/arcgis/rest/services/Pereira_Dosquebradas_Campo_WFL1/FeatureServer/16) | Copy in a public field map of the consultancy IDOM; study by CARDER and Universidad de los Andes | `2000-04-01` | `approximate_digitized` | `b85d8334aefc` |
 | **SRC-078** | [USGS picture library: wall cracks (Lushan 2013) and a leaning ground floor (Loma Prieta 1989)](https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16) | United States Geological Survey (USGS) | `2013-04-20` | `verified_official` | `8752f0f87b51` |
+| **SRC-079** | [PB2002: an updated digital model of plate boundaries](https://doi.org/10.1029/2001GC000252) | Bird, Geochemistry Geophysics Geosystems 4(3), 1027 (2003); GeoJSON version by H. Ahlenius (Nordpil) | `2003-03-14` | `approximate_digitized` | `3ee468209ab6` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -825,3 +826,13 @@ Generated automatically from `data/sources.json` (78 canonical sources, access d
 - **License:** Public domain, stated on both picture pages
 - **Archived Snapshot:** `data/raw/media_wall_cracks.jpg` (SHA-256: `8752f0f87b51529b7acdf5035c3c61d8e75290552b3ac765981a0b194331a2cb`)
 - **Caveats / Notes:** Two teaching pictures from other earthquakes, because we found no free picture of cracks in Pereira. They say nothing about the damage there. The second one is at https://www.usgs.gov/media/images/apartment-danger-collapse. What the pictures teach is our wording: the captions only name diagonal shear cracks and an apartment house in danger of collapse. The word 'usually' in the text on thin cracks follows the crack widths in SRC-059.
+
+### SRC-079 — PB2002: an updated digital model of plate boundaries
+- **Publisher:** Bird, Geochemistry Geophysics Geosystems 4(3), 1027 (2003); GeoJSON version by H. Ahlenius (Nordpil)
+- **URL:** https://doi.org/10.1029/2001GC000252
+- **Publication / Cutoff / Access:** `2003-03-14` / `2003-03-14` / `2026-12-24`
+- **Spatial Precision:** whole planet, simplified to about 0.15 degrees (17 km) here
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Open Data Commons Attribution License (ODC-By 1.0)
+- **Archived Snapshot:** `data/raw/plate_boundaries.json` (SHA-256: `3ee468209ab6d96448cf38debb2b8b89cadaec07a4be654ecd118691e0ae75ae`)
+- **Caveats / Notes:** Edges of 52 plates, drawn as red lines on the globe in the first picture of the story. Taken from the GeoJSON files at github.com/fraxen/tectonicplates. The model also holds small plates such as the North Andes and Panama. Where broad zones deform, as in the northern Andes, a single line is a simplification. The atlas names only the largest plates, and where each name stands is our choice.

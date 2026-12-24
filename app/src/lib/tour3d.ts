@@ -46,7 +46,7 @@ export function buildTour3d(u: Underground, lang: Language): Tour3dStep[] {
       ask: en ? 'Where did it break?' : '¿Dónde se rompió?',
       title: en ? `The rock broke ${depth} km down` : `La roca se rompió a ${depth} km de profundidad`,
       text: en ? 'This block is about 210 km wide and 150 km deep, with Pereira on top. The yellow point is where it began, most likely inside the sinking plate.' : 'Este bloque mide unos 210 km de ancho y 150 km de fondo, con Pereira arriba. El punto amarillo es donde empezó, muy probablemente dentro de la placa que se hunde.',
-      view: VIEWS.region, surface: 'rock', layers: ['plate', 'break', 'crust', 'names'], clock: 0,
+      view: VIEWS.region, surface: 'plain', layers: ['plate', 'break', 'crust', 'names'], clock: 0,
     },
     {
       ask: en ? 'How did the crack grow?' : '¿Cómo creció la grieta?',
@@ -72,7 +72,7 @@ export function buildTour3d(u: Underground, lang: Language): Tour3dStep[] {
       ask: en ? 'What is the striped sheet?' : '¿Qué es la lámina a franjas?',
       title: en ? 'Sea floor slides under South America' : 'El fondo del mar se mete bajo Suramérica',
       text: en ? 'The striped sheet is the plate from the picture before, the old Pacific sea floor. It sinks to the right, about 5 cm a year.' : 'La lámina a franjas es la placa de la imagen anterior, el antiguo fondo del Pacífico. Se hunde hacia la derecha, unos 5 cm por año.',
-      view: VIEWS.side, surface: 'rock', layers: ['plate', 'crust'], clock: 0,
+      view: VIEWS.side, surface: 'plain', layers: ['plate', 'crust'], clock: 0,
     },
     {
       ask: en ? 'Were there others before?' : '¿Hubo otros antes?',

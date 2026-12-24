@@ -11,7 +11,7 @@ import { Shape, once, solid, type Mesh, type Part } from './mesh3d';
  */
 const MID_M = 1200;
 const FLOOR_M = 60;
-export type Paint = 'rock' | 'damage';
+type Paint = 'rock' | 'damage';
 /** Colours of the slice, also used by its legend. */
 export const SLICE = { ash: '#C9702B', debris: '#E7B04C', layers: '#B9C48A', seafloor: '#7FA58C', magma: '#C58FA8', edge: '#3B3226', fault: '#B3261E' };
 /** Main lines of the slice. Depths in metres: the published value or the middle of the published range. */
@@ -155,7 +155,7 @@ export const sliceHome = (W: number, H: number): View3D => {
   const wide = W < 560 ? 19 : 32.5;
   return { yaw: 0, pitch: 0, zoom: (W - (W < 560 ? 40 : 76)) / wide / s, focus: [W < 560 ? 17 : 14.7, 10, W < 560 ? -0.6 : -0.5] };
 };
-export const GEO_LIMITS = { zoom: [0.35, 9] as [number, number], box: [[-4, 35], [-4, 26], [-6, 8]] as [[number, number], [number, number], [number, number]] };
+export const GEO_LIMITS = { zoom: [0.55, 9] as [number, number], box: [[-4, 35], [-4, 26], [-6, 8]] as [[number, number], [number, number], [number, number]] };
 
 export interface GeoOptions {
   view: View3D;
@@ -163,7 +163,8 @@ export interface GeoOptions {
   H: number;
   dpr: number;
   stretch: number;
-  paint: Paint;
+  /** 0 = coloured by rock, 1 = by damage. */
+  damage: number;
   /** 0 = closed, 1 = the southern half has gone. */
   open: number;
   picked: string | null;
@@ -173,17 +174,21 @@ export interface GeoOptions {
 /** Seen from the side of the slice and almost level: then it reads like a printed cross-section. */
 const isFlat = (v: View3D) => Math.abs(v.yaw) < 9 && Math.abs(v.pitch) < 9;
 
-export function drawGeo(ctx: CanvasRenderingContext2D, sc: GeoScene, { view, W, H, dpr, stretch, paint, open, picked, en }: GeoOptions) {
+export function drawGeo(ctx: CanvasRenderingContext2D, sc: GeoScene, { view, W, H, dpr, stretch, damage, open, picked, en }: GeoOptions) {
   const cam = camera(view, W, H);
   const tools = pen(ctx, cam, W);
   const { stroke, fill, text } = tools;
   const flat = isFlat(view);
   const tall = { tall: stretch, tallBelow: stretch };
-  const parts: Part[] = [{ mesh: sc.land(true, paint), ...tall }];
-  if (open < 1) parts.push({ mesh: sc.land(false, paint), ...tall, at: [0, -7 * open, 0], alpha: 1 - open });
-  if (paint === 'damage') {
-    parts.push({ mesh: sc.squares(true), ...tall });
-    if (open < 1) parts.push({ mesh: sc.squares(false), ...tall, at: [0, -7 * open, 0], alpha: 1 - open });
+  const parts: Part[] = [];
+  const south = { ...tall, at: [0, -7 * open, 0] as P3 };
+  if (damage < 1) {
+    parts.push({ mesh: sc.land(true, 'rock'), ...tall });
+    if (open < 1) parts.push({ mesh: sc.land(false, 'rock'), ...south, alpha: 1 - open });
+  }
+  if (damage > 0) {
+    parts.push({ mesh: sc.land(true, 'damage'), ...tall, alpha: damage }, { mesh: sc.squares(true), ...tall, alpha: damage });
+    if (open < 1) parts.push({ mesh: sc.land(false, 'damage'), ...south, alpha: damage * (1 - open) }, { mesh: sc.squares(false), ...south, alpha: damage * (1 - open) });
   }
   solid(ctx, view, W, H, dpr, parts, 90);
 

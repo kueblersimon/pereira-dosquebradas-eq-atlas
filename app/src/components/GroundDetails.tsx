@@ -1,16 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React from 'react';
 import { useAtlas } from '../context/AppContext';
-import { GEO_LIMITS, SLICE, buildGeo, cityHome, drawGeo, geoHome, pickPin, sliceHome, type Paint } from '../lib/geo3d';
 import { GROUND, SOILS, type GroundPlace, type Soil } from '../lib/ground';
-import { prefersReducedMotion, useClock, useGlide, useWidth } from '../lib/hooks';
-import { LEVELS, LEVEL_NONE } from './mapScales';
-import { ChapterFold, HowSure, TechDetails, Term } from './Plain';
-import { Key, Stage3D } from './Stage3D';
+import { useWidth } from '../lib/hooks';
+import { HowSure, TechDetails, Term } from './Plain';
 
-type Look = 'hills' | 'cut' | 'slice';
 const HEIGHTS = [1, 2, 4];
 
-const Heights: React.FC<{ value: number; onChange: (v: number) => void }> = ({ value, onChange }) => {
+/** True height, twice or four times as tall. */
+export const Heights: React.FC<{ value: number; onChange: (v: number) => void }> = ({ value, onChange }) => {
   const en = useAtlas().lang === 'en';
   return (
     <div className="seg" role="group" aria-label={en ? 'Height of the hills' : 'Altura de las colinas'}>
@@ -19,45 +16,6 @@ const Heights: React.FC<{ value: number; onChange: (v: number) => void }> = ({ v
         <button key={k} type="button" className={value === k ? 'active' : ''} aria-pressed={value === k} onClick={() => onChange(k)}>{k === 1 ? (en ? 'true' : 'real') : `× ${k}`}</button>
       ))}
     </div>
-  );
-};
-
-/** The real hills of the two cities. They can be stretched, cut open, turned, and painted with rocks or damage. */
-const GeologyStage: React.FC<{ stretch: number; look: Look; paint: Paint; picked: string | null; onPick?: (id: string) => void; legend: React.ReactNode; dock: React.ReactNode }> = ({ stretch, look, paint, picked, onPick, legend, dock }) => {
-  const { data, lang } = useAtlas();
-  const scene = useMemo(() => (data ? buildGeo(data) : null), [data]);
-  const tall = useGlide(stretch, 1.4);
-  const cut = useGlide(look === 'hills' ? 0 : 1, 1.3);
-  const en = lang === 'en';
-  if (!scene) return null;
-  return (
-    <Stage3D
-      className="story-stage"
-      home={picked === null ? cityHome : look === 'slice' ? sliceHome : geoHome}
-      homeKey={look === 'slice' ? 'slice' : 'block'}
-      limits={GEO_LIMITS}
-      label={en ? `3D block of the hills around Pereira and Dosquebradas, heights ${stretch === 1 ? 'as they are' : `stretched ${stretch} times`}${look === 'hills' ? '' : ', cut open from west to east'}.` : `Bloque 3D de las colinas de Pereira y Dosquebradas, con alturas ${stretch === 1 ? 'reales' : `estiradas ${stretch} veces`}${look === 'hills' ? '' : ' y cortado de oeste a este'}.`}
-      onTap={(x, y, f) => {
-        const id = picked === null ? null : pickPin(scene, f.view, f.W, f.H, tall, x, y);
-        if (id) onPick?.(id);
-      }}
-      draw={(ctx, f) => drawGeo(ctx, scene, { ...f, stretch: tall, paint, open: cut, picked, en })}
-      legend={legend}
-      dock={dock}
-    />
-  );
-};
-
-/** All damage sources side by side, draped over the hills. */
-export const DamageHills: React.FC = () => {
-  const { lang } = useAtlas();
-  const [stretch, setStretch] = useState(2);
-  return (
-    <GeologyStage
-      stretch={stretch} look="hills" paint="damage" picked={null}
-      legend={<>{[...LEVELS].reverse().map((l) => <Key key={l.color} look={l.color}>{l[lang]}</Key>)}<Key look={LEVEL_NONE}>{lang === 'en' ? 'nobody looked' : 'nadie miró'}</Key></>}
-      dock={<div className="stage-options"><Heights value={stretch} onChange={setStretch} /></div>}
-    />
   );
 };
 
@@ -140,62 +98,20 @@ export const GroundColumns: React.FC<{ picked: string; onPick: (id: string) => v
   );
 };
 
-/** The ground under the two cities. It starts with the true hills, stretches them and cuts them open. */
-export const GeologyBlock: React.FC = () => {
+/** Behind the picture of the ground: place by place, how sure we are, the original survey. */
+export const GroundDetails: React.FC<{ picked: string; onPick: (id: string) => void }> = ({ picked, onPick }) => {
   const { data, lang, openVerifySources } = useAtlas();
-  const clock = useClock(3.4, 0.45, { initial: prefersReducedMotion() ? 3.4 : 0 });
-  const [own, setOwn] = useState<{ stretch: number; look: Look } | null>(null);
-  const [picked, setPicked] = useState('centro');
-  const en = lang === 'en';
   if (!data) return null;
-  const { stretch, look } = own ?? { stretch: clock.t < 0.7 ? 1 : 2, look: clock.t < 1.8 ? 'hills' as Look : 'cut' as Look };
+  const en = lang === 'en';
   const s = data.underground.section;
   const { soil_zones: soils, soil_tests: { deep_ash: ash, deep_ash_and_fill: soft } } = data.municipalComparison.exposure_analysis;
   const dec = (v: number) => (en ? v.toFixed(1) : v.toFixed(1).replace('.', ','));
   const rate = (zone: string) => dec(soils.find((k) => k.zone === zone)?.per_1000 ?? 0);
   const place = GROUND.find((p) => p.id === picked)!;
   const n = GROUND.indexOf(place) + 1;
-  const seen = [...new Set(data.relief.city.group)].filter((g) => g >= 0).map((g) => data.underground.groups[g]);
-  const looks: Array<[Look, string]> = [['hills', en ? 'The hills' : 'Las colinas'], ['cut', en ? 'Cut open' : 'Cortadas'], ['slice', en ? 'Straight at the cut' : 'El corte de frente']];
-
   return (
-    <div className="illo" ref={clock.ref}>
-      <GeologyStage
-        stretch={stretch} look={look} paint="rock" picked={picked} onPick={setPicked}
-        legend={look === 'hills' ? (
-          <>{seen.map((g) => <Key key={g.id} look={g.color}>{g[lang]}</Key>)}</>
-        ) : (
-          <>
-            {seen.filter((g) => ['loose', 'reshaped'].includes(g.id)).map((g) => <Key key={g.id} look={g.color}>{g[lang]}</Key>)}
-            <Key look={{ background: SLICE.ash, height: 5 }}>{en ? 'volcanic ash, 10 to 25 m' : 'ceniza volcánica, 10 a 25 m'}</Key>
-            <Key look={SLICE.debris}>{en ? 'old volcanic debris' : 'antiguos escombros volcánicos'}</Key>
-            <Key look={SLICE.layers}>{en ? 'layers of clay and sandstone' : 'capas de arcilla y arenisca'}</Key>
-            <Key look={SLICE.seafloor}>{en ? 'old sea-floor lava' : 'lava antigua del fondo del mar'}</Key>
-            <Key look={SLICE.magma}>{en ? 'cooled magma' : 'magma enfriado'}</Key>
-            <Key look={{ background: SLICE.fault, height: 3 }}>{en ? 'fault, its way down is a guess' : 'falla, su camino hacia abajo es supuesto'}</Key>
-            <Key look={{ height: 0, borderRadius: 0, borderTop: `2px dashed ${SLICE.edge}` }}>{en ? 'edge not measured' : 'borde sin medir'}</Key>
-          </>
-        )}
-        dock={(
-          <>
-            <div className="stage-options">
-              <div className="seg" role="group" aria-label={en ? 'View' : 'Vista'}>
-                {looks.map(([id, name]) => (
-                  <button key={id} type="button" className={look === id ? 'active' : ''} aria-pressed={look === id} onClick={() => setOwn({ look: id, stretch: id === 'slice' ? 4 : own?.look === 'slice' ? 2 : stretch })}>{name}</button>
-                ))}
-              </div>
-              <Heights value={stretch} onChange={(v) => setOwn({ look, stretch: v })} />
-            </div>
-            <div className="stage-say" aria-live="polite">
-              <strong>{look === 'slice' ? '' : `${n}. `}{place.name[lang]}</strong>
-              <p>{place.plain[lang]}</p>
-            </div>
-          </>
-        )}
-      />
-
-      <ChapterFold id="ground" title={en ? 'More about the ground: place by place, how sure we are' : 'Más sobre el suelo: lugar por lugar y qué tan seguro es'}>
-      <GroundColumns picked={picked} onPick={setPicked} />
+    <>
+      <GroundColumns picked={picked} onPick={onPick} />
       <div className="stage-say"><strong>{n}. {place.name[lang]}</strong><p>{place.plain[lang]}</p></div>
       <p className="illo-aside">
         {en ? 'Why does soft ground matter? Soils such as ' : '¿Por qué importa el suelo blando? Suelos como la '}
@@ -243,7 +159,6 @@ export const GeologyBlock: React.FC = () => {
         </p>
         <button type="button" className="verify-btn" style={{ alignSelf: 'flex-start' }} onClick={() => openVerifySources(place.sources)}>{place.sources.join(', ')}</button>
       </TechDetails>
-      </ChapterFold>
-    </div>
+    </>
   );
 };

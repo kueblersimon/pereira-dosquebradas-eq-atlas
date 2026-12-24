@@ -316,6 +316,8 @@ export interface Tectonics {
   land: number[][][];
   /** Rough outlines of all continents, for the planet. */
   globe: number[][][];
+  /** Edges of the plates on the whole planet (PB2002). */
+  plate_edges: number[][][];
   trench: Array<[number, number]>;
   malpelo: [number, number];
   volcanoes: Array<{ name: string; lon: number; lat: number }>;
