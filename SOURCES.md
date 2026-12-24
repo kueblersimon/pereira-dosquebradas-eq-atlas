@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (55 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (56 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -59,6 +59,7 @@ Generated automatically from `data/sources.json` (55 canonical sources, access d
 | **SRC-053** | [Transient slab flattening beneath Colombia](https://doi.org/10.1002/2017GL073981) | Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017) | `2017-07-03` | `approximate_digitized` | `—` |
 | **SRC-054** | [Geochronological Evidence of Flat slab Subduction in Colombia](https://par.nsf.gov/biblio/10635174-geochronological-evidence-flat-slab-subduction-colombia) | Ishimwe et al., AGU Fall Meeting Abstracts (December 2024) | `2024-12-01` | `approximate_digitized` | `—` |
 | **SRC-055** | [Map and Database of Quaternary Faults and Folds in Colombia and its Offshore Regions](https://pubs.usgs.gov/of/2000/ofr-00-0284/ofr-00-0284.pdf) | Paris, Machette, Dart and Haller, U.S. Geological Survey Open-File Report 00-0284 (2000) | `2000-12-31` | `approximate_digitized` | `be4687daada2` |
+| **SRC-056** | [Changes in Motion of the Nazca/Farallon Plate Over the Last 34 Million Years](https://doi.org/10.1029/2025JB031933) | Wilson and DeMets, Journal of Geophysical Research: Solid Earth 130, e2025JB031933 (2025) | `2025-10-21` | `approximate_digitized` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -517,7 +518,7 @@ Generated automatically from `data/sources.json` (55 canonical sources, access d
 - **Spatial Precision:** plate model evaluated at 4 N 78 W
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Servicio Geológico Colombiano, open access. Only values are cited.
-- **Caveats / Notes:** Table 2: the Nazca plate moves at 51.9 mm a year towards N 78 E against the North Andean Block (Mora-Páez et al., 2019). Two other models give 52.8 and 69.0. The atlas uses 51.9 for every past and future position.
+- **Caveats / Notes:** Table 2: the Nazca plate moves at 51.9 mm a year towards N 78 E against the North Andean Block (Mora-Páez et al., 2019). Two other models give 52.8 and 69.0. The atlas uses 51.9 for today and the future, and SRC-056 for the past.
 
 ### SRC-049 — A model of the Quindío and Risaralda Quaternary deposits
 - **Publisher:** Espinosa-Baquero, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020)
@@ -583,3 +584,12 @@ Generated automatically from `data/sources.json` (55 canonical sources, access d
 - **License:** U.S. Geological Survey report (preliminary, not reviewed to USGS editorial standards)
 - **Archived Snapshot:** `data/raw/usgs_ofr_00_0284.pdf` (SHA-256: `be4687daada2f4b305315cb743bc0d37772c0fe23a8cf0553f6ab50492e0f131`)
 - **Caveats / Notes:** Average tilt: Romeral system 65 E (p. 20), Garrapatas 50 NW (p. 52), Ibagué commonly vertical (p. 50), Toro unknown (p. 51), Montenegro high to the west and Armenia very high to the west (p. 21). The last two disagree with SRC-025, which has 72 E. The report also calls both normal faults with the west side up, which fits an east tilt better. Day of publication approximate.
+
+### SRC-056 — Changes in Motion of the Nazca/Farallon Plate Over the Last 34 Million Years
+- **Publisher:** Wilson and DeMets, Journal of Geophysical Research: Solid Earth 130, e2025JB031933 (2025)
+- **URL:** https://doi.org/10.1029/2025JB031933
+- **Publication / Cutoff / Access:** `2025-10-21` / `2025-10-21` / `2026-12-23`
+- **Spatial Precision:** whole plate, steps of about 1 to 4 million years
+- **Confidence Tier:** `approximate_digitized`
+- **License:** CC BY-NC-ND 4.0. Rotation values from Table 2 are cited, the PDF is not stored here.
+- **Caveats / Notes:** Peer reviewed, open access. Table 2 gives the turning of the Nazca plate against South America step by step. The atlas calculates from it how fast the sea floor arrived at the trench at 4.85 N. The authors find sudden slowdowns, one of about 30 mm a year in the north 5.9 million years ago, and link it to the flat plate under northern Colombia. Date given is the date of acceptance.
