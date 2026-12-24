@@ -323,7 +323,7 @@ function registerAtlasLayers(
   });
 
   // Damage per 1,000 buildings in 250 m squares. Grey: nobody had a usable view. Close up the experts' squares give
-  // way to their single buildings; the computer's marks are too often wrong for that, so its squares stay visible.
+  // way to their single buildings; too many of the computer's marks could not be confirmed for that, so its squares stay visible.
   for (const [id, source, near] of [['wide', 'wideDamage', 0.42], ['grid', 'damageGrid', 0.22]] as const) {
     map.addLayer({
       id: `${id}-fill`,

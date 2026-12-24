@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T15:10:47Z",
+  "generated_at": "2026-12-24T16:15:52Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -39,14 +39,14 @@
     },
     {
       "file": "hypotheses.geojson",
-      "bytes": 20671,
-      "sha256": "5c7e919d01a01a74f201225f14d438eddc2e5b7f5d5e8b97cf59b2dc1020a35f",
+      "bytes": 22389,
+      "sha256": "4fb3bba6e4e4144a5d7c94c07890a3acd3dc6420c5d8e46feff76cbd84de0a71",
       "feature_count": 5
     },
     {
       "file": "hypotheses.json",
-      "bytes": 14811,
-      "sha256": "481b509857d10629e0b827de23b8c80c4392f384ad8fb4343baeff064a3cc7c1"
+      "bytes": 15987,
+      "sha256": "be6e264a503a6faf1dfe338e6110ee576baad01d95a2b0eb3baddd445c6a7a7e"
     },
     {
       "file": "impacts_points.geojson",
@@ -79,8 +79,8 @@
     },
     {
       "file": "municipal_comparison.json",
-      "bytes": 25584,
-      "sha256": "6d09d9fae01ce8b81f09b03c5408130191ba7f3dd8f7ea1411c168a3e71afb1b"
+      "bytes": 29189,
+      "sha256": "1b0ef7cc6ff3db0754fb3bc827e6aa18086d6621ac5be8399293e5c6d03ca69f"
     },
     {
       "file": "news_reports.geojson",
@@ -155,10 +155,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 60526,
-      "sha256": "b01e6484d6f03c0cd1720d9e146aff8f9b6dba2e493d63c58650e5fdced0a81d",
-      "source_count": 69
+      "bytes": 65301,
+      "sha256": "00209978ebfb0edc98e6ea9efa3f6a07a23a6bbcfce7edb8efaf211a5e551cd7",
+      "source_count": 73
     }
   ],
-  "total_bytes": 4242185
+  "total_bytes": 4253459
 }

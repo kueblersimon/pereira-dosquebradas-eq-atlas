@@ -50,6 +50,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 - **People tab** (opens with "out of every 100 people", the rest folds into questions):
   - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage with Dosquebradas, where 97% of mapped buildings lie outside the Copernicus area and a computer reading of one satellite picture fills most of the gap.
   - **UNGRD/RUD registry timeline** (Aug 16 – Sept 17, 2026), with unpublished days shown as gaps.
+  - **Damage survey by city** (18.6% of homes in Dosquebradas, 14.1% in Pereira). The "In 3D" page adds inspected buildings by height.
   - **Damage rate by comuna**, by computer (both cities) or by experts (central Pereira), and a searchable list of **243 press-reported places** (no coordinates, private homes withheld).
   - **What news and social media said** (off by default on the map): 13 reports retold in our own words with links, plus counts from the press list, pinned per neighbourhood and never per building. Reports that disagree are shown side by side, private names are left out, and social media posts appear only where fact-checkers had located them.
   - **Fasecolda Private Insurance Payouts** (`$841.4B` Pereira #1, `$219.7B` Dosquebradas #3, `$1.09T` Risaralda #1) vs. uninsured RUD households.

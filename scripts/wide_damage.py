@@ -106,12 +106,8 @@ def build_grid(roofs: Roofs, cells: list[dict]) -> dict:
     return {"type": "FeatureCollection", "name": "wide_damage_grid", "features": out}
 
 
-def soil_test(roofs: Roofs, zones: dict, fv: dict, comunas: dict) -> dict:
-    """Is damage more common on ground the decree calls soft? Checked by moving outlines and leaving out the worst districts."""
-    every = unary_union(list(zones.values()))
-    picked = sorted(z for z in zones if fv[z] >= SOFT_FV)
-    soft = unary_union([zones[z] for z in picked])
-    firm = every.difference(soft)
+def soil_test(roofs: Roofs, soft, firm, comunas: dict) -> dict:
+    """Is damage more common on soft ground? Checked by moving outlines and leaving out the worst districts."""
     hot = sorted(comunas, key=lambda n: -(roofs.count(comunas[n])["per_1000"] or 0))[:HOTTEST]
     away = unary_union([comunas[n] for n in hot])
     calm = [roofs.ratio(soft.difference(away), firm.difference(away), v) for v in VERSIONS]
@@ -120,11 +116,9 @@ def soil_test(roofs: Roofs, zones: dict, fv: dict, comunas: dict) -> dict:
     for m in SHIFTS_M:
         for x in (-m, 0, m):
             for y in (-m, 0, m):
-                z = affinity.translate(soft, x / M_LON, y / M_LAT)
-                moved.append(roofs.ratio(z, every.difference(z)))
+                moved.append(roofs.ratio(*(affinity.translate(g, x / M_LON, y / M_LAT) for g in (soft, firm))))
     r1 = lambda v: round(v, 1)
     return {
-        "soft_zones": picked, "rule": f"Decree 932 factor Fv of at least {SOFT_FV:g}",
         "soft": roofs.count(soft), "firm": roofs.count(firm),
         "ratio": r1(versions[0]), "ratio_versions": [r1(min(versions)), r1(max(versions))],
         "shift_m": max(SHIFTS_M), "ratio_moved": [r1(min(moved)), r1(max(moved))],
@@ -133,7 +127,25 @@ def soil_test(roofs: Roofs, zones: dict, fv: dict, comunas: dict) -> dict:
     }
 
 
-def analyse(roofs: Roofs, ctx, grid: dict, experts: list[bool], sets: dict, severity: dict, zones: dict, fv: dict, dq_zones: dict, comuna_titles: dict, news: list[dict], aoi) -> dict:
+def by_decree(roofs: Roofs, zones: dict, fv: dict, comunas: dict) -> dict:
+    picked = sorted(z for z in zones if fv[z] >= SOFT_FV)
+    soft = unary_union([zones[z] for z in picked])
+    test = soil_test(roofs, soft, unary_union(list(zones.values())).difference(soft), comunas)
+    return {"soft_zones": picked, "rule": f"Decree 932 factor Fv of at least {SOFT_FV:g}", **test}
+
+
+def by_city_label(roofs: Roofs, raw: Path, comunas: dict) -> dict:
+    """The same test on the city's newer, finer map (SRC-073), which names each zone hard, firm or soft itself."""
+    zones = {f["properties"]["ZRS_Code"]: (f["properties"]["ZRS"], shape(f["geometry"]).buffer(0)) for f in json.loads((raw / "pereira_ground_response_zones.geojson").read_text(encoding="utf-8"))["features"]}
+    kind = lambda label: "mixed" if label.endswith("Firme-Blando") else "soft" if label.endswith("Blando") else "firm"
+    groups = {k: unary_union([g for label, g in zones.values() if kind(label) == k]) for k in ("soft", "firm")}
+    return {
+        "source_id": "SRC-073", "zones": [{"zone": z, "label": label, "kind": kind(label), **roofs.rated(g)} for z, (label, g) in sorted(zones.items())],
+        **soil_test(roofs, groups["soft"], groups["firm"].difference(groups["soft"]), comunas),
+    }
+
+
+def analyse(roofs: Roofs, raw: Path, ctx, grid: dict, experts: list[bool], sets: dict, severity: dict, zones: dict, fv: dict, dq_zones: dict, comuna_titles: dict, news: list[dict], aoi) -> dict:
     cities = {}
     for m, g in ctx.municipality.items():
         seen = unary_union([shape(f["geometry"]) for f in grid["features"] if f["properties"]["assessed"] and f["properties"]["municipality"] == m])
@@ -160,7 +172,7 @@ def analyse(roofs: Roofs, ctx, grid: dict, experts: list[bool], sets: dict, seve
     d = np.hypot((s["x"][mine][:, None] - both[:, 0]) * M_LON, (s["y"][mine][:, None] - both[:, 1]) * M_LAT).min(axis=1)
     look = {k: {q: sum(r["mark"] == m and r["seen"] == q for r in roofs.looked_at) for q in ("rubble", "unclear", "nothing")} for k, m in (("sure", "s"), ("unsure", "u"), ("not_marked", ""))}
     return {
-        "source_ids": [SOURCE, IMAGE, "SRC-066", "SRC-011", "SRC-012"],
+        "source_ids": [SOURCE, IMAGE, "SRC-066", "SRC-073", "SRC-011", "SRC-012"],
         "picture_date": "2026-08-13",
         "squares": {
             "total": len(grid["features"]), "experts": sum(experts), "computer": sum(f["properties"]["assessed"] for f in grid["features"]),
@@ -171,7 +183,8 @@ def analyse(roofs: Roofs, ctx, grid: dict, experts: list[bool], sets: dict, seve
             "Pereira": [{"zone": z, "fv": fv[z], **roofs.rated(g)} for z, g in sorted(zones.items())],
             "Dosquebradas": [{"zone": z, **roofs.rated(g)} for z, g in sorted(dq.items())],
         },
-        "soil_test": soil_test(roofs, zones, fv, ctx.comuna),
+        "soil_test": by_decree(roofs, zones, fv, ctx.comuna),
+        "soil_test_fine": by_city_label(roofs, raw, ctx.comuna),
         "dosquebradas_hotspot": {"name": top_dq["name"], "radius_m": 500, "marked": roofs.count(near_top)["marked"], "marked_in_city": cities["Dosquebradas"]["marked"], "zones": {z: roofs.count(g.intersection(near_top))["marked"] for z, g in sorted(dq.items())}, "zone_rates_without": {z: roofs.count(g.difference(near_top))["per_1000"] for z, g in sorted(dq.items())}},
         "districts": sorted(({"name": comuna_titles.get(n, n), **roofs.rated(g)} for n, g in ctx.comuna.items()), key=lambda r: -r["per_1000"]),
         "news_places": [{k: p[k] for k in ("name", "municipality", "roofs_clear", "marked", "per_1000")} for p in places],

@@ -49,8 +49,8 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
           ? en ? 'No broken roofs marked here' : 'Aquí no se marcaron techos rotos'
           : en ? `${n(p.marked)} of ${n(p.roofs_clear)} roofs look broken` : `${n(p.marked)} de ${n(p.roofs_clear)} techos se ven rotos`,
         en
-          ? 'A computer searched a satellite picture of 13 August for broken roofs. Some of its marks are wrong, and cracked walls do not show from above. This says nothing certain about a single house.'
-          : 'Un computador buscó techos rotos en una imagen satelital del 13 de agosto. Algunas de sus marcas están equivocadas, y los muros agrietados no se ven desde arriba. No dice nada seguro sobre una casa en particular.'
+          ? 'A computer searched a satellite picture of 13 August for broken roofs. It misses a lot, and some marks could not be confirmed: cracked walls do not show from above. This says nothing certain about a single house.'
+          : 'Un computador buscó techos rotos en una imagen satelital del 13 de agosto. Se le escapa mucho, y algunas marcas no se pudieron confirmar: los muros agrietados no se ven desde arriba. No dice nada seguro sobre una casa en particular.'
       );
     case 'exposure_grid':
       if (!p.assessed)

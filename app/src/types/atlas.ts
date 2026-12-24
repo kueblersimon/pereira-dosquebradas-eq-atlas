@@ -219,12 +219,19 @@ interface Look {
   nothing: number;
 }
 
+/** Damage counted by people on the ground: homes per city, and inspected buildings by height in Pereira. */
+export interface FieldSurvey {
+  homes: { source_id: string; cutoff_date: string; cities: Record<'Pereira' | 'Dosquebradas', { damaged: number; destroyed: number; affected: number; homes: number; affected_pct: number }> };
+  inspections: { source_id: string; cutoff_date: string; total: number; by_storeys: Array<{ storeys: string; habitable: number; restricted: number; unfit: number; inspected: number; unfit_pct: number }> };
+}
+
 export interface WideDamage {
   source_ids: string[];
   picture_date: string;
   squares: { total: number; experts: number; computer: number; new: number };
   cities: Record<'Pereira' | 'Dosquebradas', RoofRate & { buildings: number; buildings_in_assessed_squares: number; covered_pct: number }>;
   soil: { Pereira: Array<RoofRate & { zone: string; fv: number }>; Dosquebradas: Array<RoofRate & { zone: string }> };
+  soil_test_fine: { ratio: number; ratio_versions: [number, number]; ratio_without_hottest: number; ratio_without_hottest_versions: [number, number] };
   soil_test: {
     soft_zones: string[];
     soft: RoofCount;
@@ -476,6 +483,7 @@ export interface MunicipalComparison {
   };
   exposure_analysis: ExposureAnalysis;
   wide_damage: WideDamage;
+  field_survey: FieldSurvey;
   rud_daily_series: RudDay[];
   unlocated_records: UnlocatedRecord[];
 }

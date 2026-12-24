@@ -20,8 +20,8 @@ const PLAIN: Record<string, { en: [string, string]; es: [string, string] }> = {
     es: ['¿La ceniza volcánica hizo más fuerte la sacudida en Pereira?', 'La ceniza blanda puede hacer crecer la sacudida, y los techos rotos son más comunes en suelo blando. Pero esa diferencia viene de cuatro comunas. Sin ellas desaparece.'],
   },
   'HYP-002': {
-    en: ['Did the soft valley of Dosquebradas trap the waves?', 'A deep, soft valley can keep waves bouncing. But a satellite picture does not show more broken roofs on the valley floor than elsewhere in the city. Cracked houses would not show there.'],
-    es: ['¿El valle blando de Dosquebradas atrapó las ondas?', 'Un valle hondo y blando puede mantener las ondas rebotando. Pero una imagen satelital no muestra más techos rotos en el fondo del valle que en el resto de la ciudad. Las casas agrietadas no se verían allí.'],
+    en: ['Did the soft valley of Dosquebradas trap the waves?', 'A deep, soft valley can keep waves bouncing. The survey on the ground found more damaged homes in Dosquebradas than in Pereira, but not where they stand. From above, the valley floor has no more broken roofs than the rest of the city.'],
+    es: ['¿El valle blando de Dosquebradas atrapó las ondas?', 'Un valle hondo y blando puede mantener las ondas rebotando. El censo en el lugar encontró más viviendas dañadas en Dosquebradas que en Pereira, pero no dice dónde están. Desde arriba, el fondo del valle no tiene más techos rotos que el resto de la ciudad.'],
   },
   'HYP-003': {
     en: ['Were older buildings already weakened in 1999?', 'Damage bunched up in areas that also suffered in the 1999 earthquake. Small cracks left from then may have played a part.'],

@@ -192,7 +192,7 @@ export const GeologyBlock: React.FC = () => {
         {en ? ' and mud slow the waves down. The energy piles up, so the ground swings wider.' : ' y el lodo frenan las ondas. La energía se acumula y el suelo se mece más.'}
       </p>
 
-      <h3 className="illo-question">{en ? 'Does the damage follow the ground?' : '¿El daño sigue al suelo?'}</h3>
+      <h3 className="illo-question">{en ? 'Do the collapses follow the ground?' : '¿Los colapsos siguen al suelo?'}</h3>
       <p>{en ? 'Only partly. Broken roofs are more common on soft ground. But leave out the four hardest-hit districts, and soft and firm ground look the same.' : 'Solo en parte. Los techos rotos son más comunes en suelo blando. Pero sin las cuatro comunas más golpeadas, el suelo blando y el firme se ven iguales.'}</p>
       <SoilDamage full />
 

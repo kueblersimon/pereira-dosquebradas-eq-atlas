@@ -13,6 +13,7 @@ export const DataAsymmetryBanner: React.FC = () => {
   const dq = data.municipalComparison.municipalities.Dosquebradas;
   const cov = data.municipalComparison.exposure_analysis.coverage;
   const wide = data.municipalComparison.wide_damage.cities.Dosquebradas;
+  const survey = data.municipalComparison.field_survey.homes.cities.Dosquebradas;
   const en = lang === 'en';
   const n = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO');
   const cc = data.municipalComparison.cross_correlations;
@@ -28,19 +29,19 @@ export const DataAsymmetryBanner: React.FC = () => {
               : 'Sin revisar no significa sin daño'}
           </strong>
         </div>
-        <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-006', 'SRC-007', 'SRC-008', 'SRC-023', 'SRC-067'])}>
+        <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-006', 'SRC-007', 'SRC-008', 'SRC-023', 'SRC-067', 'SRC-070', 'SRC-072'])}>
           <ShieldCheck size={12} /> {t.verifySource}
         </button>
       </div>
 
       <p style={{ fontSize: '0.95rem' }}>
         {en
-          ? `The satellite experts left out most of Dosquebradas. A computer has since searched a picture of the whole city and marked ${n(wide.marked)} broken roofs. Official records list ${n(dq.rud_unusable_total)} homes there that people cannot live in.`
-          : `Los expertos satelitales dejaron por fuera casi todo Dosquebradas. Después, un computador revisó una imagen de toda la ciudad y marcó ${n(wide.marked)} techos rotos. Los registros oficiales suman allí ${n(dq.rud_unusable_total)} viviendas en las que no se puede vivir.`}
+          ? `The satellite experts left out most of Dosquebradas. A computer has since searched a picture of the whole city and marked ${n(wide.marked)} broken roofs. The official damage survey counts ${n(survey.affected)} damaged homes there, ${n(survey.destroyed)} of them destroyed.`
+          : `Los expertos satelitales dejaron por fuera casi todo Dosquebradas. Después, un computador revisó una imagen de toda la ciudad y marcó ${n(wide.marked)} techos rotos. El censo oficial de daños cuenta allí ${n(survey.affected)} viviendas dañadas, ${n(survey.destroyed)} de ellas destruidas.`}
         <More>
           {en
-            ? `${n(cov.Dosquebradas.footprints_unassessed)} of its ${n(cov.Dosquebradas.footprints)} buildings were outside the area Copernicus studied, which was mainly central Pereira. The records also list ${dq.men_schools_affected} damaged schools with ${n(dq.men_students_enrolled)} students.`
-            : `${n(cov.Dosquebradas.footprints_unassessed)} de sus ${n(cov.Dosquebradas.footprints)} edificios quedaron fuera del área que estudió Copernicus, sobre todo el centro de Pereira. Los registros suman además ${dq.men_schools_affected} colegios dañados con ${n(dq.men_students_enrolled)} estudiantes.`}
+            ? `${n(cov.Dosquebradas.footprints_unassessed)} of its ${n(cov.Dosquebradas.footprints)} buildings were outside the area Copernicus studied, which was mainly central Pereira. Later, the regional government warned that about 3,000 families in Dosquebradas may be missing from the register. The records also list ${dq.men_schools_affected} damaged schools with ${n(dq.men_students_enrolled)} students.`
+            : `${n(cov.Dosquebradas.footprints_unassessed)} de sus ${n(cov.Dosquebradas.footprints)} edificios quedaron fuera del área que estudió Copernicus, sobre todo el centro de Pereira. Más tarde, la Gobernación advirtió que cerca de 3.000 familias de Dosquebradas podrían faltar en el registro. Los registros suman además ${dq.men_schools_affected} colegios dañados con ${n(dq.men_students_enrolled)} estudiantes.`}
         </More>
       </p>
       <TechDetails title={en ? 'Compare the data for both cities' : 'Comparar los datos de las dos ciudades'}>

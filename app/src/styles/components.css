@@ -1440,6 +1440,11 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 .soil-track { position: relative; display: block; height: 18px; }
 .soil-track i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; }
 .soil-track em { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: #131A22; }
+.survey-city { display: grid; gap: 5px; }
+.survey-city strong { display: flex; justify-content: space-between; gap: 10px; }
+.survey-city small { color: var(--text-secondary); font-size: 0.82rem; }
+.survey-track { display: flex; gap: 2px; height: 22px; }
+.survey-track i:first-child { border-radius: 0; }
 .soil-zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .soil-zones li { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 3px 10px; align-items: center; font-size: 0.9rem; }
 .soil-name { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
@@ -1450,3 +1455,5 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
   .soil-zones li { grid-template-columns: 250px minmax(0, 1fr) 38px 120px; }
   .soil-name, .soil-zones small { grid-column: auto; }
 }
+.height-list li { grid-template-columns: 84px minmax(0, 1fr) 30px 92px; }
+.height-list .soil-name, .height-list small { grid-column: auto; }

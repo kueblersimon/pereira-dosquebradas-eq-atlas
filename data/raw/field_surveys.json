@@ -1,0 +1,24 @@
+{
+ "homes": {
+  "source_id": "SRC-070", "page": 68, "table": "Tabla 15", "cutoff_date": "2026-10-03",
+  "definitions": "Averiada: light or moderate damage. Destruida: collapsed, or uninhabitable and beyond repair (p. 69).",
+  "cities": {
+   "Pereira": {"damaged": 23252, "destroyed": 4533, "affected": 27785, "homes": 196557, "affected_pct": 14.1},
+   "Dosquebradas": {"damaged": 15111, "destroyed": 1991, "affected": 17102, "homes": 92087, "affected_pct": 18.6}
+  }
+ },
+ "inspections": {
+  "source_id": "SRC-071", "pages": "219-221", "table": "Tables 7.2 and 7.3", "cutoff_date": "2026-09-22", "city": "Pereira", "total": 9593,
+  "by_storeys": [
+   {"storeys": "1", "habitable": 840, "restricted": 922, "unfit": 808, "inspected": 2570, "unfit_pct": 31.4},
+   {"storeys": "2", "habitable": 1224, "restricted": 1086, "unfit": 795, "inspected": 3105, "unfit_pct": 25.6},
+   {"storeys": "3", "habitable": 531, "restricted": 565, "unfit": 486, "inspected": 1582, "unfit_pct": 30.7},
+   {"storeys": "4", "habitable": 178, "restricted": 330, "unfit": 394, "inspected": 902, "unfit_pct": 43.7},
+   {"storeys": "5", "habitable": 153, "restricted": 308, "unfit": 261, "inspected": 722, "unfit_pct": 36.1},
+   {"storeys": "6–7", "habitable": 79, "restricted": 112, "unfit": 76, "inspected": 267, "unfit_pct": 28.5},
+   {"storeys": "8–9", "habitable": 92, "restricted": 75, "unfit": 31, "inspected": 198, "unfit_pct": 15.7},
+   {"storeys": "10–11", "habitable": 42, "restricted": 45, "unfit": 15, "inspected": 102, "unfit_pct": 14.7},
+   {"storeys": "12+", "habitable": 81, "restricted": 45, "unfit": 19, "inspected": 145, "unfit_pct": 13.1}
+  ]
+ }
+}

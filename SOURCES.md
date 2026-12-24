@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (69 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (73 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -73,6 +73,10 @@ Generated automatically from `data/sources.json` (69 canonical sources, access d
 | **SRC-067** | [Colombia 2026 Earthquake Pereira (Extended) — AI damage prediction per building](https://data.humdata.org/dataset/colombia-2026-earthquake-pereira-extended) | Microsoft AI for Good Lab, via the Humanitarian Data Exchange (HDX) | `2026-08-13` | `satellite_unvalidated` | `4f3bdf27a9f4` |
 | **SRC-068** | [Vantor Open Data — satellite picture B110001101025510 of Pereira and Dosquebradas](https://vantor-opendata.s3.amazonaws.com/events/Colombia-Earthquake-Aug-2026/collection.json) | Vantor (formerly Maxar) Open Data Program | `2026-08-13` | `satellite_unvalidated` | `26a5663ab55c` |
 | **SRC-069** | [Territorial deprivation and remotely mapped building damage after the 2026 Colombia earthquake: A multi-city analysis (preprint)](https://doi.org/10.5194/egusphere-2026-5015) | Mestre Carrillo, Castro-Rebolledo & Lozano, EGUsphere | `2026-09-03` | `approximate_digitized` | `—` |
+| **SRC-070** | [Plan de Acción Específico para la Recuperación, PAE Nacional: sismo del 10 de agosto de 2026](https://portal.gestiondelriesgo.gov.co/pae/Documents/PAE-SISMO-2026.pdf) | UNGRD and UNDP Colombia, with the housing ministry (MVCT) | `2026-10-03` | `verified_official` | `56b93649c526` |
+| **SRC-071** | [August 10, 2026, Mw 7.4 San José del Palmar Earthquake, Colombia: GEER-SCG reconnaissance report (GEER-089)](https://www.geerassociation.org/components/com_geer_reports/geerfiles/GEER_Colombia_2026_Final.pdf) | GEER Association, Sociedad Colombiana de Geotecnia and Servicio Geológico Colombiano | `2026-09-22` | `verified_official` | `56b93649c526` |
+| **SRC-072** | [Risaralda, tres meses después del terremoto: vivienda y recuperación económica marcan la hoja de ruta](https://www.risaralda.gov.co/publicaciones/164411/risaralda-tres-meses-despues-del-terremoto-vivienda-y-recuperacion-economica-marcan-la-hoja-de-ruta/) | Gobernación de Risaralda | `2026-11-27` | `verified_official` | `—` |
+| **SRC-073** | [ZRS: Zonas de Respuesta Sísmica (seismic risk study of Pereira)](https://services3.arcgis.com/Zdpg0E6lri7EggIc/arcgis/rest/services/ZRS/FeatureServer/1) | Alcaldía de Pereira, Portal Geográfico de Pereira | `2026-09-02` | `verified_official` | `e1460b185303` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -726,4 +730,43 @@ Generated automatically from `data/sources.json` (69 canonical sources, access d
 - **Spatial Precision:** census blocks inside the Copernicus areas of six cities
 - **Confidence Tier:** `approximate_digitized`
 - **License:** CC BY 4.0
-- **Caveats / Notes:** Not peer reviewed; we read the abstract only. It links the Copernicus damage points to census data and shaking. In Pereira damage was concentrated in the quarter of blocks with the poorest services, also after allowing for shaking. It does not look at soil and covers only the Copernicus areas.
+- **Caveats / Notes:** Not peer reviewed; full text read. It links the Copernicus damage points to the 2018 census and modelled shaking. In Pereira 1.48% of buildings had mapped damage in the quarter of blocks with the poorest services, 0.75% in the best served and 0.42% in the third quarter (p. 13). After allowing for shaking and other census data the link stays (odds ratio 1.35, 95% interval 1.08 to 1.68). Services in Pereira are good overall, so 'poorest' is relative. It does not look at soil or building height in the model and covers only the Copernicus areas. The authors also stress that no visible damage does not mean undamaged.
+
+### SRC-070 — Plan de Acción Específico para la Recuperación, PAE Nacional: sismo del 10 de agosto de 2026
+- **Publisher:** UNGRD and UNDP Colombia, with the housing ministry (MVCT)
+- **URL:** https://portal.gestiondelriesgo.gov.co/pae/Documents/PAE-SISMO-2026.pdf
+- **Publication / Cutoff / Access:** `2026-10-16` / `2026-10-03` / `2026-12-24`
+- **Spatial Precision:** totals per city
+- **Confidence Tier:** `verified_official`
+- **License:** No licence stated. Numbers cited; the document is not stored here.
+- **Archived Snapshot:** `data/raw/field_surveys.json` (SHA-256: `56b93649c5268fbe34a58a21f46d782801e40224e9609f68228fc8983784ae60`)
+- **Caveats / Notes:** National recovery plan. Table 15 (p. 68) gives damaged and destroyed homes per city from the damage survey EDAN-EDANPRI, version 2, 3 October 2026. 'Averiada' covers light and moderate damage, 'destruida' collapse and homes beyond repair (p. 69). The plan says it cannot yet tell light from severe damage, or give building type, size or year (p. 66). Differs from the register of SRC-008: 1,991 destroyed homes in Dosquebradas here, 609 there on 17 September. The archived file is our transcription.
+
+### SRC-071 — August 10, 2026, Mw 7.4 San José del Palmar Earthquake, Colombia: GEER-SCG reconnaissance report (GEER-089)
+- **Publisher:** GEER Association, Sociedad Colombiana de Geotecnia and Servicio Geológico Colombiano
+- **URL:** https://www.geerassociation.org/components/com_geer_reports/geerfiles/GEER_Colombia_2026_Final.pdf
+- **Publication / Cutoff / Access:** `2026-11-30` / `2026-09-22` / `2026-12-24`
+- **Spatial Precision:** city totals by building height; maps too small to read single buildings
+- **Confidence Tier:** `verified_official`
+- **License:** No licence stated. Numbers cited; the document (200 MB) is not stored here.
+- **Archived Snapshot:** `data/raw/field_surveys.json` (SHA-256: `56b93649c5268fbe34a58a21f46d782801e40224e9609f68228fc8983784ae60`)
+- **Caveats / Notes:** Engineers' field report, not peer reviewed; pages 218 to 224 read. 9,593 inspections by the city of Pereira (platform RiesGeoPereira, read by the authors on 22 September 2026): 33.6% habitable, 36.4% restricted use, 30.1% uninhabitable, by number of storeys (Tables 7.2 and 7.3). The authors warn that the inspections say nothing about buildings that were not inspected, that height cannot be separated from building type, and that tall groups are small. No such data for Dosquebradas. The inspections themselves are not public as far as we know. Day of publication is a placeholder. The archived file is our transcription.
+
+### SRC-072 — Risaralda, tres meses después del terremoto: vivienda y recuperación económica marcan la hoja de ruta
+- **Publisher:** Gobernación de Risaralda
+- **URL:** https://www.risaralda.gov.co/publicaciones/164411/risaralda-tres-meses-despues-del-terremoto-vivienda-y-recuperacion-economica-marcan-la-hoja-de-ruta/
+- **Publication / Cutoff / Access:** `2026-11-27` / `2026-11-27` / `2026-12-24`
+- **Spatial Precision:** department and city totals
+- **Confidence Tier:** `verified_official`
+- **License:** No licence stated. Facts restated in our own words and linked.
+- **Caveats / Notes:** Reports concern that about 3,000 families in Dosquebradas may be missing from the register of those affected.
+
+### SRC-073 — ZRS: Zonas de Respuesta Sísmica (seismic risk study of Pereira)
+- **Publisher:** Alcaldía de Pereira, Portal Geográfico de Pereira
+- **URL:** https://services3.arcgis.com/Zdpg0E6lri7EggIc/arcgis/rest/services/ZRS/FeatureServer/1
+- **Publication / Cutoff / Access:** `2026-09-02` / `2026-09-02` / `2026-12-24`
+- **Spatial Precision:** polygons published by the city; survey scale not stated
+- **Confidence Tier:** `verified_official`
+- **License:** Public open data portal of the city; no licence text given
+- **Archived Snapshot:** `data/raw/pereira_ground_response_zones.geojson` (SHA-256: `e1460b185303b663dd6dc77ed34e3ad7ff84ea5bc63a1b27be613f2fa0d59fbc`)
+- **Caveats / Notes:** Ten zones (1A to 5B) with a short label each, for example 'Volcánico +40 m Blando'. Tagged as part of the city's seismic risk study. Put online after the earthquake; the age of the study is not stated on the layer. Used only to repeat the damage test: zones labelled Blando count as soft, Duro and Firme as firm, and 3B (Firme-Blando) is left out. Neighbouring zones overlap by up to 0.7 km2. The map in the atlas still shows SRC-066, to which the values of Decree 932 belong.

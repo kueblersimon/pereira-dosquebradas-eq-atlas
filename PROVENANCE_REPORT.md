@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-24**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (69 canonical sources, 4,270 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (73 canonical sources, 4,270 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -61,11 +61,16 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (69 canon
 
 13. **Wider Damage Data for Both Cities (`SRC-067`, added 24 December 2026):**  
    Microsoft AI for Good marked roofs on one satellite picture of 13 August. It covers 91% of the mapped buildings in Dosquebradas (experts: 3%) and 78% in Pereira. Still missing: the far west (Cerritos) and squares with cloud or few roofs.
-   - **Reliability:** we count only marks not labelled `unsure`. In our own blind look at 48 random roofs outside the expert area, 11 of 20 counted marks showed rubble on or beside the roof, 3 were unclear, 6 showed nothing. None of 16 unmarked roofs showed rubble. 34 of 46 buildings SERTIT calls destroyed and 67 of 182 Copernicus points have a mark within 20 m. The publisher states no accuracy.
-   - **City rates per 1,000 clear roofs:** Pereira 5.1 (4.6 to 6.3 over three maps of roofs), Dosquebradas 2.0 (1.7 to 2.0). The official register lists 33,002 homes destroyed or unfit to live in against 394 marked roofs, so most damage does not show from above.
-   - **Pereira, soft ground (decree factor Fv of at least 2: zones 3, 4, 6, 7) against firmer ground:** 6.8 against 3.0, so 2.3 times (2.3 to 3.8 over the roof maps, 0.9 to 2.9 if the outlines move by up to 300 m). **Without Boston, El Rocío, San Nicolás and Centro: 2.7 against 2.6, so 1.0 times** (1.0 to 2.2). Leaving out the worst districts was decided after seeing the data. The deepest ash (Zone 4) has 1.5. Building height, age and material are not controlled for.
-   - **Dosquebradas:** 30 of 73 marks lie within 500 m of La Graciela (Zone 2). The lake basin (Zone 3) is near the city average, which does not support `HYP-002`. The test is weak: hand-placed zones, and collapses only.
-   - **Work by others:** a preprint (`SRC-069`, abstract read) links damage in Pereira to blocks with poor basic services. We found no published comparison with soil.
+   - **Reliability:** we count only marks not labelled `unsure`. In our own blind look at 48 random roofs outside the expert area, 11 of 20 counted marks showed rubble on or beside the roof, 3 were unclear, 6 showed no damage from above. None of 16 unmarked roofs showed rubble. **No visible damage does not mean undamaged:** the marks can only speak about collapse and very heavy damage. 34 of 46 buildings SERTIT calls destroyed and 67 of 182 Copernicus points have a mark within 20 m. The publisher states no accuracy.
+   - **City rates per 1,000 clear roofs:** Pereira 5.1 (4.6 to 6.3 over three maps of roofs), Dosquebradas 2.0 (1.7 to 2.0). The official survey (finding 14) counts 44,887 damaged homes against 394 marked roofs, so most damage does not show from above.
+   - **Pereira, soft ground (decree factor Fv of at least 2: zones 3, 4, 6, 7) against firmer ground:** 6.8 against 3.0, so 2.3 times (2.3 to 3.8 over the roof maps, 1.0 to 3.1 if the outlines move by up to 300 m). **Without Boston, El Rocío, San Nicolás and Centro: 2.7 against 2.6, so 1.0 times** (1.0 to 2.2). Leaving out the worst districts was decided after seeing the data. The deepest ash (Zone 4) has 1.5. Building height, age and material are not controlled for.
+   - **Dosquebradas:** 30 of 73 marks lie within 500 m of La Graciela (Zone 2). The lake basin (Zone 3) is near the city average, which does not support `HYP-002`. The test is weak: hand-placed zones, and collapses only. The survey in finding 14 shows a larger damaged share for the city as a whole.
+   - **Work by others:** a preprint (`SRC-069`, full text read) links damage in Pereira to blocks with poorer basic services: 1.48% of buildings against 0.75% in the best served quarter. We found no published comparison with soil.
+   - **Second ground map (`SRC-073`):** the city's finer map, online since September 2026, names its zones hard, firm or soft. Soft against firm: 1.4 times (1.2 to 2.6 over the roof maps), 0.9 without the four districts (0.7 to 2.0). Same conclusion.
+14. **Counts Made on the Ground (added 24 December 2026, found by Antigravity, checked by us in the originals):**
+   - **Homes damaged or destroyed (`SRC-070`, p. 68, 3 October 2026):** Dosquebradas 17,102 of 92,087 (18.6%), Pereira 27,785 of 196,557 (14.1%). Published per city only. The plan says the numbers are still being compared with other registers. The register of `SRC-008` has 609 destroyed homes in Dosquebradas, this survey 1,991.
+   - **9,593 inspected buildings in Pereira (`SRC-071`, pp. 219 to 221):** unfit to live in are 43.7% of four-storey and 36.1% of five-storey buildings, 25.6 to 31.4% of those with one to three, 13.1% of those with twelve or more. Only inspected buildings, probably chosen because of damage. Height cannot be separated from building type or place. The report's maps are too small to read single buildings, and we did not try to.
+   - **Leads not used yet:** `docs/research/handoff/` holds Antigravity's reports on recordings, aftershocks, plate motion and faults. The school `IE Popular Diocesano` stays without a position: the city's map has a "Colegio Diocesano", but nothing links it to the DANE code.
 
 ---
 
