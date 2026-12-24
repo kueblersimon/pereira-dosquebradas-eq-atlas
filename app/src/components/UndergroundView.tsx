@@ -3,7 +3,7 @@ import { Compass, Layers, Maximize2, Minus, Move, Pause, Play, Plus, RotateCcw, 
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { prefersReducedMotion, useClock } from '../lib/hooks';
-import { CLOUD_KM, COLORS, KX, KY, SLIP_RAMP, TEAR_LAT, buildScene, camera, drawScene, drawSurface, pick, type LayerId, type Surface, type View3D } from '../lib/block3d';
+import { GUESSED_DEPTH_KM, CLOUD_KM, COLORS, KX, KY, SLIP_RAMP, TEAR_LAT, buildScene, camera, drawScene, drawSurface, pick, type LayerId, type Surface, type View3D } from '../lib/block3d';
 import { VIEWS, buildTour3d, openTour3d } from '../lib/tour3d';
 import { Answer, HowSure, TechDetails } from './Plain';
 
@@ -333,8 +333,12 @@ export const UndergroundView: React.FC = () => {
       ? [
           String(en ? picked.fault.name : picked.fault.name_es),
           picked.fault.dip_deg == null
-            ? en ? 'Active fault. Its tilt and depth are not recorded, so we draw only the line.' : 'Falla activa. No hay registro de su inclinación ni profundidad, así que solo dibujamos la línea.'
-            : en ? `Active fault, recorded down to ${picked.fault.lower_depth_km} km.` : `Falla activa, registrada hasta ${num(Number(picked.fault.lower_depth_km))} km de profundidad.`,
+            ? picked.fault.report_dip_deg == null
+              ? en ? 'Active fault. Nobody knows for sure which way it leans, so we draw only the line.' : 'Falla activa. No se sabe con certeza hacia dónde se inclina, así que solo dibujamos la línea.'
+              : en ? `Active fault. Tilt in a USGS report: ${picked.fault.report_tilt_en}. Its depth is not recorded, so the dashed sheet stops at ${GUESSED_DEPTH_KM} km by our choice.` : `Falla activa. Inclinación según un informe del USGS: ${picked.fault.report_tilt_es}. No hay registro de su profundidad, así que la lámina punteada termina a ${GUESSED_DEPTH_KM} km por decisión nuestra.`
+            : `${en ? `Active fault, recorded down to ${picked.fault.lower_depth_km} km.` : `Falla activa, registrada hasta ${num(Number(picked.fault.lower_depth_km))} km de profundidad.`}${
+                picked.fault.report_dip_dir ? (en ? ' Sources disagree on which way it leans. We draw it leaning east.' : ' Las fuentes no coinciden en hacia dónde se inclina. La dibujamos hacia el este.') : ''
+              }`,
         ]
       : null;
 
@@ -344,7 +348,8 @@ export const UndergroundView: React.FC = () => {
         ['#0F766E', 'Certain: it was deep', `The exact number is not. The US Geological Survey (USGS) says ${depth} km, with an error of about ${u.origin.vertical_error_km} km. The Colombian survey (SGC) says 96 to 103 km. We draw the USGS point.`],
         ['#0E6BA8', 'Very likely: it broke inside the sinking plate', 'Not in a fault near the surface. USGS says "likely".'],
         ['#D97706', 'Models that can be wrong: the plate and the break', `The sinking plate can be off by about ${top.uncertainty_km} km, and single dots by 10 km or more. The same goes for the shape, direction and timing of the break. A computer worked those out from distant stations. USGS says a second plane at another angle also fits, and its two starting points lie ${apart} km apart.`],
-        ['#9B2819', 'Rough: surface rocks and fault lines', 'They come from countrywide maps and can be off by hundreds of metres or more. Tilt is recorded for only three of the seven active faults. The other four stay lines, because we do not guess.'],
+        ['#9B2819', 'Rough: surface rocks and fault lines', 'They come from countrywide maps and can be off by hundreds of metres or more. Only three of the seven active faults have both a tilt and a depth on record. For two of those, Armenia and Montenegro, sources disagree on which way they lean.'],
+        ['#4F46E5', 'Our own addition: the dashed fault sheets', `An older USGS report gives an average tilt for the Garrapatas and Romeral faults, but no depth. We stop the sheets at ${GUESSED_DEPTH_KM} km. That number is our choice and only shows which way they lean.`],
         ['#4F46E5', 'Our own addition: the soft cloud', `It reaches ${CLOUD_KM} km around the patches that slid 1 metre or more. We chose that distance because positions down there can be off by about as much. It is not a measurement.`],
       ]
     : [
@@ -352,7 +357,8 @@ export const UndergroundView: React.FC = () => {
         ['#0F766E', 'Seguro: fue profundo', `El número exacto no lo es. El Servicio Geológico de EE. UU. (USGS) dice ${depth} km, con un error de unos ${num(u.origin.vertical_error_km)} km. El Servicio Geológico Colombiano (SGC) dice entre 96 y 103 km. Dibujamos el punto del USGS.`],
         ['#0E6BA8', 'Muy probable: se rompió dentro de la placa que se hunde', 'No en una falla cercana a la superficie. El USGS dice "probablemente".'],
         ['#D97706', 'Modelos que pueden fallar: la placa y la ruptura', `La placa que se hunde puede variar unos ${top.uncertainty_km} km, y cada punto 10 km o más. También la forma, la dirección y los tiempos de la ruptura: una computadora los calculó con estaciones lejanas. El USGS dice que también encaja un segundo plano con otro ángulo, y sus dos puntos de inicio están a ${apart} km entre sí.`],
-        ['#9B2819', 'Aproximado: rocas de la superficie y líneas de falla', 'Vienen de mapas de todo el país y pueden variar cientos de metros o más. Solo tres de las siete fallas activas tienen inclinación registrada. Las otras cuatro quedan como líneas, porque no adivinamos.'],
+        ['#9B2819', 'Aproximado: rocas de la superficie y líneas de falla', 'Vienen de mapas de todo el país y pueden variar cientos de metros o más. Solo tres de las siete fallas activas tienen inclinación y profundidad registradas. En dos de ellas, Armenia y Montenegro, las fuentes no coinciden en hacia dónde se inclinan.'],
+        ['#4F46E5', 'Añadido nuestro: las láminas de falla punteadas', `Un informe antiguo del USGS da una inclinación media para las fallas Garrapatas y Romeral, pero no la profundidad. Cortamos las láminas a ${GUESSED_DEPTH_KM} km. Ese número es decisión nuestra y solo muestra hacia dónde se inclinan.`],
         ['#4F46E5', 'Añadido nuestro: la nube suave', `Llega a ${CLOUD_KM} km alrededor de las zonas que se deslizaron 1 metro o más. Elegimos esa distancia porque allá abajo las posiciones pueden variar más o menos eso. No es una medición.`],
       ];
 
@@ -487,6 +493,7 @@ export const UndergroundView: React.FC = () => {
         {on.waves && <li><i style={{ background: '#7A1022', height: 4 }} />{en ? 'Strong shaking from the darkest patch' : 'Sacudida fuerte desde la zona más oscura'}</li>}
         {on.plate && <li><i style={{ background: 'rgba(14,107,168,0.3)' }} />{en ? 'Top of the sinking plate' : 'Techo de la placa que se hunde'}</li>}
         {on.faults && <li><i style={{ background: COLORS.fault }} />{en ? 'Active fault' : 'Falla activa'}</li>}
+        {on.faults && <li><i style={{ background: 'rgba(79,70,229,0.13)', border: '1.5px dashed #4F46E5' }} />{en ? 'Fault with a known tilt, depth is our guess' : 'Falla con inclinación conocida, profundidad supuesta'}</li>}
         {on.faults && <li><i style={{ background: '#fff', border: `2px solid ${COLORS.fault}`, borderRadius: '50%' }} />{en ? 'The record ends here' : 'El registro termina aquí'}</li>}
         {on.before && <li><i style={{ background: COLORS.beforeShallow, borderRadius: '50%' }} />{en ? 'Earlier earthquake less than 60 km deep' : 'Sismo anterior a menos de 60 km'}</li>}
         {surface === 'rock' && u.groups.map((g) => <li key={g.id}><i style={{ background: g.color }} />{en ? g.en : g.es}</li>)}
@@ -522,8 +529,8 @@ export const UndergroundView: React.FC = () => {
         </p>
         <p>
           {en
-            ? 'The brown sheets going down exist for only three faults, because only those have a recorded tilt and depth. The layer "Other faults on the national map" adds hundreds of thinner lines. That map does not say here whether they are active.'
-            : 'Las láminas marrones hacia abajo existen solo en tres fallas, porque solo esas tienen inclinación y profundidad registradas. La capa "Otras fallas del mapa nacional" añade cientos de líneas más finas. Ese mapa no indica aquí si son activas.'}
+            ? 'The brown sheets going down are the three faults with a recorded tilt and depth. The dashed violet ones have a recorded tilt but no depth, so we chose where they stop. For the Toro fault even the tilt is unknown. The layer "Other faults on the national map" adds hundreds of thinner lines. That map does not say here whether they are active.'
+            : 'Las láminas marrones hacia abajo son las tres fallas con inclinación y profundidad registradas. Las violetas punteadas tienen inclinación registrada pero no profundidad, así que elegimos dónde terminan. De la falla Toro no se conoce ni la inclinación. La capa "Otras fallas del mapa nacional" añade cientos de líneas más finas. Ese mapa no indica aquí si son activas.'}
         </p>
       </Answer>
 
@@ -568,11 +575,11 @@ export const UndergroundView: React.FC = () => {
       >
         <p>
           {en
-            ? `A line on the map only shows where a fault meets the surface. Below that it tilts. To hit the starting point, these faults would have to slope west at ${Math.min(...need)} to ${Math.max(...need)} degrees and stay one crack for more than ${Math.floor(u.origin.depth_km / 10) * 10} km. The three with a recorded tilt do not: two slope east, away from it, and one goes straight down. They end 23 to 32 km down.`
-            : `La línea del mapa solo muestra dónde la falla toca la superficie. Más abajo se inclina. Para llegar al punto de inicio, estas fallas tendrían que inclinarse hacia el oeste entre ${Math.min(...need)} y ${Math.max(...need)} grados y seguir como una sola grieta por más de ${Math.floor(u.origin.depth_km / 10) * 10} km. Las tres con inclinación registrada no lo hacen: dos se inclinan hacia el este, alejándose, y una baja recta. Terminan entre 23 y 32 km de profundidad.`}
+            ? `A line on the map only shows where a fault meets the surface. Below that it tilts. To hit the starting point, these faults would have to slope west at ${Math.min(...need)} to ${Math.max(...need)} degrees and stay one crack for more than ${Math.floor(u.origin.depth_km / 10) * 10} km. None of the recorded tilts fits. In the database two faults slope east, away from it, and one goes straight down. They end 23 to 32 km down.`
+            : `La línea del mapa solo muestra dónde la falla toca la superficie. Más abajo se inclina. Para llegar al punto de inicio, estas fallas tendrían que inclinarse hacia el oeste entre ${Math.min(...need)} y ${Math.max(...need)} grados y seguir como una sola grieta por más de ${Math.floor(u.origin.depth_km / 10) * 10} km. Ninguna inclinación registrada encaja. En la base de datos, dos se inclinan hacia el este, alejándose, y una baja recta. Terminan entre 23 y 32 km de profundidad.`}
         </p>
         <p>
-          {en ? 'For the other four no tilt is recorded, so the angle alone cannot rule them out. Depth argues strongly against them.' : 'De las otras cuatro no hay inclinación registrada, así que el ángulo por sí solo no las descarta. La profundidad sí habla muy en contra.'}
+          {en ? 'An older USGS report says something different for Armenia and Montenegro: steep, to the west. It gives no number, so the angle alone cannot rule them out. The same goes for the Toro fault, whose tilt is unknown. Garrapatas leans too gently (50 degrees) and Romeral leans east. For all of them, depth is the strongest argument.' : 'Un informe antiguo del USGS dice otra cosa de Armenia y Montenegro: inclinación fuerte hacia el oeste. No da un número, así que el ángulo por sí solo no las descarta. Lo mismo vale para la falla Toro, cuya inclinación no se conoce. Garrapatas se inclina muy poco (50 grados) y Romeral lo hace hacia el este. Para todas, la profundidad es el argumento más fuerte.'}
         </p>
       </Answer>
       </div>
@@ -587,8 +594,8 @@ export const UndergroundView: React.FC = () => {
         </p>
         <p>
           {en
-            ? 'If the modelled plane were extended straight up, it would meet the surface along a line that starts a few kilometres from Pereira and runs southwest. The model gives no sign that it did: sliding fades to about 0.1 m at its upper edge. Below ground the block has the same scale in all directions. Hills are drawn 3 times taller. Fault planes assume one constant tilt.'
-            : 'Si el plano modelado se prolongara hacia arriba, tocaría la superficie en una línea que empieza a pocos kilómetros de Pereira y va hacia el suroeste. El modelo no da señales de que haya ocurrido: el deslizamiento baja a unos 0,1 m en su borde superior. Bajo tierra el bloque tiene la misma escala en todas las direcciones. Las montañas se dibujan 3 veces más altas. Los planos de falla suponen una inclinación constante.'}
+            ? 'If the modelled plane were extended straight up, it would meet the surface along a line that starts a few kilometres from Pereira and runs southwest. The model gives no sign that it did: sliding fades to about 0.1 m at its upper edge. Below ground the block has the same scale in all directions. Hills are drawn 3 times taller. Fault planes assume one constant tilt. The report (Paris et al., 2000) calls Armenia and Montenegro normal faults with the west side up, which fits an east tilt better than the west tilt it states, so we kept the tilt from the database. It also gives slower rates for both, under 0.2 mm a year against 0.5.'
+            : 'Si el plano modelado se prolongara hacia arriba, tocaría la superficie en una línea que empieza a pocos kilómetros de Pereira y va hacia el suroeste. El modelo no da señales de que haya ocurrido: el deslizamiento baja a unos 0,1 m en su borde superior. Bajo tierra el bloque tiene la misma escala en todas las direcciones. Las montañas se dibujan 3 veces más altas. Los planos de falla suponen una inclinación constante. El informe (Paris et al., 2000) describe Armenia y Montenegro como fallas normales con el lado oeste levantado, lo que encaja mejor con una inclinación al este que con la del oeste que indica, así que mantuvimos la de la base de datos. También da tasas más lentas para ambas: menos de 0,2 mm por año frente a 0,5.'}
         </p>
         <p>
           {en
@@ -604,7 +611,7 @@ export const UndergroundView: React.FC = () => {
           <table className="audit-table">
             <thead>
               <tr>
-                {(en ? ['Active fault', 'Recorded tilt', 'Ends at', 'Tilt needed to reach the start'] : ['Falla activa', 'Inclinación registrada', 'Termina a', 'Inclinación necesaria para llegar al inicio']).map((h) => <th key={h}>{h}</th>)}
+                {(en ? ['Active fault', 'Tilt in the database', 'Tilt in the USGS report', 'Ends at', 'Tilt needed to reach the start'] : ['Falla activa', 'Inclinación en la base de datos', 'Inclinación en el informe del USGS', 'Termina a', 'Inclinación necesaria para llegar al inicio']).map((h) => <th key={h}>{h}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -612,6 +619,7 @@ export const UndergroundView: React.FC = () => {
                 <tr key={String(p.id)}>
                   <td>{String(en ? p.name : p.name_es)}</td>
                   <td className="mono">{p.dip_deg == null ? (en ? 'not recorded' : 'sin registro') : Number(p.dip_deg) === 90 ? (en ? '90° (straight down)' : '90° (vertical)') : `${p.dip_deg}° ${p.dip_dir}`}</td>
+                  <td>{String(en ? p.report_tilt_en : p.report_tilt_es)}</td>
                   <td className="mono">{p.lower_depth_km == null ? (en ? 'not recorded' : 'sin registro') : `${p.lower_depth_km} km`}</td>
                   <td className="mono">{`${p.needed_dip_deg}° ${!en && p.needed_dip_dir === 'W' ? 'O' : p.needed_dip_dir}`}</td>
                 </tr>

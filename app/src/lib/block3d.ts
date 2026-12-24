@@ -103,6 +103,9 @@ function grid(g: Underground['block']) {
   return { ...g, at, height };
 }
 
+/** Our choice, not a measurement. It only shows which way these faults lean. */
+export const GUESSED_DEPTH_KM = 15;
+
 /** Everything that does not change while the block turns, in km from the middle of the block. */
 export function buildScene(data: AtlasData) {
   const u = data.underground;
@@ -116,9 +119,11 @@ export function buildScene(data: AtlasData) {
   const faults = gem.map((f) => {
     const p = f.properties;
     const known = typeof p.dip_deg === 'number' && typeof p.lower_depth_km === 'number';
-    const depth = known ? Number(p.lower_depth_km) : 0;
-    const shift = known ? depth / Math.tan((Number(p.dip_deg) * Math.PI) / 180) : 0;
-    const [dx, dy] = ({ E: [1, 0], W: [-1, 0], N: [0, 1], S: [0, -1] } as Record<string, [number, number]>)[String(p.dip_dir)] ?? [0, 0];
+    // The old USGS report gives a tilt but no depth: drawn as a dashed sheet down to a depth we chose
+    const guessed = !known && typeof p.report_dip_deg === 'number';
+    const depth = known ? Number(p.lower_depth_km) : guessed ? GUESSED_DEPTH_KM : 0;
+    const shift = depth ? depth / Math.tan((Number(known ? p.dip_deg : p.report_dip_deg) * Math.PI) / 180) : 0;
+    const [dx, dy] = ({ E: [1, 0], W: [-1, 0], N: [0, 1], S: [0, -1], NW: [-Math.SQRT1_2, Math.SQRT1_2] } as Record<string, [number, number]>)[String(known ? p.dip_dir : p.report_dip_dir)] ?? [0, 0];
     const parts = lines(f).flatMap((l) => clipLine(l, b));
     // An end that touches another recorded active fault is a junction, not an end
     const joined = ([lon, lat]: [number, number]) =>
@@ -126,6 +131,7 @@ export function buildScene(data: AtlasData) {
     return {
       props: p,
       known,
+      guessed,
       depth,
       dx: dx * shift,
       dy: dy * shift,
@@ -399,13 +405,19 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
 
   if (on.faults)
     for (const f of sc.faults) {
-      if (!f.known) continue;
+      if (!f.known && !f.guessed) continue;
       for (const line of f.flat)
         for (let i = 1; i < line.length; i++) {
           const [p, q] = [line[i - 1], line[i]];
           path([[...p, 0], [...q, 0], [q[0] + f.dx, q[1] + f.dy, -f.depth], [p[0] + f.dx, p[1] + f.dy, -f.depth]]);
-          fill('rgba(74,44,23,0.42)');
+          fill(f.known ? 'rgba(74,44,23,0.42)' : 'rgba(79,70,229,0.13)');
         }
+      if (f.guessed) {
+        for (const line of f.flat) {
+          path([...line.map(([x, y]): P3 => [x, y, 0]), ...[...line].reverse().map(([x, y]): P3 => [x + f.dx, y + f.dy, -f.depth])]);
+          stroke('#4F46E5', 1.5, [5, 4]);
+        }
+      }
     }
 
   // Waves leave in every direction: each front is a ball that grows, cut off at the edge of the block

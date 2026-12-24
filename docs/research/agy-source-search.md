@@ -41,13 +41,13 @@ before it enters the atlas. A wrong citation costs more than a missing one.
 
 ### B. Faults near Pereira
 For each of these: tilt (dip angle and direction), depth, slip rate, and where the mapped line really ends.
-The atlas has no tilt for them and draws nothing below ground.
+The atlas has only one average tilt each for Romeral and Garrapatas (SRC-055), none for Toro, and no depth.
 1. Romeral fault (also called Romeral fault system, Cauca-Romeral, Silvia-Pijao, San Jerónimo, Cauca-Almaguer)
 2. Toro fault
 3. Garrapatas fault
 4. Independent values for Armenia, Montenegro and Ibagué. The atlas uses 72° E, 72° E and 90°.
-Try the SGC reports, "Mapa de Deformaciones Cuaternarias de Colombia", USGS Open-File Report 00-0284
-(Paris and others, 2000) and studies after the 1999 Armenia earthquake.
+   SRC-055 says Armenia and Montenegro lean steeply west instead. Which direction is right?
+Try the SGC reports, "Mapa de Deformaciones Cuaternarias de Colombia" and studies after the 1999 Armenia earthquake.
 
 ### C. Plate motion and volcanoes
 1. Open full texts of sources the atlas knows only from their abstract:

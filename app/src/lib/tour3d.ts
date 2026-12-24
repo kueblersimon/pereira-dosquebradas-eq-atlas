@@ -84,8 +84,8 @@ export function buildTour3d(u: Underground, lang: Language): Tour3dStep[] {
         ? 'A white ring means the record ends there. The fault may go on. At the edge of the block, only our picture ends.'
         : 'Un anillo blanco indica que el registro termina ahí. La falla puede continuar. En el borde del bloque, solo termina nuestro dibujo.',
       more: en
-        ? 'Dark lines are the active faults in a world database. Three have a known tilt and are drawn as sheets going down. Thin lines are other faults on the national map. Tap a dark line for its name.'
-        : 'Las líneas oscuras son las fallas activas de una base de datos mundial. Tres tienen inclinación conocida y se dibujan como láminas hacia abajo. Las finas son otras fallas del mapa nacional. Toca una línea oscura para ver su nombre.',
+        ? 'Dark lines are the active faults in a world database. Brown sheets show their tilt and depth where both are on record. Dashed violet ones have only a tilt, and we chose where they stop. Thin lines are other faults on the national map. Tap a dark line for its name.'
+        : 'Las líneas oscuras son las fallas activas de una base de datos mundial. Las láminas marrones muestran inclinación y profundidad donde hay registro de ambas. Las violetas punteadas solo tienen inclinación, y elegimos dónde terminan. Las finas son otras fallas del mapa nacional. Toca una línea oscura para ver su nombre.',
       view: { yaw: -24, pitch: 48, zoom: 1.35, focus: [10, 0, -10] }, surface: 'plain', layers: ['faults', 'sgc', 'names'], clock: 0,
     },
     {
