@@ -69,6 +69,13 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
       ],
     },
     {
+      en: 'Be ready',
+      es: 'Prepárate',
+      items: [
+        { key: 'plannedShelters', en: 'Planned emergency shelters in Pereira', es: 'Refugios temporales previstos en Pereira', techEn: `${count(data?.sheltersPlanned)} places in the city's land-use plan, 2018. Not meeting points`, techEs: `${count(data?.sheltersPlanned)} lugares del plan de ordenamiento, 2018. No son puntos de encuentro`, swatch: 'circle', style: { background: '#1F6F43' } },
+      ],
+    },
+    {
       en: 'Less certain: news and social media',
       es: 'Menos seguro: noticias y redes sociales',
       items: [

@@ -1,14 +1,14 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-24**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (58 canonical sources, 3,065 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (65 canonical sources, 3,071 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
 ## 1. Feature Confidence Breakdown
 | Confidence Tier | Count | Description |
 |---|---:|---|
-| `verified_official` | 39 | SGC/USGS seismic stations (`<=130 km`), ShakeMap MMI contours, Copernicus AOI polygon, official hospitals/airport/viaduct/schools, MinJusticia Cuba collapse |
+| `verified_official` | 45 | **6** shelters planned by the city of Pereira, SGC/USGS seismic stations (`<=130 km`), ShakeMap MMI contours, Copernicus AOI polygon, official hospitals/airport/viaduct/schools, MinJusticia Cuba collapse |
 | `satellite_unvalidated` | 600 | **155** assessed 250 m damage-rate cells, plus **193** Copernicus EMSR916 points (Pereira AOI02) + **252** ICube-SERTIT Charter 1048 UrbanP points (Pereira) — NOT field-validated |
 | `citizen_reported` | 599 | **40** neighbourhoods named in the news (centre of the neighbourhood, off by default), **23** USGS felt-intensity cells, plus **532** deduplicated ChatMap / OSM Colombia WhatsApp pins + **4** press-compiled landmark incidents (`mapadelterremoto.com`) |
 | `approximate_digitized` | 773 | **692** fault traces + **44** surface rock units + **10** Pereira Decreto 932 zones + **5** Dosquebradas CARDER zones + **22** comuna and sector outlines from OpenStreetMap |
@@ -45,14 +45,22 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (58 canon
 10. **Stretched Heights, Soil Columns and Pictures:**  
    - Heights come from `SRC-024`. The plate scene stretches the land 12 times and lifts it off for show. The city view offers true height, 5 and 9 times.
    - The soil columns use the depth ranges of `SRC-011`, `SRC-012` and `SRC-030`. Where only an upper or lower limit is published, the edge is blurred. Which soil lies at which of the eight places rests on hand-placed zones.
-   - Photos and the clip (`SRC-057`) name Pereira but no street and no cause. They show single places and are not evidence of how common such damage was.
+   - The photo (`SRC-057`) says "Colombia" in its caption. Only the Commons category says Pereira. It names no street and no cause, shows a single place and is not evidence of how common such damage was.
    - Newsroom videos (`SRC-058`): we confirmed title and channel only, not the footage, the place or the date.
+11. **Safety Advice ("Be ready"):**  
+   - Main line: the national guide `SRC-059`, pages 7 to 54 read. House questions: `SRC-061`, one and two storey brick houses only, written under the 1998 code.
+   - Official texts disagree on three points (leaving an informal building, staying in bed, standing in the road). The page says so.
+   - Shelters (`SRC-063`): plan of the city, last changed in 2018. Whether they are open or intact is unknown. In August 2026 the city also used places that are not on the plan (`SRC-065`).
+   - No public list or map of evacuation meeting points was found for either city (searched 24 December 2026).
+12. **Official Ground Map of Pereira Found, Not Built In Yet:**  
+   The city's portal publishes the seismic microzonation as polygons (7 zones, changed November 2019). Our hand-placed boxes match it poorly: 84% of the box for Zone 3A lies in its Zone 3, but only 24% of the box for Zone 4 lies in its Zone 4. Finding 6 above must be recalculated with it.
 
 ---
 
 ## 3. Exact Follow-Up Files Needed to Upgrade Approximate Layers to Official Vectors
 To replace `approximate_digitized` and `unverified_gap` records with official GIS boundaries:
 1. **Pereira Microzonation Vector — `Plano No. 14C` (Shapefile / GeoPackage, EPSG:3115 or 4326):**  
+   A vector layer is public since at least 2019 (see finding 12); still to confirm that it equals Plano 14C.  
    Referenced in *Decreto 932 de 2011, Art. 6 (p. 35)* (Acuerdos 18 de 2000 & 23 de 2006). Request from **Secretaría de Planeación de Pereira / Curadurías Urbanas / AMCO**.
 2. **Dosquebradas Microzonation Vector & `Tabla 5-2` PDF (Shapefile + non-scanned spectral table):**  
    From *CARDER / Universidad de los Andes (1999–2000), Proyecto para la Mitigación de Riesgo Sísmico de Pereira, Dosquebradas y Santa Rosa de Cabal*. Request from **CARDER** or **Alcaldía de Dosquebradas — Planeación Municipal**.

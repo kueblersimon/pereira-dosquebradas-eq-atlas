@@ -3,6 +3,7 @@ import { Minus, Plus, Compass } from 'lucide-react';
 import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, stepColor } from './mapScales';
 import { drawIcon, iconFor } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
+import { shelterPins } from '../lib/shelters';
 import { softZones } from '../lib/softZones';
 import { PLACES, STREET_ZOOM } from '../lib/places';
 import type { AtlasData, FlyTarget, GeoFeature, LayerVisibility } from '../types/atlas';
@@ -316,6 +317,8 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
       });
     }
 
+    if (visibleLayers.plannedShelters) drawPolys(data.sheltersPlanned.features, { fill: () => '#1F6F43', alpha: 0.3, stroke: () => '#1F6F43', lw: 2.2, hit: true });
+
     // 5. ShakeMap MMI lines
     if (visibleLayers.activeFaults) {
       for (const f of data.activeFaults.features) {
@@ -443,6 +446,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     }
     if (visibleLayers.seismicStations) drawPins(data.shakemapStations.features, pinSize - 3);
 
+    if (visibleLayers.plannedShelters) drawPins(shelterPins(data).features, pinSize);
     if (visibleLayers.activeFaults) drawPts([epicentre(data)], () => ({ r: 10, fill: '#C83E2B', stroke: '#FFFFFF', lw: 3, alpha: 1 }));
     const label = (text: string, lon: number, lat: number, font: string, color: string, dy = 0) => {
       const [x, y] = toScreen(lon, lat);

@@ -11,6 +11,7 @@ import { GEO_COLORS } from '../lib/geo3d';
 import { GeologyStage } from './GeologyBlock';
 import { Credit, MediaCard, mediaUrl } from './Media';
 import { DriftStage, whenText } from './PlateDrift';
+import { SituationArt } from './SafetyArt';
 import { ShakeStage } from './ShakeBlock';
 import { Stage3D, useBaked } from './Stage3D';
 import { RATE_STEPS } from './mapScales';
@@ -270,13 +271,13 @@ export const StoryView: React.FC = () => {
             ? [
                 ['How hard did it shake inside the cities?', 'USGS lists no trusted recording there. A new study shows three from Pereira, but other scientists have not checked it yet.'],
                 ['How bad was it in Dosquebradas?', 'We found no public satellite survey of the city after the earthquake.'],
-                ['Where exactly does each kind of ground begin?', 'The official border map exists on paper. We found no public digital version, so our outlines are placed by hand.'],
+                ['Where exactly does each kind of ground begin?', 'Pereira publishes an official digital map. We found it late, so the outlines here are still placed by hand and differ from it. For Dosquebradas we found none.'],
                 ['Was it really the ground?', 'Older and taller buildings also stand in the centre. Nobody has yet separated the two effects.'],
               ]
             : [
                 ['¿Qué tan fuerte se movió dentro de las ciudades?', 'El USGS no incluye allí ningún registro confiable. Un estudio nuevo muestra tres de Pereira, pero otros científicos aún no lo han revisado.'],
                 ['¿Qué tan grave fue en Dosquebradas?', 'No encontramos un estudio satelital público de la ciudad después del sismo.'],
-                ['¿Dónde empieza exactamente cada tipo de suelo?', 'El mapa oficial de límites existe en papel. No encontramos una versión digital pública, así que ubicamos los contornos a mano.'],
+                ['¿Dónde empieza exactamente cada tipo de suelo?', 'Pereira publica un mapa digital oficial. Lo encontramos tarde: los contornos de aquí todavía están puestos a mano y difieren de él. De Dosquebradas no encontramos ninguno.'],
                 ['¿De verdad fue el suelo?', 'En el centro también están los edificios más antiguos y altos. Nadie ha separado todavía los dos efectos.'],
               ]
           ).map(([q, a]) => <li key={q}><strong>{q}</strong><span>{a}</span></li>)}
@@ -284,6 +285,25 @@ export const StoryView: React.FC = () => {
       ),
       sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-011'],
       deeper: { label: en ? 'Five ideas that need proof' : 'Cinco ideas que necesitan pruebas', go: () => setActiveTab('hypotheses') },
+    },
+    {
+      id: 'ready',
+      title: en ? 'What you can do' : 'Lo que puedes hacer tú',
+      text: en ? 'Earthquakes cannot be predicted. Being ready for one can be learned.' : 'Los sismos no se pueden predecir. Prepararse para uno sí se puede aprender.',
+      look: en ? 'the green zone. It shows the better place in a room.' : 'la zona verde. Muestra el mejor lugar dentro de una habitación.',
+      body: (
+        <div className="ready-scene card">
+          <SituationArt id="inside" label={en ? 'A person curled up under a strong table, away from the window and the shelf' : 'Una persona encogida debajo de una mesa resistente, lejos de la ventana y del estante'} />
+          <ol className="ready-steps">
+            {(en
+              ? ['While it shakes, do not run. Get under strong furniture and protect your neck.', 'When it stops, leave by the stairs and go to your meeting point.', 'Before the next one, fix tall furniture to the wall and pack a kit.']
+              : ['Mientras tiembla, no corras. Métete debajo de un mueble resistente y protege la nuca.', 'Cuando pare, sal por las escaleras y ve al punto de encuentro.', 'Antes del próximo, fija los muebles altos a la pared y arma un kit.']
+            ).map((s) => <li key={s}>{s}</li>)}
+          </ol>
+        </div>
+      ),
+      sources: ['SRC-059'],
+      deeper: { label: en ? 'Every situation, house check, shelters' : 'Cada situación, revisión de la casa, refugios', go: () => setActiveTab('ready') },
     },
   ];
 

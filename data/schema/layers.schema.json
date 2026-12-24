@@ -51,7 +51,7 @@
                   "seismic_station",
                   "scientific_hypothesis",
                   "exposure_grid",
-                  "felt_intensity", "geology", "news_report"
+                  "felt_intensity", "geology", "news_report", "planned_shelter"
                 ]
               },
               "municipality": { "enum": ["Pereira", "Dosquebradas", "Regional"] },

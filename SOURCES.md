@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (58 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (65 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -62,6 +62,13 @@ Generated automatically from `data/sources.json` (58 canonical sources, access d
 | **SRC-056** | [Changes in Motion of the Nazca/Farallon Plate Over the Last 34 Million Years](https://doi.org/10.1029/2025JB031933) | Wilson and DeMets, Journal of Geophysical Research: Solid Earth 130, e2025JB031933 (2025) | `2025-10-21` | `approximate_digitized` | `—` |
 | **SRC-057** | [Category: Pereira 2026 Colombia earthquake (photos and video by World Central Kitchen)](https://commons.wikimedia.org/wiki/Category:Pereira_2026_Colombia_earthquake) | Wikimedia Commons, first published by World Central Kitchen on Flickr | `2026-08-12` | `citizen_reported` | `—` |
 | **SRC-058** | [News videos from Pereira on YouTube (El Tiempo, Noticias Caracol, France 24 Español)](https://www.youtube.com/watch?v=J5KdTQ4UGUI) | El Tiempo, Noticias Caracol, France 24 Español | `2026-12-24` | `citizen_reported` | `—` |
+| **SRC-059** | [Guía de preparativos ante sismo](https://portal.gestiondelriesgo.gov.co/Documents/Guias/Guia-sismos-digital-f%20(5)%20(2).pdf) | Unidad Nacional para la Gestión del Riesgo de Desastres (UNGRD), first edition, ISBN 978-958-5509-35-1 | `2024-11-30` | `verified_official` | `—` |
+| **SRC-060** | [Información de preparativos ante un Sismo](https://www2.sgc.gov.co/Noticias/Paginas/Informaci%C3%B3n-de-preparativos-ante-un-Sismo.aspx) | Servicio Geológico Colombiano (SGC) | `2019-01-31` | `verified_official` | `—` |
+| **SRC-061** | [Manual de construcción, evaluación y rehabilitación sismo resistente de viviendas de mampostería](https://www.pseau.org/outils/ouvrages/ais_mamposteria_fraccionado_es.pdf) | Asociación Colombiana de Ingeniería Sísmica (AIS), with FOREC and Universidad de los Andes | `2001-01-01` | `verified_official` | `—` |
+| **SRC-062** | [What should I do DURING an earthquake?](https://www.usgs.gov/faqs/what-should-i-do-during-earthquake) | United States Geological Survey (USGS), frequently asked questions | `2026-12-24` | `verified_official` | `—` |
+| **SRC-063** | [Refugios temporales de emergencia (layer of the land-use plan)](https://mapas-pereira.opendata.arcgis.com/datasets/42240879c56e486da8c48d1bbccad19a_2) | Alcaldía de Pereira, Portal Geográfico de Pereira | `2018-03-05` | `verified_official` | `e8b6eae9bcef` |
+| **SRC-064** | [Dosquebradas amplía su red de albergues para las familias afectadas por el terremoto](https://dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9980-dosquebradas-amplia-su-red-de-albergues-para-las-familias-afectadas-por-el-terremoto) | Alcaldía de Dosquebradas | `2026-08-14` | `verified_official` | `—` |
+| **SRC-065** | [Entre albergues y carpas en las calles: así se refugian en Pereira los que perdieron sus casas](https://www.elcolombiano.com/colombia/afectados-por-terremoto-en-pereira-colombia-que-perdieron-sus-casas-pasan-la-noche-en-albergues-y-carpas-en-las-calles-AD39901054) | El Colombiano | `2026-08-13` | `citizen_reported` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -600,10 +607,10 @@ Generated automatically from `data/sources.json` (58 canonical sources, access d
 - **Publisher:** Wikimedia Commons, first published by World Central Kitchen on Flickr
 - **URL:** https://commons.wikimedia.org/wiki/Category:Pereira_2026_Colombia_earthquake
 - **Publication / Cutoff / Access:** `2026-08-12` / `2026-08-12` / `2026-12-24`
-- **Spatial Precision:** city only, no street given
+- **Spatial Precision:** country in the caption, city from the Commons category
 - **Confidence Tier:** `citizen_reported`
 - **License:** CC BY 4.0, checked on Commons by its Flickr review. Pictures are made smaller here.
-- **Caveats / Notes:** The captions name Pereira but no street and no cause of collapse. A photo shows one place and says nothing about how common such damage was. Files are stored in data/raw/ as media_*; the list is in scripts/media.py.
+- **Caveats / Notes:** The caption of the one photo used says Colombia, not which city; Commons files it under Pereira. No street and no cause of collapse is given. A photo shows one place and says nothing about how common such damage was. Files are stored in data/raw/ as media_*; the list is in scripts/media.py.
 
 ### SRC-058 — News videos from Pereira on YouTube (El Tiempo, Noticias Caracol, France 24 Español)
 - **Publisher:** El Tiempo, Noticias Caracol, France 24 Español
@@ -613,3 +620,67 @@ Generated automatically from `data/sources.json` (58 canonical sources, access d
 - **Confidence Tier:** `citizen_reported`
 - **License:** All rights reserved. Nothing is copied: the app embeds the channel's own upload after a tap.
 - **Caveats / Notes:** Chosen because each one explains something about buildings; clips of collapses as they happen are left out on purpose. Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).
+
+### SRC-059 — Guía de preparativos ante sismo
+- **Publisher:** Unidad Nacional para la Gestión del Riesgo de Desastres (UNGRD), first edition, ISBN 978-958-5509-35-1
+- **URL:** https://portal.gestiondelriesgo.gov.co/Documents/Guias/Guia-sismos-digital-f%20(5)%20(2).pdf
+- **Publication / Cutoff / Access:** `2024-11-30` / `2024-11-30` / `2026-12-24`
+- **Spatial Precision:** advice for the whole country
+- **Confidence Tier:** `verified_official`
+- **License:** No licence stated. Facts restated in our own words and linked; the document is not stored here.
+- **Caveats / Notes:** National guide for before, during and after an earthquake, pages 7 to 54 read. Used for: safe places and myths (pp. 18-19), securing the home (pp. 20-21), kit and family plan (pp. 22-24), protective position and situations (pp. 32-35), leaving, meeting point and return (pp. 38-44), crack widths (pp. 48-53). The guide says November 2024; the day is a placeholder. Its list of phone numbers gives 199 for the fire service; the atlas shows only the general line 123.
+
+### SRC-060 — Información de preparativos ante un Sismo
+- **Publisher:** Servicio Geológico Colombiano (SGC)
+- **URL:** https://www2.sgc.gov.co/Noticias/Paginas/Informaci%C3%B3n-de-preparativos-ante-un-Sismo.aspx
+- **Publication / Cutoff / Access:** `2019-01-31` / `2019-01-31` / `2026-12-24`
+- **Spatial Precision:** advice for the whole country
+- **Confidence Tier:** `verified_official`
+- **License:** No licence stated. Facts restated in our own words and linked; the document is not stored here.
+- **Caveats / Notes:** Older than SRC-059 and different in three points: it advises trying to leave an informal building at once, staying in bed or beside it, and walking carefully to the middle of the street. The atlas follows the newer guide and states the difference.
+
+### SRC-061 — Manual de construcción, evaluación y rehabilitación sismo resistente de viviendas de mampostería
+- **Publisher:** Asociación Colombiana de Ingeniería Sísmica (AIS), with FOREC and Universidad de los Andes
+- **URL:** https://www.pseau.org/outils/ouvrages/ais_mamposteria_fraccionado_es.pdf
+- **Publication / Cutoff / Access:** `2001-01-01` / `2001-01-01` / `2026-12-24`
+- **Spatial Precision:** one and two storey brick houses
+- **Confidence Tier:** `verified_official`
+- **License:** No licence stated. Facts restated in our own words and linked; the document is not stored here.
+- **Caveats / Notes:** Written after the 1999 Eje Cafetero earthquake for laypeople and builders. Chapter 2 rates each part of a house as low, medium or high vulnerability. It follows the 1998 building code, since replaced by NSR-10 (2010), so it is used for what to look at, not for design. The file carries no year; it was written between the code of 1998 and the closing of FOREC, and 2001 is our placeholder. Does not cover apartment blocks.
+
+### SRC-062 — What should I do DURING an earthquake?
+- **Publisher:** United States Geological Survey (USGS), frequently asked questions
+- **URL:** https://www.usgs.gov/faqs/what-should-i-do-during-earthquake
+- **Publication / Cutoff / Access:** `2026-12-24` / `2026-12-24` / `2026-12-24`
+- **Spatial Precision:** general advice, written for the United States
+- **Confidence Tier:** `verified_official`
+- **License:** U.S. Public Domain
+- **Caveats / Notes:** Used only as a second opinion: stay inside, get under a desk or table and hold on, do not rush outside while the building shakes. The page shows no date, so the day we read it is given.
+
+### SRC-063 — Refugios temporales de emergencia (layer of the land-use plan)
+- **Publisher:** Alcaldía de Pereira, Portal Geográfico de Pereira
+- **URL:** https://mapas-pereira.opendata.arcgis.com/datasets/42240879c56e486da8c48d1bbccad19a_2
+- **Publication / Cutoff / Access:** `2016-11-11` / `2018-03-05` / `2026-12-24`
+- **Spatial Precision:** polygons published by the city
+- **Confidence Tier:** `verified_official`
+- **License:** Public open data portal of the city; no licence text given
+- **Archived Snapshot:** `data/raw/pereira_shelters_plan.geojson` (SHA-256: `e8b6eae9bcef8ccdc948c56553d5897b812f6283bd19eadaf8ee6d68c1822370`)
+- **Caveats / Notes:** 13 polygons with 6 names, tagged POT (land-use plan). The portal has no description of the layer. These are places set aside to house people after a disaster, not meeting points for leaving a building. Last changed in March 2018, so they may be out of date.
+
+### SRC-064 — Dosquebradas amplía su red de albergues para las familias afectadas por el terremoto
+- **Publisher:** Alcaldía de Dosquebradas
+- **URL:** https://dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9980-dosquebradas-amplia-su-red-de-albergues-para-las-familias-afectadas-por-el-terremoto
+- **Publication / Cutoff / Access:** `2026-08-14` / `2026-08-14` / `2026-12-24`
+- **Spatial Precision:** named places
+- **Confidence Tier:** `verified_official`
+- **License:** All rights reserved. Facts restated in our own words and linked.
+- **Caveats / Notes:** Three temporary shelters open on 14 August 2026 and a fourth planned in La Graciela. Whether any is still open is not known to us.
+
+### SRC-065 — Entre albergues y carpas en las calles: así se refugian en Pereira los que perdieron sus casas
+- **Publisher:** El Colombiano
+- **URL:** https://www.elcolombiano.com/colombia/afectados-por-terremoto-en-pereira-colombia-que-perdieron-sus-casas-pasan-la-noche-en-albergues-y-carpas-en-las-calles-AD39901054
+- **Publication / Cutoff / Access:** `2026-08-13` / `2026-08-13` / `2026-12-24`
+- **Spatial Precision:** named places
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
+- **Caveats / Notes:** Lists four large city shelters in August 2026: Parque El Oso, Parque Olaya, the Mora Mora stadium and the Coliseo Mayor. The article names private people; this atlas does not repeat any name.

@@ -34,6 +34,7 @@ from shapely.ops import unary_union
 
 import exposure_analysis as exposure
 import news_reports
+import official_maps
 import media
 import underground
 
@@ -918,11 +919,11 @@ def build_sources() -> dict:
             "publication_date": "2026-08-12",
             "cutoff_date": "2026-08-12",
             "access_date": "2026-12-24",
-            "spatial_precision": "city only, no street given",
+            "spatial_precision": "country in the caption, city from the Commons category",
             "confidence_tier": "citizen_reported",
             "license": "CC BY 4.0, checked on Commons by its Flickr review. Pictures are made smaller here.",
             "raw_file": None,
-            "notes": 'The captions name Pereira but no street and no cause of collapse. A photo shows one place and says nothing about how common such damage was. Files are stored in data/raw/ as media_*; the list is in scripts/media.py.',
+            "notes": 'The caption of the one photo used says Colombia, not which city; Commons files it under Pereira. No street and no cause of collapse is given. A photo shows one place and says nothing about how common such damage was. Files are stored in data/raw/ as media_*; the list is in scripts/media.py.',
         },
         {
             "source_id": "SRC-058",
@@ -937,6 +938,104 @@ def build_sources() -> dict:
             "license": "All rights reserved. Nothing is copied: the app embeds the channel's own upload after a tap.",
             "raw_file": None,
             "notes": 'Chosen because each one explains something about buildings; clips of collapses as they happen are left out on purpose. Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).',
+        },
+        {
+            "source_id": "SRC-059",
+            "title": 'Guía de preparativos ante sismo',
+            "publisher": 'Unidad Nacional para la Gestión del Riesgo de Desastres (UNGRD), first edition, ISBN 978-958-5509-35-1',
+            "url": 'https://portal.gestiondelriesgo.gov.co/Documents/Guias/Guia-sismos-digital-f%20(5)%20(2).pdf',
+            "publication_date": "2024-11-30",
+            "cutoff_date": "2024-11-30",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'advice for the whole country',
+            "confidence_tier": "verified_official",
+            "license": 'No licence stated. Facts restated in our own words and linked; the document is not stored here.',
+            "raw_file": None,
+            "notes": 'National guide for before, during and after an earthquake, pages 7 to 54 read. Used for: safe places and myths (pp. 18-19), securing the home (pp. 20-21), kit and family plan (pp. 22-24), protective position and situations (pp. 32-35), leaving, meeting point and return (pp. 38-44), crack widths (pp. 48-53). The guide says November 2024; the day is a placeholder. Its list of phone numbers gives 199 for the fire service; the atlas shows only the general line 123.',
+        },
+        {
+            "source_id": "SRC-060",
+            "title": 'Información de preparativos ante un Sismo',
+            "publisher": 'Servicio Geológico Colombiano (SGC)',
+            "url": 'https://www2.sgc.gov.co/Noticias/Paginas/Informaci%C3%B3n-de-preparativos-ante-un-Sismo.aspx',
+            "publication_date": "2019-01-31",
+            "cutoff_date": "2019-01-31",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'advice for the whole country',
+            "confidence_tier": "verified_official",
+            "license": 'No licence stated. Facts restated in our own words and linked; the document is not stored here.',
+            "raw_file": None,
+            "notes": 'Older than SRC-059 and different in three points: it advises trying to leave an informal building at once, staying in bed or beside it, and walking carefully to the middle of the street. The atlas follows the newer guide and states the difference.',
+        },
+        {
+            "source_id": "SRC-061",
+            "title": 'Manual de construcción, evaluación y rehabilitación sismo resistente de viviendas de mampostería',
+            "publisher": 'Asociación Colombiana de Ingeniería Sísmica (AIS), with FOREC and Universidad de los Andes',
+            "url": 'https://www.pseau.org/outils/ouvrages/ais_mamposteria_fraccionado_es.pdf',
+            "publication_date": "2001-01-01",
+            "cutoff_date": "2001-01-01",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'one and two storey brick houses',
+            "confidence_tier": "verified_official",
+            "license": 'No licence stated. Facts restated in our own words and linked; the document is not stored here.',
+            "raw_file": None,
+            "notes": 'Written after the 1999 Eje Cafetero earthquake for laypeople and builders. Chapter 2 rates each part of a house as low, medium or high vulnerability. It follows the 1998 building code, since replaced by NSR-10 (2010), so it is used for what to look at, not for design. The file carries no year; it was written between the code of 1998 and the closing of FOREC, and 2001 is our placeholder. Does not cover apartment blocks.',
+        },
+        {
+            "source_id": "SRC-062",
+            "title": 'What should I do DURING an earthquake?',
+            "publisher": 'United States Geological Survey (USGS), frequently asked questions',
+            "url": 'https://www.usgs.gov/faqs/what-should-i-do-during-earthquake',
+            "publication_date": "2026-12-24",
+            "cutoff_date": "2026-12-24",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'general advice, written for the United States',
+            "confidence_tier": "verified_official",
+            "license": 'U.S. Public Domain',
+            "raw_file": None,
+            "notes": 'Used only as a second opinion: stay inside, get under a desk or table and hold on, do not rush outside while the building shakes. The page shows no date, so the day we read it is given.',
+        },
+        {
+            "source_id": "SRC-063",
+            "title": 'Refugios temporales de emergencia (layer of the land-use plan)',
+            "publisher": 'Alcaldía de Pereira, Portal Geográfico de Pereira',
+            "url": 'https://mapas-pereira.opendata.arcgis.com/datasets/42240879c56e486da8c48d1bbccad19a_2',
+            "publication_date": "2016-11-11",
+            "cutoff_date": "2018-03-05",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'polygons published by the city',
+            "confidence_tier": "verified_official",
+            "license": 'Public open data portal of the city; no licence text given',
+            "raw_file": 'data/raw/pereira_shelters_plan.geojson',
+            "notes": '13 polygons with 6 names, tagged POT (land-use plan). The portal has no description of the layer. These are places set aside to house people after a disaster, not meeting points for leaving a building. Last changed in March 2018, so they may be out of date.',
+        },
+        {
+            "source_id": "SRC-064",
+            "title": 'Dosquebradas amplía su red de albergues para las familias afectadas por el terremoto',
+            "publisher": 'Alcaldía de Dosquebradas',
+            "url": 'https://dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9980-dosquebradas-amplia-su-red-de-albergues-para-las-familias-afectadas-por-el-terremoto',
+            "publication_date": "2026-08-14",
+            "cutoff_date": "2026-08-14",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'named places',
+            "confidence_tier": "verified_official",
+            "license": 'All rights reserved. Facts restated in our own words and linked.',
+            "raw_file": None,
+            "notes": 'Three temporary shelters open on 14 August 2026 and a fourth planned in La Graciela. Whether any is still open is not known to us.',
+        },
+        {
+            "source_id": "SRC-065",
+            "title": 'Entre albergues y carpas en las calles: así se refugian en Pereira los que perdieron sus casas',
+            "publisher": 'El Colombiano',
+            "url": 'https://www.elcolombiano.com/colombia/afectados-por-terremoto-en-pereira-colombia-que-perdieron-sus-casas-pasan-la-noche-en-albergues-y-carpas-en-las-calles-AD39901054',
+            "publication_date": "2026-08-13",
+            "cutoff_date": "2026-08-13",
+            "access_date": "2026-12-24",
+            "spatial_precision": 'named places',
+            "confidence_tier": "citizen_reported",
+            "license": 'All rights reserved. Facts restated in our own words and linked; no text or image copied.',
+            "raw_file": None,
+            "notes": 'Lists four large city shelters in August 2026: Parque El Oso, Parque Olaya, the Mora Mora stadium and the Coliseo Mayor. The article names private people; this atlas does not repeat any name.',
         },
     ]
 
@@ -2132,6 +2231,7 @@ def main() -> int:
         "pereira_records.json": records,
         "press_inventory.json": press,
         "news_reports.geojson": news_fc,
+        "shelters_planned.geojson": official_maps.build_shelters(RAW),
         "news_reports.json": news_list,
         "terrain_transect.json": {**{k: transect[k] for k in ("columns", "waypoints", "points")}, "source_ids": ["SRC-024"]},
         "hypotheses.json": {"disclaimer": "Informed scientific speculation — NOT verified official facts.", "hypotheses": hypotheses_list},
@@ -2153,7 +2253,7 @@ def main() -> int:
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
             return 1
-    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson", "news_reports.geojson"):
+    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson", "news_reports.geojson", "shelters_planned.geojson"):
         errs = list(lay_val.iter_errors(outputs[fname]))
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)

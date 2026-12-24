@@ -44,6 +44,7 @@ LAYER_FILES = {
     "active_faults.geojson",
     "geology_units.geojson",
     "news_reports.geojson",
+    "shelters_planned.geojson",
 }
 
 

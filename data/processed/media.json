@@ -5,6 +5,32 @@
   ],
   "items": [
     {
+      "id": "MED-P1",
+      "kind": "photo",
+      "file": "media_street_rubble.jpg",
+      "chapter": "buildings",
+      "date": "2026-08-12",
+      "title": {
+        "en": "Why to keep away from walls outside",
+        "es": "Por qué alejarse de las fachadas"
+      },
+      "text": {
+        "en": "Parts of the building on the left fell outwards. Look at how far the rubble reaches into the street, while the houses opposite still stand. That is why the national guide says to move away from façades, poles and signs.",
+        "es": "Partes del edificio de la izquierda cayeron hacia afuera. Mira hasta dónde llegan los escombros en la calle, mientras las casas de enfrente siguen en pie. Por eso la guía nacional pide alejarse de fachadas, postes y vallas."
+      },
+      "licence": "CC BY 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "World Central Kitchen",
+      "source": "SRC-057",
+      "basis": {
+        "en": "The photographer's caption says Colombia, not which city. Wikimedia Commons files the picture under Pereira.",
+        "es": "La descripción original dice Colombia, no qué ciudad. Wikimedia Commons archiva la foto en Pereira."
+      },
+      "page": "https://commons.wikimedia.org/wiki/File:Colombia_after_the_earthquake_-_WCK.jpg",
+      "width": 1280,
+      "height": 960
+    },
+    {
       "id": "MED-V1",
       "youtube": "J5KdTQ4UGUI",
       "credit": "El Tiempo",

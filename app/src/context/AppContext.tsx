@@ -63,6 +63,7 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   activeFaults: false,
   geologyUnits: false,
   newsReports: false,
+  plannedShelters: false,
   satellitePhoto: false,
 };
 
@@ -112,6 +113,7 @@ const DATA_FILES = {
   pressInventory: 'press_inventory.json',
   newsReports: 'news_reports.geojson',
   newsList: 'news_reports.json',
+  sheltersPlanned: 'shelters_planned.geojson',
   terrainTransect: 'terrain_transect.json',
 } satisfies Record<keyof AtlasData, string>;
 

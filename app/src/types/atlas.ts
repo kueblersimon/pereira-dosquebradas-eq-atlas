@@ -19,7 +19,7 @@ export type GeometryPrecision =
 export type Language = 'en' | 'es';
 /** The four 3D scenes and the recordings on the "In 3D" page, shown one at a time. */
 export type LabScene = 'break' | 'plates' | 'ground' | 'buildings' | 'records';
-export type ActiveTab = 'story' | 'map' | 'physics' | 'impact' | 'hypotheses' | 'audit';
+export type ActiveTab = 'story' | 'map' | 'physics' | 'impact' | 'ready' | 'hypotheses' | 'audit';
 
 export interface SourceRecord {
   source_id: string;
@@ -467,6 +467,7 @@ export interface LayerVisibility {
   activeFaults: boolean;
   geologyUnits: boolean;
   newsReports: boolean;
+  plannedShelters: boolean;
   satellitePhoto: boolean;
 }
 
@@ -543,5 +544,6 @@ export interface AtlasData {
   pressInventory: PressInventory;
   newsReports: GeoFeatureCollection;
   newsList: NewsList;
+  sheltersPlanned: GeoFeatureCollection;
   terrainTransect: TerrainTransect;
 }

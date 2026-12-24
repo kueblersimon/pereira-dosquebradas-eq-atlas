@@ -28,8 +28,8 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 ---
 
 ## Key Features
-- **Story (opening page)**: eight short chapters from the break to the open questions. Each has one moving picture, a "Look for" line, its sources, and a way deeper into the map or the 3D scenes. `app/src/components/StoryView.tsx`.
-- **Photos and videos**: freely licensed photos and a clip from Pereira, stored with credit and licence, plus newsroom videos that load from YouTube only after a tap. The list is `scripts/media.py`.
+- **Story (opening page)**: nine short chapters from the break to the open questions and what you can do. Each has one moving picture, a "Look for" line, its sources, and a way deeper into the map or the 3D scenes. `app/src/components/StoryView.tsx`.
+- **Photos and videos**: one freely licensed photo, stored with credit and licence, plus newsroom videos that load from YouTube only after a tap. The list is `scripts/media.py`.
 - **Interactive Map (`MapLibre GL JS` + `Esri World Light Gray` + open `AWS Terrarium` DEM hillshade)**
   - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **blurred patches** = `approximate_digitized` microzonation (the hand-placed boxes show in Audit Mode), **dashed polygons** = approximate sectors, **hollow circles** = the source names only an area, not a building, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas outside the Copernicus area), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
   - **Damage per 1,000 buildings**: 250 m cells dividing Copernicus damage by Overture building footprints. Cells outside the assessed area are grey, never zero. Zooming in fades the squares and shows each damaged building.
@@ -54,6 +54,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
   - **What news and social media said** (off by default on the map): 13 reports retold in our own words with links, plus counts from the press list, pinned per neighbourhood and never per building. Reports that disagree are shown side by side, private names are left out, and social media posts appear only where fact-checkers had located them.
   - **Fasecolda Private Insurance Payouts** (`$841.4B` Pereira #1, `$219.7B` Dosquebradas #3, `$1.09T` Risaralda #1) vs. uninsured RUD households.
   - **Zero Silent Fabrication** card showing `IE Popular Diocesano` (1,221 students, total collapse, missing coordinates in MEN/SISE).
+- **Be ready tab**: what to do while it shakes (six situations), afterwards and before, how to read cracks, nine things to look for in a brick house, two myths, where official advice differs, Pereira's planned shelters, and links to the official offices. Each line names its source and page. No public map of evacuation meeting points was found for either city, and the page says so. `app/src/components/ReadyView.tsx`.
 - **Evidence tab**: open questions, and all data and sources.
 - **Scientific Hypotheses (`HYP-001`–`HYP-005`)**: Speculative synthesis kept apart from the facts, with evidence anchors, proposed mechanisms, map jumps, and concrete falsification/verification tests.
 - **Short first, details on request**: long explanations open with "More", so nothing was removed.

@@ -72,6 +72,7 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
     rows.push([dot('#C83E2B', 13), en ? 'Here, 116 km down, it started' : 'Aquí empezó, a 116 km de profundidad']);
   }
   if (v.newsReports) rows.push([pin('news', true), en ? 'Neighbourhood named in the news, not checked' : 'Barrio nombrado en las noticias, sin verificar']);
+  if (v.plannedShelters) rows.push([pin('shelter'), en ? 'Planned emergency shelter, city plan' : 'Refugio temporal previsto, plan de la ciudad']);
   if (v.mmiContours) rows.push([<span key="m" style={{ width: 18, borderTop: '2.5px solid #D97706' }} />, en ? 'Lines of equal calculated shaking' : 'Líneas de igual sacudida calculada']);
   if (v.hypotheses) rows.push([box('hypothesis'), en ? 'Idea being tested, not a fact' : 'Idea por comprobar, no un hecho']);
 

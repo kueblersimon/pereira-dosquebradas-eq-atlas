@@ -6,6 +6,7 @@ import {
   SearchCheck,
   Map as MapIcon,
   ShieldAlert,
+  LifeBuoy,
   Users,
 } from 'lucide-react';
 import { AppProvider, useAtlas } from './context/AppContext';
@@ -14,6 +15,7 @@ import { StoryView } from './components/StoryView';
 import { MapCanvas } from './components/MapCanvas';
 import { WaveAndResonanceLab } from './components/WaveAndResonanceLab';
 import { ImpactAndWhoPanel } from './components/ImpactAndWhoPanel';
+import { ReadyView } from './components/ReadyView';
 import { HypothesesPanel } from './components/HypothesesPanel';
 import { AuditTablePanel } from './components/AuditTablePanel';
 import { ProvenanceDrawer } from './components/ProvenanceDrawer';
@@ -53,6 +55,7 @@ const AtlasShell: React.FC = () => {
     { id: 'map', label: t.navMap, icon: <MapIcon size={16} /> },
     { id: 'physics', label: t.navPhysics, icon: <Box size={16} /> },
     { id: 'impact', label: t.navImpact, icon: <Users size={16} /> },
+    { id: 'ready', label: t.navReady, icon: <LifeBuoy size={16} /> },
     { id: 'hypotheses', label: t.navEvidence, icon: <SearchCheck size={16} /> },
   ];
   const evidence = activeTab === 'hypotheses' || activeTab === 'audit';
@@ -126,6 +129,7 @@ const AtlasShell: React.FC = () => {
         {activeTab === 'map' && <MapCanvas />}
         {activeTab === 'physics' && <WaveAndResonanceLab />}
         {activeTab === 'impact' && <ImpactAndWhoPanel />}
+        {activeTab === 'ready' && <ReadyView />}
         {activeTab === 'hypotheses' && <HypothesesPanel />}
         {activeTab === 'audit' && <AuditTablePanel />}
 

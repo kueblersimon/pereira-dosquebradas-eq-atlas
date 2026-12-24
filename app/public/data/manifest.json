@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T04:23:22Z",
+  "generated_at": "2026-12-24T04:48:44Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -62,8 +62,8 @@
     },
     {
       "file": "media.json",
-      "bytes": 2847,
-      "sha256": "c4e23c73ec01766985de12653891762aefb9f0dbd0b9a1b7f28ab00701fe8501"
+      "bytes": 4002,
+      "sha256": "d31d778375c1d4332ce2e769edb7578aa1b5eee9dbdb2f99d4d966a812b57c07"
     },
     {
       "file": "microzonation_dosquebradas.geojson",
@@ -127,6 +127,12 @@
       "feature_count": 22
     },
     {
+      "file": "shelters_planned.geojson",
+      "bytes": 14493,
+      "sha256": "7820ae78ee0e3f84bfb1fdcb91e672d90ead471c0fad3fd80c1fa3be5cc4299b",
+      "feature_count": 6
+    },
+    {
       "file": "tectonics.json",
       "bytes": 13574,
       "sha256": "38f5c9df33ce2d5d68ea4357fb129b3053a70db82372590322d7df67eeb08d83"
@@ -143,10 +149,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 49557,
-      "sha256": "0e44ed4555476a472e9aae3cf6ecae2a02ebd60af53f40f8ca507378e2636966",
-      "source_count": 58
+      "bytes": 55767,
+      "sha256": "06ca35d0b71666079b5f7444774cb18dcad93757f030db86dad3843be2c971b0",
+      "source_count": 65
     }
   ],
-  "total_bytes": 3051448
+  "total_bytes": 3073306
 }

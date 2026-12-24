@@ -15,9 +15,9 @@ from pathlib import Path
 WCK = "World Central Kitchen"
 CC_BY = {"licence": "CC BY 4.0", "licence_url": "https://creativecommons.org/licenses/by/4.0/"}
 FILE_PAGE = "https://commons.wikimedia.org/wiki/File:"
-UPLOADED = {
-    "en": "World Central Kitchen names Pereira, not the street.",
-    "es": "World Central Kitchen nombra Pereira, pero no la calle.",
+FILED = {
+    "en": "The photographer's caption says Colombia, not which city. Wikimedia Commons files the picture under Pereira.",
+    "es": "La descripción original dice Colombia, no qué ciudad. Wikimedia Commons archiva la foto en Pereira.",
 }
 CHANNEL = {
     "en": "We confirmed the title and the channel. We did not check the exact place or the day of filming ourselves.",
@@ -25,8 +25,17 @@ CHANNEL = {
 }
 
 # raw file name -> title on Wikimedia Commons, used by scripts/fetch_media.py
-COMMONS: dict[str, str] = {}
-PHOTOS: list[dict] = []
+COMMONS: dict[str, str] = {"media_street_rubble.jpg": "Colombia after the earthquake - WCK.jpg"}
+PHOTOS: list[dict] = [
+    {
+        "id": "MED-P1", "kind": "photo", "file": "media_street_rubble.jpg", "chapter": "buildings", "date": "2026-08-12",
+        "title": {"en": "Why to keep away from walls outside", "es": "Por qué alejarse de las fachadas"},
+        "text": {
+            "en": "Parts of the building on the left fell outwards. Look at how far the rubble reaches into the street, while the houses opposite still stand. That is why the national guide says to move away from façades, poles and signs.",
+            "es": "Partes del edificio de la izquierda cayeron hacia afuera. Mira hasta dónde llegan los escombros en la calle, mientras las casas de enfrente siguen en pie. Por eso la guía nacional pide alejarse de fachadas, postes y vallas.",
+        },
+    },
+]
 
 VIDEOS = [
     {
@@ -72,7 +81,7 @@ def jpeg_size(path: Path) -> tuple[int, int]:
 def build_media(raw: Path) -> dict:
     items = []
     for p in PHOTOS:
-        item = {**p, **CC_BY, "credit": WCK, "source": "SRC-057", "basis": UPLOADED, "page": FILE_PAGE + COMMONS[p["file"]].replace(" ", "_")}
+        item = {**p, **CC_BY, "credit": WCK, "source": "SRC-057", "basis": FILED, "page": FILE_PAGE + COMMONS[p["file"]].replace(" ", "_")}
         if p["kind"] == "photo":
             item["width"], item["height"] = jpeg_size(raw / p["file"])
         items.append(item)

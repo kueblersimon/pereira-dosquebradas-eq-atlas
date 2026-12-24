@@ -12,6 +12,7 @@ import { prefersReducedMotion } from '../lib/hooks';
 import { explain } from '../lib/explain';
 import { ALL_ICONS, iconId, iconImage } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
+import { shelterPins } from '../lib/shelters';
 import { softZones } from '../lib/softZones';
 import { PLACES, STREET_ZOOM } from '../lib/places';
 import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
@@ -37,6 +38,7 @@ const compareLayers = (hypotheses: boolean): LayerVisibility => ({
   activeFaults: false,
   geologyUnits: false,
   newsReports: false,
+  plannedShelters: false,
   satellitePhoto: false,
 });
 
@@ -117,6 +119,7 @@ function buildBaseStyle(): maplibregl.StyleSpecification {
           'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
         ],
         tileSize: 256,
+        maxzoom: 16, // Esri prints "Map data not yet available" on closer tiles here
         attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors',
       },
       esriRef: {
@@ -125,6 +128,7 @@ function buildBaseStyle(): maplibregl.StyleSpecification {
           'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
         ],
         tileSize: 256,
+        maxzoom: 16,
       },
       esriPhoto: {
         type: 'raster',
@@ -275,6 +279,8 @@ function registerAtlasLayers(
     infra: withIcon(filterValidFeatures(data.infrastructureNodes)),
     stations: withIcon(filterValidFeatures(data.shakemapStations)),
     news: withIcon(filterValidFeatures(data.newsReports)),
+    shelters: filterValidFeatures(data.sheltersPlanned),
+    shelterPins: withIcon(shelterPins(data)),
     damageGrid: filterValidFeatures(data.damageGrid),
     feltIntensity: filterValidFeatures(data.feltIntensity),
     geologyUnits: filterValidFeatures(data.geologyUnits),
@@ -552,8 +558,24 @@ function registerAtlasLayers(
     },
   }, 'official-inc-pts');
 
+  // 13. Shelters set aside in the city's land-use plan: the official outline, plus a pin to find it when zoomed out
+  map.addLayer({ id: 'shelter-fill', type: 'fill', source: 'shelters', paint: { 'fill-color': '#1F6F43', 'fill-opacity': 0.3 } }, 'official-inc-pts');
+  map.addLayer({ id: 'shelter-line', type: 'line', source: 'shelters', paint: { 'line-color': '#1F6F43', 'line-width': 2.2 } }, 'official-inc-pts');
+  map.addLayer({
+    id: 'shelter-pts',
+    type: 'symbol',
+    source: 'shelterPins',
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 13, 0.95, 16, 1.15],
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+    },
+  });
+
   // Interactive click handlers (priority: points first, then polygons)
   const clickableLayers = [
+    'shelter-pts',
     'infra-pts',
     'stations-pts',
     'official-inc-pts',
@@ -562,6 +584,7 @@ function registerAtlasLayers(
     'citizen-pts',
     'epicentre-pt',
     'faults-hit',
+    'shelter-fill',
     'hyp-fill',
     'grid-fill',
     'dyfi-fill',
@@ -622,6 +645,7 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['faults-hit', 'faults-case', 'faults-line', 'faults-mapped', 'faults-covered', 'epicentre-pt'], v.activeFaults);
   setVis(['geology-fill', 'geology-line'], v.geologyUnits);
   setVis(['news-pts'], v.newsReports);
+  setVis(['shelter-fill', 'shelter-line', 'shelter-pts'], v.plannedShelters);
 
   // Audit Mode: dim verified/satellite points & spotlight approximate, gap, and hypothesis layers
   if (map.getLayer('sat-pts')) {

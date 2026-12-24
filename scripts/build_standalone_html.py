@@ -43,6 +43,7 @@ KEY_MAP = [
     ("pressInventory", "press_inventory.json"),
     ("newsReports", "news_reports.geojson"),
     ("newsList", "news_reports.json"),
+    ("sheltersPlanned", "shelters_planned.geojson"),
     ("terrainTransect", "terrain_transect.json"),
 ]
 
