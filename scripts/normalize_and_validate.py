@@ -34,6 +34,7 @@ from shapely.ops import unary_union
 
 import exposure_analysis as exposure
 import news_reports
+import media
 import underground
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -655,7 +656,7 @@ def build_sources() -> dict:
             "confidence_tier": "citizen_reported",
             "license": "All rights reserved. Facts restated in our own words and linked; no text or image copied.",
             "raw_file": None,
-            "notes": 'Announces a demolition for 29 November 2026. Whether it took place was not checked.',
+            "notes": 'Announces a demolition for 29 November 2026. Later press reports (Vanguardia and RTVC Noticias) say the building was blown up that day; we saw them only as search excerpts.',
         },
         {
             "source_id": "SRC-039",
@@ -908,6 +909,34 @@ def build_sources() -> dict:
             "license": 'CC BY-NC-ND 4.0. Rotation values from Table 2 are cited, the PDF is not stored here.',
             "raw_file": None,
             "notes": 'Peer reviewed, open access. Table 2 gives the turning of the Nazca plate against South America step by step. The atlas calculates from it how fast the sea floor arrived at the trench at 4.85 N. The authors find sudden slowdowns, one of about 30 mm a year in the north 5.9 million years ago, and link it to the flat plate under northern Colombia. Date given is the date of acceptance.',
+        },
+        {
+            "source_id": "SRC-057",
+            "title": 'Category: Pereira 2026 Colombia earthquake (photos and video by World Central Kitchen)',
+            "publisher": 'Wikimedia Commons, first published by World Central Kitchen on Flickr',
+            "url": "https://commons.wikimedia.org/wiki/Category:Pereira_2026_Colombia_earthquake",
+            "publication_date": "2026-08-12",
+            "cutoff_date": "2026-08-12",
+            "access_date": "2026-12-24",
+            "spatial_precision": "city only, no street given",
+            "confidence_tier": "citizen_reported",
+            "license": "CC BY 4.0, checked on Commons by its Flickr review. Pictures are made smaller here.",
+            "raw_file": None,
+            "notes": 'The captions name Pereira but no street and no cause of collapse. A photo shows one place and says nothing about how common such damage was. Files are stored in data/raw/ as media_*; the list is in scripts/media.py.',
+        },
+        {
+            "source_id": "SRC-058",
+            "title": 'News videos from Pereira on YouTube (BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español)',
+            "publisher": 'BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español',
+            "url": "https://www.youtube.com/watch?v=1ZlHBNd3RjQ",
+            "publication_date": "2026-08-10",
+            "cutoff_date": "2026-12-24",
+            "access_date": "2026-12-24",
+            "spatial_precision": "city or building named in the title",
+            "confidence_tier": "citizen_reported",
+            "license": "All rights reserved. Nothing is copied: the app embeds the channel's own upload after a tap.",
+            "raw_file": None,
+            "notes": 'Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).',
         },
     ]
 
@@ -2098,6 +2127,8 @@ def main() -> int:
         "geology_units.geojson": underground.build_units(RAW),
         "underground.json": underground.build_underground(RAW, usgs_event),
         "tectonics.json": underground.build_tectonics(RAW, usgs_event),
+        "relief.json": underground.build_relief(RAW),
+        "media.json": media.build_media(RAW),
         "pereira_records.json": records,
         "press_inventory.json": press,
         "news_reports.geojson": news_fc,
@@ -2107,7 +2138,7 @@ def main() -> int:
     }
 
     for fname, obj in outputs.items():
-        (PROC / fname).write_text(json.dumps(obj, indent=None if fname in ("damage_grid.geojson", "terrain_transect.json", "geology_units.geojson", "underground.json", "tectonics.json", "active_faults.geojson") else 2, ensure_ascii=False), encoding="utf-8")
+        (PROC / fname).write_text(json.dumps(obj, indent=None if fname in ("damage_grid.geojson", "terrain_transect.json", "geology_units.geojson", "underground.json", "tectonics.json", "relief.json", "active_faults.geojson") else 2, ensure_ascii=False), encoding="utf-8")
         print(f"   Wrote data/processed/{fname}")
 
     # Refresh checksums for all raw files (including nominatim_landmarks.json)

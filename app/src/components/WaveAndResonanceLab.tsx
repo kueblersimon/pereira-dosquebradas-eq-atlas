@@ -2,14 +2,12 @@ import React from 'react';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
-import { BuildingRhythm } from './BuildingRhythm';
-import { CrossSection } from './CrossSection';
-import { GroundSection } from './GroundSection';
-import { More, TechDetails } from './Plain';
+import type { LabScene } from '../types/atlas';
+import { GeologyBlock } from './GeologyBlock';
+import { TechDetails } from './Plain';
 import { PlateDrift } from './PlateDrift';
 import { PereiraRecordings } from './PereiraRecordings';
 import { UndergroundView } from './UndergroundView';
-import { QuakeJourney } from './QuakeJourney';
 import { ShakeBlock } from './ShakeBlock';
 
 const FLAG_LABEL: Record<string, { en: string; es: string }> = {
@@ -17,8 +15,17 @@ const FLAG_LABEL: Record<string, { en: string; es: string }> = {
   Outlier: { en: 'Excluded as outlier', es: 'Excluida por atípica' },
 };
 
+/** One scene at a time, in the order things happened. */
+const SCENES: Array<[LabScene, string, string]> = [
+  ['break', 'The break', 'La ruptura'],
+  ['plates', 'The slow collision', 'El choque lento'],
+  ['ground', 'The ground', 'El suelo'],
+  ['buildings', 'The buildings', 'Los edificios'],
+  ['records', 'The recordings', 'Los registros'],
+];
+
 export const WaveAndResonanceLab: React.FC = () => {
-  const { data, lang, openVerifySources } = useAtlas();
+  const { data, lang, openVerifySources, labScene, setLabScene } = useAtlas();
   const t = UI_TEXT[lang];
   if (!data) return null;
 
@@ -28,38 +35,20 @@ export const WaveAndResonanceLab: React.FC = () => {
   return (
     <div className="panel-scroll-view" id="physics-panel">
       <div className="panel-inner">
-        <div className="section-hero">
-          <h1>
-            {lang === 'en'
-              ? 'It started far away. Why did it hit so hard here?'
-              : 'Empezó lejos. ¿Por qué golpeó tan fuerte aquí?'}
-          </h1>
-          <p>
-            {lang === 'en'
-              ? 'Soft ground is the leading explanation. It has not been proven.'
-              : 'El suelo blando es la explicación principal. No está demostrada.'}
-            <More>
-              {lang === 'en'
-                ? 'The town of Istmina is just as far from the source as Pereira. Yet for its population, Pereira shows about twice as many damaged buildings on satellite photos.'
-                : 'El municipio de Istmina está igual de lejos del origen que Pereira. Sin embargo, para su población, Pereira muestra cerca del doble de edificios dañados en las fotos satelitales.'}
-            </More>
-          </p>
-        </div>
+        <nav className="scene-nav" aria-label={lang === 'en' ? 'Scenes' : 'Escenas'}>
+          {SCENES.map(([id, en, es], i) => (
+            <button key={id} id={`scene-${id}`} type="button" className={labScene === id ? 'active' : ''} aria-current={labScene === id ? 'page' : undefined} onClick={() => setLabScene(id)}>
+              <i>{i + 1}</i>{lang === 'en' ? en : es}
+            </button>
+          ))}
+        </nav>
+        {labScene === 'break' && <UndergroundView />}
+        {labScene === 'plates' && <PlateDrift />}
+        {labScene === 'ground' && <GeologyBlock />}
+        {labScene === 'buildings' && <ShakeBlock />}
+        {labScene === 'records' && <PereiraRecordings />}
 
-        <QuakeJourney />
-        <UndergroundView />
-        <PlateDrift />
-        <CrossSection />
-        <ShakeBlock />
-        <TechDetails id="closer-ground" title={lang === 'en' ? 'Closer look: which ground lies where, from Cuba to La Romelia' : 'Más de cerca: qué suelo hay en cada lugar, de Cuba a La Romelia'}>
-          <GroundSection />
-        </TechDetails>
-        <TechDetails id="closer-rhythm" title={lang === 'en' ? 'Closer look: set the rhythm of the shaking yourself' : 'Más de cerca: elige tú el ritmo de la sacudida'}>
-          <BuildingRhythm />
-        </TechDetails>
-        <PereiraRecordings />
-
-        <TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
+        {labScene === 'records' && (<TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
           <p>
             {lang === 'en'
               ? 'Damage rate behind the comparison above: 9.58 mapped buildings per 10,000 people in Pereira, 4.35 in Istmina (Javeriana Cali, Table 2).'
@@ -128,6 +117,7 @@ export const WaveAndResonanceLab: React.FC = () => {
           </div>
         </div>
         </TechDetails>
+        )}
       </div>
     </div>
   );

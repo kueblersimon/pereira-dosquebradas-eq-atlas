@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T03:14:39Z",
+  "generated_at": "2026-12-24T04:17:57Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -61,6 +61,11 @@
       "feature_count": 9
     },
     {
+      "file": "media.json",
+      "bytes": 2906,
+      "sha256": "bceb8ce10b499da7ca098a01c473df68e65f38e59252e6e7316a6b4150fc0f52"
+    },
+    {
       "file": "microzonation_dosquebradas.geojson",
       "bytes": 6515,
       "sha256": "7df4074a1500ac73c01ee9990dd449dc113659aa65bcd66298c8f2cd82d0c89b",
@@ -99,6 +104,11 @@
       "sha256": "6d2b80c982ae12baa5b45ced14855024a349de8c903a7425346118905f78e66d"
     },
     {
+      "file": "relief.json",
+      "bytes": 91878,
+      "sha256": "2b6fe53536d6113012ffd8e11b60600c45c1713d3a1a2f1025a89a944545154e"
+    },
+    {
       "file": "satellite_coverage.geojson",
       "bytes": 14827,
       "sha256": "7b6c265614be4be06f424584ed0b83ce176bb56336af94e40d286bd1db14bea4",
@@ -133,10 +143,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 47457,
-      "sha256": "8436df70b907644b327ca37c6473683b9efce185c0278e6f06713e994a7d5256",
-      "source_count": 56
+      "bytes": 49470,
+      "sha256": "ce2af2f38c0ad6259f74aa15ca694d62a2be9e2c4b6841dd548ba1a1658fd721",
+      "source_count": 58
     }
   ],
-  "total_bytes": 2954623
+  "total_bytes": 3051420
 }

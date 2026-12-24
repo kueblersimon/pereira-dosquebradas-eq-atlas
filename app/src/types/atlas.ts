@@ -17,7 +17,9 @@ export type GeometryPrecision =
   | 'missing_geometry';
 
 export type Language = 'en' | 'es';
-export type ActiveTab = 'map' | 'physics' | 'impact' | 'hypotheses' | 'audit';
+/** The four 3D scenes and the recordings on the "In 3D" page, shown one at a time. */
+export type LabScene = 'break' | 'plates' | 'ground' | 'buildings' | 'records';
+export type ActiveTab = 'story' | 'map' | 'physics' | 'impact' | 'hypotheses' | 'audit';
 
 export interface SourceRecord {
   source_id: string;
@@ -282,6 +284,18 @@ export interface Tectonics {
   derived: { rock_in_trench_ma: number; rock_in_trench_late_ma: number; sunk_km: number; inside_km: number; malpelo_km: number; malpelo_in_ma: number };
 }
 
+export interface ReliefGrid {
+  bounds: [number, number, number, number];
+  nx: number;
+  ny: number;
+  elevation_m: number[];
+}
+export interface Relief {
+  source_ids: string[];
+  region: ReliefGrid;
+  /** `group` is the surface rock, an index into underground.groups, or -1. */
+  city: ReliefGrid & { group: number[] };
+}
 export interface Underground {
   source_ids: string[];
   groups: Array<{ id: string; color: string; en: string; es: string }>;
@@ -473,6 +487,36 @@ export interface PereiraRecords {
   stations: Array<{ id: string; ground: 'volcanic' | 'fill' | 'rock'; sa_g: Array<number | null> }>;
 }
 
+/** A photo we may show, or a video that only loads when tapped. */
+export interface MediaItem {
+  id: string;
+  /** photo and clip are freely licensed copies, video is a newsroom's own upload on YouTube */
+  kind: 'photo' | 'clip' | 'video';
+  /** File under media/. Videos have none: their preview picture is not ours to copy. */
+  file?: string;
+  poster?: string;
+  /** Filmed upright, like most phone videos */
+  upright?: boolean;
+  width?: number;
+  height?: number;
+  youtube?: string;
+  chapter: 'hero' | 'buildings' | 'city' | 'after';
+  title: { en: string; es: string };
+  text: { en: string; es: string };
+  date?: string;
+  /** What the date and place rest on. */
+  basis: { en: string; es: string };
+  credit: string;
+  licence?: string;
+  licence_url?: string;
+  page: string;
+  source: string;
+}
+export interface MediaList {
+  source_ids: string[];
+  items: MediaItem[];
+}
+
 export interface AtlasData {
   sources: SourcesDoc;
   eventSummary: EventSummary;
@@ -493,6 +537,8 @@ export interface AtlasData {
   geologyUnits: GeoFeatureCollection;
   underground: Underground;
   tectonics: Tectonics;
+  relief: Relief;
+  media: MediaList;
   pereiraRecords: PereiraRecords;
   pressInventory: PressInventory;
   newsReports: GeoFeatureCollection;

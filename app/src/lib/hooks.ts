@@ -21,7 +21,7 @@ export const prefersReducedMotion = () =>
 
 /**
  * Animation clock in seconds. Starts by itself the first time `ref` scrolls into view (unless the person
- * asked their device for less motion), pauses when it leaves the screen, and wraps or stops at `end`.
+ * asked their device for less motion), pauses when it is entirely off the screen, and wraps or stops at `end`.
  */
 export function useClock(end: number, speed: number, opts: { loop?: boolean; initial?: number } = {}) {
   const { loop = false, initial = 0 } = opts;
@@ -37,12 +37,14 @@ export function useClock(end: number, speed: number, opts: { loop?: boolean; ini
     const io = new IntersectionObserver(
       ([e]) => {
         setVisible(e.isIntersecting);
-        if (e.isIntersecting && !started.current) {
+        // A card taller than the phone never shows 35% of itself, so filling half the screen counts as well
+        const inView = e.intersectionRatio >= 0.35 || e.intersectionRect.height >= 0.5 * window.innerHeight;
+        if (inView && !started.current) {
           started.current = true;
           if (!prefersReducedMotion()) setPlaying(true);
         }
       },
-      { threshold: 0.35 }
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }
     );
     io.observe(el);
     return () => io.disconnect();
@@ -80,4 +82,28 @@ export function useClock(end: number, speed: number, opts: { loop?: boolean; ini
     setPlaying(true);
   }, []);
   return { ref, t, playing, toggle, seek, play };
+}
+
+/** Follows a target value smoothly, or jumps straight to it when the person asked for less motion. */
+export function useGlide(target: number, seconds = 1.1) {
+  const [v, setV] = useState(target);
+  const now = useRef(target);
+  useEffect(() => {
+    const from = now.current;
+    if (from === target) return;
+    if (prefersReducedMotion()) {
+      now.current = target;
+      setV(target);
+      return;
+    }
+    const began = performance.now();
+    let raf = requestAnimationFrame(function step(time) {
+      const k = Math.max(0, Math.min(1, (time - began) / (seconds * 1000)));
+      now.current = k === 1 ? target : from + (target - from) * k * k * (3 - 2 * k);
+      setV(now.current);
+      if (k < 1) raf = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [target, seconds]);
+  return v;
 }

@@ -1,6 +1,7 @@
 import React from 'react';
 import { FlaskConical, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
+import { EvidenceSwitch } from './EvidenceSwitch';
 import { UI_TEXT } from '../i18n/translations';
 import { More, TechDetails } from './Plain';
 
@@ -44,6 +45,7 @@ export const HypothesesPanel: React.FC = () => {
   return (
     <div className="panel-scroll-view" id="hypotheses-panel">
       <div className="panel-inner">
+        <EvidenceSwitch />
         <div className="section-hero">
           <h1>
             {lang === 'en'

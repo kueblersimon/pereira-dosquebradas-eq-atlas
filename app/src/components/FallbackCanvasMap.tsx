@@ -13,8 +13,6 @@ interface Props {
   auditMode: boolean;
   onSelect: (f: GeoFeature) => void;
   flyTarget: FlyTarget | null;
-  waves: Array<{ kind: 'p' | 's'; ring: number[][] }>;
-  cardOffset: boolean;
 }
 
 const TILE_SIZE = 256;
@@ -54,7 +52,7 @@ function pointInPoly(px: number, py: number, pts: Array<[number, number]>): bool
   return inside;
 }
 
-export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget, waves, cardOffset }) => {
+export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [center, setCenter] = useState<[number, number]>([INIT_LNG, INIT_LAT]);
@@ -80,10 +78,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     if (flyTarget) {
       // this map uses 256 px tiles, so it needs about one zoom level more than MapLibre for the same view
       const z = Math.max(8, Math.min(16, flyTarget.zoom + 0.95));
-      const phone = window.innerWidth < 720;
-      const dx = cardOffset && !phone ? -210 : 0;
-      const dy = cardOffset && phone ? 150 : 0;
-      setCenter([worldXToLng(lngToWorldX(flyTarget.lng, z) + dx, z), worldYToLat(latToWorldY(flyTarget.lat, z) + dy, z)]);
+      setCenter([flyTarget.lng, flyTarget.lat]);
       setZoom(z);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -449,20 +444,6 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     if (visibleLayers.seismicStations) drawPins(data.shakemapStations.features, pinSize - 3);
 
     if (visibleLayers.activeFaults) drawPts([epicentre(data)], () => ({ r: 10, fill: '#C83E2B', stroke: '#FFFFFF', lw: 3, alpha: 1 }));
-    for (const w of waves) {
-      ctx.save();
-      ctx.beginPath();
-      w.ring.forEach(([ln, lt], i) => (i === 0 ? ctx.moveTo(...toScreen(ln, lt)) : ctx.lineTo(...toScreen(ln, lt))));
-      if (w.kind === 's') {
-        ctx.fillStyle = 'rgba(200, 62, 43, 0.1)';
-        ctx.fill();
-      }
-      ctx.strokeStyle = w.kind === 's' ? '#C83E2B' : '#0E6BA8';
-      ctx.lineWidth = w.kind === 's' ? 5 : 2.5;
-      ctx.stroke();
-      ctx.restore();
-    }
-
     const label = (text: string, lon: number, lat: number, font: string, color: string, dy = 0) => {
       const [x, y] = toScreen(lon, lat);
       ctx.save();
@@ -491,7 +472,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
 
     hitPointsRef.current = hitPoints;
     hitPolysRef.current = hitPolys;
-  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern, waves]);
+  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);

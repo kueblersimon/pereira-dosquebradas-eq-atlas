@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (56 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (58 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -60,6 +60,8 @@ Generated automatically from `data/sources.json` (56 canonical sources, access d
 | **SRC-054** | [Geochronological Evidence of Flat slab Subduction in Colombia](https://par.nsf.gov/biblio/10635174-geochronological-evidence-flat-slab-subduction-colombia) | Ishimwe et al., AGU Fall Meeting Abstracts (December 2024) | `2024-12-01` | `approximate_digitized` | `—` |
 | **SRC-055** | [Map and Database of Quaternary Faults and Folds in Colombia and its Offshore Regions](https://pubs.usgs.gov/of/2000/ofr-00-0284/ofr-00-0284.pdf) | Paris, Machette, Dart and Haller, U.S. Geological Survey Open-File Report 00-0284 (2000) | `2000-12-31` | `approximate_digitized` | `be4687daada2` |
 | **SRC-056** | [Changes in Motion of the Nazca/Farallon Plate Over the Last 34 Million Years](https://doi.org/10.1029/2025JB031933) | Wilson and DeMets, Journal of Geophysical Research: Solid Earth 130, e2025JB031933 (2025) | `2025-10-21` | `approximate_digitized` | `—` |
+| **SRC-057** | [Category: Pereira 2026 Colombia earthquake (photos and video by World Central Kitchen)](https://commons.wikimedia.org/wiki/Category:Pereira_2026_Colombia_earthquake) | Wikimedia Commons, first published by World Central Kitchen on Flickr | `2026-08-12` | `citizen_reported` | `—` |
+| **SRC-058** | [News videos from Pereira on YouTube (BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español)](https://www.youtube.com/watch?v=1ZlHBNd3RjQ) | BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español | `2026-12-24` | `citizen_reported` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -428,7 +430,7 @@ Generated automatically from `data/sources.json` (56 canonical sources, access d
 - **Spatial Precision:** neighbourhood or street named in the text
 - **Confidence Tier:** `citizen_reported`
 - **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
-- **Caveats / Notes:** Announces a demolition for 29 November 2026. Whether it took place was not checked.
+- **Caveats / Notes:** Announces a demolition for 29 November 2026. Later press reports (Vanguardia and RTVC Noticias) say the building was blown up that day; we saw them only as search excerpts.
 
 ### SRC-039 — Dosquebradas: decretan toque de queda nocturno por emergencia tras el terremoto
 - **Publisher:** Risaralda Hoy
@@ -593,3 +595,21 @@ Generated automatically from `data/sources.json` (56 canonical sources, access d
 - **Confidence Tier:** `approximate_digitized`
 - **License:** CC BY-NC-ND 4.0. Rotation values from Table 2 are cited, the PDF is not stored here.
 - **Caveats / Notes:** Peer reviewed, open access. Table 2 gives the turning of the Nazca plate against South America step by step. The atlas calculates from it how fast the sea floor arrived at the trench at 4.85 N. The authors find sudden slowdowns, one of about 30 mm a year in the north 5.9 million years ago, and link it to the flat plate under northern Colombia. Date given is the date of acceptance.
+
+### SRC-057 — Category: Pereira 2026 Colombia earthquake (photos and video by World Central Kitchen)
+- **Publisher:** Wikimedia Commons, first published by World Central Kitchen on Flickr
+- **URL:** https://commons.wikimedia.org/wiki/Category:Pereira_2026_Colombia_earthquake
+- **Publication / Cutoff / Access:** `2026-08-12` / `2026-08-12` / `2026-12-24`
+- **Spatial Precision:** city only, no street given
+- **Confidence Tier:** `citizen_reported`
+- **License:** CC BY 4.0, checked on Commons by its Flickr review. Pictures are made smaller here.
+- **Caveats / Notes:** The captions name Pereira but no street and no cause of collapse. A photo shows one place and says nothing about how common such damage was. Files are stored in data/raw/ as media_*; the list is in scripts/media.py.
+
+### SRC-058 — News videos from Pereira on YouTube (BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español)
+- **Publisher:** BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español
+- **URL:** https://www.youtube.com/watch?v=1ZlHBNd3RjQ
+- **Publication / Cutoff / Access:** `2026-08-10` / `2026-12-24` / `2026-12-24`
+- **Spatial Precision:** city or building named in the title
+- **Confidence Tier:** `citizen_reported`
+- **License:** All rights reserved. Nothing is copied: the app embeds the channel's own upload after a tap.
+- **Caveats / Notes:** Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).

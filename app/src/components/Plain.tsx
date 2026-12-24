@@ -42,30 +42,21 @@ export const TechDetails: React.FC<{ title: string; children: React.ReactNode; i
   );
 };
 
-/** The answer in a sentence or two. The rest opens on request, so nothing is lost and nobody has to read it all. */
-export const Answer: React.FC<{ title: string; lead: React.ReactNode; children?: React.ReactNode; id?: string }> = ({ title, lead, children, id }) => {
-  const { lang } = useAtlas();
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="illo-answer" id={id}>
-      <strong>{title}</strong>
-      <p>{lead}</p>
-      {children && (
-        <>
-          <button type="button" className="more-btn" aria-expanded={open} aria-label={`${open ? (lang === 'en' ? 'Less' : 'Menos') : lang === 'en' ? 'More' : 'Más'}: ${title}`} onClick={() => setOpen((o) => !o)}>
-            {open ? (lang === 'en' ? 'Less' : 'Menos') : lang === 'en' ? 'More' : 'Más'}
-          </button>
-          {open && <div className="more-body">{children}</div>}
-        </>
-      )}
+/** A question people ask. Closed it is one line; opened it gives the short answer first, then the reasons. */
+export const Answer: React.FC<{ title: string; lead: React.ReactNode; children?: React.ReactNode; id?: string }> = ({ title, lead, children, id }) => (
+  <details className="ask" id={id}>
+    <summary>{title}</summary>
+    <div className="ask-body">
+      <p><strong>{lead}</strong></p>
+      {children}
     </div>
-  );
-};
+  </details>
+);
 
 /** How far to trust a drawing: one line per item, the reason behind it on tap. */
 export const HowSure: React.FC<{ title: string; items: Array<[string, string, string]> }> = ({ title, items }) => (
-  <div>
-    <h3 className="block3d-h">{title}</h3>
+  <details className="ask">
+    <summary>{title}</summary>
     <div className="sure-list">
       {items.map(([color, name, why]) => (
         <details key={name}>
@@ -74,7 +65,7 @@ export const HowSure: React.FC<{ title: string; items: Array<[string, string, st
         </details>
       ))}
     </div>
-  </div>
+  </details>
 );
 
 /** Extra sentences behind a small link, for use inside a paragraph. */

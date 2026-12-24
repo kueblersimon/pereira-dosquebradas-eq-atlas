@@ -1,16 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Compass, Layers, Maximize2, Minus, Move, Pause, Play, Plus, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import { Layers, Maximize2, Minus, Move, Pause, Play, Plus, RotateCcw, ShieldCheck, X } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { prefersReducedMotion, useClock } from '../lib/hooks';
+import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
 import { GUESSED_DEPTH_KM, CLOUD_KM, COLORS, KX, KY, SLIP_RAMP, TEAR_LAT, buildScene, camera, drawScene, drawSurface, pick, type LayerId, type Surface, type View3D } from '../lib/block3d';
-import { VIEWS, buildTour3d, openTour3d } from '../lib/tour3d';
-import { Answer, HowSure, TechDetails } from './Plain';
+import { VIEWS, buildTour3d } from '../lib/tour3d';
+import { Answer, HowSure, More, TechDetails } from './Plain';
 
 const END_S = 90;
 const SPEED = 5;
-const START_LAYERS: LayerId[] = ['waves', 'break', 'plate', 'faults', 'crust', 'names'];
-const LAYER_IDS: LayerId[] = ['waves', 'break', 'cloud', 'plane2', 'plate', 'tear', 'before', 'after', 'faults', 'sgc', 'crust', 'damage', 'names'];
+const LAYER_IDS: LayerId[] = ['waves', 'break', 'cloud', 'plane2', 'plate', 'tear', 'before', 'after', 'faults', 'sgc', 'crust', 'names'];
 const only = (ids: LayerId[]) => Object.fromEntries(LAYER_IDS.map((id) => [id, ids.includes(id)])) as Record<LayerId, boolean>;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
@@ -49,13 +49,13 @@ export const UndergroundView: React.FC = () => {
   const { ref: stage, t, playing, toggle, seek, play } = useClock(END_S, SPEED);
   const [size, setSize] = useState({ W: 640, H: 420 });
   const [view, setView] = useState<View3D>(VIEWS.region);
-  const [on, setOn] = useState(() => only(START_LAYERS));
-  const [surface, setSurface] = useState<Surface>('rock');
+  const [on, setOn] = useState(() => only(['waves', 'break', 'crust']));
+  const [surface, setSurface] = useState<Surface>('plain');
   const [moving, setMoving] = useState(false);
   const [free, setFree] = useState(false);
   const [full, setFull] = useState(false);
   const [panel, setPanel] = useState(false);
-  const [step, setStep] = useState<number | null>(null);
+  const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<Picked | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const card = useRef<HTMLElement>(null);
@@ -116,10 +116,9 @@ export const UndergroundView: React.FC = () => {
     window.clearTimeout(settle.current);
   }, []);
 
-  const goTo = useCallback((i: number | null) => {
+  const goTo = useCallback((i: number) => {
     setPicked(null);
     setStep(i);
-    if (i === null) return;
     const s = tour[i];
     setOn(only(s.layers));
     setSurface(s.surface);
@@ -128,14 +127,6 @@ export const UndergroundView: React.FC = () => {
     if (s.play && !prefersReducedMotion()) play(s.clock);
     else seek(s.still ?? s.clock);
   }, [tour, flyTo, play, seek]);
-
-  // The guided tour on the map can hand over to this one
-  useEffect(() => {
-    if (!scene || !openTour3d.wanted) return;
-    openTour3d.wanted = false;
-    card.current?.scrollIntoView({ block: 'start' });
-    goTo(0);
-  }, [scene, goTo]);
 
   // Full screen: Escape and the phone's back button close it, and the page behind stays still
   const openFull = () => {
@@ -201,7 +192,6 @@ export const UndergroundView: React.FC = () => {
   const m = u.model;
   const top = u.plate.at_start;
   const share = Math.floor(m.main_band_share * 100);
-  const phase = second < m.t05_s ? 0 : second < m.t95_s ? 1 : 2;
   const apart = Math.round(Math.hypot((u.origin.lon - m.lon) * KX, (u.origin.lat - m.lat) * KY));
   const tearKm = Math.round(Math.abs(TEAR_LAT - u.origin.lat) * KY);
   const tilts = scene.faults.map((f) => f.props);
@@ -211,6 +201,9 @@ export const UndergroundView: React.FC = () => {
   const twin = u.quakes.find((q) => q.date === '1979-11-23');
   const armenia = u.quakes.find((q) => q.date === '1999-01-25' && q.mag >= 6);
   const depth = Math.round(u.origin.depth_km);
+  const ev = data.eventSummary;
+  const hypo = ev.distance_to_pereira.hypocentral_km;
+  const [tP, tS] = [P_SPEED_KM_S, S_SPEED_KM_S].map((v) => Math.round(arrival(hypo, v)));
   const num = (v: number) => (en ? String(v) : String(v).replace('.', ','));
 
   const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -252,18 +245,6 @@ export const UndergroundView: React.FC = () => {
     e.preventDefault();
   };
 
-  const captions: Array<[string, string]> = en
-    ? [
-        ['The rock starts to break', `Deep below San José del Palmar, about ${depth} km down.`],
-        [`The main break, about ${Math.round(m.t05_s)} to ${Math.round(m.t95_s)} seconds later`, `It runs southwest. In the darkest patches the two sides slid up to ${m.max_slip_m} metres.`],
-        ['The break has stopped, the waves run on', 'None of the break came near the surface.'],
-      ]
-    : [
-        ['La roca empieza a romperse', `Muy por debajo de San José del Palmar, a unos ${depth} km de profundidad.`],
-        [`La ruptura principal, unos ${Math.round(m.t05_s)} a ${Math.round(m.t95_s)} segundos después`, `Avanza hacia el suroeste. En las zonas más oscuras, los dos lados se deslizaron hasta ${num(m.max_slip_m)} metros.`],
-        ['La ruptura paró, las ondas siguen', 'La ruptura no llegó cerca de la superficie.'],
-      ];
-
   const KIND = {
     measured: { c: '#0F766E', en: 'measured', es: 'medido' },
     mapped: { c: '#9B2819', en: 'from maps, rough', es: 'de mapas, aproximado' },
@@ -298,32 +279,14 @@ export const UndergroundView: React.FC = () => {
       rows: [
         ['faults', { background: COLORS.fault }, en ? 'Active faults' : 'Fallas activas', 'mapped'],
         ['sgc', { height: 2, background: COLORS.sgc }, en ? 'Other faults on the national map' : 'Otras fallas del mapa nacional', 'mapped'],
-        ['damage', { background: 'linear-gradient(90deg,#F2C3B6,#C2432F,#8A94A0)' }, en ? 'Damage seen by satellite (grey: not checked)' : 'Daño visto por satélite (gris: sin revisar)', 'mapped'],
         ['names', { background: '#3E4A59', borderRadius: '50%' }, en ? 'Place names' : 'Nombres de lugares', 'mapped'],
       ],
     },
   ];
-  const zooms: Array<[string, View3D, string]> = [
-    ['region', VIEWS.region, en ? 'Region' : 'Región'],
-    ['break', VIEWS.break, en ? 'The break' : 'La ruptura'],
-    ['city', VIEWS.city, en ? 'City' : 'Ciudad'],
-    ['side', VIEWS.side, en ? 'From the side' : 'De lado'],
-    ['above', VIEWS.above, en ? 'From above' : 'Desde arriba'],
-  ];
-  const same = (a: View3D) => Math.abs(a.yaw - view.yaw) < 1 && Math.abs(a.pitch - view.pitch) < 1 && Math.abs(a.zoom - view.zoom) < 0.05 && a.focus.every((f, i) => Math.abs(f - view.focus[i]) < 1);
-  const jump = (id: string, v: View3D) => {
-    if (id === 'city') {
-      setOn((o) => ({ ...o, damage: true, names: true }));
-      setSurface('plain');
-    }
-    flyTo(v);
-  };
   const flip = (id: LayerId) => {
-    // the damage squares are 250 m wide, far too small to see from afar
-    if (id === 'damage' && !on.damage && view.zoom < 4) return jump('city', VIEWS.city);
     setOn((o) => ({ ...o, [id]: !o[id] }));
   };
-  const s = step === null ? null : tour[step];
+  const s = tour[step];
   const pickedText = picked?.quake
     ? [
         `${en ? 'Magnitude' : 'Magnitud'} ${num(picked.quake.mag)}`,
@@ -366,8 +329,8 @@ export const UndergroundView: React.FC = () => {
     <section className="card illo" id="underground-view" ref={card}>
       <div className="card-header">
         <div>
-          <h2 className="card-title">{en ? 'Look under the ground in 3D' : 'Mira bajo la tierra en 3D'}</h2>
-          <p className="card-subtitle">{en ? 'Drag to turn it. Tap a dot or a dark line to see what it is.' : 'Arrastra para girarlo. Toca un punto o una línea oscura para saber qué es.'}</p>
+          <h2 className="card-title">{en ? 'Where it broke, deep under your feet' : 'Dónde se rompió, muy por debajo'}</h2>
+          <p className="card-subtitle">{en ? 'Pick a question. Drag to turn. Tap a dot or a dark line to see what it is.' : 'Elige una pregunta. Arrastra para girar. Toca un punto o una línea oscura para saber qué es.'}</p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(u.source_ids)}>
           <ShieldCheck size={12} /> {UI_TEXT[lang].verifySource}
@@ -409,30 +372,18 @@ export const UndergroundView: React.FC = () => {
         </div>
 
         <div className="block3d-dock">
-          {s ? (
-            <div className="block3d-tour" aria-live="polite">
-              <div className="block3d-tour-top">
-                <span>{en ? `Step ${step! + 1} of ${tour.length}` : `Paso ${step! + 1} de ${tour.length}`}</span>
-                <button type="button" className="icon-btn" onClick={() => goTo(null)} aria-label={en ? 'Close the 3D tour' : 'Cerrar el recorrido 3D'}><X size={16} /></button>
-              </div>
-              <strong>{s.title}</strong>
-              <p>{s.text}</p>
-              {s.more && (
-                <details key={step} className="more-inline">
-                  <summary>{en ? 'More' : 'Más'}</summary>
-                  <p>{s.more}</p>
-                </details>
-              )}
-              <div className="block3d-tour-nav">
-                <button type="button" className="btn-outline" disabled={step === 0} onClick={() => goTo(step! - 1)}>{en ? 'Back' : 'Atrás'}</button>
-                <button type="button" className="btn-primary" id="tour3d-next" onClick={() => goTo(step! + 1 < tour.length ? step! + 1 : null)}>
-                  {step! + 1 < tour.length ? (en ? 'Next' : 'Siguiente') : en ? 'Explore freely' : 'Explorar libremente'}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <p className="block3d-caption"><strong>{captions[phase][0]}.</strong> {captions[phase][1]}</p>
-          )}
+          <div className="chip-row block3d-chips" id="ask-3d">
+            {tour.map((q, i) => (
+              <button key={q.ask} type="button" className={`chip-btn ${i === step ? 'active' : ''}`} aria-pressed={i === step} onClick={() => goTo(i)}>{q.ask}</button>
+            ))}
+          </div>
+          <div className="block3d-tour" aria-live="polite">
+            <strong>{s.title}</strong>
+            <p>
+              {s.text}
+              {s.more && <More key={step}>{s.more}</More>}
+            </p>
+          </div>
 
           <div className="illo-controls">
             <button type="button" className="btn-outline" onClick={toggle} aria-label={playing ? (en ? 'Pause' : 'Pausa') : en ? 'Play' : 'Reproducir'}>
@@ -443,16 +394,10 @@ export const UndergroundView: React.FC = () => {
           </div>
 
           <div className="chip-row block3d-chips">
-            {step === null && (
-              <button type="button" className="chip-btn lead" id="tour3d-start" onClick={() => goTo(0)}><Compass size={15} /> {en ? `Tour in ${tour.length} steps` : `Recorrido en ${tour.length} pasos`}</button>
-            )}
             <button type="button" className={`chip-btn ${panel ? 'active' : ''}`} id="block3d-layers" aria-expanded={panel} onClick={() => setPanel((v) => !v)}><Layers size={15} /> {en ? 'Layers' : 'Capas'}</button>
             {!full && (
               <button type="button" className={`chip-btn ${free ? 'active' : ''}`} id="block3d-free" aria-pressed={free} onClick={() => setFree((v) => !v)}><Move size={15} /> {en ? 'Move freely' : 'Mover libremente'}</button>
             )}
-            {zooms.map(([id, v, name]) => (
-              <button key={id} type="button" className={`chip-btn ${same(v) ? 'active' : ''}`} aria-pressed={same(v)} onClick={() => jump(id, v)}>{name}</button>
-            ))}
           </div>
           {loose && <p className="block3d-hint">{en ? 'One finger turns. Two fingers zoom and slide. With a mouse: drag, wheel, and Shift + drag.' : 'Un dedo gira. Dos dedos acercan y desplazan. Con ratón: arrastrar, rueda y Mayús + arrastrar.'}</p>}
 
@@ -626,6 +571,25 @@ export const UndergroundView: React.FC = () => {
               ))}
             </tbody>
           </table>
+        </div>
+        <p>
+          {en
+            ? `Arrival in Pereira is calculated, not recorded: about ${tP} s after the start for the quick P wave and ${tS} s for the S wave, on a straight path of ${hypo} km. Real paths bend and speeds change with depth, so expect errors of a few seconds. The rupture lasted about ${ev.moment_tensor.source_duration_s} s. The model puts most of the movement ${Math.round(m.t05_s)} to ${Math.round(m.t95_s)} s after the start and farther southwest, so the strongest shaking may have come later. The clock runs ${SPEED} times faster than real time.`
+            : `La llegada a Pereira es calculada, no registrada: unos ${tP} s después del inicio para la onda P, la rápida, y ${tS} s para la onda S, en un camino recto de ${num(hypo)} km. Los caminos reales se curvan y la velocidad cambia con la profundidad, así que puede haber errores de unos segundos. La ruptura duró unos ${ev.moment_tensor.source_duration_s} s. El modelo ubica la mayor parte del movimiento entre ${Math.round(m.t05_s)} y ${Math.round(m.t95_s)} s después del inicio y más al suroeste, así que la sacudida más fuerte pudo llegar más tarde. El reloj va ${SPEED} veces más rápido que la realidad.`}
+        </p>
+        <div className="grid-4">
+          {[
+            ['USGS (us6000tjl2)', `M ${ev.magnitude}`, `${ev.usgs_final.depth_km.toFixed(1)} km · PAGER ${ev.usgs_final.pager_alert.toUpperCase()}`],
+            ['SGC Colombia', `M ${ev.sgc_reported.revised_mag}`, `${ev.sgc_reported.revised_depth_km_range} km (${en ? 'first' : 'inic.'} M ${ev.sgc_reported.preliminary_mag} / 82 km)`],
+            [en ? 'Source duration' : 'Duración de la fuente', `${ev.moment_tensor.source_duration_s} s`, `M₀ = ${ev.moment_tensor.scalar_moment_nm} N·m`],
+            [en ? 'Straight-line distance' : 'Distancia hipocentral', `${hypo} km`, `${ev.distance_to_pereira.epicentral_km} km ${en ? 'on the map (epicentral)' : 'en el mapa (epicentral)'}`],
+          ].map(([a, b, c]) => (
+            <div className="kpi-card" key={a}>
+              <span className="kpi-label">{a}</span>
+              <span className="kpi-value mono">{b}</span>
+              <span className="kpi-note">{c}</span>
+            </div>
+          ))}
         </div>
       </TechDetails>
     </section>

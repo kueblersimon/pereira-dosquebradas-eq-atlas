@@ -221,9 +221,15 @@ def later_offset(quakes: list, corner: list, strike: float, dip: float, since: s
     return round(far[len(far) // 2])
 
 
-def build_city(raw: Path) -> dict:
+def build_relief(raw: Path) -> dict:
+    """Ground heights for the plate animation and for the height-stretched geology block."""
+    region = load(raw, "relief_region.json")
+    return {"source_ids": ["SRC-024", "SRC-026"], "region": {k: region[k] for k in ("bounds", "nx", "ny", "elevation_m")}, "city": build_city(raw, "relief_city.json")}
+
+
+def build_city(raw: Path, name: str = "city_block.json") -> dict:
     """Finer relief around the two cities for zooming in, coloured with the same surface units."""
-    c = load(raw, "city_block.json")
+    c = load(raw, name)
     w, s, e, n = c["bounds"]
     units = [(prep(shape(f["geometry"])), group_of(f["properties"]["symbol"])) for f in load(raw, "sgc_agc2023_units.geojson")["features"]]
     keys = list(GROUPS)

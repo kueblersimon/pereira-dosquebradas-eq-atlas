@@ -170,6 +170,26 @@ def check_claims() -> list[str]:
     return errs
 
 
+def check_media() -> list[str]:
+    """Every picture has a free licence, a credit and a local file; videos are linked, never copied."""
+    errs = []
+    media = json.loads((PROC_DIR / "media.json").read_text(encoding="utf-8"))["items"]
+    for m in media:
+        where = f"media.json {m['id']}"
+        for key in ("credit", "page", "source"):
+            if not m.get(key):
+                errs.append(f"{where}: {key} missing")
+        for key in ("title", "text", "basis"):
+            if not all(m[key].get(lang) for lang in ("en", "es")):
+                errs.append(f"{where}: {key} needs English and Spanish")
+        if m["kind"] == "video":
+            if m.get("file") or m.get("poster"):
+                errs.append(f"{where}: a newsroom video must not be copied")
+        elif m.get("licence") != "CC BY 4.0" or not (ROOT / "data" / "raw" / m["file"]).exists():
+            errs.append(f"{where}: free licence or raw file missing")
+    return errs
+
+
 def main() -> int:
     errors: list[str] = []
 
@@ -260,10 +280,10 @@ def main() -> int:
         if "popular diocesano" in name_l and feat.get("geometry") is not None:
             errors.append("ANTI-FABRICATION VIOLATION: IE Popular Diocesano has fabricated coordinates!")
 
-    errors += check_claims() + check_underground()
+    errors += check_claims() + check_underground() + check_media()
 
     # Check JSON non-GeoJSON processed files reference valid sources
-    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "news_reports.json", "terrain_transect.json", "underground.json", "tectonics.json", "pereira_records.json"):
+    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "news_reports.json", "terrain_transect.json", "underground.json", "tectonics.json", "relief.json", "media.json", "pereira_records.json"):
         jpath = PROC_DIR / jname
         if not jpath.exists():
             errors.append(f"Missing processed JSON: {jname}")

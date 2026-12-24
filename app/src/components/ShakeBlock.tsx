@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Minus, Pause, Play, Plus, RotateCcw, ShieldCheck } from 'lucide-react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { prefersReducedMotion, useClock } from '../lib/hooks';
@@ -7,12 +7,35 @@ import { END_S, HOUSES, P_AT, ROCK_PUSH_G, SITES, S_AT, shake, type HouseId, typ
 import { GROUND, HOME, WAVE, drawShake, exaggeration, heatCss, pickAt, type Hit, type Picked, type ShakeView } from '../lib/shakeScene';
 import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
 import { Answer, HowSure, TechDetails, Term } from './Plain';
+import { ResonanceChart } from './ResonanceChart';
+import { Stage3D, type Limits } from './Stage3D';
 
 /** Slower than life, so the eye can follow. */
 const PACE = 0.4;
 const ROWS: HouseId[] = ['house', 'six', 'tower'];
 const SOURCES = ['SRC-011', 'SRC-012', 'SRC-031', 'SRC-001'];
-const tame = (v: ShakeView): ShakeView => ({ yaw: Math.max(-70, Math.min(70, v.yaw)), pitch: Math.max(6, Math.min(60, v.pitch)), zoom: Math.max(1, Math.min(3, v.zoom)) });
+const LIMITS: Limits = { yaw: [-70, 70], pitch: [6, 60], zoom: [1, 3] };
+
+/** The scene alone. Shared by the story and the page about ground and buildings. */
+export const ShakeStage: React.FC<{ t: number; mix?: Mix; picked?: Picked | null; onPick?: (p: Picked | null) => void }> = ({ t, mix = 'quake', picked = null, onPick }) => {
+  const { lang } = useAtlas();
+  const en = lang === 'en';
+  const hits = useRef<Hit[]>([]);
+  const model = useMemo(() => shake(mix), [mix]);
+  const scale = useMemo(() => exaggeration(model), [model]);
+  return (
+    <Stage3D<ShakeView>
+      className="shake-stage"
+      home={() => HOME}
+      limits={LIMITS}
+      label={en ? 'Three 3D blocks side by side: firm ground, volcanic ash and lake mud. On each stand two low houses, a 6-floor and a 12-floor building that sway as the waves arrive. Arrow keys turn it, plus and minus zoom.' : 'Tres bloques 3D: suelo firme, ceniza volcánica y lodo de lago. Sobre cada uno hay dos casas bajas, un edificio de 6 pisos y uno de 12 que se mecen cuando llegan las ondas. Las flechas lo giran; más y menos acercan y alejan.'}
+      onTap={(x, y) => onPick?.(pickAt(hits.current, x, y))}
+      draw={(ctx, { W, H, view }) => {
+        hits.current = drawShake(ctx, model, scale, { view, W, H, t, picked, en });
+      }}
+    />
+  );
+};
 
 /** Waves, ground and buildings in one 3D scene: the same earthquake under three kinds of ground. */
 export const ShakeBlock: React.FC = () => {
@@ -23,45 +46,11 @@ export const ShakeBlock: React.FC = () => {
   const [mix, setMix] = useState<Mix>('quake');
   const [picked, setPicked] = useState<Picked | null>(null);
   const [inTable, setInTable] = useState(false);
-  const [view, setView] = useState<ShakeView>(HOME);
-  const [size, setSize] = useState({ W: 0, H: 0 });
-  const stage = clock.ref; // starts when the picture itself is on screen, the whole card is taller than a phone
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const hits = useRef<Hit[]>([]);
-  const finger = useRef<{ id: number; x: number; y: number; far: number } | null>(null);
   const model = useMemo(() => shake(mix), [mix]);
-  const scale = useMemo(() => exaggeration(model), [model]);
   const typical = useMemo(() => shake('quake'), []);
   const larger = useMemo(() => Math.round(exaggeration(typical).side / 5) * 5, [typical]);
-  const ready = !!data;
   const depthKm = Math.round(data?.eventSummary.usgs_final.depth_km ?? 0);
 
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    const measure = () => el.clientWidth > 0 && setSize({ W: el.clientWidth, H: el.clientHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ready, stage]);
-
-  useEffect(() => {
-    const cv = canvas.current;
-    const ctx = cv?.getContext('2d');
-    const { W, H } = size;
-    if (!cv || !ctx || !W) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    hits.current = drawShake(ctx, model, scale, { view, W, H, t, picked, en });
-  }, [size, model, scale, view, t, picked, en]);
-
-  const change = useCallback((f: (v: ShakeView) => ShakeView) => setView((v) => tame(f(v))), []);
   if (!data) return null;
 
   const run = (from: number) => (prefersReducedMotion() ? seek(from) : play(from));
@@ -74,37 +63,6 @@ export const ShakeBlock: React.FC = () => {
   const wait = Math.round(arrival(hypo, S_SPEED_KM_S) - arrival(hypo, P_SPEED_KM_S));
   const more = (site: number, h: HouseId) => model.sites[site].peak[h] / model.sites[0].peak[h];
   const thickness = SITES.map((s) => num(s.soft));
-
-  const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (finger.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    finger.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
-  };
-  const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const p = finger.current;
-    if (p?.id !== e.pointerId) return;
-    const [dx, dy] = [e.clientX - p.x, e.clientY - p.y];
-    finger.current = { ...p, x: e.clientX, y: e.clientY, far: p.far + Math.abs(dx) + Math.abs(dy) };
-    // on touch screens an up-down swipe scrolls the page
-    if (finger.current.far >= 6) change((v) => ({ ...v, yaw: v.yaw - dx * 0.35, pitch: v.pitch + (e.pointerType === 'mouse' ? dy * 0.3 : 0) }));
-  };
-  const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const p = finger.current;
-    if (p?.id !== e.pointerId) return;
-    finger.current = null;
-    if (e.type !== 'pointerup' || p.far >= 6) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    setInTable(false);
-    setPicked(pickAt(hits.current, e.clientX - r.left, e.clientY - r.top));
-  };
-  const onKey = (e: React.KeyboardEvent) => {
-    const by = { ArrowLeft: [8, 0], ArrowRight: [-8, 0], ArrowUp: [0, 6], ArrowDown: [0, -6] }[e.key];
-    if (by) change((v) => ({ ...v, yaw: v.yaw + by[0], pitch: v.pitch + by[1] }));
-    else if (e.key === '+' || e.key === '=') change((v) => ({ ...v, zoom: v.zoom * 1.25 }));
-    else if (e.key === '-') change((v) => ({ ...v, zoom: v.zoom / 1.25 }));
-    else return;
-    e.preventDefault();
-  };
 
   const match: Record<Mix, [string, string]> = en
     ? {
@@ -182,23 +140,8 @@ export const ShakeBlock: React.FC = () => {
 
       <div className="illo-split shake-split">
         <div style={{ minWidth: 0 }}>
-          <div ref={stage} className="block3d shake-stage">
-            <canvas
-              ref={canvas}
-              role="img"
-              tabIndex={0}
-              aria-label={en ? 'Three 3D blocks side by side: firm ground, volcanic ash and lake mud. On each stand two low houses, a 6-floor and a 12-floor building that sway as the waves arrive. Arrow keys turn it, plus and minus zoom.' : 'Tres bloques 3D: suelo firme, ceniza volcánica y lodo de lago. Sobre cada uno hay dos casas bajas, un edificio de 6 pisos y uno de 12 que se mecen cuando llegan las ondas. Las flechas lo giran; más y menos acercan y alejan.'}
-              onPointerDown={onDown}
-              onPointerMove={onMove}
-              onPointerUp={onUp}
-              onPointerCancel={onUp}
-              onKeyDown={onKey}
-            />
-            <div className="block3d-tools">
-              <button type="button" className="tool" onClick={() => change((v) => ({ ...v, zoom: v.zoom * 1.4 }))} aria-label={en ? 'Zoom in on the buildings' : 'Acercar los edificios'}><Plus size={19} /></button>
-              <button type="button" className="tool" onClick={() => change((v) => ({ ...v, zoom: v.zoom / 1.4 }))} aria-label={en ? 'Zoom out' : 'Alejar'}><Minus size={19} /></button>
-              <button type="button" className="tool" onClick={() => setView(HOME)} aria-label={en ? 'Back to the first view' : 'Volver a la vista inicial'}><RotateCcw size={17} /></button>
-            </div>
+          <div ref={clock.ref}>
+            <ShakeStage t={t} mix={mix} picked={picked} onPick={(p) => { setInTable(false); setPicked(p); }} />
           </div>
           <ul className="block3d-key shake-key">
             <li><i style={{ background: WAVE.quick }} />{en ? 'quick wave' : 'onda rápida'}</li>
@@ -322,6 +265,7 @@ export const ShakeBlock: React.FC = () => {
             ? `Check against reality: in the mixed shaking the model pushes the 6-floor building on ash with ${num(typical.sites[1].push.six)} g. The strongest value recorded in Pereira at a similar rhythm was 1.08 g (station CPER5, preprint). Part of that agreement is luck, because we chose the strength of the shaking.`
             : `Comparación con la realidad: en la sacudida mezclada, el modelo empuja el edificio de 6 pisos sobre ceniza con ${num(typical.sites[1].push.six)} g. El valor más alto registrado en Pereira a un ritmo parecido fue 1,08 g (estación CPER5, estudio preliminar). Parte de esa coincidencia es suerte, porque nosotros elegimos la fuerza de la sacudida.`}
         </p>
+        <ResonanceChart />
       </TechDetails>
     </section>
   );
