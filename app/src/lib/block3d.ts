@@ -1,5 +1,8 @@
 import type { AtlasData, GeoFeature, Underground } from '../types/atlas';
+import { hex } from './draw3d';
 import { PLACES } from './places';
+import { Shape, once, solid } from './mesh3d';
+import { camera, type P3, type View3D } from './view3d';
 import { P_SPEED_KM_S, S_SPEED_KM_S, surfaceRadius } from './waves';
 
 export const FLOOR_KM = 150;
@@ -20,38 +23,12 @@ export const SLIP_RAMP: Array<[number, string]> = [
   [1, '#E4633A'],
   [0.3, '#F6B25C'],
 ];
-export const COLORS = { fault: '#4A2C17', sgc: '#A07C5B', plate: '#0E6BA8', tear: '#4F46E5', before: '#0E6BA8', beforeShallow: '#6E543A', after: '#0F9D76', p: '#0E6BA8', s: '#C83E2B', crust: '#8A7054' };
+export const COLORS = { fault: '#4A2C17', sgc: '#A07C5B', plate: '#6E5F55', tear: '#4F46E5', before: '#0E6BA8', beforeShallow: '#6E543A', after: '#0F9D76', p: '#0E6BA8', s: '#C83E2B', crust: '#8A7054' };
 
-export type P3 = [number, number, number];
 export type Surface = 'rock' | 'plain' | 'off';
 export type LayerId = 'waves' | 'break' | 'cloud' | 'plane2' | 'plate' | 'tear' | 'before' | 'after' | 'faults' | 'sgc' | 'crust' | 'names';
-export interface View3D {
-  yaw: number;
-  pitch: number;
-  zoom: number;
-  /** Point of the Earth in the middle of the picture, in km. */
-  focus: P3;
-}
-
 export const xy = (lon: number, lat: number): [number, number] => [(lon - LON0) * KX, (lat - LAT0) * KY];
 
-/** Orthographic camera: yaw turns the block, pitch 0 looks from the side, 90 from straight above, below 0 from underneath. */
-export function camera(v: View3D, W: number, H: number) {
-  const [a, b] = [(v.yaw * Math.PI) / 180, (v.pitch * Math.PI) / 180];
-  const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
-  const s = Math.min(W / 290, H / 240) * v.zoom;
-  const right: P3 = [ca, -sa, 0];
-  const up: P3 = [sa * sb, ca * sb, cb];
-  const [fx, fy, fz] = v.focus;
-  return {
-    s,
-    right,
-    up,
-    to: ([x, y, z]: P3): [number, number] => [W / 2 + s * ((x - fx) * ca - (y - fy) * sa), H / 2 - s * ((x - fx) * up[0] + (y - fy) * up[1] + (z - fz) * cb)],
-    far: ([x, y, z]: P3) => (x * sa + y * ca) * cb - z * sb,
-  };
-}
-export type Camera = ReturnType<typeof camera>;
 
 /** Cuts a line exactly at the edge of the block. `record` marks the ends that are the end of the source's own line. */
 function clipLine(coords: number[][], b: number[]) {
@@ -106,7 +83,7 @@ function grid(g: Underground['block']) {
 export const GUESSED_DEPTH_KM = 15;
 
 /** Everything that does not change while the block turns, in km from the middle of the block. */
-export function buildScene(data: AtlasData) {
+export const buildScene = once((data: AtlasData) => {
   const u = data.underground;
   const b = u.block.bounds;
   const coarse = grid(u.block);
@@ -158,50 +135,36 @@ export function buildScene(data: AtlasData) {
 
   const quakes = u.quakes.map((q) => ({ ...q, later: q.date >= u.event_date, v: [...xy(q.p[0], q.p[1]), -q.p[2]] as P3 })).filter((q) => q.p[2] <= FLOOR_KM);
   const names = PLACES.filter((p) => p.name !== 'Pereira' && p.kind !== 'river').map((p) => ({ ...p, v: drape([p.lon, p.lat]) }));
-  return { u, coarse, fine, faults, sgc, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA) };
-}
+  return { u, coarse, fine, faults, sgc, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA), next: data.relief.city.bounds };
+});
 export type Scene = ReturnType<typeof buildScene>;
 
-const shade = (c: string, light: number) => {
-  const n = parseInt(c.slice(1), 16);
-  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * light)));
-  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
-};
-
-/** Hills and rocks. `step` 2 draws a quarter of the pieces, for smooth turning. */
-export function drawSurface(ctx: CanvasRenderingContext2D, sc: Scene, cam: Camera, mode: Surface, step: number, W: number, H: number, zoom: number) {
-  const quads: Array<{ d: number; c: P3[]; g: number; k: number }> = [];
-  const add = (g: Scene['coarse'], st: number, slope: number, skip?: (p: P3) => boolean) => {
-    for (let j = 0; j < g.ny - 1; j += st)
-      for (let i = 0; i < g.nx - 1; i += st) {
-        const [i2, j2] = [Math.min(i + st, g.nx - 1), Math.min(j + st, g.ny - 1)];
-        const c = [g.at(i, j), g.at(i2, j), g.at(i2, j2), g.at(i, j2)];
-        const [px, py] = cam.to(c[0]);
-        const pad = 5 * cam.s * st;
-        if (px < -pad || py < -pad || px > W + pad || py > H + pad || skip?.(c[0])) continue;
-        quads.push({ d: cam.far(c[0]) + cam.far(c[2]), c, g: g.group[j * g.nx + i], k: slope / st });
+/** Hills and rocks as one solid skin, with the finer grid around the two cities. */
+const skins = once((sc: Scene) => ({ rock: skin(sc, true), plain: skin(sc, false) }));
+function skin(sc: Scene, rock: boolean) {
+  const sh = new Shape();
+  const [w, s, e, n] = sc.fine.bounds;
+  const [[x0, y0], [x1, y1]] = [xy(w, s), xy(e, n)];
+  const add = (g: Scene['coarse'], slope: number, skip?: (p: P3) => boolean) => {
+    const light = (i: number, j: number) => {
+      const h = (a: number, b: number) => g.at(Math.max(0, Math.min(g.nx - 1, a)), Math.max(0, Math.min(g.ny - 1, b)))[2];
+      return Math.max(0.6, Math.min(1.18, 0.94 + ((h(i + 1, j) - h(i - 1, j) - (h(i, j + 1) - h(i, j - 1))) / 2) * slope));
+    };
+    for (let j = 0; j < g.ny - 1; j++)
+      for (let i = 0; i < g.nx - 1; i++) {
+        const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]] as const;
+        const p = c.map(([a, b]) => g.at(a, b));
+        if (skip?.(p[0])) continue;
+        const k = g.group[j * g.nx + i];
+        const tone = hex(rock && k >= 0 ? sc.u.groups[k].color : '#C9C5B6');
+        const t = c.map(([a, b]) => tone.map((v) => v * light(a, b)));
+        sh.quad(p[0], p[1], p[2], p[3], t[0], t[1], t[2], t[3]);
       }
   };
-  const close = zoom > 2.5;
-  if (close) {
-    const [w, s, e, n] = sc.fine.bounds;
-    const [[x0, y0], [x1, y1]] = [xy(w, s), xy(e, n)];
-    // the coarse grid steps aside where the finer one takes over, with an overlap so no gap opens
-    add(sc.coarse, 1, 0.055, ([x, y]) => x > x0 && x < x1 - 3.1 && y > y0 && y < y1 - 3.1);
-    add(sc.fine, step, 0.16);
-  } else add(sc.coarse, step, 0.055);
-  quads.sort((p, q) => q.d - p.d);
-  for (const { c, g, k } of quads) {
-    // light from the north-west, as on printed relief maps
-    const light = 0.94 + (c[1][2] - c[0][2] - (c[3][2] - c[0][2])) * k;
-    ctx.beginPath();
-    c.forEach((p, i) => (i ? ctx.lineTo(...cam.to(p)) : ctx.moveTo(...cam.to(p))));
-    ctx.closePath();
-    ctx.fillStyle = ctx.strokeStyle = shade(mode === 'rock' && g >= 0 ? sc.u.groups[g].color : '#C9C5B6', Math.max(0.6, Math.min(1.18, light)));
-    ctx.fill();
-    ctx.lineWidth = 0.7;
-    ctx.stroke();
-  }
+  // the coarse grid steps aside where the finer one takes over, with an overlap so no gap opens
+  add(sc.coarse, 0.055, ([x, y]) => x > x0 && x < x1 - 3.1 && y > y0 && y < y1 - 3.1);
+  add(sc.fine, 0.16);
+  return sh.done();
 }
 
 /** The part of a flat piece that lies above the floor of the block. */
@@ -239,11 +202,12 @@ export interface DrawOptions {
   H: number;
   on: Record<LayerId, boolean>;
   t: number;
-  cover: HTMLCanvasElement | null;
+  dpr: number;
+  surface: Surface;
   lang: 'en' | 'es';
 }
 
-export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H, on, t, cover, lang }: DrawOptions) {
+export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H, dpr, on, t, surface: mode, lang }: DrawOptions) {
   const { u } = sc;
   const en = lang === 'en';
   const cam = camera(view, W, H);
@@ -295,10 +259,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
     stroke(edge, w);
   };
   const surface = () => {
-    if (cover) {
+    if (mode !== 'off') {
       // zoomed in on the city, the ground matters more than what lies below it
       ctx.globalAlpha = below ? 0.55 : Math.max(0.72, Math.min(0.97, 0.72 + (view.zoom - 2) * 0.1));
-      ctx.drawImage(cover, 0, 0, W, H);
+      solid(ctx, view, W, H, dpr, [{ mesh: skins(sc)[mode] }], 600);
       ctx.globalAlpha = 1;
     } else {
       path(at(0));
@@ -344,8 +308,9 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
           const cut = aboveFloor(q);
           if (cut.length < 3) continue;
           path(cut);
-          fill('rgba(14,107,168,0.17)');
-          stroke('rgba(14,107,168,0.30)', 0.6);
+          // the same painted stripes of old sea floor as in the picture before
+          fill(i % 2 ? 'rgba(74,62,55,0.40)' : 'rgba(138,122,110,0.40)');
+          stroke('rgba(74,62,55,0.35)', 0.5);
         }
     if (on.tear) {
       const j = ((TEAR_LAT - s) / (n - s)) * (g.ny - 1);
@@ -488,6 +453,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
     if (!r) continue;
     circle(f.c, r, null);
     stroke(f.color, f.w * 1.7);
+  }
+
+  // The piece of land that the next picture shows close up
+  if (!below && view.zoom < 5) {
+    const [w, s, e, n] = sc.next;
+    path(([[w, s], [e, s], [e, n], [w, n]] as Array<[number, number]>).map(([a, b]): P3 => [...xy(a, b), sc.city[2] + 1] as P3));
+    stroke('#fff', 3.4);
+    stroke('#131A22', 1.6, [6, 4]);
   }
 
   // Names last, so nothing covers them

@@ -179,7 +179,7 @@
       "confidence_tier": "approximate_digitized",
       "license": "Technical Reference / Non-vectorized",
       "raw_file": null,
-      "notes": "Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). Official GIS shapefiles are NOT publicly exposed.",
+      "notes": "Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). We found no official download of the zones. A copy that fits the study is SRC-077.",
       "sha256": null
     },
     {
@@ -355,7 +355,7 @@
       "publication_date": "2017-01-01",
       "cutoff_date": "2017-01-01",
       "access_date": "2026-12-23",
-      "spatial_precision": "zoom-13 elevation tiles (~19 m pixels), sampled every ~30 m",
+      "spatial_precision": "zoom-13 elevation tiles (~19 m pixels); transect every ~30 m, the 3D hills every ~110 m",
       "confidence_tier": "approximate_digitized",
       "license": "Open data, attribution required (see Tilezen joerd attribution)",
       "raw_file": "data/raw/terrain_transect.json",
@@ -779,7 +779,7 @@
       "confidence_tier": "approximate_digitized",
       "license": "Public domain",
       "raw_file": "data/raw/tectonics.json",
-      "notes": "Coastline of today and the position of Malpelo island. The date is approximate. The coast is not reconstructed for the past or the future.",
+      "notes": "Coastline of today, the position of Malpelo island and, for the planet view, a coarse outline of all continents. The date is approximate. The coast is not reconstructed for the past or the future.",
       "sha256": "3aaba43d566859cf45c453982f5bc36b4988a3919057a26081603d3b46e1cefb"
     },
     {
@@ -1064,7 +1064,7 @@
       "confidence_tier": "verified_official",
       "license": "No licence stated. Numbers cited; the document (200 MB) is not stored here.",
       "raw_file": "data/raw/field_surveys.json",
-      "notes": "Engineers' field report, not peer reviewed; pages 218 to 224 read. 9,593 inspections by the city of Pereira (platform RiesGeoPereira, read by the authors on 22 September 2026): 33.6% habitable, 36.4% restricted use, 30.1% uninhabitable, by number of storeys (Tables 7.2 and 7.3). The authors warn that the inspections say nothing about buildings that were not inspected, that height cannot be separated from building type, and that tall groups are small. No such data for Dosquebradas. The inspections themselves are not public as far as we know. Day of publication is a placeholder. The archived file is our transcription.",
+      "notes": "Engineers' field report, not peer reviewed; pages 218 to 224 read. 9,593 inspections by the city of Pereira (platform RiesGeoPereira, read by the authors on 22 September 2026): 33.6% habitable, 36.4% restricted use, 30.1% uninhabitable, by number of storeys (Tables 7.2 and 7.3). The authors warn that the inspections say nothing about buildings that were not inspected, that height cannot be separated from building type, and that tall groups are small. No such data for Dosquebradas. The inspections themselves are public as a map of the city, see SRC-074. Day of publication is a placeholder. The archived file is our transcription.",
       "sha256": "56b93649c5268fbe34a58a21f46d782801e40224e9609f68228fc8983784ae60"
     },
     {
@@ -1156,6 +1156,21 @@
       "raw_file": "data/raw/dosquebradas_microzonation.geojson",
       "notes": "The layer does not name its origin. Three things speak for the CARDER study of 1999-2000 (SRC-012): the five legends fit it, Zone 3 is given as up to 70 m thick in both, and Zone 4 measures 1.50 of 26.14 km2, the 150 ha and 5.73% the study states. The Pereira zones in the same field map lie within about 30 m of the city's own layer (SRC-066), though some outlines differ. A request to CARDER or the city should confirm it. The design values of the study are not included.",
       "sha256": "b85d8334aefc8d997386c57496f752e3573ad7cd5502931ed852cc69d19444ae"
+    },
+    {
+      "source_id": "SRC-078",
+      "title": "USGS picture library: wall cracks (Lushan 2013) and a leaning ground floor (Loma Prieta 1989)",
+      "publisher": "United States Geological Survey (USGS)",
+      "url": "https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16",
+      "publication_date": "2013-04-20",
+      "cutoff_date": "2013-04-20",
+      "access_date": "2026-12-24",
+      "spatial_precision": "town or city named in the caption, not in Colombia",
+      "confidence_tier": "verified_official",
+      "license": "Public domain, stated on both picture pages",
+      "raw_file": "data/raw/media_wall_cracks.jpg",
+      "notes": "Two teaching pictures from other earthquakes, because we found no free picture of cracks in Pereira. They say nothing about the damage there. The second one is at https://www.usgs.gov/media/images/apartment-danger-collapse. What the pictures teach is our wording: the captions only name diagonal shear cracks and an apartment house in danger of collapse. The word 'usually' in the text on thin cracks follows the crack widths in SRC-059.",
+      "sha256": "8752f0f87b51529b7acdf5035c3c61d8e75290552b3ac765981a0b194331a2cb"
     }
   ]
 }

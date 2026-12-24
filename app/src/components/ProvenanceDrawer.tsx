@@ -5,6 +5,13 @@ import { explain } from '../lib/explain';
 import { NewsItem, PressCounts } from './NewsReportsCard';
 import { PRECISION_LABELS, TIER_LABELS, TIER_MEANING, UI_TEXT } from '../i18n/translations';
 
+const LOOKED: Record<string, { en: string; es: string }> = {
+  ground: { en: 'people on the ground', es: 'personas en el lugar' },
+  igac: { en: 'geographic institute', es: 'instituto geográfico' },
+  computer: { en: 'computer, from space', es: 'computador, desde el espacio' },
+  experts: { en: 'experts, from space', es: 'expertos, desde el espacio' },
+};
+
 export const ProvenanceDrawer: React.FC = () => {
   const { selectedFeature, setSelectedFeature, lang, sourceMap, openVerifySources, data } = useAtlas();
   const [expanded, setExpanded] = useState(false);
@@ -23,6 +30,13 @@ export const ProvenanceDrawer: React.FC = () => {
       )
     : null;
 
+  // A joined square can hold visits, areas of unknown method and pictures from space: say which
+  const lookers = p.category === 'all_damage' && Array.isArray(p.looked_by) ? (p.looked_by as string[]) : [];
+  const pick = (en: [string, string], es: [string, string]) => (lang === 'en' ? en : es);
+  const joined = lookers.every((k) => k === 'computer' || k === 'experts') ? null
+    : !lookers.includes('ground') ? pick(['Method not stated', 'The geographic institute does not say how it marked these areas.'], ['Método no indicado', 'El instituto geográfico no dice cómo marcó estas áreas.'])
+      : lookers.length > 1 ? pick(['Several sources', 'Somebody went there. Other sources add what they recorded.'], ['Varias fuentes', 'Alguien estuvo allí. Otras fuentes suman lo que registraron.'])
+        : pick(['Seen on site', 'Seen by city inspectors or the gas company. No other source covers this square.'], ['Visto en el lugar', 'Visto por inspectores de la ciudad o la empresa de gas. Ninguna otra fuente cubre este cuadro.']);
   const isHyp = p.confidence_tier === 'scientific_hypothesis';
   const isGap = p.confidence_tier === 'unverified_gap';
 
@@ -32,7 +46,7 @@ export const ProvenanceDrawer: React.FC = () => {
       : null;
 
   const damageCounts = p.damage_counts as { copernicus?: number; sertit?: number; ciudadanos?: number; total?: number } | undefined;
-  const spectral = p.spectral as { To?: number; Tc?: number; TL?: number; Fa?: number; Fv?: number; plateau_g?: number; note?: string } | undefined;
+  const spectral = p.spectral as { To?: number; Tc?: number; TL?: number; Fa?: number; Fv?: number; plateau_g?: number; note?: string } | null | undefined;
 
   return (
     <>
@@ -55,11 +69,11 @@ export const ProvenanceDrawer: React.FC = () => {
         <div className="drawer-header">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
-              <span className={`badge badge-${p.confidence_tier}`}>
+              <span className={`badge badge-${joined ? 'neutral' : p.confidence_tier}`}>
                 {isHyp && <Sparkles size={10} />}
                 {isGap && <AlertTriangle size={10} />}
                 {!isHyp && !isGap && p.confidence_tier === 'verified_official' && <ShieldCheck size={10} />}
-                {TIER_LABELS[p.confidence_tier]?.[lang] ?? p.confidence_tier}
+                {joined ? joined[0] : TIER_LABELS[p.confidence_tier]?.[lang] ?? p.confidence_tier}
               </span>
             </div>
             <h3 style={{ fontSize: '1.16rem', lineHeight: 1.22 }}>{plain?.title ?? displayName}</h3>
@@ -78,7 +92,7 @@ export const ProvenanceDrawer: React.FC = () => {
 
         <div className="drawer-body">
           {plain && <p className="drawer-plain">{plain.text}</p>}
-          <p className="drawer-trust">{TIER_MEANING[p.confidence_tier]?.[lang]}</p>
+          <p className="drawer-trust">{joined ? joined[1] : TIER_MEANING[p.confidence_tier]?.[lang]}</p>
           {p.category === 'news_report' && data && (
             <>
               <ul className="news-list">
@@ -169,6 +183,18 @@ export const ProvenanceDrawer: React.FC = () => {
                 <div className="drawer-kv-label">{lang === 'en' ? 'Damage per 1,000' : 'Daño por 1.000'}</div>
                 <div className="drawer-kv-val mono">{typeof p.per_1000 === 'number' ? p.per_1000 : lang === 'en' ? 'not assessed' : 'sin evaluar'}</div>
               </div>
+            )}
+            {p.category === 'all_damage' && (
+              <>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Buildings in this square' : 'Edificios en este cuadro'}</div>
+                  <div className="drawer-kv-val mono">{Number(p.buildings ?? 0).toLocaleString()}</div>
+                </div>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Sources that looked here' : 'Fuentes que miraron aquí'}</div>
+                  <div className="drawer-kv-val">{(Array.isArray(p.looked_by) ? p.looked_by as string[] : []).map((k) => LOOKED[k]?.[lang] ?? k).join(', ') || '—'}</div>
+                </div>
+              </>
             )}
             {typeof p.buildings_not_assessed === 'number' && (
               <div className="drawer-kv">

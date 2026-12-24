@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (77 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (78 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -81,6 +81,7 @@ Generated automatically from `data/sources.json` (77 canonical sources, access d
 | **SRC-075** | [Afectacion_Dosquebradas (damage seen by the gas company)](https://www.arcgis.com/home/item.html?id=ffbdda432b6340519a5c0ad835a95915) | EFIGAS, Gas Natural del Eje Cafetero | `2026-08-18` | `citizen_reported` | `9fd0c08f4cb2` |
 | **SRC-076** | [Áreas afectadas IGAC (affected areas in Pereira and Dosquebradas)](https://www.arcgis.com/home/item.html?id=c987823b4edb43f591d78138d2e0049e) | Instituto Geográfico Agustín Codazzi (IGAC), copy in a public field map of the consultancy IDOM | `2026-12-07` | `satellite_unvalidated` | `f22d04318bdd` |
 | **SRC-077** | [Zonificación sísmica - Dosquebradas (map layer)](https://services5.arcgis.com/a9zm1mBer1rufOmu/arcgis/rest/services/Pereira_Dosquebradas_Campo_WFL1/FeatureServer/16) | Copy in a public field map of the consultancy IDOM; study by CARDER and Universidad de los Andes | `2000-04-01` | `approximate_digitized` | `b85d8334aefc` |
+| **SRC-078** | [USGS picture library: wall cracks (Lushan 2013) and a leaning ground floor (Loma Prieta 1989)](https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16) | United States Geological Survey (USGS) | `2013-04-20` | `verified_official` | `8752f0f87b51` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -200,7 +201,7 @@ Generated automatically from `data/sources.json` (77 canonical sources, access d
 - **Spatial Precision:** approximate_digitized (5 homogeneous zones)
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Technical Reference / Non-vectorized
-- **Caveats / Notes:** Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). Official GIS shapefiles are NOT publicly exposed.
+- **Caveats / Notes:** Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). We found no official download of the zones. A copy that fits the study is SRC-077.
 
 ### SRC-013 — Seis clústeres de afectación del sismo del 10 de agosto de 2026
 - **Publisher:** Instituto de Estudios Interculturales, Pontificia Universidad Javeriana Cali
@@ -313,7 +314,7 @@ Generated automatically from `data/sources.json` (77 canonical sources, access d
 - **Publisher:** Mapzen / Tilezen, hosted by AWS Open Data
 - **URL:** https://registry.opendata.aws/terrain-tiles/
 - **Publication / Cutoff / Access:** `2017-01-01` / `2017-01-01` / `2026-12-23`
-- **Spatial Precision:** zoom-13 elevation tiles (~19 m pixels), sampled every ~30 m
+- **Spatial Precision:** zoom-13 elevation tiles (~19 m pixels); transect every ~30 m, the 3D hills every ~110 m
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Open data, attribution required (see Tilezen joerd attribution)
 - **Archived Snapshot:** `data/raw/terrain_transect.json` (SHA-256: `728cd1e6bf99d95ffaf6cc24721249d6a7433c77bc4c8921b9459bdb2131827e`)
@@ -576,7 +577,7 @@ Generated automatically from `data/sources.json` (77 canonical sources, access d
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Public domain
 - **Archived Snapshot:** `data/raw/tectonics.json` (SHA-256: `3aaba43d566859cf45c453982f5bc36b4988a3919057a26081603d3b46e1cefb`)
-- **Caveats / Notes:** Coastline of today and the position of Malpelo island. The date is approximate. The coast is not reconstructed for the past or the future.
+- **Caveats / Notes:** Coastline of today, the position of Malpelo island and, for the planet view, a coarse outline of all continents. The date is approximate. The coast is not reconstructed for the past or the future.
 
 ### SRC-053 — Transient slab flattening beneath Colombia
 - **Publisher:** Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017)
@@ -754,7 +755,7 @@ Generated automatically from `data/sources.json` (77 canonical sources, access d
 - **Confidence Tier:** `verified_official`
 - **License:** No licence stated. Numbers cited; the document (200 MB) is not stored here.
 - **Archived Snapshot:** `data/raw/field_surveys.json` (SHA-256: `56b93649c5268fbe34a58a21f46d782801e40224e9609f68228fc8983784ae60`)
-- **Caveats / Notes:** Engineers' field report, not peer reviewed; pages 218 to 224 read. 9,593 inspections by the city of Pereira (platform RiesGeoPereira, read by the authors on 22 September 2026): 33.6% habitable, 36.4% restricted use, 30.1% uninhabitable, by number of storeys (Tables 7.2 and 7.3). The authors warn that the inspections say nothing about buildings that were not inspected, that height cannot be separated from building type, and that tall groups are small. No such data for Dosquebradas. The inspections themselves are not public as far as we know. Day of publication is a placeholder. The archived file is our transcription.
+- **Caveats / Notes:** Engineers' field report, not peer reviewed; pages 218 to 224 read. 9,593 inspections by the city of Pereira (platform RiesGeoPereira, read by the authors on 22 September 2026): 33.6% habitable, 36.4% restricted use, 30.1% uninhabitable, by number of storeys (Tables 7.2 and 7.3). The authors warn that the inspections say nothing about buildings that were not inspected, that height cannot be separated from building type, and that tall groups are small. No such data for Dosquebradas. The inspections themselves are public as a map of the city, see SRC-074. Day of publication is a placeholder. The archived file is our transcription.
 
 ### SRC-072 — Risaralda, tres meses después del terremoto: vivienda y recuperación económica marcan la hoja de ruta
 - **Publisher:** Gobernación de Risaralda
@@ -814,3 +815,13 @@ Generated automatically from `data/sources.json` (77 canonical sources, access d
 - **License:** No licence text given
 - **Archived Snapshot:** `data/raw/dosquebradas_microzonation.geojson` (SHA-256: `b85d8334aefc8d997386c57496f752e3573ad7cd5502931ed852cc69d19444ae`)
 - **Caveats / Notes:** The layer does not name its origin. Three things speak for the CARDER study of 1999-2000 (SRC-012): the five legends fit it, Zone 3 is given as up to 70 m thick in both, and Zone 4 measures 1.50 of 26.14 km2, the 150 ha and 5.73% the study states. The Pereira zones in the same field map lie within about 30 m of the city's own layer (SRC-066), though some outlines differ. A request to CARDER or the city should confirm it. The design values of the study are not included.
+
+### SRC-078 — USGS picture library: wall cracks (Lushan 2013) and a leaning ground floor (Loma Prieta 1989)
+- **Publisher:** United States Geological Survey (USGS)
+- **URL:** https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16
+- **Publication / Cutoff / Access:** `2013-04-20` / `2013-04-20` / `2026-12-24`
+- **Spatial Precision:** town or city named in the caption, not in Colombia
+- **Confidence Tier:** `verified_official`
+- **License:** Public domain, stated on both picture pages
+- **Archived Snapshot:** `data/raw/media_wall_cracks.jpg` (SHA-256: `8752f0f87b51529b7acdf5035c3c61d8e75290552b3ac765981a0b194331a2cb`)
+- **Caveats / Notes:** Two teaching pictures from other earthquakes, because we found no free picture of cracks in Pereira. They say nothing about the damage there. The second one is at https://www.usgs.gov/media/images/apartment-danger-collapse. What the pictures teach is our wording: the captions only name diagonal shear cracks and an apartment house in danger of collapse. The word 'usually' in the text on thin cracks follows the crack widths in SRC-059.

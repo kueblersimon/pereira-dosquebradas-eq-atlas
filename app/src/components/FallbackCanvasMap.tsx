@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { Minus, Plus, Compass } from 'lucide-react';
-import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, stepColor } from './mapScales';
+import { FELT_STEPS, RATE_STEPS, SQUARE_PAINT, UNASSESSED_COLOR, stepColor } from './mapScales';
 import { drawIcon, iconFor } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
 import { shelterPins } from '../lib/shelters';
-import { softZones } from '../lib/softZones';
+import { STREET_TILES } from '../lib/streetTiles';
 import { PLACES, STREET_ZOOM } from '../lib/places';
 import type { AtlasData, FlyTarget, GeoFeature, LayerVisibility } from '../types/atlas';
 
@@ -14,6 +14,9 @@ interface Props {
   auditMode: boolean;
   onSelect: (f: GeoFeature) => void;
   flyTarget: FlyTarget | null;
+  /** The place somebody searched for. */
+  found: { name: string; lng: number; lat: number } | null;
+  onView: (v: { lng: number; lat: number; zoom: number }) => void;
 }
 
 const TILE_SIZE = 256;
@@ -53,7 +56,7 @@ function pointInPoly(px: number, py: number, pts: Array<[number, number]>): bool
   return inside;
 }
 
-export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget }) => {
+export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget, found, onView }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [center, setCenter] = useState<[number, number]>([INIT_LNG, INIT_LAT]);
@@ -189,12 +192,14 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
         const wx = ((tx % nTiles) + nTiles) % nTiles;
         const sx = (tx - centerTileX) * drawTileSize + size.w / 2;
         const sy = (ty - centerTileY) * drawTileSize + size.h / 2;
+        const at = (url: string) => url.replace('{z}', String(tz)).replace('{x}', String(wx)).replace('{y}', String(ty));
+        const kind = visibleLayers.streetMap ? 'street' : visibleLayers.satellitePhoto ? 'photo' : 'base';
         const baseImg = getTile(
-          `base_${tz}_${wx}_${ty}`,
-          `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${tz}/${ty}/${wx}`
+          `${kind}_${tz}_${wx}_${ty}`,
+          kind === 'street' ? at(STREET_TILES.url) : kind === 'photo' ? at('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}') : `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/${tz}/${ty}/${wx}`
         );
         if (baseImg) ctx.drawImage(baseImg, sx, sy, drawTileSize + 0.5, drawTileSize + 0.5);
-        const refImg = zoom >= STREET_ZOOM && getTile(
+        const refImg = zoom >= STREET_ZOOM && kind !== 'street' && getTile(
           `ref_${tz}_${wx}_${ty}`,
           `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/${tz}/${ty}/${wx}`
         );
@@ -268,6 +273,16 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
       }
     }
 
+    for (const k of ['allDamage', 'inspections', 'igacAreas'] as const) {
+      if (!visibleLayers[k]) continue;
+      drawPolys(data.allDamage.features.filter((f) => SQUARE_PAINT[k](f.properties)), {
+        fill: (f) => SQUARE_PAINT[k](f.properties)!,
+        alpha: visibleLayers.streetMap || visibleLayers.satellitePhoto || zoom > 14.8 ? 0.5 : 0.8,
+        stroke: () => 'rgba(255,255,255,0.7)',
+        lw: 0.6,
+        hit: true,
+      });
+    }
     for (const [on, cells, near] of [[visibleLayers.wideDamage, data.wideDamage, 0.42], [visibleLayers.damageGrid, data.damageGrid, 0.22]] as const) {
       if (!on) continue;
       for (const assessed of [false, true]) {
@@ -296,16 +311,10 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     // 3. Microzonation Pereira & Dosquebradas
     if (visibleLayers.geologyUnits)
       drawPolys(data.geologyUnits.features, { fill: (f) => String(f.properties.color), alpha: 0.62, stroke: () => 'rgba(92,81,64,0.45)', lw: 0.5, hit: true });
-    const drawSoftSoil = (fc: AtlasData['microzonationDosquebradas']) => {
-      const soft = softZones(fc).features;
-      const color = (f: GeoFeature) => String(f.properties.color ?? '#B86B00');
-      drawPolys(soft, { fill: color, alpha: 0.1, stroke: () => 'transparent', lw: 0 });
-      drawPolys(soft.filter((f) => f.properties.soft_step === 1), { stroke: () => 'transparent', lw: 0, hit: true });
-      if (auditMode) drawPolys(fc.features, { pat: approxPat, stroke: color, dash: [4, 3], lw: 3 });
-    };
     if (visibleLayers.microzonationPereira)
       drawPolys(data.microzonationPereira.features, { fill: (f) => String(f.properties.color), alpha: 0.42, stroke: (f) => String(f.properties.color), lw: 0.8, hit: true });
-    if (visibleLayers.microzonationDosquebradas) drawSoftSoil(data.microzonationDosquebradas);
+    if (visibleLayers.microzonationDosquebradas)
+      drawPolys(data.microzonationDosquebradas.features, { fill: (f) => String(f.properties.color), alpha: 0.42, pat: auditMode ? approxPat : null, stroke: (f) => String(f.properties.color), dash: [5, 3], lw: auditMode ? 3 : 0.9, hit: true });
 
     // 4. Urban sectors
     if (visibleLayers.comunas) {
@@ -476,9 +485,23 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     ctx.fill();
     label(`San José del Palmar, ${Math.round(ev.depth_km)} km ↓`, ev.lon, ev.lat, "700 13px 'IBM Plex Sans', sans-serif", '#741A10', 24);
 
+    if (found) {
+      const [x, y] = toScreen(found.lng, found.lat);
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#0E6BA8';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+      label(found.name.split(',')[0], found.lng, found.lat, "700 13px 'IBM Plex Sans', sans-serif", '#0B4F7D', -15);
+    }
+
     hitPointsRef.current = hitPoints;
     hitPolysRef.current = hitPolys;
-  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern]);
+  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern, found]);
+
+  useEffect(() => onView({ lng: center[0], lat: center[1], zoom: zoom - 0.95 }));
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
@@ -613,7 +636,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
           color: '#3E4A59',
         }}
       >
-        2D Canvas Mode · &copy; Esri, HERE, Garmin, OSM
+        2D Canvas Mode · &copy; {visibleLayers.streetMap ? 'OpenStreetMap contributors' : 'Esri, HERE, Garmin, OSM'}
       </div>
     </div>
   );

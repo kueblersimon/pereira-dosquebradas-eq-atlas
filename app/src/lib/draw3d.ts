@@ -1,4 +1,4 @@
-import type { Camera, P3 } from './block3d';
+import type { Camera, P3 } from './view3d';
 
 /** Small drawing helpers the 3D scenes share. */
 export function pen(ctx: CanvasRenderingContext2D, cam: Camera, W: number) {

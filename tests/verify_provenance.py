@@ -241,7 +241,7 @@ def check_media() -> list[str]:
         if m["kind"] == "video":
             if m.get("file") or m.get("poster"):
                 errs.append(f"{where}: a newsroom video must not be copied")
-        elif m.get("licence") != "CC BY 4.0" or not (ROOT / "data" / "raw" / m["file"]).exists():
+        elif m.get("licence") not in ("CC BY 4.0", "Public domain") or not (ROOT / "data" / "raw" / m["file"]).exists():
             errs.append(f"{where}: free licence or raw file missing")
     return errs
 

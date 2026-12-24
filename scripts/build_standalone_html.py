@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import mimetypes
 import subprocess
 import tempfile
@@ -18,35 +19,9 @@ APP = ROOT / "app"
 PUBLIC_DATA = APP / "public" / "data"
 OUT_HTML = APP / "dist" / "standalone-atlas.html"
 
-KEY_MAP = [
-    ("sources", "sources.json"),
-    ("eventSummary", "event_summary.json"),
-    ("municipalComparison", "municipal_comparison.json"),
-    ("impactsPoints", "impacts_points.geojson"),
-    ("infrastructureNodes", "infrastructure_nodes.geojson"),
-    ("satelliteCoverage", "satellite_coverage.geojson"),
-    ("shakemapMmi", "shakemap_mmi.geojson"),
-    ("shakemapStations", "shakemap_stations.geojson"),
-    ("microzonationPereira", "microzonation_pereira.geojson"),
-    ("microzonationDosquebradas", "microzonation_dosquebradas.geojson"),
-    ("comunasApprox", "comunas_approx.geojson"),
-    ("hypothesesGeo", "hypotheses.geojson"),
-    ("wideDamage", "wide_damage_grid.geojson"),
-    ("damageGrid", "damage_grid.geojson"),
-    ("feltIntensity", "felt_intensity.geojson"),
-    ("activeFaults", "active_faults.geojson"),
-    ("geologyUnits", "geology_units.geojson"),
-    ("underground", "underground.json"),
-    ("tectonics", "tectonics.json"),
-    ("relief", "relief.json"),
-    ("media", "media.json"),
-    ("pereiraRecords", "pereira_records.json"),
-    ("pressInventory", "press_inventory.json"),
-    ("newsReports", "news_reports.geojson"),
-    ("newsList", "news_reports.json"),
-    ("sheltersPlanned", "shelters_planned.geojson"),
-    ("terrainTransect", "terrain_transect.json"),
-]
+# The app's own list of files (AppContext.tsx), read from there so that none can be forgotten here
+_LIST = (APP / "src" / "context" / "AppContext.tsx").read_text(encoding="utf-8")
+KEY_MAP = re.findall(r"^  (\w+): '([\w.]+\.(?:geo)?json)',$", _LIST, re.M)
 
 
 def main() -> int:

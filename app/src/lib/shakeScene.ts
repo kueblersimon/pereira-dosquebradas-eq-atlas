@@ -1,8 +1,9 @@
 import { END_S, FLOOR_M, FRAME_S, HOUSES, P_AT, P_CLIMB, SITES, S_AT, S_CLIMB, type HouseId, type Shake, type SiteId } from './shake';
+import { camera, type View3D } from './view3d';
 
 /** Everything in metres: x to the right, y away from the viewer, z up. The street lies at z = 0. */
-export interface ShakeView { yaw: number; pitch: number; zoom: number }
-export const HOME: ShakeView = { yaw: -24, pitch: 20, zoom: 1 };
+export const shakeHome = (W: number, H: number): View3D => ({ yaw: 24, pitch: 20, zoom: Math.min(W / 212, H / 196) / (Math.min(W / 290, H / 240) || 1) || 1, focus: [0, 0, -42] });
+export const SHAKE_LIMITS = { zoom: [0.6, 9] as [number, number], box: [[-110, 110], [-60, 60], [-125, 50]] as [[number, number], [number, number], [number, number]], pitch: [3, 86] as [number, number] };
 export interface Picked { site: SiteId; house: HouseId | null }
 export interface Hit extends Picked { poly: number[][] }
 
@@ -55,17 +56,16 @@ export function exaggeration(s: Shake) {
 }
 export type Scale = ReturnType<typeof exaggeration>;
 
-export function drawShake(ctx: CanvasRenderingContext2D, s: Shake, k: Scale, o: { view: ShakeView; W: number; H: number; t: number; picked: Picked | null; en: boolean }): Hit[] {
+export function drawShake(ctx: CanvasRenderingContext2D, s: Shake, k: Scale, o: { view: View3D; W: number; H: number; t: number; picked: Picked | null; en: boolean }): Hit[] {
   const { view, W, H, picked, en } = o;
   const t = Math.min(o.t, END_S - 2 * FRAME_S);
   const hits: Hit[] = [];
-  const [cy, sy] = [Math.cos((view.yaw * Math.PI) / 180), Math.sin((view.yaw * Math.PI) / 180)];
-  const [cp, sp] = [Math.cos((view.pitch * Math.PI) / 180), Math.sin((view.pitch * Math.PI) / 180)];
-  const px = Math.min(W / 212, H / 196) * view.zoom;
-  // zooming in moves towards the street, where the buildings are
-  const aim = 4 - 46 / view.zoom ** 1.6;
+  const cam = camera(view, W, H);
+  const px = cam.s;
+  const cy = Math.cos((view.yaw * Math.PI) / 180);
+  const sy = -Math.sin((view.yaw * Math.PI) / 180);
   const far = (x: number, y: number) => y * cy - x * sy;
-  const P = (x: number, y: number, z: number) => [W / 2 + (x * cy + y * sy) * px, H / 2 - ((z - aim) * cp + far(x, y) * sp) * px];
+  const P = (x: number, y: number, z: number): number[] => cam.to([x, y, z]);
   const path = (pts: number[][]) => {
     ctx.beginPath();
     pts.forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b)));
@@ -221,7 +221,7 @@ export function drawShake(ctx: CanvasRenderingContext2D, s: Shake, k: Scale, o: 
     }
     // name on the ground itself
     const name = { rock: en ? 'Firm ground' : 'Suelo firme', ash: en ? 'Volcanic ash' : 'Ceniza', mud: en ? 'Lake mud' : 'Lodo de lago' }[site.id];
-    if (cy > 0.25) signs.push(() => text(name, P(x, -DEEP, -13), 13, '#1E1812', 'rgba(255,248,236,0.85)'));
+    if (Math.abs(cy) > 0.25) signs.push(() => text(name, P(x, -DEEP * Math.sign(cy), -13), 13, '#1E1812', 'rgba(255,248,236,0.85)'));
   }
   signs.forEach((d) => d());
 

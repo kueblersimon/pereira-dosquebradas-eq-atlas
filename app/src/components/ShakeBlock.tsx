@@ -1,53 +1,29 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Pause, Play, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
-import { UI_TEXT } from '../i18n/translations';
 import { prefersReducedMotion, useClock } from '../lib/hooks';
 import { END_S, HOUSES, P_AT, ROCK_PUSH_G, SITES, S_AT, shake, type HouseId, type Mix, type SiteId } from '../lib/shake';
-import { GROUND, HOME, WAVE, drawShake, exaggeration, heatCss, pickAt, type Hit, type Picked, type ShakeView } from '../lib/shakeScene';
+import { GROUND, SHAKE_LIMITS, WAVE, drawShake, exaggeration, heatCss, pickAt, shakeHome, type Hit, type Picked } from '../lib/shakeScene';
 import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
-import { HeightDamage } from './FieldSurvey';
-import { Answer, HowSure, TechDetails, Term } from './Plain';
+import { ClockBar } from './ClockBar';
+import { Answer, ChapterFold, HowSure, TechDetails, Term } from './Plain';
 import { ResonanceChart } from './ResonanceChart';
-import { Stage3D, type Limits } from './Stage3D';
+import { Key, Stage3D } from './Stage3D';
+import { SwayGauge } from './SwayGauge';
 
 /** Slower than life, so the eye can follow. */
 const PACE = 0.4;
-const ROWS: HouseId[] = ['house', 'six', 'tower'];
-const SOURCES = ['SRC-011', 'SRC-012', 'SRC-031', 'SRC-001'];
-const LIMITS: Limits = { yaw: [-70, 70], pitch: [6, 60], zoom: [1, 3] };
-
-/** The scene alone. Shared by the story and the page about ground and buildings. */
-export const ShakeStage: React.FC<{ t: number; mix?: Mix; picked?: Picked | null; onPick?: (p: Picked | null) => void }> = ({ t, mix = 'quake', picked = null, onPick }) => {
-  const { lang } = useAtlas();
-  const en = lang === 'en';
-  const hits = useRef<Hit[]>([]);
-  const model = useMemo(() => shake(mix), [mix]);
-  const scale = useMemo(() => exaggeration(model), [model]);
-  return (
-    <Stage3D<ShakeView>
-      className="shake-stage"
-      home={() => HOME}
-      limits={LIMITS}
-      label={en ? 'Three 3D blocks side by side: firm ground, volcanic ash and lake mud. On each stand two low houses, a 6-floor and a 12-floor building that sway as the waves arrive. Arrow keys turn it, plus and minus zoom.' : 'Tres bloques 3D: suelo firme, ceniza volcánica y lodo de lago. Sobre cada uno hay dos casas bajas, un edificio de 6 pisos y uno de 12 que se mecen cuando llegan las ondas. Las flechas lo giran; más y menos acercan y alejan.'}
-      onTap={(x, y) => onPick?.(pickAt(hits.current, x, y))}
-      draw={(ctx, { W, H, view }) => {
-        hits.current = drawShake(ctx, model, scale, { view, W, H, t, picked, en });
-      }}
-    />
-  );
-};
 
 /** Waves, ground and buildings in one 3D scene: the same earthquake under three kinds of ground. */
 export const ShakeBlock: React.FC = () => {
-  const { data, lang, openVerifySources } = useAtlas();
+  const { data, lang } = useAtlas();
   const en = lang === 'en';
-  const clock = useClock(END_S, PACE, { initial: prefersReducedMotion() ? 6.2 : 0 });
-  const { t, playing, toggle, seek, play } = clock;
+  const clock = useClock(END_S, PACE, { initial: prefersReducedMotion() ? END_S : 0 });
+  const { t, seek, play } = clock;
   const [mix, setMix] = useState<Mix>('quake');
   const [picked, setPicked] = useState<Picked | null>(null);
-  const [inTable, setInTable] = useState(false);
+  const hits = useRef<Hit[]>([]);
   const model = useMemo(() => shake(mix), [mix]);
+  const scale = useMemo(() => exaggeration(model), [model]);
   const typical = useMemo(() => shake('quake'), []);
   const larger = useMemo(() => Math.round(exaggeration(typical).side / 5) * 5, [typical]);
   const depthKm = Math.round(data?.eventSummary.usgs_final.depth_km ?? 0);
@@ -118,110 +94,50 @@ export const ShakeBlock: React.FC = () => {
   const compare = picked?.house && site > 0
     ? en ? ` On ${picked.site === 'ash' ? 'ash' : 'lake mud'} it sways about ${num(more(site, picked.house))} times as much as on firm ground.` : ` Sobre ${picked.site === 'ash' ? 'ceniza' : 'lodo de lago'} se mece unas ${num(more(site, picked.house))} veces lo que en suelo firme.`
     : '';
-  const floors: Record<string, string> = en ? { house: 'Low house', six: '6 floors', tower: '12 floors' } : { house: 'Casa baja', six: '6 pisos', tower: '12 pisos' };
-
-  const explain = info && (
-    <div className="illo-answer" id="shake-picked" aria-live="polite">
-      <strong>{info[0]}</strong>
-      <p>{info[1]}{compare}</p>
-    </div>
-  );
 
   return (
-    <section className="card illo" id="shake-block">
-      <div className="card-header">
-        <div>
-          <h2 className="card-title">{en ? 'From the waves to your walls' : 'De las ondas a tus paredes'}</h2>
-          <p className="card-subtitle">{en ? 'The same earthquake under three kinds of ground. Drag to turn it, tap a building or the ground.' : 'El mismo sismo bajo tres tipos de suelo. Arrastra para girar, toca un edificio o el suelo.'}</p>
-        </div>
-        <button type="button" className="verify-btn" onClick={() => openVerifySources(SOURCES)}>
-          <ShieldCheck size={12} /> {UI_TEXT[lang].verifySource}
-        </button>
-      </div>
+    <div className="illo" ref={clock.ref}>
+      <Stage3D
+        className="shake-stage"
+        home={shakeHome}
+        limits={SHAKE_LIMITS}
+        aim={[0.5, 0.3]}
+        label={en ? 'Three 3D blocks side by side: firm ground, volcanic ash and lake mud. On each stand two low houses, a 6-floor and a 12-floor building that sway as the waves arrive.' : 'Tres bloques 3D: suelo firme, ceniza volcánica y lodo de lago. Sobre cada uno hay dos casas bajas, un edificio de 6 pisos y uno de 12 que se mecen cuando llegan las ondas.'}
+        onTap={(x, y) => setPicked(pickAt(hits.current, x, y))}
+        draw={(ctx, { W, H, view }) => {
+          hits.current = drawShake(ctx, model, scale, { view, W, H, t, picked, en });
+        }}
+        legend={(
+          <>
+            <Key look={WAVE.quick}>{en ? 'quick wave' : 'onda rápida'}</Key>
+            <Key look={WAVE.strong}>{en ? 'strong wave' : 'onda fuerte'}</Key>
+            <Key look={{ width: 40, background: `linear-gradient(90deg, ${[0, 0.002, 0.0036, 0.0055].map(heatCss).join(',')})` }}>{en ? 'walls: bent a little to a lot' : 'muros: doblados poco a mucho'}</Key>
+            <Key look={GROUND.deep}>{en ? 'rock, drawn squeezed' : 'roca, dibujada comprimida'}</Key>
+          </>
+        )}
+        dock={(
+          <>
+            <ClockBar clock={clock} end={END_S} now={steps[now][2]} label={en ? 'Moment in the shaking' : 'Momento de la sacudida'} />
+            <SwayGauge model={model} t={t} picked={picked} onPick={setPicked} />
+            <div className="stage-say" id="shake-picked" aria-live="polite">
+              <strong>{info ? info[0] : steps[now][2]}</strong>
+              <p>{info ? <>{info[1]}{compare}</> : steps[now][3]}</p>
+            </div>
+            <div className="chip-row block3d-chips" id="shake-mix" role="group" aria-label={en ? 'Kind of shaking' : 'Tipo de sacudida'}>
+              {([['quake', en ? 'Mixed, like an earthquake' : 'Mezclada, como un sismo'], ['quick', en ? 'Only quick shaking' : 'Solo sacudida rápida'], ['slow', en ? 'Only slow shaking' : 'Solo sacudida lenta']] as Array<[Mix, string]>).map(([m, label]) => (
+                <button key={m} type="button" className={`chip-btn ${mix === m ? 'active' : ''}`} aria-pressed={mix === m} onClick={() => choose(m)}>{label}</button>
+              ))}
+            </div>
+          </>
+        )}
+      />
 
-      <div className="illo-split shake-split">
-        <div style={{ minWidth: 0 }}>
-          <div ref={clock.ref}>
-            <ShakeStage t={t} mix={mix} picked={picked} onPick={(p) => { setInTable(false); setPicked(p); }} />
-          </div>
-          <ul className="block3d-key shake-key">
-            <li><i style={{ background: WAVE.quick }} />{en ? 'quick wave' : 'onda rápida'}</li>
-            <li><i style={{ background: WAVE.strong }} />{en ? 'strong wave' : 'onda fuerte'}</li>
-            <li><i style={{ background: GROUND.deep }} />{en ? 'rock, drawn squeezed' : 'roca, dibujada comprimida'}</li>
-            <li><i style={{ width: 44, background: `linear-gradient(90deg, ${[0, 0.002, 0.0036, 0.0055].map(heatCss).join(',')})` }} />{en ? 'walls: how far they have bent' : 'muros: cuánto se han doblado'}</li>
-          </ul>
-          {!inTable && explain}
-        </div>
-
-        <div className="illo-side">
-          <div className="illo-controls">
-            <button type="button" className="btn-primary" onClick={toggle}>
-              {playing ? <Pause size={15} /> : <Play size={15} />}
-              {playing ? (en ? 'Pause' : 'Pausa') : t >= END_S ? (en ? 'Play again' : 'Repetir') : en ? 'Play' : 'Reproducir'}
-            </button>
-            <input type="range" min={0} max={END_S} step={0.05} value={t} onChange={(e) => seek(Number(e.target.value))} aria-label={en ? 'Moment in the shaking' : 'Momento de la sacudida'} aria-valuetext={steps[now][2]} />
-          </div>
-          <ol className="illo-steps">
-            {steps.map(([from, colour, title, text], i) => (
-              <li key={i} className={i === now ? 'on' : ''}>
-                <button type="button" onClick={() => run(from + 0.01)}>
-                  <i style={{ background: colour }} />
-                  <span>
-                    <strong>{title}</strong>
-                    {i === now && <span>{text}</span>}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-
-      <div>
-        <h3 className="block3d-h">{en ? 'Try another kind of shaking' : 'Prueba otro tipo de sacudida'}</h3>
-        <div className="chip-row" id="shake-mix">
-          {([['quake', en ? 'Mixed, like an earthquake' : 'Mezclada, como un sismo'], ['quick', en ? 'Only quick' : 'Solo rápida'], ['slow', en ? 'Only slow' : 'Solo lenta']] as Array<[Mix, string]>).map(([m, label]) => (
-            <button key={m} type="button" className={`chip-btn ${mix === m ? 'active' : ''}`} aria-pressed={mix === m} onClick={() => choose(m)}>{label}</button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 className="block3d-h">{en ? 'How much more does it sway than on firm ground?' : '¿Cuánto más se mece que en suelo firme?'}</h3>
-        <table className="shake-table">
-          <thead>
-            <tr>
-              <th scope="col"><span className="sr-only">{en ? 'Building' : 'Edificio'}</span></th>
-              {SITES.slice(1).map((s) => <th key={s.id} scope="col"><i style={{ background: GROUND[s.id] }} />{ground[s.id][0]}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {ROWS.map((h) => (
-              <tr key={h}>
-                <th scope="row">{floors[h]}</th>
-                {[1, 2].map((i) => {
-                  const v = more(i, h);
-                  const on = picked?.house === h && site === i;
-                  return (
-                    <td key={i}>
-                      <button type="button" className={on ? 'on' : ''} aria-pressed={on} onClick={() => { setInTable(true); setPicked(on ? null : { site: SITES[i].id, house: h }); }} style={{ borderLeftColor: heatCss(model.sites[i].peak[h]) }}>
-                        <strong>{num(v)}×</strong>
-                      </button>
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {inTable && explain}
+      <ChapterFold id="buildings" title={en ? 'More about buildings: why neighbours differ, how sure we are' : 'Más sobre los edificios: por qué varían y qué tan seguro es'}>
         <p className="illo-aside">
-          {en ? 'Calculated with our simple model. The biggest numbers show ' : 'Calculado con nuestro modelo sencillo. Los números más altos muestran la '}
+          {en ? 'The biggest numbers in the chart show ' : 'Los números más altos del gráfico muestran la '}
           <Term id="resonance" />
-          {en ? ': ground and building at nearly the same pace.' : ': suelo y edificio casi al mismo ritmo.'}
+          {en ? ': ground and building swing at nearly the same pace.' : ': suelo y edificio se mecen casi al mismo ritmo.'}
         </p>
-      </div>
-
       <div className="answers">
         <Answer title={en ? 'Why can one building crack and its neighbour not?' : '¿Por qué un edificio se agrieta y el de al lado no?'} lead={en ? 'Ground, height and material work together.' : 'El suelo, la altura y el material actúan juntos.'}>
           <p>{en ? 'The two low houses on each block sway exactly the same. Only the brick one without steel cracks, because it can hardly bend. In real life the shape, the age, earlier damage and the quality of the work also count.' : 'Las dos casas bajas de cada bloque se mecen igual. Solo se agrieta la de ladrillo sin acero, porque casi no puede doblarse. En la vida real también cuentan la forma, la edad, los daños anteriores y la calidad de la obra.'}</p>
@@ -231,10 +147,6 @@ export const ShakeBlock: React.FC = () => {
         </Answer>
       </div>
 
-      <h3 className="illo-question">{en ? 'Which buildings came off worst in Pereira?' : '¿Qué edificios salieron peor en Pereira?'}</h3>
-      <p>{en ? 'Those with four and five floors. This part is not calculated: inspectors went to see the buildings.' : 'Los de cuatro y cinco pisos. Esta parte no está calculada: los inspectores fueron a ver los edificios.'}</p>
-      <HeightDamage />
-
       <HowSure
         title={en ? 'How sure is this animation?' : '¿Qué tan segura es esta animación?'}
         items={en
@@ -243,14 +155,14 @@ export const ShakeBlock: React.FC = () => {
               ['#0E6BA8', 'Published: how thick the ground is', 'The ash and mud depths come from official ground studies. We use one middle or maximum value for each.'],
               ['#D97706', 'Calculated: who sways most', 'A small physics model works out every movement. Real ground has many layers and real buildings differ, so read the numbers as a pattern. We repeated it with 60 random shakings: the same building came out worst on each soft ground every time, and most numbers changed by less than about a fifth.'],
               ['#8A5A2B', 'Chosen by us: the incoming shaking', 'It is a made-up mix of quick and slow swings, not a recording. The points where cracks appear are also our choice.'],
-              ['#4F46E5', 'Not to scale: movement and time', `In the mixed shaking, sideways movement is drawn about ${larger} times too large and up-and-down movement even more. Time runs ${num(1 / PACE)} times slower. The deep rock is squeezed. The wait between the waves is shortened: in Pereira it was about ${wait} seconds, by our calculation.`],
+              ['#4F46E5', 'Not to scale: movement and time', `In the mixed shaking, sideways movement is drawn about ${larger} times too large and up-and-down movement even more. The traces below the picture each use the largest swing in their row as full height. Time runs ${num(1 / PACE)} times slower. The deep rock is squeezed. The wait between the waves is shortened: in Pereira it was about ${wait} seconds, by our calculation.`],
             ]
           : [
               ['#0F766E', 'Bien establecido: el principio', 'El suelo blando frena las ondas y hace que se mezan más. Los ritmos iguales se suman. Ambas cosas se han medido en muchos sismos.'],
               ['#0E6BA8', 'Publicado: el espesor del suelo', 'Las profundidades de ceniza y lodo vienen de estudios oficiales del suelo. Usamos un solo valor, medio o máximo, para cada uno.'],
               ['#D97706', 'Calculado: quién se mece más', 'Un modelo físico pequeño calcula cada movimiento. El suelo real tiene muchas capas y los edificios reales son distintos, así que lee los números como un patrón. Lo repetimos con 60 sacudidas al azar: en cada suelo blando siempre salió peor el mismo edificio, y casi todos los números cambiaron menos de una quinta parte.'],
               ['#8A5A2B', 'Elegido por nosotros: la sacudida que llega', 'Es una mezcla inventada de vaivenes rápidos y lentos, no un registro. El punto en que aparecen las grietas también lo elegimos nosotros.'],
-              ['#4F46E5', 'Sin escala: movimiento y tiempo', `En la sacudida mezclada, el movimiento lateral se dibuja unas ${larger} veces más grande, y el vertical aún más. El tiempo va ${num(1 / PACE)} veces más lento. La roca profunda está comprimida. La espera entre las ondas está acortada: en Pereira fue de unos ${wait} segundos, según nuestro cálculo.`],
+              ['#4F46E5', 'Sin escala: movimiento y tiempo', `En la sacudida mezclada, el movimiento lateral se dibuja unas ${larger} veces más grande, y el vertical aún más. Los trazos bajo la imagen usan como altura completa el mayor vaivén de su fila. El tiempo va ${num(1 / PACE)} veces más lento. La roca profunda está comprimida. La espera entre las ondas está acortada: en Pereira fue de unos ${wait} segundos, según nuestro cálculo.`],
             ]}
       />
 
@@ -272,6 +184,7 @@ export const ShakeBlock: React.FC = () => {
         </p>
         <ResonanceChart />
       </TechDetails>
-    </section>
+      </ChapterFold>
+    </div>
   );
 };

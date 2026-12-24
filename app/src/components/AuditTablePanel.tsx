@@ -41,6 +41,7 @@ export const AuditTablePanel: React.FC = () => {
       ...data.newsReports.features,
       ...data.sheltersPlanned.features,
       ...data.feltIntensity.features,
+      ...data.allDamage.features,
       ...data.wideDamage.features,
       ...data.damageGrid.features,
     ];

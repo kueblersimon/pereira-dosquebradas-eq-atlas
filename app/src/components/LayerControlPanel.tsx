@@ -44,10 +44,22 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
 
   const wideSquares = data?.municipalComparison.wide_damage.squares.computer ?? 0;
 
+  const checks = data?.municipalComparison.ground_checks;
+  const num = (v?: number) => (v ?? 0).toLocaleString(en ? 'en-US' : 'es-CO');
+
   const groups: Array<{ en: string; es: string; items: LayerItem[] }> = [
     {
-      en: 'Damage',
-      es: 'Daños',
+      en: 'Damage: all together, or one source at a time',
+      es: 'Daños: todo junto, o una fuente a la vez',
+      items: [
+        { key: 'allDamage', en: 'All sources together', es: 'Todas las fuentes juntas', techEn: 'Worst thing any source recorded in each 250 m square, never added up', techEs: 'Lo peor que registró alguna fuente en cada cuadro de 250 m, nunca sumado', style: { background: 'linear-gradient(90deg, #EDB9A6, #CC523C, #741A10)' } },
+        { key: 'inspections', en: 'Seen on the ground', es: 'Visto en el lugar', techEn: `Pereira: ${num(checks?.inspections.on_map)} city inspections. Dosquebradas: ${num(checks?.gas.on_map)} notes of the gas company`, techEs: `Pereira: ${num(checks?.inspections.on_map)} inspecciones de la ciudad. Dosquebradas: ${num(checks?.gas.on_map)} notas de la empresa de gas`, style: { background: 'linear-gradient(90deg, #EDB9A6, #B93D2B, #741A10)' } },
+        { key: 'igacAreas', en: 'Areas marked by the geographic institute', es: 'Áreas marcadas por el instituto geográfico', techEn: 'IGAC, both cities, method not described', techEs: 'IGAC, las dos ciudades, método sin describir', style: { background: 'linear-gradient(90deg, #EDB9A6, #CC523C, #741A10)' } },
+      ],
+    },
+    {
+      en: 'Damage seen from space, and more',
+      es: 'Daños vistos desde el espacio y más',
       items: [
         { key: 'wideDamage', en: 'Damage in both cities, marked by a computer', es: 'Daño en las dos ciudades, marcado por un computador', techEn: `Microsoft AI, rate per 1,000 roofs in ${wideSquares} squares, not checked on site`, techEs: `IA de Microsoft, tasa por 1.000 techos en ${wideSquares} cuadros, sin verificar en sitio`, style: { background: 'linear-gradient(90deg, #F2C3B6, #C2432F, #741A10)' } },
         { key: 'damageGrid', en: 'Damage in central Pereira, marked by experts', es: 'Daño en el centro de Pereira, marcado por expertos', techEn: 'Copernicus, rate per 1,000 buildings, 250 m squares', techEs: 'Copernicus, tasa por 1.000 edificios, cuadros de 250 m', style: { background: 'linear-gradient(90deg, #F2C3B6, #C2432F, #741A10)' } },
@@ -63,7 +75,7 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
       items: [
         { key: 'feltIntensity', en: 'How strong people felt it', es: 'Qué tan fuerte lo sintió la gente', techEn: `USGS "Did You Feel It?", ${count(data?.feltIntensity)} squares`, techEs: `USGS "Did You Feel It?", ${count(data?.feltIntensity)} cuadros`, style: { background: 'linear-gradient(90deg, #D9D3F0, #7462C2, #43319A)' } },
         { key: 'microzonationPereira', en: 'Types of ground in Pereira', es: 'Tipos de suelo en Pereira', techEn: 'Official microzonation, city map portal, 2019', techEs: 'Microzonificación oficial, portal de mapas de la ciudad, 2019', style: { background: '#D9770699', border: '1.5px solid #D97706' } },
-        { key: 'microzonationDosquebradas', en: 'Types of ground in Dosquebradas', es: 'Tipos de suelo en Dosquebradas', techEn: 'Microzonation, CARDER study, approximate', techEs: 'Microzonificación, estudio CARDER, aproximada', swatch: 'hatched', style: { borderColor: '#C83E2B' } },
+        { key: 'microzonationDosquebradas', en: 'Types of ground in Dosquebradas', es: 'Tipos de suelo en Dosquebradas', techEn: 'Microzonation, copy of the CARDER study of 1999 to 2000', techEs: 'Microzonificación, copia del estudio CARDER de 1999 a 2000', swatch: 'hatched', style: { borderColor: '#C83E2B' } },
         { key: 'geologyUnits', en: 'Rock and soil at the surface', es: 'Roca y suelo en la superficie', techEn: 'National geological atlas 2023, 1:500,000', techEs: 'Atlas Geológico de Colombia 2023, 1:500.000', style: { background: 'linear-gradient(135deg, #E7B04C 50%, #7FA58C 50%)' } },
         { key: 'activeFaults', en: 'Faults: cracks in the rock', es: 'Fallas: grietas en la roca', techEn: `${gem} known active (GEM), ${count(data?.activeFaults) - gem} mapped by the national survey (SGC)`, techEs: `${gem} activas conocidas (GEM), ${count(data?.activeFaults) - gem} del mapa nacional (SGC)`, style: { background: 'transparent', border: '2px solid #4A2C17' } },
         { key: 'seismicStations', en: 'Instruments that measured the shaking', es: 'Instrumentos que midieron la sacudida', techEn: `SGC accelerographs, ${count(data?.shakemapStations)} within 130 km`, techEs: `Acelerógrafos del SGC, ${count(data?.shakemapStations)} a menos de 130 km`, swatch: 'circle', style: { background: '#4A3AA7' } },
@@ -91,6 +103,7 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
       items: [
         { key: 'comunas', en: 'Districts and night curfews', es: 'Comunas y toques de queda', techEn: `${count(data?.comunasApprox)} outlines from OpenStreetMap`, techEs: `${count(data?.comunasApprox)} contornos de OpenStreetMap`, style: { background: 'rgba(14, 107, 168, 0.14)', border: '1.5px solid #0E6BA8' } },
         { key: 'hillshade', en: 'Hills and valleys', es: 'Montañas y valles', techEn: 'Shaded relief from open elevation data', techEs: 'Relieve sombreado con datos abiertos de elevación', style: { background: 'linear-gradient(135deg, #c7c4bc, #7b7a74)' } },
+        { key: 'streetMap', en: 'Normal street map', es: 'Mapa de calles normal', techEn: 'OpenStreetMap', techEs: 'OpenStreetMap', style: { background: 'linear-gradient(135deg, #f2efe9 40%, #f7c97b 40% 60%, #aad3df 60%)' } },
         { key: 'satellitePhoto', en: 'Satellite photo', es: 'Foto satelital', techEn: 'Esri World Imagery; photo dates vary', techEs: 'Esri World Imagery; fechas variables', style: { background: 'linear-gradient(135deg, #6f7d57, #3f5638)' } },
       ],
     },

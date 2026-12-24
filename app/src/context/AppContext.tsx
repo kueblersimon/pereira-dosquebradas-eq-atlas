@@ -4,7 +4,6 @@ import type {
   AtlasData,
   FlyTarget,
   GeoFeature,
-  LabScene,
   Language,
   LayerVisibility,
   SourceRecord,
@@ -33,10 +32,6 @@ interface AppContextValue {
   closeVerifySources: () => void;
   sourceMap: Record<string, SourceRecord>;
   flyTarget: FlyTarget | null;
-  /** Which scene the 3D page shows. */
-  labScene: LabScene;
-  setLabScene: (s: LabScene) => void;
-  openLab: (s: LabScene) => void;
   terrain3d: boolean;
   setTerrain3d: (v: boolean) => void;
   setFlyTarget: (t: FlyTarget | null) => void;
@@ -58,7 +53,10 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   mmiContours: false,
   hillshade: true,
   hypotheses: false,
-  wideDamage: true,
+  allDamage: true,
+  inspections: false,
+  igacAreas: false,
+  wideDamage: false,
   damageGrid: false,
   feltIntensity: false,
   activeFaults: false,
@@ -66,13 +64,14 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   newsReports: false,
   plannedShelters: false,
   satellitePhoto: false,
+  streetMap: false,
 };
 
 export const NO_LAYERS = Object.fromEntries(Object.keys(DEFAULT_LAYERS).map((k) => [k, false])) as unknown as LayerVisibility;
 
 const PRESETS: Record<Exclude<LayerPreset, 'hypotheses'>, Partial<LayerVisibility>> = {
   damage: { satelliteDamage: true, citizenReports: true, infrastructure: true, comunas: true, coverageAndGaps: true },
-  rate: { wideDamage: true, infrastructure: true },
+  rate: { allDamage: true, infrastructure: true },
   experts: { damageGrid: true, coverageAndGaps: true, infrastructure: true },
   felt: { feltIntensity: true, seismicStations: true, mmiContours: true },
   why: {
@@ -89,6 +88,9 @@ const PRESETS: Record<Exclude<LayerPreset, 'hypotheses'>, Partial<LayerVisibilit
   gaps: { satelliteDamage: true, citizenReports: true, infrastructure: true, coverageAndGaps: true, seismicStations: true },
 };
 
+/** Maps of coloured squares. They count different things, so only one is shown at a time. */
+export const SQUARES = ['allDamage', 'inspections', 'igacAreas', 'wideDamage', 'damageGrid'] as const;
+
 const DATA_FILES = {
   sources: 'sources.json',
   eventSummary: 'event_summary.json',
@@ -103,6 +105,7 @@ const DATA_FILES = {
   comunasApprox: 'comunas_approx.geojson',
   hypothesesGeo: 'hypotheses.geojson',
   hypothesesList: 'hypotheses.json',
+  allDamage: 'all_damage_grid.geojson',
   wideDamage: 'wide_damage_grid.geojson',
   damageGrid: 'damage_grid.geojson',
   feltIntensity: 'felt_intensity.geojson',
@@ -134,7 +137,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [selectedFeature, setSelectedFeature] = useState<GeoFeature | null>(null);
   const [activeSourceIds, setActiveSourceIds] = useState<string[] | null>(null);
   const [flyTarget, setFlyTarget] = useState<FlyTarget | null>(null);
-  const [labScene, setLabScene] = useState<LabScene>('break');
   const [terrain3d, setTerrain3d] = useState(false);
 
   useEffect(() => {
@@ -182,8 +184,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVisibleLayers((prev) => {
       const next = { ...prev, [k]: !prev[k] };
       // Two maps of coloured squares on top of each other cannot be read
-      if (next[k] && k === 'wideDamage') next.damageGrid = false;
-      if (next[k] && k === 'damageGrid') next.wideDamage = false;
+      if (next[k] && (SQUARES as readonly string[]).includes(k)) for (const other of SQUARES) if (other !== k) next[other] = false;
+      if (next[k] && k === 'satellitePhoto') next.streetMap = false;
+      if (next[k] && k === 'streetMap') next.satellitePhoto = false;
       return next;
     });
   }, []);
@@ -215,10 +218,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const closeVerifySources = useCallback(() => setActiveSourceIds(null), []);
 
-  const openLab = useCallback((s: LabScene) => {
-    setLabScene(s);
-    setActiveTab('physics');
-  }, []);
 
   const flyToOnMap = useCallback((lng: number, lat: number, zoom = 12.6, enableHyp = false) => {
     if (enableHyp) {
@@ -254,9 +253,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sourceMap,
         flyTarget,
         setFlyTarget,
-        labScene,
-        setLabScene,
-        openLab,
         terrain3d,
         setTerrain3d,
         flyToOnMap,

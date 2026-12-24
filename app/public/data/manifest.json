@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T18:31:20Z",
+  "generated_at": "2026-12-24T18:59:59Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -45,14 +45,14 @@
     },
     {
       "file": "hypotheses.geojson",
-      "bytes": 22389,
-      "sha256": "4fb3bba6e4e4144a5d7c94c07890a3acd3dc6420c5d8e46feff76cbd84de0a71",
+      "bytes": 23397,
+      "sha256": "c0992dc2b624423f589b969417de0edad7614ca4afefc743800f835cc023caf1",
       "feature_count": 5
     },
     {
       "file": "hypotheses.json",
-      "bytes": 15987,
-      "sha256": "be6e264a503a6faf1dfe338e6110ee576baad01d95a2b0eb3baddd445c6a7a7e"
+      "bytes": 16670,
+      "sha256": "6884a2e8d812ba1b9d26b59c03f0625da168c9a26a289cf476079e4ac54b52e7"
     },
     {
       "file": "impacts_points.geojson",
@@ -68,8 +68,8 @@
     },
     {
       "file": "media.json",
-      "bytes": 4002,
-      "sha256": "d31d778375c1d4332ce2e769edb7578aa1b5eee9dbdb2f99d4d966a812b57c07"
+      "bytes": 6433,
+      "sha256": "1e05cd68b718495cf583937d3aa8d72abba360bc1dbcbad70fe6bfb35625091f"
     },
     {
       "file": "microzonation_dosquebradas.geojson",
@@ -161,10 +161,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 70102,
-      "sha256": "346cc9ee138a94bf0fbfe69649efdf3530c5aab83462a1f39e39d29bc465a07b",
-      "source_count": 77
+      "bytes": 71323,
+      "sha256": "154b151453295e91f834cbbfd0f560ccbddcac5ae58e43fa352e08b1d68bce95",
+      "source_count": 78
     }
   ],
-  "total_bytes": 5794937
+  "total_bytes": 5800280
 }

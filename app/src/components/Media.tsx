@@ -15,7 +15,7 @@ export const Credit: React.FC<{ m: MediaItem }> = ({ m }) => {
   return (
     <small className="media-credit">
       <a href={m.page} target="_blank" rel="noreferrer">{m.kind === 'photo' ? (lang === 'en' ? 'Photo' : 'Foto') : 'Video'}: {m.credit}</a>
-      {m.licence && <>, {m.licence_url ? <a href={m.licence_url} target="_blank" rel="noreferrer">{m.licence}</a> : m.licence}</>}
+      {m.licence && <>, {m.licence_url ? <a href={m.licence_url} target="_blank" rel="noreferrer">{m.licence === 'Public domain' && lang === 'es' ? 'dominio público' : m.licence}</a> : m.licence}</>}
     </small>
   );
 };
