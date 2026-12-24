@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""
+Archive what the plate animation and the zoomed-in 3D view need (network required).
+
+  tectonics.json    today's coastline, trench, two west-east cuts through the sinking plate, Malpelo island
+  city_block.json   ground height every ~450 m around Pereira and Dosquebradas
+
+Usage: python3 scripts/fetch_tectonics.py
+Extra dependencies (not needed to rebuild the atlas): pillow, shapely.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import math
+import tarfile
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+from PIL import Image
+from shapely.geometry import MultiPolygon, Polygon, box
+
+RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
+SLAB_ITEM = "https://www.sciencebase.gov/catalog/item/5aa41473e4b0b1c392eaaf2d?format=json"
+SLAB_FILE = "sam_slab2_dep_02.23.18.xyz"
+LAND_URL = "https://registry.npmjs.org/world-atlas/-/world-atlas-2.0.2.tgz"  # Natural Earth 1:10m, public domain
+WINDOW = (-85.0, -1.5, -71.0, 10.5)
+# Today's shape at the latitude of the earthquake, and north of the tear where the plate lies flatter
+CUTS = {"here": 4.85, "north": 6.5}
+CITY = (-75.84, 4.72, -75.56, 4.92)
+ZOOM = 11
+
+
+def get(url: str) -> bytes:
+    with urllib.request.urlopen(url, timeout=120) as r:
+        return r.read()
+
+
+def land() -> tuple[list, list, str]:
+    raw = get(LAND_URL)
+    with tarfile.open(fileobj=io.BytesIO(raw)) as t:
+        topo = json.load(t.extractfile("package/land-10m.json"))
+    (sx, sy), (tx, ty) = topo["transform"]["scale"], topo["transform"]["translate"]
+
+    def arc(i: int) -> list:
+        x = y = 0
+        out = []
+        for dx, dy in topo["arcs"][i if i >= 0 else ~i]:
+            x, y = x + dx, y + dy
+            out.append((x * sx + tx, y * sy + ty))
+        return out if i >= 0 else out[::-1]
+
+    view, parts, malpelo = box(*WINDOW), [], None
+    for poly in (p for g in topo["objects"]["land"]["geometries"] for p in (g["arcs"] if g["type"] == "MultiPolygon" else [g["arcs"]])):
+        ring = [c for i in poly[0] for c in arc(i)]
+        if len(ring) < 4:
+            continue
+        shp = Polygon(ring)
+        c = shp.centroid
+        if -82 < c.x < -81.3 and 3.7 < c.y < 4.3:
+            malpelo = [round(c.x, 3), round(c.y, 3)]
+        if not shp.intersects(view):
+            continue
+        cut = shp.buffer(0).intersection(view).simplify(0.02)
+        parts += [g for g in getattr(cut, "geoms", [cut]) if g.geom_type == "Polygon" and g.area > 0.002]
+    return [[[round(x, 2), round(y, 2)] for x, y in p.exterior.coords] for p in MultiPolygon(parts).geoms], malpelo, hashlib.sha256(raw).hexdigest()
+
+
+def slab() -> tuple[dict, list, str]:
+    url = next(f["url"] for f in json.loads(get(SLAB_ITEM))["files"] if f["name"] == SLAB_FILE)
+    raw = get(url)
+    rows: dict[float, list] = {}
+    for line in raw.decode().splitlines():
+        x, y, z = line.split(",")
+        if z.strip() != "NaN" and WINDOW[1] <= float(y) <= WINDOW[3] and WINDOW[0] <= float(x) - 360 <= WINDOW[2] + 2:
+            rows.setdefault(round(float(y), 2), []).append((round(float(x) - 360, 2), -float(z)))
+    cuts = {k: [[x, round(z, 1)] for x, z in sorted(rows[lat])][::2] for k, lat in CUTS.items()}
+    # Where the model starts, close to the trench. North of 7.5 degrees it follows another plate, so it is left out
+    trench = [[min(rows[lat])[0], lat] for lat in sorted(rows) if lat <= 7.5 and abs(lat * 4 - round(lat * 4)) < 1e-6]
+    return cuts, trench, hashlib.sha256(raw).hexdigest()
+
+
+def city() -> dict:
+    west, south, east, north = CITY
+    nx, ny, n = 71, 51, 2**ZOOM
+    px = lambda lon, lat: ((lon + 180) / 360 * n * 256, (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n * 256)
+    pts = [px(west + (east - west) * i / (nx - 1), south + (north - south) * j / (ny - 1)) for j in range(ny) for i in range(nx)]
+    keys = sorted({(int(x) // 256, int(y) // 256) for x, y in pts})
+    load = lambda k: Image.open(io.BytesIO(get(f"https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{ZOOM}/{k[0]}/{k[1]}.png"))).convert("RGB")
+    with ThreadPoolExecutor(4) as ex:
+        tiles = dict(zip(keys, ex.map(load, keys)))
+    elev = []
+    for x, y in pts:
+        r, g, b = tiles[int(x) // 256, int(y) // 256].getpixel((int(x) % 256, int(y) % 256))
+        elev.append(round(r * 256 + g + b / 256 - 32768))
+    return {"bounds": CITY, "nx": nx, "ny": ny, "zoom": ZOOM, "order": "rows south to north, columns west to east", "elevation_m": elev}
+
+
+def main() -> None:
+    coast, malpelo, land_sha = land()
+    cuts, trench, slab_sha = slab()
+    docs = {
+        "tectonics.json": {
+            "window": WINDOW, "land_url": LAND_URL, "land_sha256": land_sha, "slab_url": SLAB_ITEM, "slab_file": SLAB_FILE, "slab_sha256": slab_sha,
+            "land": coast, "malpelo": malpelo, "trench": trench, "cut_latitudes": CUTS, "cuts": cuts,
+        },
+        "city_block.json": city(),
+    }
+    for name, doc in docs.items():
+        (RAW / name).write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+        print(name, (RAW / name).stat().st_size // 1024, "KB")
+
+
+if __name__ == "__main__":
+    main()

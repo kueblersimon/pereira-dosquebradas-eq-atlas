@@ -75,5 +75,9 @@ export function useClock(end: number, speed: number, opts: { loop?: boolean; ini
     setPlaying(false);
     setT(v);
   }, []);
-  return { ref, t, playing, toggle, seek };
+  const play = useCallback((from: number) => {
+    setT(from);
+    setPlaying(true);
+  }, []);
+  return { ref, t, playing, toggle, seek, play };
 }

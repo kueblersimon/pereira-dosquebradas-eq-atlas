@@ -1,0 +1,536 @@
+import { RATE_STEPS, UNASSESSED_COLOR, stepColor } from '../components/mapScales';
+import type { AtlasData, GeoFeature, Underground } from '../types/atlas';
+import { PLACES } from './places';
+import { P_SPEED_KM_S, S_SPEED_KM_S, surfaceRadius } from './waves';
+
+export const FLOOR_KM = 150;
+export const RELIEF_X = 3;
+export const PEREIRA: [number, number] = [-75.6946, 4.8144];
+/** Latitude of the plate tear in Syracuse et al. (2016) and Seccia (2012), both "at 5° N". */
+export const TEAR_LAT = 5;
+/** How far the soft cloud reaches around the modelled sheet. Our own choice, about the error of the positions. */
+export const CLOUD_KM = 10;
+const LAT0 = 4.65;
+const LON0 = -76.15;
+export const KX = 111.32 * Math.cos((LAT0 * Math.PI) / 180);
+export const KY = 110.57;
+
+export const SLIP_RAMP: Array<[number, string]> = [
+  [3, '#7A1022'],
+  [2, '#B92A2A'],
+  [1, '#E4633A'],
+  [0.3, '#F6B25C'],
+];
+export const COLORS = { fault: '#4A2C17', sgc: '#A07C5B', plate: '#0E6BA8', tear: '#4F46E5', before: '#0E6BA8', beforeShallow: '#6E543A', after: '#0F9D76', p: '#0E6BA8', s: '#C83E2B', crust: '#8A7054' };
+
+export type P3 = [number, number, number];
+export type Surface = 'rock' | 'plain' | 'off';
+export type LayerId = 'waves' | 'break' | 'cloud' | 'plane2' | 'plate' | 'tear' | 'before' | 'after' | 'faults' | 'sgc' | 'crust' | 'damage' | 'names';
+export interface View3D {
+  yaw: number;
+  pitch: number;
+  zoom: number;
+  /** Point of the Earth in the middle of the picture, in km. */
+  focus: P3;
+}
+
+export const xy = (lon: number, lat: number): [number, number] => [(lon - LON0) * KX, (lat - LAT0) * KY];
+
+/** Orthographic camera: yaw turns the block, pitch 0 looks from the side, 90 from straight above, below 0 from underneath. */
+export function camera(v: View3D, W: number, H: number) {
+  const [a, b] = [(v.yaw * Math.PI) / 180, (v.pitch * Math.PI) / 180];
+  const [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+  const s = Math.min(W / 290, H / 240) * v.zoom;
+  const right: P3 = [ca, -sa, 0];
+  const up: P3 = [sa * sb, ca * sb, cb];
+  const [fx, fy, fz] = v.focus;
+  return {
+    s,
+    right,
+    up,
+    to: ([x, y, z]: P3): [number, number] => [W / 2 + s * ((x - fx) * ca - (y - fy) * sa), H / 2 - s * ((x - fx) * up[0] + (y - fy) * up[1] + (z - fz) * cb)],
+    far: ([x, y, z]: P3) => (x * sa + y * ca) * cb - z * sb,
+  };
+}
+export type Camera = ReturnType<typeof camera>;
+
+/** Cuts a line exactly at the edge of the block. `record` marks the ends that are the end of the source's own line. */
+function clipLine(coords: number[][], b: number[]) {
+  const out: Array<{ pts: Array<[number, number]>; record: Array<[number, number]> }> = [];
+  let cur: Array<[number, number]> = [];
+  const close = () => {
+    if (cur.length > 1) out.push({ pts: cur, record: [] });
+    cur = [];
+  };
+  for (let i = 1; i < coords.length; i++) {
+    const [[x0, y0], [x1, y1]] = [coords[i - 1], coords[i]];
+    let [t0, t1] = [0, 1];
+    for (const [p, q] of [[x0 - x1, x0 - b[0]], [x1 - x0, b[2] - x0], [y0 - y1, y0 - b[1]], [y1 - y0, b[3] - y0]]) {
+      if (p < 0) t0 = Math.max(t0, q / p);
+      else if (p > 0) t1 = Math.min(t1, q / p);
+      else if (q < 0) t1 = -1;
+    }
+    if (t0 >= t1) {
+      close();
+      continue;
+    }
+    if (t0 > 0) close();
+    if (!cur.length) cur.push([x0 + (x1 - x0) * t0, y0 + (y1 - y0) * t0]);
+    cur.push([x0 + (x1 - x0) * t1, y0 + (y1 - y0) * t1]);
+    if (t1 < 1) close();
+  }
+  close();
+  const inside = (p: number[]) => p[0] > b[0] && p[0] < b[2] && p[1] > b[1] && p[1] < b[3];
+  if (out.length && inside(coords[0])) out[0].record.push([coords[0][0], coords[0][1]]);
+  const last = coords[coords.length - 1];
+  if (out.length && inside(last)) out[out.length - 1].record.push([last[0], last[1]]);
+  return out;
+}
+
+const lines = (f: GeoFeature) => (f.geometry!.type === 'LineString' ? [f.geometry!.coordinates] : f.geometry!.coordinates) as number[][][];
+
+function grid(g: Underground['block']) {
+  const { bounds: b, nx, ny, elevation_m: el } = g;
+  const at = (i: number, j: number): P3 => [...xy(b[0] + ((b[2] - b[0]) * i) / (nx - 1), b[1] + ((b[3] - b[1]) * j) / (ny - 1)), (el[j * nx + i] / 1000) * RELIEF_X] as P3;
+  const height = (lon: number, lat: number) => {
+    const [u, v] = [((lon - b[0]) / (b[2] - b[0])) * (nx - 1), ((lat - b[1]) / (b[3] - b[1])) * (ny - 1)];
+    if (u < 0 || v < 0 || u > nx - 1 || v > ny - 1) return null;
+    const [i, j] = [Math.min(nx - 2, Math.floor(u)), Math.min(ny - 2, Math.floor(v))];
+    const [fu, fv] = [u - i, v - j];
+    const e = (a: number, c: number) => el[c * nx + a];
+    return (((e(i, j) * (1 - fu) + e(i + 1, j) * fu) * (1 - fv) + (e(i, j + 1) * (1 - fu) + e(i + 1, j + 1) * fu) * fv) / 1000) * RELIEF_X;
+  };
+  return { ...g, at, height };
+}
+
+/** Everything that does not change while the block turns, in km from the middle of the block. */
+export function buildScene(data: AtlasData) {
+  const u = data.underground;
+  const b = u.block.bounds;
+  const coarse = grid(u.block);
+  const fine = grid(u.city);
+  const ground = (lon: number, lat: number) => fine.height(lon, lat) ?? coarse.height(lon, lat) ?? 0;
+  const drape = ([lon, lat]: number[]): P3 => [...xy(lon, lat), ground(lon, lat) + 0.15] as P3;
+
+  const gem = data.activeFaults.features.filter((f) => f.properties.catalog === 'gem_active');
+  const faults = gem.map((f) => {
+    const p = f.properties;
+    const known = typeof p.dip_deg === 'number' && typeof p.lower_depth_km === 'number';
+    const depth = known ? Number(p.lower_depth_km) : 0;
+    const shift = known ? depth / Math.tan((Number(p.dip_deg) * Math.PI) / 180) : 0;
+    const [dx, dy] = ({ E: [1, 0], W: [-1, 0], N: [0, 1], S: [0, -1] } as Record<string, [number, number]>)[String(p.dip_dir)] ?? [0, 0];
+    const parts = lines(f).flatMap((l) => clipLine(l, b));
+    // An end that touches another recorded active fault is a junction, not an end
+    const joined = ([lon, lat]: [number, number]) =>
+      gem.some((g) => g !== f && lines(g).some((l) => l.some((q) => Math.hypot((q[0] - lon) * KX, (q[1] - lat) * KY) < 3)));
+    return {
+      props: p,
+      known,
+      depth,
+      dx: dx * shift,
+      dy: dy * shift,
+      flat: parts.map((l) => l.pts.map(([lon, lat]) => xy(lon, lat))),
+      lines: parts.map((l) => l.pts.map(drape)),
+      ends: parts.flatMap((l) => l.record.filter((e) => !joined(e)).map(drape)),
+    };
+  });
+  const sgc = data.activeFaults.features.filter((f) => f.properties.catalog === 'sgc_mapped').flatMap((f) => lines(f).flatMap((l) => clipLine(l, b)).map((l) => l.pts.map(drape)));
+
+  const [cw, cs, ce, cn] = u.city.bounds;
+  const damage = data.damageGrid.features.flatMap((f) => {
+    const ring = (f.geometry!.coordinates as number[][][])[0].slice(0, 4);
+    if (ring.some(([x, y]) => x < cw || x > ce || y < cs || y > cn)) return [];
+    const p = f.properties;
+    return [{ v: ring.map(drape), color: p.assessed ? stepColor(RATE_STEPS, Number(p.per_1000)) : UNASSESSED_COLOR, assessed: Boolean(p.assessed) }];
+  });
+
+  const patches = u.patches.map((p) => {
+    const v = p.c.map(([lon, lat, z]): P3 => [...xy(lon, lat), -z] as P3);
+    const mid = [0, 1, 2].map((k) => v.reduce((s, q) => s + q[k], 0) / 4) as P3;
+    return { ...p, v, mid };
+  });
+  const start: P3 = [...xy(u.origin.lon, u.origin.lat), -u.origin.depth_km] as P3;
+  const st = u.model.strongest;
+  const strongest: P3 = [...xy(st.lon, st.lat), -st.depth_km] as P3;
+
+  // The second plane USGS offers. Its size is not known, so it is drawn as a plain 100 by 50 km frame around the start
+  const [sr, dr] = [u.model.other_plane.strike, u.model.other_plane.dip].map((d) => (d * Math.PI) / 180);
+  const along: P3 = [Math.sin(sr), Math.cos(sr), 0];
+  const down: P3 = [Math.cos(sr) * Math.cos(dr), -Math.sin(sr) * Math.cos(dr), -Math.sin(dr)];
+  const plane2 = ([[-50, -25], [50, -25], [50, 25], [-50, 25]] as const).map(([p, q]) => start.map((c, k) => c + p * along[k] + q * down[k]) as P3);
+
+  const quakes = u.quakes.map((q) => ({ ...q, later: q.date >= u.event_date, v: [...xy(q.p[0], q.p[1]), -q.p[2]] as P3 })).filter((q) => q.p[2] <= FLOOR_KM);
+  const names = PLACES.filter((p) => p.name !== 'Pereira' && p.kind !== 'river').map((p) => ({ ...p, v: drape([p.lon, p.lat]) }));
+  return { u, coarse, fine, faults, sgc, damage, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA) };
+}
+export type Scene = ReturnType<typeof buildScene>;
+
+const shade = (c: string, light: number) => {
+  const n = parseInt(c.slice(1), 16);
+  const f = (v: number) => Math.max(0, Math.min(255, Math.round(v * light)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+};
+
+/** Hills and rocks. `step` 2 draws a quarter of the pieces, for smooth turning. */
+export function drawSurface(ctx: CanvasRenderingContext2D, sc: Scene, cam: Camera, mode: Surface, step: number, W: number, H: number, zoom: number) {
+  const quads: Array<{ d: number; c: P3[]; g: number; k: number }> = [];
+  const add = (g: Scene['coarse'], st: number, slope: number, skip?: (p: P3) => boolean) => {
+    for (let j = 0; j < g.ny - 1; j += st)
+      for (let i = 0; i < g.nx - 1; i += st) {
+        const [i2, j2] = [Math.min(i + st, g.nx - 1), Math.min(j + st, g.ny - 1)];
+        const c = [g.at(i, j), g.at(i2, j), g.at(i2, j2), g.at(i, j2)];
+        const [px, py] = cam.to(c[0]);
+        const pad = 5 * cam.s * st;
+        if (px < -pad || py < -pad || px > W + pad || py > H + pad || skip?.(c[0])) continue;
+        quads.push({ d: cam.far(c[0]) + cam.far(c[2]), c, g: g.group[j * g.nx + i], k: slope / st });
+      }
+  };
+  const close = zoom > 2.5;
+  if (close) {
+    const [w, s, e, n] = sc.fine.bounds;
+    const [[x0, y0], [x1, y1]] = [xy(w, s), xy(e, n)];
+    // the coarse grid steps aside where the finer one takes over, with an overlap so no gap opens
+    add(sc.coarse, 1, 0.055, ([x, y]) => x > x0 && x < x1 - 3.1 && y > y0 && y < y1 - 3.1);
+    add(sc.fine, step, 0.16);
+  } else add(sc.coarse, step, 0.055);
+  quads.sort((p, q) => q.d - p.d);
+  for (const { c, g, k } of quads) {
+    // light from the north-west, as on printed relief maps
+    const light = 0.94 + (c[1][2] - c[0][2] - (c[3][2] - c[0][2])) * k;
+    ctx.beginPath();
+    c.forEach((p, i) => (i ? ctx.lineTo(...cam.to(p)) : ctx.moveTo(...cam.to(p))));
+    ctx.closePath();
+    ctx.fillStyle = ctx.strokeStyle = shade(mode === 'rock' && g >= 0 ? sc.u.groups[g].color : '#C9C5B6', Math.max(0.6, Math.min(1.18, light)));
+    ctx.fill();
+    ctx.lineWidth = 0.7;
+    ctx.stroke();
+  }
+}
+
+/** The part of a flat piece that lies above the floor of the block. */
+const aboveFloor = (q: P3[]) =>
+  q.flatMap((p, i) => {
+    const n = q[(i + 1) % q.length];
+    const out = p[2] >= -FLOOR_KM ? [p] : [];
+    if (p[2] >= -FLOOR_KM !== n[2] >= -FLOOR_KM) {
+      const k = (-FLOOR_KM - p[2]) / (n[2] - p[2]);
+      out.push([p[0] + (n[0] - p[0]) * k, p[1] + (n[1] - p[1]) * k, -FLOOR_KM]);
+    }
+    return out;
+  });
+
+const hull = (pts: Array<[number, number]>) => {
+  const s = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list: typeof s) => {
+    const h: typeof s = [];
+    for (const p of list) {
+      while (h.length > 1) {
+        const [a, b] = [h[h.length - 2], h[h.length - 1]];
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 0) break;
+        h.pop();
+      }
+      h.push(p);
+    }
+    return h.slice(0, -1);
+  };
+  return [...half(s), ...half(s.reverse())];
+};
+
+export interface DrawOptions {
+  view: View3D;
+  W: number;
+  H: number;
+  on: Record<LayerId, boolean>;
+  t: number;
+  cover: HTMLCanvasElement | null;
+  lang: 'en' | 'es';
+}
+
+export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H, on, t, cover, lang }: DrawOptions) {
+  const { u } = sc;
+  const en = lang === 'en';
+  const cam = camera(view, W, H);
+  const below = view.pitch < 0;
+  const [bw, bs, be, bn] = u.block.bounds;
+  const [[x0, y0], [x1, y1]] = [xy(bw, bs), xy(be, bn)];
+  const corners: Array<[number, number]> = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const at = (z: number) => corners.map(([x, y]): P3 => [x, y, z]);
+  const inBlock = (x: number, y: number) => x >= x0 && x <= x1 && y >= y0 && y <= y1;
+  const path = (pts: P3[], close = true) => {
+    ctx.beginPath();
+    pts.forEach((p, i) => (i ? ctx.lineTo(...cam.to(p)) : ctx.moveTo(...cam.to(p))));
+    if (close) ctx.closePath();
+  };
+  const stroke = (color: string, width: number, dash: number[] = []) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.setLineDash(dash);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  };
+  const fill = (color: string) => {
+    ctx.fillStyle = color;
+    ctx.fill();
+  };
+  const taken: Array<[number, number, number, number]> = [];
+  /** Names keep clear of each other and vanish with the point they belong to. */
+  const label = (text: string, p: P3, dx: number, dy: number, color = '#131A22', align: CanvasTextAlign = 'left', bold = true, must = true) => {
+    const [x, y] = cam.to(p);
+    if (x < -20 || x > W + 20 || y < 0 || y > H + 10) return;
+    ctx.font = `${bold ? 700 : 500} 13px "IBM Plex Sans", sans-serif`;
+    const w = ctx.measureText(text).width;
+    const left = Math.max(6, Math.min(W - w - 6, align === 'left' ? x + dx : align === 'right' ? x + dx - w : x + dx - w / 2));
+    const base = y + dy;
+    if (!must && taken.some(([l, tp, r, bt]) => left < r + 4 && left + w > l - 4 && base - 12 < bt && base + 4 > tp)) return;
+    taken.push([left, base - 12, left + w, base + 4]);
+    ctx.textAlign = 'left';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 4;
+    ctx.strokeText(text, left, base);
+    ctx.fillStyle = color;
+    ctx.fillText(text, left, base);
+  };
+  const dot = (p: P3, r: number, color: string, edge: string, w: number) => {
+    ctx.beginPath();
+    ctx.arc(...cam.to(p), r, 0, Math.PI * 2);
+    fill(color);
+    stroke(edge, w);
+  };
+  const surface = () => {
+    if (cover) {
+      // zoomed in on the city, the ground matters more than what lies below it
+      ctx.globalAlpha = below ? 0.55 : Math.max(0.72, Math.min(0.97, 0.72 + (view.zoom - 2) * 0.1));
+      ctx.drawImage(cover, 0, 0, W, H);
+      ctx.globalAlpha = 1;
+    } else {
+      path(at(0));
+      stroke('#526071', 1.2);
+    }
+  };
+
+  // The block of Earth: floor, the two far walls, depth lines, base of the crust
+  if (below) surface();
+  else {
+    path(at(-FLOOR_KM));
+    fill('#D8D2C6');
+  }
+  const order = [0, 1, 2, 3].sort((p, q) => {
+    const m = (i: number) => cam.far([(corners[i][0] + corners[(i + 1) % 4][0]) / 2, (corners[i][1] + corners[(i + 1) % 4][1]) / 2, 0]);
+    return m(q) - m(p);
+  });
+  for (const i of order.slice(0, 2)) {
+    const [p, q] = [corners[i], corners[(i + 1) % 4]];
+    path([[...p, 0], [...q, 0], [...q, -FLOOR_KM], [...p, -FLOOR_KM]]);
+    fill(below ? 'rgba(239,235,226,0.6)' : '#EFEBE2');
+    stroke('#B9B2A3', 1);
+    for (const z of [50, 100]) {
+      path([[...p, -z], [...q, -z]], false);
+      stroke('#B9B2A3', 1, [3, 5]);
+    }
+  }
+  if (on.crust) {
+    path(at(-u.model.crust_base_km));
+    fill('rgba(138,112,84,0.17)');
+    stroke(COLORS.crust, 1.3);
+  }
+
+  // Top of the sinking plate, cut off at the floor of the block
+  if (on.plate || on.tear) {
+    const g = u.plate;
+    const [w, s, e, n] = g.bounds;
+    const pt = (i: number, j: number): P3 => [...xy(w + ((e - w) * i) / (g.nx - 1), s + ((n - s) * j) / (g.ny - 1)), -(g.top_km[j * g.nx + i] ?? FLOOR_KM + 50)] as P3;
+    if (on.plate)
+      for (let j = 0; j < g.ny - 1; j++)
+        for (let i = 0; i < g.nx - 1; i++) {
+          const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)];
+          const cut = aboveFloor(q);
+          if (cut.length < 3) continue;
+          path(cut);
+          fill('rgba(14,107,168,0.17)');
+          stroke('rgba(14,107,168,0.30)', 0.6);
+        }
+    if (on.tear) {
+      const j = ((TEAR_LAT - s) / (n - s)) * (g.ny - 1);
+      const k = j - Math.floor(j);
+      const tear = Array.from({ length: g.nx }, (_, i): P3 => {
+        const [p, q] = [pt(i, Math.floor(j)), pt(i, Math.ceil(j))];
+        return [p[0], p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+      }).filter((p) => p[2] >= -FLOOR_KM);
+      path(tear, false);
+      stroke(COLORS.tear, 3, [8, 6]);
+    }
+  }
+
+  if (on.plane2) {
+    path(sc.plane2);
+    fill('rgba(217,119,6,0.10)');
+    stroke('#B45309', 1.8, [7, 5]);
+  }
+
+  if (on.cloud) {
+    ctx.fillStyle = 'rgba(228,99,58,0.055)';
+    for (const q of sc.patches) {
+      if (q.slip < 1 || q.t > t) continue;
+      ctx.beginPath();
+      ctx.arc(...cam.to(q.mid), CLOUD_KM * cam.s, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  if (on.break)
+    for (const q of sc.patches) {
+      path(q.v);
+      const color = SLIP_RAMP.find(([m]) => q.slip >= m)?.[1];
+      ctx.globalAlpha = on.cloud ? 0.75 : 1;
+      fill(color && q.t <= t ? color : 'rgba(82,96,113,0.12)');
+      ctx.globalAlpha = 1;
+      stroke('rgba(82,96,113,0.28)', 0.6);
+    }
+
+  if (on.before || on.after) {
+    const seen = sc.quakes.filter((q) => (q.later ? on.after : on.before)).map((q) => ({ q, d: cam.far(q.v) }));
+    seen.sort((p, r) => r.d - p.d);
+    const grow = Math.min(2, Math.sqrt(view.zoom));
+    for (const { q } of seen) {
+      dot(q.v, Math.max(1.8, (q.mag - 3) * 1.7) * grow, q.later ? COLORS.after : q.p[2] >= 60 ? 'rgba(14,107,168,0.62)' : 'rgba(110,84,58,0.62)', 'rgba(255,255,255,0.85)', 0.8);
+    }
+  }
+
+  if (on.faults)
+    for (const f of sc.faults) {
+      if (!f.known) continue;
+      for (const line of f.flat)
+        for (let i = 1; i < line.length; i++) {
+          const [p, q] = [line[i - 1], line[i]];
+          path([[...p, 0], [...q, 0], [q[0] + f.dx, q[1] + f.dy, -f.depth], [p[0] + f.dx, p[1] + f.dy, -f.depth]]);
+          fill('rgba(74,44,23,0.42)');
+        }
+    }
+
+  // Waves leave in every direction: each front is a ball that grows, cut off at the edge of the block
+  const fronts = on.waves
+    ? [
+        { c: sc.start, r: P_SPEED_KM_S * t, color: COLORS.p, rgb: '14,107,168', w: 1.6 },
+        { c: sc.start, r: S_SPEED_KM_S * t, color: COLORS.s, rgb: '200,62,43', w: 2 },
+        { c: sc.strongest, r: S_SPEED_KM_S * (t - u.model.strongest_t_s), color: '#7A1022', rgb: '122,16,34', w: 3.4 },
+      ].filter((f) => f.r > 0.5 && f.r < 330)
+    : [];
+  const circle = (c: P3, r: number, z: number | null) => {
+    ctx.beginPath();
+    let pen = false;
+    for (let i = 0; i <= 120; i++) {
+      const [x, y] = [c[0] + r * Math.cos((i / 60) * Math.PI), c[1] + r * Math.sin((i / 60) * Math.PI)];
+      if (!inBlock(x, y)) {
+        pen = false;
+        continue;
+      }
+      const p = cam.to([x, y, z ?? 4]);
+      if (pen) ctx.lineTo(...p);
+      else ctx.moveTo(...p);
+      pen = true;
+    }
+  };
+  if (fronts.length) {
+    ctx.save();
+    ctx.beginPath();
+    hull([...at(0), ...at(-FLOOR_KM)].map(cam.to)).forEach((p, i) => (i ? ctx.lineTo(...p) : ctx.moveTo(...p)));
+    ctx.closePath();
+    ctx.clip();
+    for (const f of fronts) {
+      const [cx, cy] = cam.to(f.c);
+      const R = f.r * cam.s;
+      const g = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R);
+      g.addColorStop(0, `rgba(${f.rgb},0)`);
+      g.addColorStop(1, `rgba(${f.rgb},0.15)`);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      fill(g as unknown as string);
+      for (let z = -FLOOR_KM; z < 0; z += 25) {
+        const h = f.r * f.r - (z - f.c[2]) ** 2;
+        if (h <= 0) continue;
+        circle(f.c, Math.sqrt(h), z);
+        stroke(`rgba(${f.rgb},0.42)`, f.w * 0.55);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Starting point: the flat ring is the horizontal error USGS gives
+  const o = u.origin;
+  path([sc.start, [sc.start[0], sc.start[1], 0]], false);
+  stroke('#9B2819', 1.4, [4, 4]);
+  path(Array.from({ length: 33 }, (_, i): P3 => [sc.start[0] + o.horizontal_error_km * Math.cos((i / 16) * Math.PI), sc.start[1] + o.horizontal_error_km * Math.sin((i / 16) * Math.PI), sc.start[2]]));
+  fill('rgba(255,209,102,0.45)');
+  stroke('#9B2819', 1.4);
+  dot(sc.start, 5.5, '#FFD166', '#741A10', 2);
+
+  if (!below) surface();
+
+  if (on.damage)
+    for (const q of sc.damage) {
+      path(q.v);
+      ctx.globalAlpha = q.assessed ? 0.82 : 0.38;
+      fill(q.color);
+      ctx.globalAlpha = 1;
+      if (view.zoom > 3) stroke('rgba(255,255,255,0.55)', 0.6);
+    }
+  if (on.sgc) {
+    ctx.beginPath();
+    for (const l of sc.sgc) l.forEach((p, i) => (i ? ctx.lineTo(...cam.to(p)) : ctx.moveTo(...cam.to(p))));
+    stroke(COLORS.sgc, 1);
+  }
+  if (on.faults)
+    for (const f of sc.faults) {
+      for (const line of f.lines) {
+        path(line, false);
+        stroke(COLORS.fault, 2.2);
+      }
+      for (const e of f.ends) dot(e, 4, '#fff', COLORS.fault, 2);
+    }
+  for (const f of fronts) {
+    const r = surfaceRadius(f.r, 1, -f.c[2]);
+    if (!r) continue;
+    circle(f.c, r, null);
+    stroke(f.color, f.w * 1.7);
+  }
+
+  // Names last, so nothing covers them
+  dot(sc.city, 5, '#131A22', '#fff', 2);
+  label('Pereira', sc.city, 0, -12, '#131A22', 'center');
+  label(en ? `Start, ${Math.round(o.depth_km)} km down` : `Inicio, a ${Math.round(o.depth_km)} km`, sc.start, 12, 5, '#741A10');
+  const edge = (sign: number) => corners.reduce((p, q) => (sign * cam.to([...p, 0])[0] < sign * cam.to([...q, 0])[0] ? p : q));
+  if (view.pitch < 60) {
+    for (const z of [50, 100, 150]) label(`${z} km`, [...edge(1), -z], 5, -4, '#5C5140', 'left', false);
+    if (on.crust) label(en ? 'Base of the crust' : 'Base de la corteza', [...edge(-1), -u.model.crust_base_km], -6, 15, '#6B5238', 'right', false);
+  }
+  label('N', [0, y1 + 9, 0], 0, 4, '#526071', 'center');
+  if (on.names)
+    for (const p of sc.names) {
+      if (view.zoom > 5 ? p.kind === 'town' && p.name !== 'Santa Rosa de Cabal' : p.kind !== 'town') continue;
+      if (view.zoom <= 5) dot(p.v, 2.6, '#3E4A59', '#fff', 1);
+      label(p.name, p.v, 0, p.kind === 'town' ? -7 : 4, '#3E4A59', 'center', p.kind === 'city', false);
+    }
+}
+
+/** What lies under a tap: an earthquake dot first, then a fault line. */
+export function pick(sc: Scene, view: View3D, W: number, H: number, on: Record<LayerId, boolean>, x: number, y: number) {
+  const cam = camera(view, W, H);
+  let best: { d: number; quake?: Scene['quakes'][number]; fault?: Scene['faults'][number]['props'] } = { d: 16 };
+  for (const q of sc.quakes) {
+    if (!(q.later ? on.after : on.before)) continue;
+    const [a, b] = cam.to(q.v);
+    const d = Math.hypot(a - x, b - y);
+    if (d < best.d) best = { d, quake: q };
+  }
+  if (best.quake || !on.faults) return best.quake ? best : null;
+  for (const f of sc.faults)
+    for (const l of f.lines)
+      for (let i = 1; i < l.length; i++) {
+        const [[ax, ay], [bx, by]] = [cam.to(l[i - 1]), cam.to(l[i])];
+        const k = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2 || 1)));
+        const d = Math.hypot(ax + k * (bx - ax) - x, ay + k * (by - ay) - y);
+        if (d < best.d) best = { d, fault: f.props };
+      }
+  return best.fault ? best : null;
+}

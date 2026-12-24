@@ -1,7 +1,7 @@
 import React from 'react';
 import { AlertTriangle, Satellite, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
-import { TechDetails } from './Plain';
+import { More, TechDetails } from './Plain';
 import { UI_TEXT } from '../i18n/translations';
 
 export const DataAsymmetryBanner: React.FC = () => {
@@ -34,8 +34,13 @@ export const DataAsymmetryBanner: React.FC = () => {
 
       <p style={{ fontSize: '0.95rem' }}>
         {en
-          ? `Satellite teams looked closely at central Pereira. In Dosquebradas, ${n(cov.Dosquebradas.footprints_unassessed)} of ${n(cov.Dosquebradas.footprints)} buildings were outside the area Copernicus studied. Official records still list ${n(dq.rud_unusable_total)} homes there that people cannot live in, and ${dq.men_schools_affected} damaged schools with ${n(dq.men_students_enrolled)} students.`
-          : `Los equipos satelitales miraron de cerca el centro de Pereira. En Dosquebradas, ${n(cov.Dosquebradas.footprints_unassessed)} de ${n(cov.Dosquebradas.footprints)} edificios quedaron fuera del área que estudió Copernicus. Aun así, los registros oficiales suman allí ${n(dq.rud_unusable_total)} viviendas en las que no se puede vivir y ${dq.men_schools_affected} colegios dañados con ${n(dq.men_students_enrolled)} estudiantes.`}
+          ? `Satellite teams left out most of Dosquebradas. Yet official records list ${n(dq.rud_unusable_total)} homes there that people cannot live in.`
+          : `Los equipos satelitales dejaron por fuera casi todo Dosquebradas. Aun así, los registros oficiales suman allí ${n(dq.rud_unusable_total)} viviendas en las que no se puede vivir.`}
+        <More>
+          {en
+            ? `${n(cov.Dosquebradas.footprints_unassessed)} of its ${n(cov.Dosquebradas.footprints)} buildings were outside the area Copernicus studied, which was mainly central Pereira. The records also list ${dq.men_schools_affected} damaged schools with ${n(dq.men_students_enrolled)} students.`
+            : `${n(cov.Dosquebradas.footprints_unassessed)} de sus ${n(cov.Dosquebradas.footprints)} edificios quedaron fuera del área que estudió Copernicus, sobre todo el centro de Pereira. Los registros suman además ${dq.men_schools_affected} colegios dañados con ${n(dq.men_students_enrolled)} estudiantes.`}
+        </More>
       </p>
       <TechDetails title={en ? 'Compare the data for both cities' : 'Comparar los datos de las dos ciudades'}>
       <div className="grid-2">

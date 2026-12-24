@@ -263,7 +263,7 @@ def main() -> int:
     errors += check_claims() + check_underground()
 
     # Check JSON non-GeoJSON processed files reference valid sources
-    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "news_reports.json", "terrain_transect.json", "underground.json", "pereira_records.json"):
+    for jname in ("event_summary.json", "municipal_comparison.json", "hypotheses.json", "press_inventory.json", "news_reports.json", "terrain_transect.json", "underground.json", "tectonics.json", "pereira_records.json"):
         jpath = PROC_DIR / jname
         if not jpath.exists():
             errors.append(f"Missing processed JSON: {jname}")

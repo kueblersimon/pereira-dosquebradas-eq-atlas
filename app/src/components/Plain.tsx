@@ -41,3 +41,53 @@ export const TechDetails: React.FC<{ title: string; children: React.ReactNode; i
     </details>
   );
 };
+
+/** The answer in a sentence or two. The rest opens on request, so nothing is lost and nobody has to read it all. */
+export const Answer: React.FC<{ title: string; lead: React.ReactNode; children?: React.ReactNode; id?: string }> = ({ title, lead, children, id }) => {
+  const { lang } = useAtlas();
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="illo-answer" id={id}>
+      <strong>{title}</strong>
+      <p>{lead}</p>
+      {children && (
+        <>
+          <button type="button" className="more-btn" aria-expanded={open} aria-label={`${open ? (lang === 'en' ? 'Less' : 'Menos') : lang === 'en' ? 'More' : 'Más'}: ${title}`} onClick={() => setOpen((o) => !o)}>
+            {open ? (lang === 'en' ? 'Less' : 'Menos') : lang === 'en' ? 'More' : 'Más'}
+          </button>
+          {open && <div className="more-body">{children}</div>}
+        </>
+      )}
+    </div>
+  );
+};
+
+/** How far to trust a drawing: one line per item, the reason behind it on tap. */
+export const HowSure: React.FC<{ title: string; items: Array<[string, string, string]> }> = ({ title, items }) => (
+  <div>
+    <h3 className="block3d-h">{title}</h3>
+    <div className="sure-list">
+      {items.map(([color, name, why]) => (
+        <details key={name}>
+          <summary><i style={{ background: color }} />{name}</summary>
+          <p>{why}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+);
+
+/** Extra sentences behind a small link, for use inside a paragraph. */
+export const More: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { lang } = useAtlas();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      {' '}
+      {open && <span>{children} </span>}
+      <button type="button" className="more-link" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        {open ? (lang === 'en' ? 'Less' : 'Menos') : lang === 'en' ? 'More' : 'Más'}
+      </button>
+    </>
+  );
+};

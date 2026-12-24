@@ -126,7 +126,7 @@ export const GroundSection: React.FC = () => {
         <div>
           <h2 className="card-title">{en ? 'What lies under your feet' : 'Qué hay bajo tus pies'}</h2>
           <p className="card-subtitle">
-            {en ? 'A cut through the ground from Cuba to La Romelia. Tap a number. The dots are grains of ground, swinging as the waves climb.' : 'Un corte del terreno desde Cuba hasta La Romelia. Toca un número. Los puntos son granos de suelo que se mecen cuando suben las ondas.'}
+            {en ? 'A cut from Cuba to La Romelia. Tap a number. The dots are grains of ground swinging as the waves climb.' : 'Un corte de Cuba a La Romelia. Toca un número. Los puntos son granos de suelo que se mecen con las ondas.'}
           </p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-011', 'SRC-012', ...tr.source_ids])}>

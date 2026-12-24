@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
+import { More } from './Plain';
 import type { PressItem } from '../types/atlas';
 
 export const SEVERITY: Array<{ key: PressItem['severity']; en: string; es: string; color: string }> = [
@@ -57,8 +58,13 @@ export const PressInventoryCard: React.FC = () => {
           </h2>
           <p className="card-subtitle">
             {en
-              ? `Compiled by mapadelterremoto from news in the first two weeks (to Aug 26). The archive has no coordinates. The map only counts these reports per neighbourhood, in the news layer. ${inv.excluded.names_withheld} titles of private homes or businesses are withheld, and ${inv.excluded.retracted} retracted reports are left out.`
-              : `Recopilado por mapadelterremoto a partir de noticias de las dos primeras semanas (hasta el 26 ago). El archivo no trae coordenadas. El mapa solo cuenta estos reportes por barrio, en la capa de noticias. Se reservan ${inv.excluded.names_withheld} títulos de viviendas o negocios particulares y se omiten ${inv.excluded.retracted} reportes descartados.`}
+              ? 'Collected by mapadelterremoto from news of the first two weeks.'
+              : 'Recopilado por mapadelterremoto de noticias de las dos primeras semanas.'}
+            <More>
+              {en
+                ? `Up to Aug 26. The archive has no coordinates. The map only counts these reports per neighbourhood, in the news layer. ${inv.excluded.names_withheld} titles of private homes or businesses are withheld, and ${inv.excluded.retracted} retracted reports are left out.`
+                : `Hasta el 26 ago. El archivo no trae coordenadas. El mapa solo cuenta estos reportes por barrio, en la capa de noticias. Se reservan ${inv.excluded.names_withheld} títulos de viviendas o negocios particulares y se omiten ${inv.excluded.retracted} reportes descartados.`}
+            </More>
           </p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(inv.source_ids)}>

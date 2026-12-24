@@ -4,7 +4,7 @@ import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { DamageRateCard } from './DamageRateCard';
 import { DataAsymmetryBanner } from './DataAsymmetryBanner';
-import { TechDetails } from './Plain';
+import { More, TechDetails } from './Plain';
 import { PeoplePictogram } from './PeoplePictogram';
 import { useWidth } from '../lib/hooks';
 import { NewsReportsCard } from './NewsReportsCard';
@@ -86,8 +86,8 @@ export const ImpactAndWhoPanel: React.FC = () => {
           </h1>
           <p>
             {lang === 'en'
-              ? 'Behind each number is a household. These figures come from official registries, insurers and the press, and each has gaps that we point out.'
-              : 'Detrás de cada número hay un hogar. Las cifras vienen de registros oficiales, aseguradoras y prensa, y cada una tiene vacíos que señalamos.'}
+              ? 'Behind each number is a household. Every source has gaps, and we point them out.'
+              : 'Detrás de cada número hay un hogar. Todas las fuentes tienen vacíos, y los señalamos.'}
           </p>
         </div>
 
@@ -107,8 +107,13 @@ export const ImpactAndWhoPanel: React.FC = () => {
               </h2>
               <p className="card-subtitle">
                 {lang === 'en'
-                  ? 'Families in the RUD, 16 Aug to 17 Sep 2026. The jumps look like batch uploads by the municipalities, not new damage. Pereira has no figure before Aug 20 and rises from 1 family to 20,770 on Aug 24. Aug 26 was not published. Figures stop changing after Sep 13.'
-                  : 'Familias en el RUD, 16 ago a 17 sep 2026. Los saltos parecen cargues por lotes de los municipios, no daño nuevo. Pereira no tiene cifra antes del 20 ago y pasa de 1 familia a 20.770 el 24 ago. El 26 ago no se publicó. Las cifras dejan de cambiar desde el 13 sep.'}
+                  ? 'The jumps look like lists entered in batches, not new damage.'
+                  : 'Los saltos parecen listas cargadas por lotes, no daño nuevo.'}
+                <More>
+                  {lang === 'en'
+                    ? 'Families in the RUD, 16 Aug to 17 Sep 2026. Pereira has no figure before Aug 20 and rises from 1 family to 20,770 on Aug 24. Aug 26 was not published. Figures stop changing after Sep 13.'
+                    : 'Familias en el RUD, 16 ago a 17 sep 2026. Pereira no tiene cifra antes del 20 ago y pasa de 1 familia a 20.770 el 24 ago. El 26 ago no se publicó. Las cifras dejan de cambiar desde el 13 sep.'}
+                </More>
               </p>
             </div>
             <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-008'])}>
@@ -272,8 +277,13 @@ export const ImpactAndWhoPanel: React.FC = () => {
                 </h2>
                 <p className="card-subtitle">
                   {lang === 'en'
-                    ? 'Javeriana Cali, Table 2, with distance to the hypocentre and USGS intensity added. Pereira and Istmina are equally far, yet Pereira shook harder and has about twice the rate. Rates depend on how tightly each area was drawn.'
-                    : 'Javeriana Cali, Tabla 2, con distancia al hipocentro e intensidad USGS añadidas. Pereira e Istmina están igual de lejos, pero Pereira sacudió más y tiene cerca del doble de tasa. Las tasas dependen de cómo se trazó cada área.'}
+                    ? 'Pereira and Istmina are equally far from the start, yet Pereira has about twice the rate.'
+                    : 'Pereira e Istmina están igual de lejos del inicio, pero Pereira tiene cerca del doble de tasa.'}
+                  <More>
+                    {lang === 'en'
+                      ? 'Pereira also shook harder. The rates depend on how tightly each area was drawn. Source: Javeriana Cali, Table 2, with distance to the starting point and USGS intensity (MMI) added.'
+                      : 'Pereira también se sacudió más. Las tasas dependen de cómo se trazó cada área. Fuente: Javeriana Cali, Tabla 2, con distancia al punto de inicio e intensidad USGS (MMI) añadidas.'}
+                  </More>
                 </p>
               </div>
               <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-013', 'SRC-004'])}>
