@@ -859,9 +859,9 @@
     },
     {
       "source_id": "SRC-058",
-      "title": "News videos from Pereira on YouTube (BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español)",
-      "publisher": "BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español",
-      "url": "https://www.youtube.com/watch?v=1ZlHBNd3RjQ",
+      "title": "News videos from Pereira on YouTube (El Tiempo, Noticias Caracol, France 24 Español)",
+      "publisher": "El Tiempo, Noticias Caracol, France 24 Español",
+      "url": "https://www.youtube.com/watch?v=J5KdTQ4UGUI",
       "publication_date": "2026-08-10",
       "cutoff_date": "2026-12-24",
       "access_date": "2026-12-24",
@@ -869,7 +869,7 @@
       "confidence_tier": "citizen_reported",
       "license": "All rights reserved. Nothing is copied: the app embeds the channel's own upload after a tap.",
       "raw_file": null,
-      "notes": "Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).",
+      "notes": "Chosen because each one explains something about buildings; clips of collapses as they happen are left out on purpose. Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).",
       "sha256": null
     }
   ]

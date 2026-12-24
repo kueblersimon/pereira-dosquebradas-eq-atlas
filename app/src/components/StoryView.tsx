@@ -218,8 +218,8 @@ export const StoryView: React.FC = () => {
     ...(shots.length
       ? [{
           id: 'photos',
-          title: en ? 'What that did to real buildings' : 'Lo que eso les hizo a edificios reales',
-          text: en ? 'Pictures from the days and weeks after. They show single places, not the whole city.' : 'Imágenes de los días y semanas siguientes. Muestran lugares concretos, no toda la ciudad.',
+          title: en ? 'What real buildings can teach us' : 'Lo que nos enseñan los edificios reales',
+          text: en ? 'Each example explains one thing about how buildings behave. They show single places, not the whole city.' : 'Cada ejemplo explica algo sobre cómo se comportan los edificios. Muestran lugares concretos, no toda la ciudad.',
           body: <div className="media-grid">{shots.map((m) => <MediaCard key={m.id} m={m} />)}</div>,
           sources: [...new Set(shots.map((m) => m.source))],
           deeper: { label: en ? 'All news and social media reports' : 'Todos los reportes de prensa y redes', go: () => setActiveTab('impact') },

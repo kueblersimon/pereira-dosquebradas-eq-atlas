@@ -61,7 +61,7 @@ Generated automatically from `data/sources.json` (58 canonical sources, access d
 | **SRC-055** | [Map and Database of Quaternary Faults and Folds in Colombia and its Offshore Regions](https://pubs.usgs.gov/of/2000/ofr-00-0284/ofr-00-0284.pdf) | Paris, Machette, Dart and Haller, U.S. Geological Survey Open-File Report 00-0284 (2000) | `2000-12-31` | `approximate_digitized` | `be4687daada2` |
 | **SRC-056** | [Changes in Motion of the Nazca/Farallon Plate Over the Last 34 Million Years](https://doi.org/10.1029/2025JB031933) | Wilson and DeMets, Journal of Geophysical Research: Solid Earth 130, e2025JB031933 (2025) | `2025-10-21` | `approximate_digitized` | `—` |
 | **SRC-057** | [Category: Pereira 2026 Colombia earthquake (photos and video by World Central Kitchen)](https://commons.wikimedia.org/wiki/Category:Pereira_2026_Colombia_earthquake) | Wikimedia Commons, first published by World Central Kitchen on Flickr | `2026-08-12` | `citizen_reported` | `—` |
-| **SRC-058** | [News videos from Pereira on YouTube (BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español)](https://www.youtube.com/watch?v=1ZlHBNd3RjQ) | BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español | `2026-12-24` | `citizen_reported` | `—` |
+| **SRC-058** | [News videos from Pereira on YouTube (El Tiempo, Noticias Caracol, France 24 Español)](https://www.youtube.com/watch?v=J5KdTQ4UGUI) | El Tiempo, Noticias Caracol, France 24 Español | `2026-12-24` | `citizen_reported` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -605,11 +605,11 @@ Generated automatically from `data/sources.json` (58 canonical sources, access d
 - **License:** CC BY 4.0, checked on Commons by its Flickr review. Pictures are made smaller here.
 - **Caveats / Notes:** The captions name Pereira but no street and no cause of collapse. A photo shows one place and says nothing about how common such damage was. Files are stored in data/raw/ as media_*; the list is in scripts/media.py.
 
-### SRC-058 — News videos from Pereira on YouTube (BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español)
-- **Publisher:** BBC News Mundo, El Tiempo, Noticias Caracol, France 24 Español
-- **URL:** https://www.youtube.com/watch?v=1ZlHBNd3RjQ
+### SRC-058 — News videos from Pereira on YouTube (El Tiempo, Noticias Caracol, France 24 Español)
+- **Publisher:** El Tiempo, Noticias Caracol, France 24 Español
+- **URL:** https://www.youtube.com/watch?v=J5KdTQ4UGUI
 - **Publication / Cutoff / Access:** `2026-08-10` / `2026-12-24` / `2026-12-24`
 - **Spatial Precision:** city or building named in the title
 - **Confidence Tier:** `citizen_reported`
 - **License:** All rights reserved. Nothing is copied: the app embeds the channel's own upload after a tap.
-- **Caveats / Notes:** Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).
+- **Caveats / Notes:** Chosen because each one explains something about buildings; clips of collapses as they happen are left out on purpose. Titles and channels were confirmed with the YouTube embed service. We could not play the videos or read their upload dates from here, so the publication date is the day of the earthquake as a placeholder. The facts in the captions come from press reports seen as search excerpts: El Tiempo, Vanguardia and RTVC Noticias on the Invico tower, El Comercio, Blu Radio and RTVC Noticias on the airport. The sources disagree on which floor of the tower gave way (11 or 12) and on the day flights returned (26 or 29 August).
