@@ -47,6 +47,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
     - The flat sheet is the USGS rupture model, which assumes one plane. The second plane that also fits, and a rough "break in 3D" cloud (our extrapolation), can be shown next to it.
     - White rings mark where the record of a fault ends. That is not where the fault is known to end.
   - **The bigger picture: plates over millions of years**: side view and map from 25 million years ago to 10 million years ahead, in eight chapters. The past is a simplified reconstruction with published plate speeds. The future only continues today's plate speed and is not a forecast.
+  - **From the waves to your walls**: one 3D scene in which both waves climb through firm ground, volcanic ash and lake mud and sway low, 6-floor and 12-floor buildings. A small physics model calculates it (`app/src/lib/shake.ts`). It explains a pattern and does not assess any real place.
   - **A slice through the ground**: west-east cross-section through Pereira. Height and surface rock are data, depths are published ranges at five places, and the boundary is blurred wherever it is not known.
   - **What lies under your feet**: measured ground surface with published soil thicknesses drawn below it. Stretches without a published thickness are marked `?`.
   - **Every building has its own rhythm**: slider showing resonance for 2, 6 and 12 storeys.
