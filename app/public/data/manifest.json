@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-24T00:20:45Z",
+  "generated_at": "2026-12-24T01:06:49Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
       "file": "active_faults.geojson",
-      "bytes": 525271,
-      "sha256": "d1d5965fb01d4628086135f86850ebc786b1ea07b389f0825d9faca9a38aa769",
+      "bytes": 526504,
+      "sha256": "b6a06888c2b5fde1606ac517a5fd792fdbafd66ff8448bfd2869c5a68ef80a05",
       "feature_count": 692
     },
     {
@@ -133,10 +133,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 45211,
-      "sha256": "d13928887391e40c3ce6f71c8f7466f5b9140aa81a83866f3e7c3d294e2f8933",
-      "source_count": 54
+      "bytes": 46319,
+      "sha256": "09a25c091ef205f04253501f1171992e9c551bd69459b0910a6b44885695cf88",
+      "source_count": 55
     }
   ],
-  "total_bytes": 2950223
+  "total_bytes": 2952564
 }

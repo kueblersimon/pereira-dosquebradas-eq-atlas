@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-24**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (54 canonical sources, 3,065 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (55 canonical sources, 3,065 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -37,7 +37,8 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (54 canon
 9. **Drawn, Calculated or Extrapolated Parts of the 3D View and the Plate Animation:**  
    These are illustrations, not map features, so they are not in the table above.
    - The USGS rupture model assumes one flat plane (strike 226°, dip 72°). A second plane (strike 124°, dip 59°) also fits the waves. Deep later earthquakes typically lie 32 km to the side of the first plane. The "break in 3D" cloud, 10 km thick, is our extrapolation.
-   - Only 3 of the 7 active faults near Pereira have a recorded tilt and depth, so only those 3 are drawn below ground.
+   - Only 3 of the 7 active faults near Pereira have both a tilt and a depth in `SRC-025`. Garrapatas (50° NW) and the two Romeral traces (65° E, a system average) have a tilt in `SRC-055` but no depth. They are drawn dashed to 15 km, a depth we chose. The tilt of the Toro fault is unknown.
+   - **Sources disagree on Armenia and Montenegro:** 72° east in `SRC-025`, steep to the west in `SRC-055`. We draw the east version, because `SRC-055` also describes both as normal faults with the west side up, which fits an east tilt better. That last step is our inference.
    - Plate motion uses 51.9 mm per year toward N78°E, held constant. Other published values are 52.8 and 69.0. The dates for the rock entering the trench (about 4.5 million years ago) and for Malpelo reaching it (about 7.6 million years ahead) are our arithmetic from that speed.
    - Volcano dates come from `SRC-053` and `SRC-054`, of which we read only the abstracts. When the Panamá block arrived is disputed.
 

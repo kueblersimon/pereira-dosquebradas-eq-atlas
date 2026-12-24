@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (54 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (55 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -58,6 +58,7 @@ Generated automatically from `data/sources.json` (54 canonical sources, access d
 | **SRC-052** | [Natural Earth land polygons, 1:10m](https://www.naturalearthdata.com/) | Natural Earth, packaged by world-atlas 2.0.2 | `2018-05-21` | `approximate_digitized` | `3aaba43d5668` |
 | **SRC-053** | [Transient slab flattening beneath Colombia](https://doi.org/10.1002/2017GL073981) | Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017) | `2017-07-01` | `approximate_digitized` | `—` |
 | **SRC-054** | [Geochronological Evidence of Flat slab Subduction in Colombia](https://par.nsf.gov/biblio/10635174-geochronological-evidence-flat-slab-subduction-colombia) | Ishimwe et al., AGU Fall Meeting Abstracts (December 2024) | `2024-12-01` | `approximate_digitized` | `—` |
+| **SRC-055** | [Map and Database of Quaternary Faults and Folds in Colombia and its Offshore Regions](https://pubs.usgs.gov/of/2000/ofr-00-0284/ofr-00-0284.pdf) | Paris, Machette, Dart and Haller, U.S. Geological Survey Open-File Report 00-0284 (2000) | `2000-12-31` | `approximate_digitized` | `be4687daada2` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -572,3 +573,13 @@ Generated automatically from `data/sources.json` (54 canonical sources, access d
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Conference abstract, public access repository. Only findings are cited.
 - **Caveats / Notes:** Conference abstract, not peer reviewed as a paper. New rock dates: volcanoes active from 10.5 to 6.4 million years ago, then about 4 million years of silence, back at 2.1 million years ago south of the tear.
+
+### SRC-055 — Map and Database of Quaternary Faults and Folds in Colombia and its Offshore Regions
+- **Publisher:** Paris, Machette, Dart and Haller, U.S. Geological Survey Open-File Report 00-0284 (2000)
+- **URL:** https://pubs.usgs.gov/of/2000/ofr-00-0284/ofr-00-0284.pdf
+- **Publication / Cutoff / Access:** `2000-01-01` / `2000-12-31` / `2026-12-23`
+- **Spatial Precision:** one average tilt per fault, no depth; map compiled at 1:1,500,000
+- **Confidence Tier:** `approximate_digitized`
+- **License:** U.S. Geological Survey report (preliminary, not reviewed to USGS editorial standards)
+- **Archived Snapshot:** `data/raw/usgs_ofr_00_0284.pdf` (SHA-256: `be4687daada2f4b305315cb743bc0d37772c0fe23a8cf0553f6ab50492e0f131`)
+- **Caveats / Notes:** Average tilt: Romeral system 65 E (p. 20), Garrapatas 50 NW (p. 52), Ibagué commonly vertical (p. 50), Toro unknown (p. 51), Montenegro high to the west and Armenia very high to the west (p. 21). The last two disagree with SRC-025, which has 72 E. The report also calls both normal faults with the west side up, which fits an east tilt better. Day of publication approximate.

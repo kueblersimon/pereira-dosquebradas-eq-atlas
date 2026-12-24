@@ -881,6 +881,20 @@ def build_sources() -> dict:
             "raw_file": None,
             "notes": 'Conference abstract, not peer reviewed as a paper. New rock dates: volcanoes active from 10.5 to 6.4 million years ago, then about 4 million years of silence, back at 2.1 million years ago south of the tear.',
         },
+        {
+            "source_id": "SRC-055",
+            "title": 'Map and Database of Quaternary Faults and Folds in Colombia and its Offshore Regions',
+            "publisher": 'Paris, Machette, Dart and Haller, U.S. Geological Survey Open-File Report 00-0284 (2000)',
+            "url": "https://pubs.usgs.gov/of/2000/ofr-00-0284/ofr-00-0284.pdf",
+            "publication_date": "2000-01-01",
+            "cutoff_date": "2000-12-31",
+            "access_date": access,
+            "spatial_precision": "one average tilt per fault, no depth; map compiled at 1:1,500,000",
+            "confidence_tier": "approximate_digitized",
+            "license": 'U.S. Geological Survey report (preliminary, not reviewed to USGS editorial standards)',
+            "raw_file": "data/raw/usgs_ofr_00_0284.pdf",
+            "notes": 'Average tilt: Romeral system 65 E (p. 20), Garrapatas 50 NW (p. 52), Ibagué commonly vertical (p. 50), Toro unknown (p. 51), Montenegro high to the west and Armenia very high to the west (p. 21). The last two disagree with SRC-025, which has 72 E. The report also calls both normal faults with the west side up, which fits an east tilt better. Day of publication approximate.',
+        },
     ]
 
     for s in raw_specs:

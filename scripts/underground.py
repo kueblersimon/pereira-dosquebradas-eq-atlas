@@ -74,6 +74,18 @@ def first(v: str | None) -> float | None:
     return float(v.strip("()").split(",")[0]) if v else None
 
 
+# What the USGS and INGEOMINAS fault report says about the tilt (Paris et al. 2000, page numbers as printed).
+# Degrees only where the report gives a number.
+REPORT_TILT = {
+    "Romeral": {"dip": 65.0, "dir": "E", "page": 20, "en": "65° east, average of the whole 700 km fault system", "es": "65° al este, promedio de todo el sistema de 700 km"},
+    "Montenegro": {"dip": None, "dir": "W", "page": 21, "en": "steep, to the west", "es": "fuerte, hacia el oeste"},
+    "Armenia": {"dip": None, "dir": "W", "page": 21, "en": "very steep, to the west", "es": "muy fuerte, hacia el oeste"},
+    "Ibague": {"dip": None, "dir": None, "page": 50, "en": "mostly straight down", "es": "casi siempre vertical"},
+    "Toro": {"dip": None, "dir": None, "page": 51, "en": "unknown, evidence for both east and west", "es": "desconocida, con indicios hacia el este y hacia el oeste"},
+    "Garrapatas": {"dip": 50.0, "dir": "NW", "page": 52, "en": "50° northwest", "es": "50° al noroeste"},
+}
+
+
 def build_faults(raw: Path, source: tuple[float, float, float]) -> dict:
     """Active faults (GEM) and every fault on the official 1:500,000 map (SGC), with the tilt test for the active ones."""
     lon, lat, depth = source
@@ -82,6 +94,7 @@ def build_faults(raw: Path, source: tuple[float, float, float]) -> dict:
         p = f["properties"]
         base = p["name"].replace("_", " ").title().removesuffix(" Fault")
         km, dx = nearest(f["geometry"], lon, lat)
+        report = REPORT_TILT[base]
         feats.append({
             "geometry": f["geometry"],
             "properties": {
@@ -89,7 +102,7 @@ def build_faults(raw: Path, source: tuple[float, float, float]) -> dict:
                 "name": f"{base} Fault",
                 "name_es": f"Falla {base.replace('Ibague', 'Ibagué')}",
                 "cutoff_date": "2021-06-24",
-                "source_ids": ["SRC-025"],
+                "source_ids": ["SRC-025", "SRC-055"],
                 "source_notes": f"{p['catalog_name']} record {p['catalog_id']} in the GEM database. Regional trace: do not use it at street scale.",
                 "catalog": "gem_active",
                 "slip_type": p.get("slip_type"),
@@ -97,6 +110,11 @@ def build_faults(raw: Path, source: tuple[float, float, float]) -> dict:
                 "dip_deg": first(p.get("average_dip")),
                 "dip_dir": p.get("dip_dir"),
                 "lower_depth_km": first(p.get("lower_seis_depth")),
+                "report_dip_deg": report["dip"],
+                "report_dip_dir": report["dir"],
+                "report_tilt_en": report["en"],
+                "report_tilt_es": report["es"],
+                "report_page": report["page"],
                 "epicentre_km": round(km, 1),
                 "needed_dip_deg": round(math.degrees(math.atan2(depth, km))),
                 "needed_dip_dir": "W" if dx > 0 else "E",

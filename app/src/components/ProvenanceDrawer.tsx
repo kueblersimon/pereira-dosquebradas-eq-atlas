@@ -186,6 +186,10 @@ export const ProvenanceDrawer: React.FC = () => {
                   <div className="drawer-kv-label">{lang === 'en' ? 'Tilt / lower end' : 'Inclinación / base'}</div>
                   <div className="drawer-kv-val mono">{p.dip_deg == null ? '—' : `${p.dip_deg}° ${p.dip_dir}`} / {p.lower_depth_km == null ? '—' : `${p.lower_depth_km} km`}</div>
                 </div>
+                <div className="drawer-kv">
+                  <div className="drawer-kv-label">{lang === 'en' ? 'Tilt in the USGS report of 2000' : 'Inclinación en el informe del USGS de 2000'}</div>
+                  <div className="drawer-kv-val">{String(lang === 'en' ? p.report_tilt_en : p.report_tilt_es)}</div>
+                </div>
               </>
             )}
             {Boolean(p.fault_type) && (
