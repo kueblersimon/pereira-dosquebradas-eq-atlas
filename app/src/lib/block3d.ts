@@ -1,6 +1,7 @@
 import type { AtlasData, GeoFeature, Underground } from '../types/atlas';
 import { hex } from './draw3d';
 import { PLACES } from './places';
+import { STATION_IDS, buildStations, drawStations, drawStrings, SWING_TO } from './locate';
 import { Shape, once, solid } from './mesh3d';
 import { camera, type P3, type View3D } from './view3d';
 import { P_SPEED_KM_S, S_SPEED_KM_S, surfaceRadius } from './waves';
@@ -135,7 +136,19 @@ export const buildScene = once((data: AtlasData) => {
 
   const quakes = u.quakes.map((q) => ({ ...q, later: q.date >= u.event_date, v: [...xy(q.p[0], q.p[1]), -q.p[2]] as P3 })).filter((q) => q.p[2] <= FLOOR_KM);
   const names = PLACES.filter((p) => p.name !== 'Pereira' && p.kind !== 'river').map((p) => ({ ...p, v: drape([p.lon, p.lat]) }));
-  return { u, coarse, fine, faults, sgc, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA), next: data.relief.city.bounds };
+  const stations = buildStations(
+    STATION_IDS.map((id) => {
+      const [lon, lat] = data.shakemapStations.features.find((f) => f.properties.name === id)!.geometry!.coordinates as number[];
+      return { id, top: drape([lon, lat]) };
+    }),
+    start
+  );
+  // Corners of the flat sheet the model assumes: the outermost patch corners along it and down it
+  const [sx, sy] = [Math.sin((u.model.strike * Math.PI) / 180), Math.cos((u.model.strike * Math.PI) / 180)];
+  const spots = patches.flatMap((p) => p.v);
+  const farthest = (a: number, d: number) => spots.reduce((b, q) => (a * (q[0] * sx + q[1] * sy) - d * q[2] * 3 > a * (b[0] * sx + b[1] * sy) - d * b[2] * 3 ? q : b));
+  const sheet = [farthest(-1, -1), farthest(1, -1), farthest(1, 1), farthest(-1, 1)];
+  return { u, stations, sheet, coarse, fine, faults, sgc, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA), next: data.relief.city.bounds };
 });
 export type Scene = ReturnType<typeof buildScene>;
 
@@ -205,9 +218,13 @@ export interface DrawOptions {
   dpr: number;
   surface: Surface;
   lang: 'en' | 'es';
+  /** How clearly the piece of the next picture is marked, 0 to 1. */
+  frame: number;
+  /** Moment of the search for the start, or null when it is not on show. */
+  locate: number | null;
 }
 
-export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H, dpr, on, t, surface: mode, lang }: DrawOptions) {
+export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H, dpr, on, t, surface: mode, lang, frame, locate }: DrawOptions) {
   const { u } = sc;
   const en = lang === 'en';
   const cam = camera(view, W, H);
@@ -349,6 +366,10 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
       ctx.globalAlpha = 1;
       stroke('rgba(82,96,113,0.28)', 0.6);
     }
+  if (on.break) {
+    path(sc.sheet);
+    stroke('#131A22', 1.4, [6, 4]);
+  }
 
   if (on.before || on.after) {
     const seen = sc.quakes.filter((q) => (q.later ? on.after : on.before)).map((q) => ({ q, d: cam.far(q.v) }));
@@ -426,12 +447,23 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
 
   // Starting point: the flat ring is the horizontal error USGS gives
   const o = u.origin;
+  const found = locate === null || locate >= SWING_TO;
+  if (locate !== null) drawStrings(ctx, cam, sc.stations, sc.start, locate);
+  if (found) {
   path([sc.start, [sc.start[0], sc.start[1], 0]], false);
   stroke('#9B2819', 1.4, [4, 4]);
   path(Array.from({ length: 33 }, (_, i): P3 => [sc.start[0] + o.horizontal_error_km * Math.cos((i / 16) * Math.PI), sc.start[1] + o.horizontal_error_km * Math.sin((i / 16) * Math.PI), sc.start[2]]));
   fill('rgba(255,209,102,0.45)');
   stroke('#9B2819', 1.4);
   dot(sc.start, 5.5, '#FFD166', '#741A10', 2);
+  }
+  if (locate !== null && found)
+    for (const r of [0, 0.5]) {
+      const k = ((locate - SWING_TO) * 0.7 + r) % 1;
+      ctx.beginPath();
+      ctx.arc(...cam.to(sc.start), 8 + 26 * k, 0, Math.PI * 2);
+      stroke(`rgba(200,62,43,${0.8 * (1 - k)})`, 2.4);
+    }
 
   if (!below) surface();
 
@@ -456,21 +488,36 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
   }
 
   // The piece of land that the next picture shows close up
-  if (!below && view.zoom < 5) {
+  if (!below && frame > 0.02) {
+    ctx.globalAlpha = frame;
     const [w, s, e, n] = sc.next;
     path(([[w, s], [e, s], [e, n], [w, n]] as Array<[number, number]>).map(([a, b]): P3 => [...xy(a, b), sc.city[2] + 1] as P3));
-    stroke('#fff', 3.4);
-    stroke('#131A22', 1.6, [6, 4]);
+    stroke('#fff', 4.4);
+    stroke('#131A22', 2);
+    ctx.globalAlpha = 1;
   }
 
   // Names last, so nothing covers them
   dot(sc.city, 5, '#131A22', '#fff', 2);
-  label('Pereira', sc.city, 0, -12, '#131A22', 'center');
-  label(en ? `Start, ${Math.round(o.depth_km)} km down` : `Inicio, a ${Math.round(o.depth_km)} km`, sc.start, 12, 5, '#741A10');
+  if (locate !== null) label('Pereira', sc.city, 10, 14, '#131A22', 'left');
+  else label('Pereira', sc.city, 0, -12, '#131A22', 'center');
+  if (locate !== null) drawStations(ctx, cam, sc.stations, locate);
+  if (found) label(en ? `Start, ${Math.round(o.depth_km)} km down` : `Inicio, a ${Math.round(o.depth_km)} km`, sc.start, 12, 5, '#741A10');
   const edge = (sign: number) => corners.reduce((p, q) => (sign * cam.to([...p, 0])[0] < sign * cam.to([...q, 0])[0] ? p : q));
   if (view.pitch < 60) {
     for (const z of [50, 100, 150]) label(`${z} km`, [...edge(1), -z], 5, -4, '#5C5140', 'left', false);
-    if (on.crust) label(en ? 'Base of the crust' : 'Base de la corteza', [...edge(-1), -u.model.crust_base_km], -6, 15, '#6B5238', 'right', false);
+    if (on.crust) label(W < 560 ? (en ? 'Crust ends here' : 'Aquí termina la corteza') : en ? "Bottom of South America's crust" : 'Fondo de la corteza de Suramérica', [...edge(-1), -u.model.crust_base_km], 4, 15, '#6B5238', 'left', false);
+  }
+  if (on.break && H > 230) {
+    // say on the picture itself that this is a calculation, not something anybody saw
+    const top = [...sc.sheet].sort((a, b) => cam.to(a)[1] - cam.to(b)[1])[0];
+    label(en ? 'Calculated on one flat sheet' : 'Calculado en una lámina plana', top, 0, -8, '#3B3226', 'center', true, false);
+  }
+  if (on.plate && H > 230 && view.pitch < 60) {
+    const g = u.plate;
+    const i = Math.round(g.nx * 0.2);
+    const [w, s, e] = g.bounds;
+    label(en ? 'Top of the sinking plate' : 'Techo de la placa que se hunde', [...xy(w + ((e - w) * i) / (g.nx - 1), s), -(g.top_km[i] ?? FLOOR_KM)], 0, 16, '#3E342D', 'left', true, false);
   }
   if (W > 560) label('N', [0, y1 + 9, 0], 0, 4, '#526071', 'center');
   if (on.names)

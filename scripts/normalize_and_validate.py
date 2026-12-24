@@ -1195,6 +1195,20 @@ def build_sources() -> dict:
             "raw_file": "data/raw/media_wall_cracks.jpg",
             "notes": "Two teaching pictures from other earthquakes, because we found no free picture of cracks in Pereira. They say nothing about the damage there. The second one is at https://www.usgs.gov/media/images/apartment-danger-collapse. What the pictures teach is our wording: the captions only name diagonal shear cracks and an apartment house in danger of collapse. The word 'usually' in the text on thin cracks follows the crack widths in SRC-059.",
         },
+        {
+            "source_id": "SRC-079",
+            "title": "PB2002: an updated digital model of plate boundaries",
+            "publisher": "Bird, Geochemistry Geophysics Geosystems 4(3), 1027 (2003); GeoJSON version by H. Ahlenius (Nordpil)",
+            "url": "https://doi.org/10.1029/2001GC000252",
+            "publication_date": "2003-03-14",
+            "cutoff_date": "2003-03-14",
+            "access_date": "2026-12-24",
+            "spatial_precision": "whole planet, simplified to about 0.15 degrees (17 km) here",
+            "confidence_tier": "approximate_digitized",
+            "license": "Open Data Commons Attribution License (ODC-By 1.0)",
+            "raw_file": "data/raw/plate_boundaries.json",
+            "notes": "Edges of 52 plates, drawn as red lines on the globe in the first picture of the story. Taken from the GeoJSON files at github.com/fraxen/tectonicplates. The model also holds small plates such as the North Andes and Panama. Where broad zones deform, as in the northern Andes, a single line is a simplification. The atlas names only the largest plates, and where each name stands is our choice.",
+        },
     ]
 
     for s in raw_specs:

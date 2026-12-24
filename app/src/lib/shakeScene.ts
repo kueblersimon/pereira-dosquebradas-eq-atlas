@@ -2,8 +2,12 @@ import { END_S, FLOOR_M, FRAME_S, HOUSES, P_AT, P_CLIMB, SITES, S_AT, S_CLIMB, t
 import { camera, type View3D } from './view3d';
 
 /** Everything in metres: x to the right, y away from the viewer, z up. The street lies at z = 0. */
-export const shakeHome = (W: number, H: number): View3D => ({ yaw: 24, pitch: 20, zoom: Math.min(W / 212, H / 196) / (Math.min(W / 290, H / 240) || 1) || 1, focus: [0, 0, -42] });
-export const SHAKE_LIMITS = { zoom: [0.6, 9] as [number, number], box: [[-110, 110], [-60, 60], [-125, 50]] as [[number, number], [number, number], [number, number]], pitch: [3, 86] as [number, number] };
+export const shakeHome = (W: number, H: number): View3D => {
+  // in the narrow strip above the text only the buildings and the ground right below them count
+  const strip = H < 200;
+  return { yaw: 24, pitch: 20, zoom: Math.min(W / 212, H / (strip ? 108 : 204)) / (Math.min(W / 290, H / 240) || 1) || 1, focus: [0, 0, strip ? 0 : -45] };
+};
+export const SHAKE_LIMITS = { zoom: [0.55, 9] as [number, number], box: [[-110, 110], [-60, 60], [-125, 50]] as [[number, number], [number, number], [number, number]], pitch: [3, 86] as [number, number] };
 export interface Picked { site: SiteId; house: HouseId | null }
 export interface Hit extends Picked { poly: number[][] }
 
@@ -221,7 +225,7 @@ export function drawShake(ctx: CanvasRenderingContext2D, s: Shake, k: Scale, o: 
     }
     // name on the ground itself
     const name = { rock: en ? 'Firm ground' : 'Suelo firme', ash: en ? 'Volcanic ash' : 'Ceniza', mud: en ? 'Lake mud' : 'Lodo de lago' }[site.id];
-    if (Math.abs(cy) > 0.25) signs.push(() => text(name, P(x, -DEEP * Math.sign(cy), -13), 13, '#1E1812', 'rgba(255,248,236,0.85)'));
+    if (Math.abs(cy) > 0.25 && px > 1.25) signs.push(() => text(name, P(x, -DEEP * Math.sign(cy), -13), 13, '#1E1812', 'rgba(255,248,236,0.85)'));
   }
   signs.forEach((d) => d());
 

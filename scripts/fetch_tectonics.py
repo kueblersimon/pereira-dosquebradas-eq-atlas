@@ -4,8 +4,9 @@ Archive what the plate animation and the zoomed-in 3D view need (network require
 
   tectonics.json    today's coastline, trench, two west-east cuts through the sinking plate, Malpelo island
   city_block.json   ground height every ~450 m around Pereira and Dosquebradas
+  plate_boundaries.json   edges of the plates of the whole Earth, for the first picture
 
-Usage: python3 scripts/fetch_tectonics.py
+Usage: python3 scripts/fetch_tectonics.py [name.json ...]   (only the named files, or all of them)
 Extra dependencies (not needed to rebuild the atlas): pillow, shapely.
 """
 
@@ -15,18 +16,20 @@ import hashlib
 import io
 import json
 import math
+import sys
 import tarfile
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
-from shapely.geometry import MultiPolygon, Polygon, box
+from shapely.geometry import LineString, MultiPolygon, Polygon, box
 
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 SLAB_ITEM = "https://www.sciencebase.gov/catalog/item/5aa41473e4b0b1c392eaaf2d?format=json"
 SLAB_FILE = "sam_slab2_dep_02.23.18.xyz"
 LAND_URL = "https://registry.npmjs.org/world-atlas/-/world-atlas-2.0.2.tgz"  # Natural Earth 1:10m, public domain
+PLATES_URL = "https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_boundaries.json"  # Bird (2003), ODC-By 1.0
 WINDOW = (-85.0, -1.5, -71.0, 10.5)
 # Today's shape at the latitude of the earthquake, and north of the tear where the plate lies flatter
 CUTS = {"here": 4.85, "north": 6.5}
@@ -65,6 +68,18 @@ def globe() -> dict:
     """Outlines of all continents, coarse, for the first picture of the plate animation."""
     topo, sha = topology("land-110m")
     return {"source": LAND_URL, "source_sha256": sha, "land": [[[round(x, 1), round(y, 1)] for x, y in r] for r in rings(topo)]}
+
+
+def plates() -> dict:
+    """Edges between the plates (PB2002). `pair` keeps the codes of the two neighbours."""
+    raw = get(PLATES_URL)
+    lines = []
+    for f in json.loads(raw)["features"]:
+        g, p = f["geometry"], f["properties"]
+        for part in [g["coordinates"]] if g["type"] == "LineString" else g["coordinates"]:
+            line = LineString([c[:2] for c in part]).simplify(0.15)
+            lines.append({"pair": [p["PlateA"], p["PlateB"]], "line": [[round(x, 1), round(y, 1)] for x, y in line.coords]})
+    return {"source": PLATES_URL, "source_sha256": hashlib.sha256(raw).hexdigest(), "boundaries": lines}
 
 
 def land() -> tuple[list, list, str]:
@@ -112,19 +127,19 @@ def city() -> dict:
     return {"bounds": CITY, "nx": nx, "ny": ny, "zoom": ZOOM, "order": "rows south to north, columns west to east", "elevation_m": elev}
 
 
-def main() -> None:
+def tectonics() -> dict:
     coast, malpelo, land_sha = land()
     cuts, trench, slab_sha = slab()
-    docs = {
-        "tectonics.json": {
-            "window": WINDOW, "land_url": LAND_URL, "land_sha256": land_sha, "slab_url": SLAB_ITEM, "slab_file": SLAB_FILE, "slab_sha256": slab_sha,
-            "land": coast, "malpelo": malpelo, "trench": trench, "cut_latitudes": CUTS, "cuts": cuts,
-        },
-        "city_block.json": city(),
-        "globe_land.json": globe(),
+    return {
+        "window": WINDOW, "land_url": LAND_URL, "land_sha256": land_sha, "slab_url": SLAB_ITEM, "slab_file": SLAB_FILE, "slab_sha256": slab_sha,
+        "land": coast, "malpelo": malpelo, "trench": trench, "cut_latitudes": CUTS, "cuts": cuts,
     }
-    for name, doc in docs.items():
-        (RAW / name).write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+
+
+def main() -> None:
+    docs = {"tectonics.json": tectonics, "city_block.json": city, "globe_land.json": globe, "plate_boundaries.json": plates}
+    for name in sys.argv[1:] or docs:
+        (RAW / name).write_text(json.dumps(docs[name](), separators=(",", ":")), encoding="utf-8")
         print(name, (RAW / name).stat().st_size // 1024, "KB")
 
 

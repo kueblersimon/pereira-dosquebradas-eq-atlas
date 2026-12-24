@@ -89,7 +89,7 @@ const INNER_CORE = 1220;
 const TOP_LON = -76.2;
 
 /** Turns longitude and latitude into the axes of the block, with the cut below Pereira on top. */
-function globe(rings: number[][][], middle: number) {
+function globe(rings: number[][][], edges: number[][][], middle: number) {
   const [la, lo] = [CUT * RAD, TOP_LON * RAD];
   const place = (lon: number, lat: number, r = R): P3 => {
     const [a, b] = [lat * RAD, lon * RAD - lo];
@@ -107,6 +107,8 @@ function globe(rings: number[][][], middle: number) {
   const ctx = map.getContext('2d', { willReadFrequently: true })!;
   ctx.fillStyle = '#fff';
   for (const ring of rings) {
+    // an island on the date line would smear into a band around the whole Earth
+    if (ring.some((p, i) => i && Math.abs(p[0] - ring[i - 1][0]) > 180) && ring.every((p) => p[1] > -60)) continue;
     ctx.beginPath();
     ring.forEach(([lon, lat], i) => ctx[i ? 'lineTo' : 'moveTo'](((lon + 180) / 360) * mw, ((90 - lat) / 180) * mh));
     ctx.fill();
@@ -150,7 +152,7 @@ function globe(rings: number[][][], middle: number) {
       }
     return sh.done();
   };
-  return { north: half(1), south: half(-1), face: face(), place, rings };
+  return { north: half(1), south: half(-1), face: face(), place, rings, edges };
 }
 
 function build(data: AtlasData) {
@@ -212,7 +214,7 @@ function build(data: AtlasData) {
         return el(i, j) + (el(i + 1, j) - el(i, j)) * Math.max(0, Math.min(1, p - i));
       };
     },
-    planet: globe(t.globe, middle),
+    planet: globe(t.globe, t.plate_edges, middle),
     cone: { sure: cone(true), idea: cone(false) },
     curves: { here: curve(t.cuts.here), north: curve(t.cuts.north) },
     thick: data.underground.plate.at_start.thickness_km,
@@ -243,61 +245,49 @@ function cone(sure: boolean): Mesh {
   return sh.done();
 }
 
-/** Seconds of the opening on the planet, before the clock of the plates starts. */
-export const INTRO = 9;
-const [OPENS, OPEN, DIVE] = [1.8, 3.4, 5.6];
-const blockHome = (W: number): View3D => (W < 560
+/** Names of the largest plates. Where each name stands is our choice. */
+const PLATES: Array<{ at: Pt; en: string; es: string; near?: boolean }> = [
+  { at: [-90, -14], en: 'Nazca', es: 'Nazca', near: true },
+  { at: [-56, -14], en: 'South America', es: 'Suramérica', near: true },
+  { at: [-71, 15.5], en: 'Caribbean', es: 'Caribe', near: true },
+  { at: [-97, 9], en: 'Cocos', es: 'Cocos' },
+  { at: [-128, -8], en: 'Pacific', es: 'Pacífico' },
+  { at: [-96, 42], en: 'North America', es: 'Norteamérica' },
+  { at: [-8, 8], en: 'Africa', es: 'África' },
+  { at: [-85, -62], en: 'Antarctica', es: 'Antártida' },
+];
+export const EDGE = '#E0301E';
+
+/** The whole planet, closed and seen from above South America, or cut open and seen from the side. */
+export const planetHome = (sc: DriftScene, cut: boolean) => (W: number, H: number): View3D => {
+  const unit = Math.min(W / 290, H / 240) || 1;
+  const zoom = (Math.min(W * 0.47, H * 0.455) || 100) / R / unit;
+  return { yaw: cut ? -24 : -6, pitch: cut ? 19 : 71, zoom, focus: [sc.middle, 0, -R] };
+};
+export const regionHome = (W: number): View3D => (W < 560
   ? { yaw: -24, pitch: 17, zoom: 0.52, focus: [150, 120, -70] }
   : { yaw: -24, pitch: 19, zoom: 0.4, focus: [90, 130, -72] });
-/** The camera: whole planet, cut planet, then down to the block. `q` is the second of the opening. */
-export const driftHome = (sc: DriftScene, q: number) => (W: number, H: number): View3D => {
-  const end = blockHome(W);
-  if (q >= INTRO) return end;
-  const unit = Math.min(W / 290, H / 240) || 1;
-  const small = (Math.min(W * 0.47, H * 0.44) || 100) / R / unit;
-  const k = ease((q - DIVE) / (INTRO - DIVE));
-  const zoom = small * (end.zoom / small) ** k;
-  const near = (1 / zoom - 1 / small) / (1 / end.zoom - 1 / small);
-  const turn = ease((q - 0.6) / (OPEN - 0.6));
-  return {
-    yaw: -8 + (end.yaw + 8) * turn,
-    pitch: 60 + (end.pitch - 60) * turn,
-    zoom,
-    focus: [sc.middle, 0, -R].map((v, i) => v + (end.focus[i] - v) * near) as P3,
-  };
-};
-export const DRIFT_LIMITS = { zoom: [0.45, 7] as [number, number], box: [[-9000, 9000], [-7000, 7000], [-13500, 500]] as [[number, number], [number, number], [number, number]] };
+export const PLANET_LIMITS = { zoom: [0.6, 8] as [number, number], box: [[-9000, 9000], [-7000, 7000], [-13500, 500]] as [[number, number], [number, number], [number, number]] };
+export const REGION_LIMITS = { zoom: [0.6, 7] as [number, number], box: [[-700, 900], [-300, 700], [-300, 120]] as [[number, number], [number, number], [number, number]] };
 
-export interface DriftOptions {
-  view: View3D;
-  W: number;
-  H: number;
-  dpr: number;
-  /** Second of the opening. From INTRO on only the block is there. */
-  q: number;
+interface Canvas { view: View3D; W: number; H: number; dpr: number; en: boolean }
+export interface PlanetLook {
+  /** 0 = whole, 1 = the southern half has gone. */
+  open: number;
+  /** How clearly the piece of the next picture is marked, 0 to 1. */
+  frame: number;
+}
+export interface RegionLook {
+  /** Million years from today. Negative in the past. */
   T: number;
   lift: number;
-  en: boolean;
+  frame: number;
 }
 
-export function drawDrift(ctx: CanvasRenderingContext2D, sc: DriftScene, o: DriftOptions) {
-  const { q } = o;
-  const k = ease((q - DIVE) / (INTRO - DIVE));
-  const planet = q >= INTRO ? 0 : 1 - ease((k - 0.72) / 0.26);
-  if (planet > 0.01) drawPlanet(ctx, sc, o, planet);
-  if (q > DIVE && k > 0.68) {
-    ctx.globalAlpha = q >= INTRO ? 1 : ease((k - 0.68) / 0.28);
-    drawBlock(ctx, sc, o);
-    ctx.globalAlpha = 1;
-  }
-}
-
-function drawPlanet(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, dpr, q, en }: DriftOptions, alpha: number) {
+export function drawPlanet(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, dpr, en }: Canvas, { open, frame }: PlanetLook) {
   const { planet, middle } = sc;
   const cam = camera(view, W, H);
   const { text, stroke, fill } = pen(ctx, cam, W);
-  const open = ease((q - OPENS) / (OPEN - OPENS));
-  ctx.globalAlpha = alpha;
   // a thin veil of air
   const [cx, cy] = cam.to([middle, 0, -R]);
   const r = R * cam.s;
@@ -313,48 +303,70 @@ function drawPlanet(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H,
   if (open > 0) parts.push({ mesh: planet.face, at: [0, -2, 0] });
   if (open < 1) parts.push({ mesh: planet.south, at: [0, -5200 * open, 0], alpha: (1 - open) ** 1.4 });
   solid(ctx, view, W, H, dpr, parts, 26000);
-  // Coastlines, only on the side that faces us
-  ctx.beginPath();
-  for (const ring of planet.rings) {
-    let on = false;
-    for (const [lon, lat] of ring) {
-      const p = planet.place(lon, lat, R + 8);
-      const toward = -((p[0] - middle) * cam.away[0] + p[1] * cam.away[1] + (p[2] + R) * cam.away[2]);
-      const seen = toward > 0 && (p[1] >= 0 || open < 0.05);
-      if (seen) ctx[on ? 'lineTo' : 'moveTo'](...cam.to(p));
-      on = seen;
+  // Coastlines and plate edges, only on the side that faces us
+  const facing = (p: P3) => -((p[0] - middle) * cam.away[0] + p[1] * cam.away[1] + (p[2] + R) * cam.away[2]) / R;
+  const lines = (list: number[][][], high: number) => {
+    ctx.beginPath();
+    for (const ring of list) {
+      let on = false;
+      for (const [lon, lat] of ring) {
+        const p = planet.place(lon, lat, R + high);
+        const seen = facing(p) > 0 && (p[1] >= 0 || open < 0.05);
+        if (seen) ctx[on ? 'lineTo' : 'moveTo'](...cam.to(p));
+        on = seen;
+      }
     }
-  }
-  ctx.globalAlpha = alpha * 0.5;
+  };
+  lines(planet.rings, 8);
+  ctx.globalAlpha = 0.5;
   stroke('#F4F1E6', 0.9);
-  ctx.globalAlpha = alpha;
+  ctx.globalAlpha = 1;
+  lines(planet.edges, 14);
+  stroke('rgba(255,255,255,0.55)', W < 560 ? 3.4 : 4.2);
+  stroke(EDGE, W < 560 ? 1.8 : 2.2);
+  if (open < 0.05 && r < 1.4 * W)
+    for (const near of [true, false])
+      for (const n of PLATES) {
+        const p = planet.place(n.at[0], n.at[1], R + 14);
+        if (!n.near !== near && facing(p) > 0.3) text(n[en ? 'en' : 'es'], cam.to(p), { align: 'center', size: n.near ? 14 : 12.5, weight: n.near ? 750 : 600, color: '#fff', halo: 'rgba(16,30,42,0.8)', must: false });
+      }
 
   if (open > 0.85 && r < 1.4 * W) {
-    ctx.globalAlpha = alpha * ease((open - 0.85) / 0.15);
+    ctx.globalAlpha = ease((open - 0.85) / 0.15);
     const say = (str: string, depth: number, color: string) => text(str, cam.to([middle, -10, -depth]), { align: 'center', color, halo: 'rgba(255,255,255,0.75)', size: W < 560 ? 13 : 15 });
     say(en ? 'solid inner core' : 'núcleo interno sólido', R + 60, '#5C3A05');
     say(en ? 'liquid outer core' : 'núcleo externo líquido', 4100, '#5C3A05');
-    say(en ? 'mantle: hot rock that creeps' : 'manto: roca caliente que fluye muy lento', 1900, '#4A1508');
-    const [a, b] = cam.to([middle + 0.62 * R, 0, 0.785 * R - R]);
-    text(en ? 'crust, as thin as an eggshell' : 'corteza, delgada como una cáscara', [a + 6, b - 14], { size: 13, color: '#3F2A20', align: W < 560 ? 'right' : 'left' });
+    say(en ? 'mantle: hot rock that creeps' : 'manto: roca caliente que fluye muy lento', 2150, '#4A1508');
+    say(en ? 'crust, as thin as an eggshell' : 'corteza, delgada como una cáscara', 720, '#3F2A20');
   }
-  ctx.globalAlpha = alpha;
+  ctx.globalAlpha = 1;
+  if (frame > 0.02) {
+    // the block of the next picture, laid on the ground
+    const edge = [[sc.west, 0], [sc.east, 0], [sc.east, sc.depth], [sc.west, sc.depth]].map(([x, y]): P3 => [x, y, 20 - ((x - middle) ** 2 + y ** 2) / (2 * R)]);
+    ctx.globalAlpha = frame;
+    ctx.beginPath();
+    edge.forEach((p, i) => ctx[i ? 'lineTo' : 'moveTo'](...cam.to(p)));
+    ctx.closePath();
+    stroke('#fff', 5);
+    stroke('#131A22', 2.4);
+    ctx.globalAlpha = 1;
+  }
   const [a, b] = cam.to([sc.X(-75.6946), 0, 0]);
   ctx.beginPath();
   ctx.arc(a, b, 5, 0, Math.PI * 2);
   fill('#C83E2B');
   stroke('#fff', 2);
-  text('Pereira', [a, b - 13], { align: 'center', size: 15 });
-  ctx.globalAlpha = 1;
+  if (open < 0.05) text('Pereira', [a + 10, b + 5], { align: 'left', size: 15 });
+  else text('Pereira', [a, b - 13], { align: 'center', size: 15 });
 }
 
-function drawBlock(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, dpr, T, lift, en }: DriftOptions) {
+/** `flat` presses the hills down towards the height they have in the next picture. */
+export function drawRegion(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, dpr, en }: Canvas, { T, lift, frame }: RegionLook, flat = 1) {
   const { t, X, Y, lonAt, west, east, depth, curves, thick } = sc;
   const cam = camera(view, W, H);
-  const shown = ctx.globalAlpha;
   const { path, fill, stroke, text, dot } = pen(ctx, cam, W);
   const up = lift * 95;
-  const tall = grown(T);
+  const tall = grown(T) * flat;
   const [ride, northward] = travelled(t, T);
   const today = Math.abs(T) < 0.05;
   const burst = Math.abs(T) < 0.35;
@@ -559,19 +571,17 @@ function drawBlock(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, 
     text('Pereira', [a - 4, b - 36 * cam.s * cam.up[2] - 5], { align: 'center', size: 14.5 });
   }
   // Where the next picture looks closer
-  if (Math.abs(T) < 0.6 && up < 3) {
+  if (frame > 0.02) {
     const [[x1], [x2]] = [xy(sc.block[0], 0), xy(sc.block[2], 0)];
     const [a, b] = [X(sc.block[0]), X(sc.block[0]) + (x2 - x1)];
     const back = Y(sc.block[3]);
-    ctx.globalAlpha = shown * ease((0.6 - Math.abs(T)) / 0.3);
+    ctx.globalAlpha = frame;
     path([[a, 0, 0], [b, 0, 0], [b, 0, -150], [a, 0, -150]]);
     stroke('#fff', 3.6);
     stroke('#131A22', 1.8, [7, 4]);
     path([[a, 0, 0], [a, back, 0], [b, back, 0], [b, 0, 0]], false);
     stroke('#131A22', 1.2, [3, 4]);
-    const [c, d] = cam.to([b, 0, -150]);
-    for (let row = 16; row < 60 && !text(en ? 'next picture: this piece' : 'siguiente imagen: esta parte', [c, d + row], { size: 12.5, align: 'center', must: false }); row += 18);
-    ctx.globalAlpha = shown;
+    ctx.globalAlpha = 1;
   }
   if (up < 10) text(en ? 'hot mantle' : 'manto caliente', cam.to([east - (small ? 150 : 190), 0, -150]), { ...word, color: '#8A3D14', align: 'center', must: false });
   const torn = flatNorth(T) - flatSouth(T);

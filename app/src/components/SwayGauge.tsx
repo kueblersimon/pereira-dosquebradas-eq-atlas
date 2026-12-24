@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { useAtlas } from '../context/AppContext';
+import { useMoment, type StoryClock } from '../lib/clock';
 import { END_S, FLOOR_M, FRAME_S, HOUSES, SITES, type HouseId, type Shake } from '../lib/shake';
 import { GROUND, heatCss, type Picked } from '../lib/shakeScene';
 
@@ -15,8 +16,10 @@ const [WIDE, HALF] = [240, 26];
  * A seismograph under every building and every kind of ground, all drawn by the same shaking.
  * One row is one height, one column one ground, so both comparisons can be read off directly.
  */
-export const SwayGauge: React.FC<{ model: Shake; t: number; picked: Picked | null; onPick: (p: Picked | null) => void }> = ({ model, t, picked, onPick }) => {
+export const SwayGauge: React.FC<{ model: Shake; clock: StoryClock; picked: Picked | null; onPick: (p: Picked | null) => void }> = ({ model, clock, picked, onPick }) => {
   const { lang } = useAtlas();
+  const moment = useMoment(clock);
+  const t = clock.run.end ? moment.t : END_S;
   const en = lang === 'en';
   const rows = useMemo(() => ROWS.map((row) => {
     const floors = HOUSES.find((h) => h.id === row.id)?.floors ?? 0;

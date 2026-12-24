@@ -28,12 +28,13 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 ---
 
 ## Going Back to the Earlier Version
-The site as it was before the rebuild of 24 December 2026 stays online at <https://kueblersimon.github.io/pereira-dosquebradas-eq-atlas/v1/index.html>. Its source is commit `a1e710d` on `main`. How to restore it: `AGENTS.md`, section 4.
+The site as it was before the rebuild of 24 December 2026 stays online at <https://kueblersimon.github.io/pereira-dosquebradas-eq-atlas/v1/index.html>. Its source is commit `a1e710d` on `main`. The version after it, before the single 3D world, is at <https://kueblersimon.github.io/pereira-dosquebradas-eq-atlas/v2/index.html> (commit `532f262`). How to restore it: `AGENTS.md`, section 4.
 
 ---
 
 ## Key Features
-- **Story (opening page)**: eleven short chapters from the slow push of the plates to the open questions and what you can do. Each has one moving picture, a "Look for" line, a legend under the picture, its sources, and a fold with the details. `app/src/components/StoryView.tsx`.
+- **Story (opening page)**: seventeen short steps in five parts: the push, the break, the damage, why here, and now. One bar with back, progress (tap it for the list of steps) and next. Each step has a "Look for" line, a legend, its sources, and a fold with the details. `app/src/components/StoryView.tsx` holds the player, `storySteps.tsx` the steps.
+- **One 3D world**: the story flies from the whole planet with its plate edges down to a street, and every step can be zoomed out to see where it sits. On phones the picture shrinks to a strip while the text scrolls. `app/src/lib/world.ts`, `app/src/components/Journey.tsx`.
 - **Photos and videos**: three freely licensed photos, stored with credit and licence (two teaching pictures come from other earthquakes and say so), plus newsroom videos that load from YouTube only after a tap. The list is `scripts/media.py`.
 - **Interactive Map (`MapLibre GL JS` + `Esri World Light Gray` + open `AWS Terrarium` DEM hillshade)**
   - Distinct visual grammar: **solid circles** = satellite/official/citizen point observations, **solid areas** = the soil zones of both cities, **dashed polygons** = approximate sectors, **hollow circles** = the source names only an area, not a building, **cross-striped grey polygon** = `unverified_gap` (Dosquebradas outside the Copernicus area), **dotted indigo corridors** = clearly separated **Scientific Hypotheses** (`is_speculative: true`).
@@ -48,10 +49,11 @@ The site as it was before the rebuild of 24 December 2026 stays online at <https
   - **Swipe Compare Mode**: Touch-draggable split divider comparing *Damage* against *Type of ground* (inside "Choose what to see").
   - **Audit Mode**: Spotlights every approximate, gap, and speculative layer across the map.
 - **Click-to-Trace Provenance Drawer**: Every feature opens exact metrics, underlying microzone correlation, caveats, clickable `source_ids`, SHA-256 hashes, and **Verify Source**.
-- **3D scenes inside the story**, all free to turn, zoom and show full screen. A scale bar above each one shows where it sits between the planet and a street:
+- **The levels of this world**, all free to turn, zoom and show full screen:
   - **The break**: a block you can turn, tilt and zoom (also full screen), 116 km deep, with the waves, the USGS rupture model, the sinking plate, earlier quakes and mapped faults. Each layer says whether it is measured, a model, calculated, or our own extrapolation. White rings mark where the record of a fault ends, not where the fault is known to end.
+  - **Finding the start**: three real stations hear the quick and the strong wave. The wait between them gives three distances, and only one place below the ground fits all three. Simplified and calculated, not their recordings.
   - **The slow collision**: from the whole planet and its inside to a 3D cut through the plates, with the Andes and their volcanoes growing, from 24 million years ago to 10 million years ahead. The land lifts off to show the plate below. The past is a simplified reconstruction with published plate speeds, the future only continues today's speed and is not a forecast.
-  - **The ground**: the real hills at true height, 2 or 4 times taller, cut open along a line through the city, or seen straight on as a geological cross-section. Eight places show published soil depths as columns. Where a limit is not known, the edge is blurred or marked `?`. A later chapter sets the damage on the same hills and compares it with the kind of ground.
+  - **The ground**: the real hills at true height, 2 or 4 times taller, cut open along a line through the city, or seen straight on as a geological cross-section. Eight places show published soil depths as columns. Where a limit is not known, the edge is blurred or marked `?`. The damage lies on the same hills, before and after this step.
   - **The buildings**: both waves climb through firm ground, volcanic ash and lake mud and sway low, 6-floor and 12-floor buildings. Gauges compare how far each one moves. A small physics model calculates it (`app/src/lib/shake.ts`). It explains a pattern and does not assess any real place. The Decree 932 curves are in its technical details.
   - **The recordings**: three instruments in Pereira from a preprint, and the station table.
 - **People tab** (opens with "out of every 100 people", the rest folds into questions):
