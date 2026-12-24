@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-24**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (66 canonical sources, 3,068 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (73 canonical sources, 4,270 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -9,16 +9,16 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (66 canon
 | Confidence Tier | Count | Description |
 |---|---:|---|
 | `verified_official` | 52 | **7** soil zones and **6** planned shelters from the city of Pereira, SGC/USGS seismic stations (`<=130 km`), ShakeMap MMI contours, Copernicus AOI polygon, official hospitals/airport/viaduct/schools, MinJusticia Cuba collapse |
-| `satellite_unvalidated` | 600 | **155** assessed 250 m damage-rate cells, plus **193** Copernicus EMSR916 points (Pereira AOI02) + **252** ICube-SERTIT Charter 1048 UrbanP points (Pereira) — NOT field-validated |
+| `satellite_unvalidated` | 1,522 | **922** squares of 250 m read by a computer in both cities (`SRC-067`), **155** expert-assessed 250 m damage-rate cells, plus **193** Copernicus EMSR916 points (Pereira AOI02) + **252** ICube-SERTIT Charter 1048 UrbanP points (Pereira) — NOT field-validated |
 | `citizen_reported` | 599 | **40** neighbourhoods named in the news (centre of the neighbourhood, off by default), **23** USGS felt-intensity cells, plus **532** deduplicated ChatMap / OSM Colombia WhatsApp pins + **4** press-compiled landmark incidents (`mapadelterremoto.com`) |
 | `approximate_digitized` | 763 | **692** fault traces + **44** surface rock units + **5** Dosquebradas CARDER zones + **22** comuna and sector outlines from OpenStreetMap |
-| `unverified_gap` | 1,049 | **1,047** grid cells outside the Copernicus area + Dosquebradas outside-area polygon + `IE Popular Diocesano` (`geometry: null`, missing coords in MEN/SISE) |
+| `unverified_gap` | 1,329 | **1,047** grid cells outside the Copernicus area + **280** squares without a clear view in the computer reading + Dosquebradas outside-area polygon + `IE Popular Diocesano` (`geometry: null`, missing coords in MEN/SISE) |
 | `scientific_hypothesis` | 5 | `HYP-001` through `HYP-005` (`is_speculative: true`, clearly separated dashed indigo corridors) |
 
 ---
 
 ## 2. Key Cross-Correlation & Anomaly Findings
-1. **Dosquebradas Outside the Satellite Area:**  
+1. **Dosquebradas Outside the Experts' Satellite Area (see finding 13 for the wider data):**  
    The Copernicus area only clips the south bank of Dosquebradas: **61,091 of 62,713 mapped buildings (97%)** lie outside it, and just 4 damage points fall inside the municipality, all 26 to 113 m from the boundary. Yet official RUD records report **609 destroyed + 4,179 uninhabitable homes (4,788 unusable)** and MEN/SISE documents **3 collapsed/partially collapsed schools affecting 2,425 students**.
 2. **Copernicus vs. ICube-SERTIT Disagreements (Pereira):**  
    Programmatic 20 m Haversine matching across raw point coordinates finds **137 overlapping pairs with 41 severity disagreements** (consistent with the official `datosdelterremoto.org` monitor's polygon-snapped **108 overlaps / 48–49 disagreements**).
@@ -28,7 +28,7 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (66 canon
    Pereira's UNGRD RUD capture (`2026-09-17`) records `4,341` destroyed, `23,873` uninhabitable, `18,798` habitable, and **`0` `viv_averiadas`**, reflecting a municipal coding convention rather than zero damaged dwellings.
 5. **No Trusted Urban Strong-Motion Record (`CM.CBOCA`):**  
    The closest accelerograph (6.5 km) recorded only `1.83%g`, and USGS marked all its amplitudes `ManuallyFlagged` and withheld it from the ShakeMap. The file does not say why, so its low readings must not be read as weak shaking. A preprint (`SRC-031`, not peer reviewed) uses it as a rock reference and shows three stations on soft ground in Pereira with peaks of 0.19 to 0.29 g. Their coordinates are not published, and the values here were read off the chart. Of the 23 felt-intensity cells within 15 km, 15 rest on one response. The 8 with three or more agree on intensity 7.5–8.2.
-6. **Damage per Building and Soil Zone (recalculated on 24 December 2026 with the city's map, `SRC-066`):**  
+6. **Damage per Building and Soil Zone, Experts' Points Only (see finding 13; recalculated on 24 December 2026 with the city's map, `SRC-066`):**  
    Raw counts (712 of 977 points in Zone 3, 168 in Zone 6) mostly reflect where buildings and observers are. Per 1,000 buildings inside the Copernicus area: **deep ash (Zone 3) 6.5, man-made fill (Zone 6) 4.0, thin ash (Zone 1) 1.1, river deposits (Zone 5) 0.6**. Zones 2 and 4 were not surveyed, and Zone 7 holds only 41 surveyed buildings.
    - Deep ash and fill together: 5.9 against 1.1 on all other ground, **5.4 times, or 2.0 to 7.2 if the outlines are moved by 100 or 300 m**. The other ground holds only 11 damaged buildings.
    - Deep ash alone against everything else: 2.8 times, but 0.8 to 3.0 if moved. This comparison is fragile, because fill strips run through the damaged centre.
@@ -58,6 +58,19 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (66 canon
    - No public list or map of evacuation meeting points was found for either city (searched 24 December 2026).
 12. **Official Ground Map of Pereira (`SRC-066`), In Use Since 24 December 2026:**  
    Seven zones, last changed in November 2019. The hand-placed boxes it replaced matched it poorly (only 24% of the box for Zone 4 lay in its Zone 4). Design values come from Decreto 932 and are linked **by zone number**. The ash thickness agrees for zones 1 to 4 and 7, but in Zone 5 the wording differs (5 m of ash plus alluvium against 8 to 15 m of alluvium). The layer has no subzones and no survey scale.
+
+13. **Wider Damage Data for Both Cities (`SRC-067`, added 24 December 2026):**  
+   Microsoft AI for Good marked roofs on one satellite picture of 13 August. It covers 91% of the mapped buildings in Dosquebradas (experts: 3%) and 78% in Pereira. Still missing: the far west (Cerritos) and squares with cloud or few roofs.
+   - **Reliability:** we count only marks not labelled `unsure`. In our own blind look at 48 random roofs outside the expert area, 11 of 20 counted marks showed rubble on or beside the roof, 3 were unclear, 6 showed no damage from above. None of 16 unmarked roofs showed rubble. **No visible damage does not mean undamaged:** the marks can only speak about collapse and very heavy damage. 34 of 46 buildings SERTIT calls destroyed and 67 of 182 Copernicus points have a mark within 20 m. The publisher states no accuracy.
+   - **City rates per 1,000 clear roofs:** Pereira 5.1 (4.6 to 6.3 over three maps of roofs), Dosquebradas 2.0 (1.7 to 2.0). The official survey (finding 14) counts 44,887 damaged homes against 394 marked roofs, so most damage does not show from above.
+   - **Pereira, soft ground (decree factor Fv of at least 2: zones 3, 4, 6, 7) against firmer ground:** 6.8 against 3.0, so 2.3 times (2.3 to 3.8 over the roof maps, 1.0 to 3.1 if the outlines move by up to 300 m). **Without Boston, El Rocío, San Nicolás and Centro: 2.7 against 2.6, so 1.0 times** (1.0 to 2.2). Leaving out the worst districts was decided after seeing the data. The deepest ash (Zone 4) has 1.5. Building height, age and material are not controlled for.
+   - **Dosquebradas:** 30 of 73 marks lie within 500 m of La Graciela (Zone 2). The lake basin (Zone 3) is near the city average, which does not support `HYP-002`. The test is weak: hand-placed zones, and collapses only. The survey in finding 14 shows a larger damaged share for the city as a whole.
+   - **Work by others:** a preprint (`SRC-069`, full text read) links damage in Pereira to blocks with poorer basic services: 1.48% of buildings against 0.75% in the best served quarter. We found no published comparison with soil.
+   - **Second ground map (`SRC-073`):** the city's finer map, online since September 2026, names its zones hard, firm or soft. Soft against firm: 1.4 times (1.2 to 2.6 over the roof maps), 0.9 without the four districts (0.7 to 2.0). Same conclusion.
+14. **Counts Made on the Ground (added 24 December 2026, found by Antigravity, checked by us in the originals):**
+   - **Homes damaged or destroyed (`SRC-070`, p. 68, 3 October 2026):** Dosquebradas 17,102 of 92,087 (18.6%), Pereira 27,785 of 196,557 (14.1%). Published per city only. The plan says the numbers are still being compared with other registers. The register of `SRC-008` has 609 destroyed homes in Dosquebradas, this survey 1,991.
+   - **9,593 inspected buildings in Pereira (`SRC-071`, pp. 219 to 221):** unfit to live in are 43.7% of four-storey and 36.1% of five-storey buildings, 25.6 to 31.4% of those with one to three, 13.1% of those with twelve or more. Only inspected buildings, probably chosen because of damage. Height cannot be separated from building type or place. The report's maps are too small to read single buildings, and we did not try to.
+   - **Leads not used yet:** `docs/research/handoff/` holds Antigravity's reports on recordings, aftershocks, plate motion and faults. The school `IE Popular Diocesano` stays without a position: the city's map has a "Colegio Diocesano", but nothing links it to the DANE code.
 
 ---
 

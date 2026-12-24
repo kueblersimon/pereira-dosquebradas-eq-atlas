@@ -33,13 +33,32 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
   const T = (title: string, text: string): Plain => ({ title, text });
 
   switch (p.category) {
+    case 'wide_damage':
+      if (!p.assessed)
+        return T(
+          en ? 'No clear view from space' : 'Sin vista clara desde el espacio',
+          (p.why_not === 'cloud'
+            ? en ? 'Clouds covered this square on the satellite picture.' : 'Las nubes cubrían este cuadro en la imagen satelital.'
+            : p.why_not === 'outside_picture'
+              ? en ? 'This square lies outside the satellite picture.' : 'Este cuadro queda fuera de la imagen satelital.'
+              : en ? 'Too few roofs could be seen in this square.' : 'En este cuadro se veían muy pocos techos.') +
+            (en ? ' So this map does not say whether buildings here were damaged.' : ' Así que este mapa no dice si aquí hubo edificios dañados.')
+        );
+      return T(
+        Number(p.marked) === 0
+          ? en ? 'No broken roofs marked here' : 'Aquí no se marcaron techos rotos'
+          : en ? `${n(p.marked)} of ${n(p.roofs_clear)} roofs look broken` : `${n(p.marked)} de ${n(p.roofs_clear)} techos se ven rotos`,
+        en
+          ? 'A computer searched a satellite picture of 13 August for broken roofs. It misses a lot, and some marks could not be confirmed: cracked walls do not show from above. This says nothing certain about a single house.'
+          : 'Un computador buscó techos rotos en una imagen satelital del 13 de agosto. Se le escapa mucho, y algunas marcas no se pudieron confirmar: los muros agrietados no se ven desde arriba. No dice nada seguro sobre una casa en particular.'
+      );
     case 'exposure_grid':
       if (!p.assessed)
         return T(
           en ? 'Not checked by the satellite team' : 'Sin revisión del equipo satelital',
           en
-            ? `This square holds about ${n(p.footprints)} buildings. The Copernicus satellite team did not study it, so we do not know from this map whether they were damaged.`
-            : `Este cuadro tiene unos ${n(p.footprints)} edificios. El equipo satelital de Copernicus no lo estudió, así que este mapa no dice si sufrieron daños.`
+            ? `This square holds about ${n(p.footprints)} buildings. The Copernicus experts did not study it. The other damage map, marked by a computer, covers most of these squares.`
+            : `Este cuadro tiene unos ${n(p.footprints)} edificios. Los expertos de Copernicus no lo estudiaron. El otro mapa de daños, marcado por un computador, cubre la mayoría de estos cuadros.`
         );
       return T(
         Number(p.copernicus_buildings) === 0
@@ -101,7 +120,7 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
     case 'satellite_coverage':
       return p.coverage_status === 'unmapped_gap'
         ? T(
-            en ? 'Outside the main satellite survey. That does not mean undamaged' : 'Fuera del estudio satelital principal. Eso no significa sin daños',
+            en ? 'Outside the experts\' satellite survey. That does not mean undamaged' : 'Fuera del estudio satelital de los expertos. Eso no significa sin daños',
             en
               ? `${n(p.buildings_not_assessed)} of ${n(p.buildings_total)} buildings in Dosquebradas were outside the area the satellite team studied. Official records still list ${n(Number(p.rud_destroyed) + Number(p.rud_uninhabitable))} homes here that people cannot live in.`
               : `${n(p.buildings_not_assessed)} de ${n(p.buildings_total)} edificios de Dosquebradas quedaron fuera del área que estudió el equipo satelital. Aun así, los registros oficiales suman aquí ${n(Number(p.rud_destroyed) + Number(p.rud_uninhabitable))} viviendas en las que no se puede vivir.`

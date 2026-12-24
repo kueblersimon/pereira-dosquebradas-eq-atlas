@@ -45,7 +45,7 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
     rows.push([pin('collapse'), en ? 'Collapse or severe damage' : 'Colapso o daño grave']);
     rows.push([pin('collapse', true), en ? 'Same, exact building unknown' : 'Igual, edificio exacto desconocido']);
   }
-  if (v.coverageAndGaps) rows.push([box('gap'), en ? 'Outside the main satellite survey' : 'Fuera del estudio satelital principal']);
+  if (v.coverageAndGaps) rows.push([box('gap'), en ? 'Outside the experts\' satellite survey' : 'Fuera del estudio satelital de los expertos']);
   if (v.microzonationPereira || v.microzonationDosquebradas) {
     const soil = (c: string) => <span className="layer-swatch" style={{ width: 18, height: 13, background: `${c}55`, border: `1.5px solid ${c}` }} />;
     rows.push([soil('#2E7D6F'), en ? 'Firm ground' : 'Suelo firme']);
@@ -78,7 +78,7 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
   if (v.mmiContours) rows.push([<span key="m" style={{ width: 18, borderTop: '2.5px solid #D97706' }} />, en ? 'Lines of equal calculated shaking' : 'Líneas de igual sacudida calculada']);
   if (v.hypotheses) rows.push([box('hypothesis'), en ? 'Idea being tested, not a fact' : 'Idea por comprobar, no un hecho']);
 
-  if (rows.length === 0 && !v.damageGrid && !v.feltIntensity) return null;
+  if (rows.length === 0 && !v.damageGrid && !v.wideDamage && !v.feltIntensity) return null;
 
   return (
     <div className={`map-key ${open ? 'open' : ''} ${compact ? 'compact' : ''}`} id="map-key">
@@ -88,9 +88,17 @@ export const MapLegend: React.FC<{ layers: LayerVisibility; lang: Language; comp
       </button>
       {open && (
         <div className="map-key-body">
+          {v.wideDamage && (
+            <Ramp
+              title={en ? 'Roofs that look broken, in every 1,000' : 'Techos que se ven rotos, por cada 1.000'}
+              steps={RATE_STEPS}
+              extra={en ? 'no clear view' : 'sin vista clara'}
+              note={en ? 'Marked by a computer on a satellite picture of 13 August, not checked on the ground. Each square is 250 m wide. Where there are few roofs, a single mark can turn a square dark. Pale does not mean safe: cracked walls do not show from above.' : 'Marcados por un computador en una imagen satelital del 13 de agosto, sin verificar en el lugar. Cada cuadro mide 250 m. Donde hay pocos techos, una sola marca puede oscurecer un cuadro. Un color claro no significa a salvo: los muros agrietados no se ven desde arriba.'}
+            />
+          )}
           {v.damageGrid && (
             <Ramp
-              title={en ? 'Damaged buildings in every 1,000' : 'Edificios dañados por cada 1.000'}
+              title={en ? 'Damaged buildings in every 1,000, marked by experts' : 'Edificios dañados por cada 1.000, marcados por expertos'}
               steps={RATE_STEPS}
               extra={en ? 'not checked' : 'sin revisar'}
               note={en ? 'We count per 250 m square. Zoom in to see each damaged building as a dot.' : 'Contamos por cuadros de 250 m. Acércate para ver cada edificio dañado como un punto.'}

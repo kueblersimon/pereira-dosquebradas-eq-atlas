@@ -4,7 +4,7 @@ export interface Step {
   label: string;
 }
 
-/** Copernicus damaged buildings per 1,000 footprints. One hue, light to dark. */
+/** Damaged buildings per 1,000, for both damage maps. One hue, light to dark. */
 export const RATE_STEPS: Step[] = [
   { min: 0, color: '#F7ECE8', label: '0' },
   { min: 0.1, color: '#F2C3B6', label: '<5' },

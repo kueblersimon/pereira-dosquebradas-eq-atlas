@@ -6,6 +6,7 @@ import { prefersReducedMotion, useClock } from '../lib/hooks';
 import { END_S, HOUSES, P_AT, ROCK_PUSH_G, SITES, S_AT, shake, type HouseId, type Mix, type SiteId } from '../lib/shake';
 import { GROUND, HOME, WAVE, drawShake, exaggeration, heatCss, pickAt, type Hit, type Picked, type ShakeView } from '../lib/shakeScene';
 import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
+import { HeightDamage } from './FieldSurvey';
 import { Answer, HowSure, TechDetails, Term } from './Plain';
 import { ResonanceChart } from './ResonanceChart';
 import { Stage3D, type Limits } from './Stage3D';
@@ -229,6 +230,10 @@ export const ShakeBlock: React.FC = () => {
           <p>{en ? 'A calm colour in the drawing does not mean safe. If you see cracks, leaning walls or doors that suddenly stick, have a qualified engineer or your local risk office look at it.' : 'Un color tranquilo en el dibujo no significa seguro. Si ves grietas, muros inclinados o puertas que de pronto se traban, pide que lo revise un ingeniero o la oficina local de gestión del riesgo.'}</p>
         </Answer>
       </div>
+
+      <h3 className="illo-question">{en ? 'Which buildings came off worst in Pereira?' : '¿Qué edificios salieron peor en Pereira?'}</h3>
+      <p>{en ? 'Those with four and five floors. This part is not calculated: inspectors went to see the buildings.' : 'Los de cuatro y cinco pisos. Esta parte no está calculada: los inspectores fueron a ver los edificios.'}</p>
+      <HeightDamage />
 
       <HowSure
         title={en ? 'How sure is this animation?' : '¿Qué tan segura es esta animación?'}

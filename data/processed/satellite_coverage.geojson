@@ -2494,7 +2494,7 @@
           "SRC-008",
           "SRC-023"
         ],
-        "source_notes": "Municipal boundary minus the Copernicus area of interest, which only clips the south bank of Dosquebradas along the Río Otún. 61,091 of 62,713 mapped buildings (97%) lie outside it. Missing points here do NOT mean no damage: RUD reports 609 destroyed and 4,179 uninhabitable homes.",
+        "source_notes": "Municipal boundary minus the Copernicus area of interest, which only clips the south bank of Dosquebradas along the Río Otún. 61,091 of 62,713 mapped buildings (97%) lie outside it. Missing expert points here do NOT mean no damage. A computer reading of another picture (SRC-067) covers most of it. RUD reports 609 destroyed and 4,179 uninhabitable homes.",
         "coverage_status": "unmapped_gap",
         "buildings_not_assessed": 61091,
         "buildings_total": 62713,

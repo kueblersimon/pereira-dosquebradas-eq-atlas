@@ -7,6 +7,7 @@ import { GEO_COLORS, buildGeo, drawGeo, cityHome, drawHalf, geoHome, pickPin, ty
 import { GROUND, SOILS, type GroundPlace, type Soil } from '../lib/ground';
 import { useGlide, useWidth } from '../lib/hooks';
 import { RATE_STEPS } from './mapScales';
+import { SoilDamage } from './SoilDamage';
 import { HowSure, TechDetails, Term } from './Plain';
 import { Stage3D, useBaked, type Limits } from './Stage3D';
 
@@ -169,9 +170,9 @@ export const GeologyBlock: React.FC = () => {
       </div>
       {paint === 'damage' ? (
         <div className="soil-key">
-          <strong>{en ? 'Damaged buildings per 1,000, seen by satellite' : 'Edificios dañados por cada 1.000, vistos por satélite'}</strong>
+          <strong>{en ? 'Roofs that look broken, per 1,000' : 'Techos que se ven rotos, por cada 1.000'}</strong>
           {RATE_STEPS.map((k) => <span key={k.min}><i style={{ background: k.color }} />{k.label}</span>)}
-          <span><i style={{ background: GEO_COLORS.unchecked }} />{en ? 'buildings nobody checked' : 'edificios sin revisar'}</span>
+          <span><i style={{ background: GEO_COLORS.unchecked }} />{en ? 'no clear view from space' : 'sin vista clara desde el espacio'}</span>
         </div>
       ) : (
         <div className="soil-key">
@@ -190,6 +191,10 @@ export const GeologyBlock: React.FC = () => {
         <Term id="ash" />
         {en ? ' and mud slow the waves down. The energy piles up, so the ground swings wider.' : ' y el lodo frenan las ondas. La energía se acumula y el suelo se mece más.'}
       </p>
+
+      <h3 className="illo-question">{en ? 'Do the collapses follow the ground?' : '¿Los colapsos siguen al suelo?'}</h3>
+      <p>{en ? 'Only partly. Broken roofs are more common on soft ground. But leave out the four hardest-hit districts, and soft and firm ground look the same.' : 'Solo en parte. Los techos rotos son más comunes en suelo blando. Pero sin las cuatro comunas más golpeadas, el suelo blando y el firme se ven iguales.'}</p>
+      <SoilDamage full />
 
       <HowSure
         title={en ? 'How sure is this picture?' : '¿Qué tan segura es esta imagen?'}
@@ -212,8 +217,8 @@ export const GeologyBlock: React.FC = () => {
         {place.id === 'centro' && (
           <p>
             {en
-              ? `Damaged buildings per 1,000 on the city's soil map: deep ash (zone 3) ${rate('3')}, man-made fill (zone 6) ${rate('6')}, thin ash (zone 1) ${rate('1')}, river deposits (zone 5) ${rate('5')}. Zones 2 and 4 lie outside the satellite survey. Deep ash and fill together have ${soft.ratio.toFixed(1)} times the rate of all other ground. Moving the outlines by up to ${soft.shift_m} m gives ${soft.ratio_min.toFixed(1)} to ${soft.ratio_max.toFixed(1)} times. The other ground holds only ${soft.rest_of_aoi.copernicus_buildings} damaged buildings, so this is rough. Deep ash alone, against everything else, gives ${ash.ratio.toFixed(1)} times, but ${ash.ratio_min.toFixed(1)} to ${ash.ratio_max.toFixed(1)} if moved. Taller and older buildings in the centre could explain part of it.`
-              : `Edificios dañados por cada 1.000 en el mapa de suelos de la ciudad: ceniza profunda (zona 3) ${rate('3')}, llenos (zona 6) ${rate('6')}, ceniza delgada (zona 1) ${rate('1')}, depósitos de río (zona 5) ${rate('5')}. Las zonas 2 y 4 quedan fuera del estudio satelital. La ceniza profunda y los llenos juntos tienen ${dec(soft.ratio)} veces la tasa del resto del suelo. Al mover los contornos hasta ${soft.shift_m} m da entre ${dec(soft.ratio_min)} y ${dec(soft.ratio_max)} veces. En el resto del suelo hay solo ${soft.rest_of_aoi.copernicus_buildings} edificios dañados, así que es un cálculo burdo. La ceniza profunda sola, frente a todo lo demás, da ${dec(ash.ratio)} veces, pero entre ${dec(ash.ratio_min)} y ${dec(ash.ratio_max)} si se mueve. Los edificios más altos y antiguos del centro podrían explicar una parte.`}
+              ? `Damaged buildings per 1,000 in the smaller area that Copernicus experts mapped, on the city's soil map: deep ash (zone 3) ${rate('3')}, man-made fill (zone 6) ${rate('6')}, thin ash (zone 1) ${rate('1')}, river deposits (zone 5) ${rate('5')}. Zones 2 and 4 lie outside that survey. Deep ash and fill together have ${soft.ratio.toFixed(1)} times the rate of all other ground. Moving the outlines by up to ${soft.shift_m} m gives ${soft.ratio_min.toFixed(1)} to ${soft.ratio_max.toFixed(1)} times. The other ground holds only ${soft.rest_of_aoi.copernicus_buildings} damaged buildings, so this is rough. Deep ash alone, against everything else, gives ${ash.ratio.toFixed(1)} times, but ${ash.ratio_min.toFixed(1)} to ${ash.ratio_max.toFixed(1)} if moved. Taller and older buildings in the centre could explain part of it.`
+              : `Edificios dañados por cada 1.000 en el área más pequeña que mapearon los expertos de Copernicus, sobre el mapa de suelos de la ciudad: ceniza profunda (zona 3) ${rate('3')}, llenos (zona 6) ${rate('6')}, ceniza delgada (zona 1) ${rate('1')}, depósitos de río (zona 5) ${rate('5')}. Las zonas 2 y 4 quedan fuera de ese estudio. La ceniza profunda y los llenos juntos tienen ${dec(soft.ratio)} veces la tasa del resto del suelo. Al mover los contornos hasta ${soft.shift_m} m da entre ${dec(soft.ratio_min)} y ${dec(soft.ratio_max)} veces. En el resto del suelo hay solo ${soft.rest_of_aoi.copernicus_buildings} edificios dañados, así que es un cálculo burdo. La ceniza profunda sola, frente a todo lo demás, da ${dec(ash.ratio)} veces, pero entre ${dec(ash.ratio_min)} y ${dec(ash.ratio_max)} si se mueve. Los edificios más altos y antiguos del centro podrían explicar una parte.`}
           </p>
         )}
         <p>

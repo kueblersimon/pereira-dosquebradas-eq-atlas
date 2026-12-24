@@ -42,16 +42,19 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
   const dqCov = data?.municipalComparison.exposure_analysis.coverage.Dosquebradas;
   const gapPct = dqCov ? Math.round((100 * dqCov.footprints_unassessed) / dqCov.footprints) : 0;
 
+  const wideSquares = data?.municipalComparison.wide_damage.squares.computer ?? 0;
+
   const groups: Array<{ en: string; es: string; items: LayerItem[] }> = [
     {
       en: 'Damage',
       es: 'Daños',
       items: [
-        { key: 'damageGrid', en: 'How many buildings were damaged', es: 'Cuántos edificios sufrieron daño', techEn: 'Rate per 1,000 buildings, 250 m squares', techEs: 'Tasa por 1.000 edificios, cuadros de 250 m', style: { background: 'linear-gradient(90deg, #F2C3B6, #C2432F, #741A10)' } },
+        { key: 'wideDamage', en: 'Damage in both cities, marked by a computer', es: 'Daño en las dos ciudades, marcado por un computador', techEn: `Microsoft AI, rate per 1,000 roofs in ${wideSquares} squares, not checked on site`, techEs: `IA de Microsoft, tasa por 1.000 techos en ${wideSquares} cuadros, sin verificar en sitio`, style: { background: 'linear-gradient(90deg, #F2C3B6, #C2432F, #741A10)' } },
+        { key: 'damageGrid', en: 'Damage in central Pereira, marked by experts', es: 'Daño en el centro de Pereira, marcado por expertos', techEn: 'Copernicus, rate per 1,000 buildings, 250 m squares', techEs: 'Copernicus, tasa por 1.000 edificios, cuadros de 250 m', style: { background: 'linear-gradient(90deg, #F2C3B6, #C2432F, #741A10)' } },
         { key: 'satelliteDamage', en: 'Each damaged building seen by satellite', es: 'Cada edificio dañado visto por satélite', techEn: `Copernicus + SERTIT, ${satPts} points, not checked on site`, techEs: `Copernicus + SERTIT, ${satPts} puntos, sin verificar en sitio`, swatch: 'circle', style: { background: '#C83E2B' } },
         { key: 'citizenReports', en: 'Reports sent by residents', es: 'Reportes de habitantes', techEn: `ChatMap, ${citizenPts} reports, not checked`, techEs: `ChatMap, ${citizenPts} reportes, sin verificar`, swatch: 'circle', style: { background: '#D97706' } },
         { key: 'infrastructure', en: 'Hospitals, schools and known collapses', es: 'Hospitales, colegios y colapsos conocidos', techEn: `${located} on the map, ${sites.length - located} without a location`, techEs: `${located} en el mapa, ${sites.length - located} sin ubicación`, swatch: 'circle', style: { background: '#0F766E' } },
-        { key: 'coverageAndGaps', en: 'Outside the main satellite survey', es: 'Fuera del estudio satelital principal', techEn: `Copernicus area; ${gapPct}% of Dosquebradas outside`, techEs: `Área Copernicus; ${gapPct}% de Dosquebradas por fuera`, swatch: 'gap' },
+        { key: 'coverageAndGaps', en: 'Outside the experts\' satellite survey', es: 'Fuera del estudio satelital de los expertos', techEn: `Copernicus area; ${gapPct}% of Dosquebradas outside`, techEs: `Área Copernicus; ${gapPct}% de Dosquebradas por fuera`, swatch: 'gap' },
       ],
     },
     {

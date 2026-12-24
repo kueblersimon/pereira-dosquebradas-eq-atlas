@@ -3,6 +3,7 @@ import { MapPinOff, Pause, Play, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { DamageRateCard } from './DamageRateCard';
+import { CitySurvey } from './FieldSurvey';
 import { DataAsymmetryBanner } from './DataAsymmetryBanner';
 import { More, TechDetails } from './Plain';
 import { PeoplePictogram } from './PeoplePictogram';
@@ -106,6 +107,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
 
         {/* Satellite Asymmetry Banner */}
         <DataAsymmetryBanner />
+        <CitySurvey />
 
         <Fold id="fold-rud" title={lang === 'en' ? 'How fast did the number of registered people grow?' : '¿Qué tan rápido creció el número de personas registradas?'}>
         {/* Animated 32-Day RUD Surge Scrubber */}
@@ -338,7 +340,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
         </div>
         </Fold>
 
-        <Fold id="fold-rate" title={lang === 'en' ? 'Which parts of Pereira had the most damage per building?' : '¿Qué partes de Pereira tuvieron más daño por edificio?'}>
+        <Fold id="fold-rate" title={lang === 'en' ? 'Which districts had the most damage per building?' : '¿Qué comunas tuvieron más daño por edificio?'}>
         <DamageRateCard />
         </Fold>
 

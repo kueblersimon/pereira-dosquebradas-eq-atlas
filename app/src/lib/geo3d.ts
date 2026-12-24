@@ -56,7 +56,7 @@ export function buildGeo(data: AtlasData) {
     const [lon, lat] = 'lon' in at ? [at.lon, u.section.lat] : (([, a, b]) => [a, b])(line.reduce((a, b) => (Math.abs(b[0] - at.km) < Math.abs(a[0] - at.km) ? b : a)));
     return { ...p, x: X(lon), y: Y(lat), m: height(lon, lat) };
   });
-  const damage = data.damageGrid.features.flatMap((f) => {
+  const damage = data.wideDamage.features.flatMap((f) => {
     const ring = (f.geometry!.coordinates as number[][][])[0].slice(0, 4);
     const p = f.properties;
     if (ring.some(([a, b]) => a < w || a > e || b < s || b > n)) return [];

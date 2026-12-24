@@ -43,7 +43,7 @@ interface AppContextValue {
   flyToOnMap: (lng: number, lat: number, zoom?: number, enableHyp?: boolean) => void;
 }
 
-export type LayerPreset = 'damage' | 'rate' | 'felt' | 'why' | 'rocks' | 'faults' | 'gaps' | 'hypotheses';
+export type LayerPreset = 'damage' | 'rate' | 'felt' | 'experts' | 'why' | 'rocks' | 'faults' | 'gaps' | 'hypotheses';
 
 /** A newcomer's first view: damage per building, key places, and what was never checked. */
 export const DEFAULT_LAYERS: LayerVisibility = {
@@ -53,12 +53,13 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   microzonationPereira: false,
   microzonationDosquebradas: false,
   comunas: false,
-  coverageAndGaps: true,
+  coverageAndGaps: false,
   seismicStations: false,
   mmiContours: false,
   hillshade: true,
   hypotheses: false,
-  damageGrid: true,
+  wideDamage: true,
+  damageGrid: false,
   feltIntensity: false,
   activeFaults: false,
   geologyUnits: false,
@@ -71,7 +72,8 @@ export const NO_LAYERS = Object.fromEntries(Object.keys(DEFAULT_LAYERS).map((k) 
 
 const PRESETS: Record<Exclude<LayerPreset, 'hypotheses'>, Partial<LayerVisibility>> = {
   damage: { satelliteDamage: true, citizenReports: true, infrastructure: true, comunas: true, coverageAndGaps: true },
-  rate: { damageGrid: true, coverageAndGaps: true, infrastructure: true },
+  rate: { wideDamage: true, infrastructure: true },
+  experts: { damageGrid: true, coverageAndGaps: true, infrastructure: true },
   felt: { feltIntensity: true, seismicStations: true, mmiContours: true },
   why: {
     satelliteDamage: true,
@@ -101,6 +103,7 @@ const DATA_FILES = {
   comunasApprox: 'comunas_approx.geojson',
   hypothesesGeo: 'hypotheses.geojson',
   hypothesesList: 'hypotheses.json',
+  wideDamage: 'wide_damage_grid.geojson',
   damageGrid: 'damage_grid.geojson',
   feltIntensity: 'felt_intensity.geojson',
   activeFaults: 'active_faults.geojson',
@@ -176,7 +179,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [data]);
 
   const toggleLayer = useCallback((k: keyof LayerVisibility) => {
-    setVisibleLayers((prev) => ({ ...prev, [k]: !prev[k] }));
+    setVisibleLayers((prev) => {
+      const next = { ...prev, [k]: !prev[k] };
+      // Two maps of coloured squares on top of each other cannot be read
+      if (next[k] && k === 'wideDamage') next.damageGrid = false;
+      if (next[k] && k === 'damageGrid') next.wideDamage = false;
+      return next;
+    });
   }, []);
 
   const zoomedOut = useRef(false);

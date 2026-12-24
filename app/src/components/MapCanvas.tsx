@@ -33,6 +33,7 @@ const compareLayers = (hypotheses: boolean): LayerVisibility => ({
   mmiContours: true,
   hillshade: true,
   hypotheses,
+  wideDamage: false,
   damageGrid: false,
   feltIntensity: false,
   activeFaults: false,
@@ -280,6 +281,7 @@ function registerAtlasLayers(
     news: withIcon(filterValidFeatures(data.newsReports)),
     shelters: filterValidFeatures(data.sheltersPlanned),
     shelterPins: withIcon(shelterPins(data)),
+    wideDamage: filterValidFeatures(data.wideDamage),
     damageGrid: filterValidFeatures(data.damageGrid),
     feltIntensity: filterValidFeatures(data.feltIntensity),
     geologyUnits: filterValidFeatures(data.geologyUnits),
@@ -320,26 +322,29 @@ function registerAtlasLayers(
     },
   });
 
-  // Mapped damage per 1,000 buildings (250 m cells); cells Copernicus did not cover stay grey
-  map.addLayer({
-    id: 'grid-fill',
-    type: 'fill',
-    source: 'damageGrid',
-    paint: {
-      'fill-color': [
-        'case',
-        ['!', ['get', 'assessed']], UNASSESSED_COLOR,
-        ['step', ['get', 'per_1000'], RATE_STEPS[0].color, ...RATE_STEPS.slice(1).flatMap((s) => [s.min, s.color])],
-      ] as unknown as maplibregl.ExpressionSpecification,
-      'fill-opacity': ['interpolate', ['linear'], ['zoom'], BUILDING_ZOOM - 0.4, ['case', ['get', 'assessed'], 0.82, 0.3], BUILDING_ZOOM + 0.2, ['case', ['get', 'assessed'], 0.22, 0.18]],
-    },
-  });
-  map.addLayer({
-    id: 'grid-line',
-    type: 'line',
-    source: 'damageGrid',
-    paint: { 'line-color': '#FFFFFF', 'line-width': 0.6, 'line-opacity': 0.7 },
-  });
+  // Damage per 1,000 buildings in 250 m squares. Grey: nobody had a usable view. Close up the experts' squares give
+  // way to their single buildings; too many of the computer's marks could not be confirmed for that, so its squares stay visible.
+  for (const [id, source, near] of [['wide', 'wideDamage', 0.42], ['grid', 'damageGrid', 0.22]] as const) {
+    map.addLayer({
+      id: `${id}-fill`,
+      type: 'fill',
+      source,
+      paint: {
+        'fill-color': [
+          'case',
+          ['!', ['get', 'assessed']], UNASSESSED_COLOR,
+          ['step', ['get', 'per_1000'], RATE_STEPS[0].color, ...RATE_STEPS.slice(1).flatMap((s) => [s.min, s.color])],
+        ] as unknown as maplibregl.ExpressionSpecification,
+        'fill-opacity': ['interpolate', ['linear'], ['zoom'], BUILDING_ZOOM - 0.4, ['case', ['get', 'assessed'], 0.82, 0.3], BUILDING_ZOOM + 0.2, ['case', ['get', 'assessed'], near, 0.18]],
+      },
+    });
+    map.addLayer({
+      id: `${id}-line`,
+      type: 'line',
+      source,
+      paint: { 'line-color': '#FFFFFF', 'line-width': 0.6, 'line-opacity': 0.7 },
+    });
+  }
 
   // Felt intensity (DYFI). Cells with fewer than 3 responses are faint and dashed
   map.addLayer({
@@ -577,6 +582,7 @@ function registerAtlasLayers(
     'faults-hit',
     'shelter-fill',
     'hyp-fill',
+    'wide-fill',
     'grid-fill',
     'dyfi-fill',
     'comunas-fill',
@@ -630,6 +636,7 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['dem-hillshade'], v.hillshade);
   setVis(['basemap-photo'], v.satellitePhoto);
   setVis(['hyp-fill', 'hyp-line'], v.hypotheses);
+  setVis(['wide-fill', 'wide-line'], v.wideDamage);
   setVis(['grid-fill', 'grid-line'], v.damageGrid);
   setVis(['dyfi-fill', 'dyfi-line'], v.feltIntensity);
   setVis(['faults-hit', 'faults-case', 'faults-line', 'faults-mapped', 'faults-covered', 'epicentre-pt'], v.activeFaults);

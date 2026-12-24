@@ -85,9 +85,9 @@ export const GROUND: GroundPlace[] = [
     id: 'valley', at: { km: 8.75 }, name: { en: 'Dosquebradas valley', es: 'Valle de Dosquebradas' },
     layers: [{ soil: 'mud', to: [70, 70] }],
     short: { en: 'up to 70 m of mud', es: 'hasta 70 m de lodo' },
-    plain: { en: 'An old lake and swamp filled this valley with up to about 70 metres of mud and sand. A deep, soft bowl like this can keep waves bouncing inside. No instrument here recorded it, so it remains an idea.', es: 'Un antiguo lago y pantano rellenó este valle con hasta unos 70 metros de lodo y arena. Un cuenco hondo y blando puede mantener las ondas rebotando adentro. Ningún instrumento lo registró aquí, así que sigue siendo una idea.' },
+    plain: { en: 'An old lake and swamp filled this valley with up to about 70 metres of mud and sand. A deep, soft bowl like this can keep waves bouncing inside. No instrument here recorded it, and a satellite picture does not show more broken roofs on the valley floor than in the rest of the city. So it remains an idea.', es: 'Un antiguo lago y pantano rellenó este valle con hasta unos 70 metros de lodo y arena. Un cuenco hondo y blando puede mantener las ondas rebotando adentro. Ningún instrumento lo registró aquí, y una imagen satelital no muestra más techos rotos en el fondo del valle que en el resto de la ciudad. Así que sigue siendo una idea.' },
     tech: { en: 'Zone 3: up to ~70 m of fluvio-lacustrine and marshy deposits. The column shows that maximum, so most of the valley has less. Fv 2.65 and Tc 0.95 s are our estimates because CARDER Table 5-2 is not public. Resonance would matter mostly for structures with periods of 0.7–1.2 s.', es: 'Zona 3: hasta ~70 m de depósitos fluvio-lacustres y pantanosos. La columna muestra ese máximo, así que la mayor parte del valle tiene menos. Fv 2,65 y Tc 0,95 s son estimaciones nuestras porque la Tabla 5-2 de CARDER no es pública. La resonancia afectaría sobre todo a estructuras con periodos de 0,7–1,2 s.' },
-    sources: ['SRC-012', 'SRC-008', 'SRC-010'],
+    sources: ['SRC-012', 'SRC-008', 'SRC-010', 'SRC-067'],
   },
   {
     id: 'santana', at: { lon: -75.6655 }, name: { en: 'Villa Santana', es: 'Villa Santana' },

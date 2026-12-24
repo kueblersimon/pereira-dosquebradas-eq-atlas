@@ -164,7 +164,7 @@ export const ProvenanceDrawer: React.FC = () => {
                 <div className="drawer-kv-val mono">{typeof p.copernicus_per_1000 === 'number' ? p.copernicus_per_1000 : lang === 'en' ? 'not assessed' : 'sin evaluar'}</div>
               </div>
             )}
-            {p.category === 'exposure_grid' && (
+            {(p.category === 'exposure_grid' || p.category === 'wide_damage') && (
               <div className="drawer-kv">
                 <div className="drawer-kv-label">{lang === 'en' ? 'Damage per 1,000' : 'Daño por 1.000'}</div>
                 <div className="drawer-kv-val mono">{typeof p.per_1000 === 'number' ? p.per_1000 : lang === 'en' ? 'not assessed' : 'sin evaluar'}</div>

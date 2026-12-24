@@ -268,11 +268,12 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
       }
     }
 
-    if (visibleLayers.damageGrid) {
+    for (const [on, cells, near] of [[visibleLayers.wideDamage, data.wideDamage, 0.42], [visibleLayers.damageGrid, data.damageGrid, 0.22]] as const) {
+      if (!on) continue;
       for (const assessed of [false, true]) {
-        drawPolys(data.damageGrid.features.filter((f) => f.properties.assessed === assessed), {
+        drawPolys(cells.features.filter((f) => f.properties.assessed === assessed), {
           fill: (f) => (assessed ? stepColor(RATE_STEPS, Number(f.properties.per_1000)) : UNASSESSED_COLOR),
-          alpha: zoom >= 14.8 ? (assessed ? 0.22 : 0.18) : assessed ? 0.82 : 0.3,
+          alpha: zoom >= 14.8 ? (assessed ? near : 0.18) : assessed ? 0.82 : 0.3,
           stroke: () => 'rgba(255,255,255,0.7)',
           lw: 0.6,
           hit: true,

@@ -44,13 +44,14 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 - **In 3D tab**: five scenes, one at a time, each with short questions, a "How sure is this picture?" list and technical details:
   - **The break**: a block you can turn, tilt and zoom (also full screen), 116 km deep, with the waves, the USGS rupture model, the sinking plate, earlier quakes and mapped faults. Each layer says whether it is measured, a model, calculated, or our own extrapolation. White rings mark where the record of a fault ends, not where the fault is known to end.
   - **The slow collision**: a 3D cut through the plates from 24 million years ago to 10 million years ahead. The land lifts off to show the plate below. The past is a simplified reconstruction with published plate speeds, the future only continues today's speed and is not a forecast.
-  - **The ground**: the real hills at true height, 5 or 9 times taller, cut open along a line through the city. Eight places show published soil depths as columns. Where a limit is not known, the edge is blurred or marked `?`. The same view can show mapped damage and the buildings nobody checked.
+  - **The ground**: the real hills at true height, 5 or 9 times taller, cut open along a line through the city. Eight places show published soil depths as columns. Where a limit is not known, the edge is blurred or marked `?`. The same view can show the damage in both cities, marked by a computer. A chart below compares damage with the kind of ground.
   - **The buildings**: both waves climb through firm ground, volcanic ash and lake mud and sway low, 6-floor and 12-floor buildings. A small physics model calculates it (`app/src/lib/shake.ts`). It explains a pattern and does not assess any real place. The Decree 932 curves are in its technical details.
   - **The recordings**: three instruments in Pereira from a preprint, and the station table.
 - **People tab** (opens with "out of every 100 people", the rest folds into questions):
-  - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage with Dosquebradas, where 97% of mapped buildings lie outside the Copernicus area.
+  - **Data Asymmetry Banner** contrasting Pereira's dual satellite coverage with Dosquebradas, where 97% of mapped buildings lie outside the Copernicus area and a computer reading of one satellite picture fills most of the gap.
   - **UNGRD/RUD registry timeline** (Aug 16 – Sept 17, 2026), with unpublished days shown as gaps.
-  - **Damage rate by comuna** and a searchable list of **243 press-reported places** (no coordinates, private homes withheld).
+  - **Damage survey by city** (18.6% of homes in Dosquebradas, 14.1% in Pereira). The "In 3D" page adds inspected buildings by height.
+  - **Damage rate by comuna**, by computer (both cities) or by experts (central Pereira), and a searchable list of **243 press-reported places** (no coordinates, private homes withheld).
   - **What news and social media said** (off by default on the map): 13 reports retold in our own words with links, plus counts from the press list, pinned per neighbourhood and never per building. Reports that disagree are shown side by side, private names are left out, and social media posts appear only where fact-checkers had located them.
   - **Fasecolda Private Insurance Payouts** (`$841.4B` Pereira #1, `$219.7B` Dosquebradas #3, `$1.09T` Risaralda #1) vs. uninsured RUD households.
   - **Zero Silent Fabrication** card showing `IE Popular Diocesano` (1,221 students, total collapse, missing coordinates in MEN/SISE).
