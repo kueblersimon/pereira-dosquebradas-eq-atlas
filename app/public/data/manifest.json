@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T01:06:49Z",
+  "generated_at": "2026-12-24T02:38:17Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -133,10 +133,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 46319,
-      "sha256": "09a25c091ef205f04253501f1171992e9c551bd69459b0910a6b44885695cf88",
+      "bytes": 46461,
+      "sha256": "22c0328207df64db95d27509d11a07adf2c120bac2bba3587bd3c81f11c0ac07",
       "source_count": 55
     }
   ],
-  "total_bytes": 2952564
+  "total_bytes": 2952706
 }

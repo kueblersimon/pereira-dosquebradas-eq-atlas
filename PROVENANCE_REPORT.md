@@ -40,7 +40,7 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (55 canon
    - Only 3 of the 7 active faults near Pereira have both a tilt and a depth in `SRC-025`. Garrapatas (50° NW) and the two Romeral traces (65° E, a system average) have a tilt in `SRC-055` but no depth. They are drawn dashed to 15 km, a depth we chose. The tilt of the Toro fault is unknown.
    - **Sources disagree on Armenia and Montenegro:** 72° east in `SRC-025`, steep to the west in `SRC-055`. We draw the east version, because `SRC-055` also describes both as normal faults with the west side up, which fits an east tilt better. That last step is our inference.
    - Plate motion uses 51.9 mm per year toward N78°E, held constant. Other published values are 52.8 and 69.0. The dates for the rock entering the trench (about 4.5 million years ago) and for Malpelo reaching it (about 7.6 million years ahead) are our arithmetic from that speed.
-   - Volcano dates come from `SRC-053` and `SRC-054`, of which we read only the abstracts. When the Panamá block arrived is disputed.
+   - Volcano dates come from `SRC-053` (full paper read) and `SRC-054` (a conference abstract, no full paper found). When the Panamá block arrived is disputed.
 
 ---
 
