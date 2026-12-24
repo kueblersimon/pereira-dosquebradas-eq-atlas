@@ -35,6 +35,7 @@ from shapely.ops import unary_union
 import numpy as np
 import exposure_analysis as exposure
 import wide_damage
+import ground_checks
 import news_reports
 import official_maps
 import media
@@ -1124,6 +1125,62 @@ def build_sources() -> dict:
             "raw_file": "data/raw/pereira_ground_response_zones.geojson",
             "notes": "Ten zones (1A to 5B) with a short label each, for example 'Volcánico +40 m Blando'. Tagged as part of the city's seismic risk study. Put online after the earthquake; the age of the study is not stated on the layer. Used only to repeat the damage test: zones labelled Blando count as soft, Duro and Firme as firm, and 3B (Firme-Blando) is left out. Neighbouring zones overlap by up to 0.7 km2. The map in the atlas still shows SRC-066, to which the values of Decree 932 belong.",
         },
+        {
+            "source_id": "SRC-074",
+            "title": "Habitabilidad: building inspections after the earthquake (public map layers of 16 September and 25 November 2026)",
+            "publisher": "Alcaldía de Pereira, Portal Geográfico de Pereira",
+            "url": "https://experience.arcgis.com/experience/b711bf766fd24d5f8374b106b9f6cadc",
+            "publication_date": "2026-09-16",
+            "cutoff_date": "2026-11-25",
+            "access_date": "2026-12-24",
+            "spatial_precision": "one point per inspection in the source; rounded to about 11 m here and shown only as 250 m squares",
+            "confidence_tier": "verified_official",
+            "license": "Public map of the city; no licence text given. Only class, floors and rounded position are kept.",
+            "raw_file": "data/raw/inspections_pereira.csv.gz",
+            "notes": "12,185 inspections: 4,127 fit to live in, 4,405 restricted, 3,340 unfit, 313 without a result. 1,818 have no usable position, and about 3,000 sit on spots shared by five or more records, one of them 410 times. On such spots the stated district fits the position in at most a third of the cases, against 81% for single points, so the atlas leaves them out. The September layer (10,970 inspections) also gives the number of floors. Inspected buildings are not all buildings: people asked for a visit or inspectors chose where to go. Addresses and building names in the layers are not copied.",
+        },
+        {
+            "source_id": "SRC-075",
+            "title": "Afectacion_Dosquebradas (damage seen by the gas company)",
+            "publisher": "EFIGAS, Gas Natural del Eje Cafetero",
+            "url": "https://www.arcgis.com/home/item.html?id=ffbdda432b6340519a5c0ad835a95915",
+            "publication_date": "2026-08-18",
+            "cutoff_date": "2026-08-18",
+            "access_date": "2026-12-24",
+            "spatial_precision": "one point per record in the source; rounded to about 11 m here and shown only as 250 m squares",
+            "confidence_tier": "citizen_reported",
+            "license": "Public map layer; no licence text given. Only class, building type and rounded position are kept.",
+            "raw_file": "data/raw/efigas_dosquebradas.csv",
+            "notes": "507 records in the first week, each with one of five levels from 'no visible damage' to 'total collapse', and the building type. The layer has no description: who judged the damage and how the places were chosen is not stated. We read it as what gas crews saw from the outside, not as an engineering check. It is the only damage list with positions we found for Dosquebradas.",
+        },
+        {
+            "source_id": "SRC-076",
+            "title": "Áreas afectadas IGAC (affected areas in Pereira and Dosquebradas)",
+            "publisher": "Instituto Geográfico Agustín Codazzi (IGAC), copy in a public field map of the consultancy IDOM",
+            "url": "https://www.arcgis.com/home/item.html?id=c987823b4edb43f591d78138d2e0049e",
+            "publication_date": "2026-12-07",
+            "cutoff_date": "2026-12-07",
+            "access_date": "2026-12-24",
+            "spatial_precision": "small areas of about 2,700 m2 (median), holding about 10 buildings each; only their middle is kept here",
+            "confidence_tier": "satellite_unvalidated",
+            "license": "No licence text given. Only class, size and rounded middle are kept.",
+            "raw_file": "data/raw/igac_affected_areas.csv",
+            "notes": "862 areas: 94 destroyed, 599 affected, 169 to be confirmed. By the municipal outline 216 lie in Dosquebradas and 646 in Pereira. A university StoryMap that uses the same number of areas calls them a qualitative classification taken from IGAC's Colombia en Mapas. We found no description of the method, so we do not know if they come from pictures or from visits. The date is that of the copy, not of the survey.",
+        },
+        {
+            "source_id": "SRC-077",
+            "title": "Zonificación sísmica - Dosquebradas (map layer)",
+            "publisher": "Copy in a public field map of the consultancy IDOM; study by CARDER and Universidad de los Andes",
+            "url": "https://services5.arcgis.com/a9zm1mBer1rufOmu/arcgis/rest/services/Pereira_Dosquebradas_Campo_WFL1/FeatureServer/16",
+            "publication_date": "2026-12-07",
+            "cutoff_date": "2000-04-01",
+            "access_date": "2026-12-24",
+            "spatial_precision": "60 polygons; probably good to some tens of metres",
+            "confidence_tier": "approximate_digitized",
+            "license": "No licence text given",
+            "raw_file": "data/raw/dosquebradas_microzonation.geojson",
+            "notes": "The layer does not name its origin. Three things speak for the CARDER study of 1999-2000 (SRC-012): the five legends fit it, Zone 3 is given as up to 70 m thick in both, and Zone 4 measures 1.50 of 26.14 km2, the 150 ha and 5.73% the study states. The Pereira zones in the same field map lie within about 30 m of the city's own layer (SRC-066), though some outlines differ. A request to CARDER or the city should confirm it. The design values of the study are not included.",
+        },
     ]
 
     for s in raw_specs:
@@ -1451,112 +1508,29 @@ def build_microzonation_layers() -> tuple[dict, dict]:
         },
     }
 
-    dosq_zones = [
-        {
-            "id": "DQ-MZ-Z1",
-            "zone_code": "Zona 1",
-            "name": "Zona 1 — Conglomerates / Stiff Marginal Slopes",
-            "subzone": "Norte / Borde Oriental",
-            "color": "#2E7D6F",
-            "spectral": {"To": 0.08, "Tc": 0.42, "TL": 3.5, "Aa": 0.25, "Av": 0.25, "Fa": 1.60, "Fv": 1.45, "plateau_g": 1.00, "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"},
-            "soil_summary_en": "Stiffer, cemented conglomerates and residual rock slopes flanking the eastern/northern valley rim.",
-            "soil_summary_es": "Conglomerados rígidos cementados y laderas de roca residual en el borde oriental/norte del valle.",
-            "vs_note": "Reference stiffer rim (verify exact Tabla 5-2)",
-            "t0_est_s": [0.22, 0.42],
-            "coords": [[[-75.656, 4.862], [-75.636, 4.862], [-75.636, 4.832], [-75.656, 4.832], [-75.656, 4.862]]],
-            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Approximate digitized polygon; exact Tabla 5-2 spectral numbers require official CARDER report PDF.",
-        },
-        {
-            "id": "DQ-MZ-Z2",
-            "zone_code": "Zona 2",
-            "name": "Zona 2 — La Badea / La Unión / Boquerón",
-            "subzone": "La Badea–Q. El Oso–Los Pinos",
-            "color": "#3A86A8",
-            "spectral": {"To": 0.12, "Tc": 0.60, "TL": 4.2, "Aa": 0.25, "Av": 0.25, "Fa": 1.55, "Fv": 1.90, "plateau_g": 0.97, "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"},
-            "soil_summary_en": "Volcanic ash (<15 m) over clayey residual soil (10–25 m) transitioning to rigid bedrock. Includes La Badea industrial corridor.",
-            "soil_summary_es": "Cenizas volcánicas (<15 m) sobre suelo residual arcilloso (10–25 m) hasta roca rígida. Incluye corredor industrial La Badea.",
-            "vs_note": "25–40 m soft/residual sequence over rock",
-            "t0_est_s": [0.40, 0.68],
-            "coords": [[[-75.708, 4.836], [-75.686, 4.836], [-75.686, 4.820], [-75.708, 4.820], [-75.708, 4.836]]],
-            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Houses IE Popular Diocesano (total collapse, missing coords).",
-        },
-        {
-            "id": "DQ-MZ-Z3",
-            "zone_code": "Zona 3",
-            "name": "Zona 3 — Deep Fluvio-Lacustrine Basin (~70 m)",
-            "subzone": "La Rosa–Los Naranjos–Galaxia–Romelia–Centro",
-            "color": "#C83E2B",
-            "spectral": {"To": 0.19, "Tc": 0.95, "TL": 5.5, "Aa": 0.25, "Av": 0.25, "Fa": 1.40, "Fv": 2.65, "plateau_g": 0.88, "note": "Schematic estimate highlighting deep basin amplification; verify CARDER Tabla 5-2"},
-            "soil_summary_en": "CRITICAL ANOMALY: Fluvio-lacustrine and marshy deposits reaching up to ~70 m thickness in the central Dosquebradas valley — classic wave-trapping basin.",
-            "soil_summary_es": "ANOMALÍA CRÍTICA: Depósitos fluvio-lacustres y pantanosos que alcanzan hasta ~70 m de espesor en el valle central — cuenca clásica de atrapamiento de ondas.",
-            "vs_note": "Up to ~70 m soft lacustrine sequence; long-period resonance risk (~0.7–1.2 s)",
-            "t0_est_s": [0.70, 1.25],
-            "coords": [[[-75.686, 4.855], [-75.656, 4.855], [-75.656, 4.824], [-75.686, 4.824], [-75.686, 4.855]]],
-            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012 ('lacustres y pantanosos con espesores que alcanzan hasta 70 m en la parte central'). Approximate polygon; official CARDER GIS needed.",
-        },
-        {
-            "id": "DQ-MZ-Z4",
-            "zone_code": "Zona 4",
-            "name": "Zona 4 — Alluvial Plain & Volcanic Ash",
-            "subzone": "Llanura aluvial / Frailes (150 ha, 5.73%)",
-            "color": "#D97706",
-            "spectral": {"To": 0.16, "Tc": 0.78, "TL": 4.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.50, "Fv": 2.25, "plateau_g": 0.94, "note": "Schematic estimate; CARDER Tabla 5-2 pending OCR"},
-            "soil_summary_en": "Flat alluvial and swampy deposits (~150 ha, 5.73% of evaluated municipality) with variable groundwater table.",
-            "soil_summary_es": "Depósitos aluviales y pantanosos planos (~150 ha, 5,73% del área evaluada) con nivel freático variable.",
-            "vs_note": "Shallow saturated soils; liquefaction/settlement screening advised",
-            "t0_est_s": [0.50, 0.85],
-            "coords": [[[-75.686, 4.824], [-75.656, 4.824], [-75.656, 4.812], [-75.686, 4.812], [-75.686, 4.824]]],
-            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012 (150 ha, 5.73%). Approximate polygon.",
-        },
-        {
-            "id": "DQ-MZ-Z5",
-            "zone_code": "Zona 5",
-            "name": "Zona 5 — Anthropic Fills (Playa Rica / Acuarela / San Félix)",
-            "subzone": "Llenos antrópicos",
-            "color": "#6D2A56",
-            "spectral": {"To": 0.18, "Tc": 0.85, "TL": 5.8, "Aa": 0.25, "Av": 0.25, "Fa": 1.60, "Fv": 2.70, "plateau_g": 1.00, "note": "Schematic estimate; verify CARDER Tabla 5-2"},
-            "soil_summary_en": "Rudimentary & mechanically compacted anthropic fills placed in stream valleys (incl. Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
-            "soil_summary_es": "Llenos antrópicos de compactación rudimentaria y tecnificada en drenajes (Playa Rica, San Félix, Guayacán, Bosques de la Acuarela IV).",
-            "vs_note": "High differential settlement & amplification risk",
-            "t0_est_s": [0.60, 1.10],
-            "coords": [[[-75.672, 4.863], [-75.656, 4.863], [-75.656, 4.849], [-75.672, 4.849], [-75.672, 4.863]]],
-            "source_notes": "CARDER / Universidad de los Andes (1999–2000), SRC-012. Representative pocket — actual fills are distributed across quebrada valleys.",
-        },
-    ]
-
-    def to_fc(zones: list[dict], municipality: str, sids: list[str], cutoff: str, name: str) -> dict:
-        feats = []
-        for z in zones:
-            feats.append({
-                "type": "Feature",
-                "geometry": {"type": "Polygon", "coordinates": z["coords"]},
-                "properties": {
-                    "id": z["id"],
-                    "name": z["name"],
-                    "zone_code": z["zone_code"],
-                    "subzone": z["subzone"],
-                    "category": "microzonation",
-                    "municipality": municipality,
-                    "confidence_tier": "approximate_digitized",
-                    "geometry_precision": "digitized_polygon",
-                    "cutoff_date": cutoff,
-                    "source_ids": sids,
-                    "source_notes": z["source_notes"],
-                    "color": z["color"],
-                    "spectral": z["spectral"],
-                    "soil_summary_en": z["soil_summary_en"],
-                    "soil_summary_es": z["soil_summary_es"],
-                    "vs_note": z["vs_note"],
-                    "t0_est_s": z["t0_est_s"],
-                    "damage_counts": {"copernicus": 0, "sertit": 0, "ciudadanos": 0, "total": 0},
-                },
-            })
-        return {"type": "FeatureCollection", "name": name, "features": feats}
+    # Wording follows the legend of the map and the parts of the study we could read (SRC-012)
+    dosq_zones = {
+        "1": {"name": "Zona 1 — Cenizas volcánicas (10–20 m)", "color": "#2E7D6F", "vs_note": "Ash 10–20 m, as in Pereira's Zone 2", "t0_est_s": None,
+              "en": "Volcanic ash, 10 to 20 m thick. The largest zone, mostly the west and southwest of the city.",
+              "es": "Cenizas volcánicas de 10 a 20 m. La zona más grande, sobre todo el occidente y suroccidente de la ciudad."},
+        "2": {"name": "Zona 2 — Cenizas (8 m) sobre suelo residual", "color": "#3A86A8", "vs_note": "Ash about 8 m over residual soil", "t0_est_s": None,
+              "en": "About 8 m of volcanic ash over soil formed from the rock below. Mostly the slopes around the valley.",
+              "es": "Unos 8 m de cenizas volcánicas sobre suelo formado por la roca de abajo. Sobre todo las laderas alrededor del valle."},
+        "3": {"name": "Zona 3 — Depósitos de río y lago (hasta 70 m)", "color": "#C83E2B", "vs_note": "River and lake deposits up to 70 m", "t0_est_s": None,
+              "en": "River and lake deposits up to 70 m thick: the floor of the valley.",
+              "es": "Depósitos de río y de lago de hasta 70 m de espesor: el fondo del valle."},
+        "4": {"name": "Zona 4 — Cenizas y material de río", "color": "#D97706", "vs_note": "Ash and river deposits, thickness not stated", "t0_est_s": None,
+              "en": "Volcanic ash with river deposits. A small zone, 1.5 square kilometres.",
+              "es": "Cenizas volcánicas con depósitos de río. Una zona pequeña, de 1,5 kilómetros cuadrados."},
+        "5": {"name": "Zona 5 — Llenos antrópicos", "color": "#6D2A56", "vs_note": "Man-made fill, thickness not stated", "t0_est_s": None,
+              "en": "Man-made fill, mostly in former stream valleys. Drawn as many narrow strips.",
+              "es": "Rellenos hechos por el hombre, sobre todo en antiguos cauces de quebradas. Son muchas franjas angostas."},
+    }
 
     per_fc, per_shapes = official_maps.build_microzonation(RAW, pereira_zones, d932_table)
-    dq_fc = to_fc(dosq_zones, "Dosquebradas", ["SRC-012"], "2000-04-01", "microzonation_dosquebradas")
+    dq_fc, dq_shapes = official_maps.build_dosquebradas_zones(RAW, dosq_zones)
 
-    return per_fc, dq_fc, per_shapes
+    return per_fc, dq_fc, per_shapes, dq_shapes
 
 
 def main() -> int:
@@ -1572,7 +1546,7 @@ def main() -> int:
     print(f"   -> {len(event_summary['regional_stations_130km'])} CM stations within 130 km, {len(mmi_fc['features'])} MMI contours")
 
     print("3) Building microzonation layers ...")
-    per_mz, dq_mz, per_shapes = build_microzonation_layers()
+    per_mz, dq_mz, per_shapes, dq_shapes = build_microzonation_layers()
     ctx = exposure.Context(RAW)
 
     print("4) Ingesting real Copernicus EMSR916, ICube-SERTIT Charter 1048, ChatMap, and landmark points ...")
@@ -2204,8 +2178,14 @@ def main() -> int:
     municipal_comparison["wide_damage"] = wide_damage.analyse(
         roofs, RAW, ctx, wide_fc, [f["properties"]["assessed"] for f in grid_fc["features"]], sets, severity, {i[-1]: g for i, g in per_shapes.items()},
         {z["properties"]["zone_code"][-1]: z["properties"]["spectral"]["Fv"] for z in per_mz["features"]},
-        {z["properties"]["zone_code"][-1]: shape(z["geometry"]) for z in dq_mz["features"]},
+        dq_shapes,
         exposure.COMUNA_TITLES, news_fc["features"], aoi,
+    )
+
+    ground = ground_checks.Ground(RAW)
+    all_fc = ground_checks.build_grid(ground, grid_fc["features"], wide_fc["features"], impacts_features)
+    municipal_comparison["ground_checks"] = ground_checks.analyse(
+        ground, ctx, all_fc, {i[-1]: g for i, g in per_shapes.items()}, {z["properties"]["zone_code"][-1]: z["properties"]["spectral"]["Fv"] for z in per_mz["features"]}, dq_shapes, roofs,
     )
 
     # Write all processed files
@@ -2223,6 +2203,7 @@ def main() -> int:
         "hypotheses.geojson": hyp_fc,
         "damage_grid.geojson": grid_fc,
         "wide_damage_grid.geojson": wide_fc,
+        "all_damage_grid.geojson": all_fc,
         "felt_intensity.geojson": dyfi_fc,
         "active_faults.geojson": underground.build_faults(RAW, tuple(usgs_event["geometry"]["coordinates"])),
         "geology_units.geojson": underground.build_units(RAW),
@@ -2240,7 +2221,7 @@ def main() -> int:
     }
 
     for fname, obj in outputs.items():
-        (PROC / fname).write_text(json.dumps(obj, indent=None if fname in ("damage_grid.geojson", "wide_damage_grid.geojson", "terrain_transect.json", "geology_units.geojson", "underground.json", "tectonics.json", "relief.json", "active_faults.geojson") else 2, ensure_ascii=False), encoding="utf-8")
+        (PROC / fname).write_text(json.dumps(obj, indent=None if fname in ("damage_grid.geojson", "wide_damage_grid.geojson", "all_damage_grid.geojson", "terrain_transect.json", "geology_units.geojson", "underground.json", "tectonics.json", "relief.json", "active_faults.geojson") else 2, ensure_ascii=False), encoding="utf-8")
         print(f"   Wrote data/processed/{fname}")
 
     # Refresh checksums for all raw files (including nominatim_landmarks.json)
@@ -2255,7 +2236,7 @@ def main() -> int:
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)
             return 1
-    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "wide_damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson", "news_reports.geojson", "shelters_planned.geojson"):
+    for fname in ("satellite_coverage.geojson", "shakemap_mmi.geojson", "shakemap_stations.geojson", "microzonation_pereira.geojson", "microzonation_dosquebradas.geojson", "comunas_approx.geojson", "hypotheses.geojson", "damage_grid.geojson", "wide_damage_grid.geojson", "all_damage_grid.geojson", "felt_intensity.geojson", "active_faults.geojson", "geology_units.geojson", "news_reports.geojson", "shelters_planned.geojson"):
         errs = list(lay_val.iter_errors(outputs[fname]))
         if errs:
             print(f"SCHEMA ERROR in {fname}: {errs[0].message}", file=sys.stderr)

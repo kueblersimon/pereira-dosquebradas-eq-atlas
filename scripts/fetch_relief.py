@@ -2,8 +2,8 @@
 """
 Archive the ground heights behind the two 3D blocks of the "Why here?" page (network required).
 
-  relief_region.json   ground and sea-floor height every ~9 km, Pacific to the eastern Andes (plate animation)
-  relief_city.json     ground height every ~220 m, Cerritos to the hills east of Pereira (height-stretched geology block)
+  relief_region.json   ground and sea-floor height every ~5.5 km, Pacific to the plains east of the Andes (plate animation)
+  relief_city.json     ground height every ~110 m, Cerritos to the hills east of Pereira (height-stretched geology block)
 
 Usage: python3 scripts/fetch_relief.py
 Extra dependency (not needed to rebuild the atlas): pillow.
@@ -23,8 +23,8 @@ from PIL import Image
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 # One row of the city grid lies exactly on the published west-east section at 4.812 N, so the block can be sliced there
 GRIDS = {
-    "relief_region.json": {"bounds": (-82.4, 3.6, -73.2, 7.2), "step": 0.08, "zoom": 7, "mean": 3},
-    "relief_city.json": {"bounds": (-75.90, 4.766, -75.62, 4.896), "step": 0.002, "zoom": 12, "mean": 1},
+    "relief_region.json": {"bounds": (-82.4, 3.6, -72.4, 7.2), "step": 0.05, "zoom": 7, "mean": 2},
+    "relief_city.json": {"bounds": (-75.90, 4.766, -75.62, 4.896), "step": 0.001, "zoom": 12, "mean": 1},
 }
 
 

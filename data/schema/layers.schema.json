@@ -50,7 +50,7 @@
                   "satellite_coverage",
                   "seismic_station",
                   "scientific_hypothesis",
-                  "exposure_grid", "wide_damage",
+                  "exposure_grid", "wide_damage", "all_damage",
                   "felt_intensity", "geology", "news_report", "planned_shelter"
                 ]
               },

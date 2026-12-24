@@ -39,10 +39,14 @@ def get(url: str) -> bytes:
         return r.read()
 
 
-def land() -> tuple[list, list, str]:
+def topology(name: str) -> tuple[dict, str]:
     raw = get(LAND_URL)
     with tarfile.open(fileobj=io.BytesIO(raw)) as t:
-        topo = json.load(t.extractfile("package/land-10m.json"))
+        return json.load(t.extractfile(f"package/{name}.json")), hashlib.sha256(raw).hexdigest()
+
+
+def rings(topo: dict) -> list:
+    """Outer rings of all land areas, in degrees."""
     (sx, sy), (tx, ty) = topo["transform"]["scale"], topo["transform"]["translate"]
 
     def arc(i: int) -> list:
@@ -53,11 +57,20 @@ def land() -> tuple[list, list, str]:
             out.append((x * sx + tx, y * sy + ty))
         return out if i >= 0 else out[::-1]
 
+    polys = (p for g in topo["objects"]["land"]["geometries"] for p in (g["arcs"] if g["type"] == "MultiPolygon" else [g["arcs"]]))
+    return [r for r in ([c for i in p[0] for c in arc(i)] for p in polys) if len(r) >= 4]
+
+
+def globe() -> dict:
+    """Outlines of all continents, coarse, for the first picture of the plate animation."""
+    topo, sha = topology("land-110m")
+    return {"source": LAND_URL, "source_sha256": sha, "land": [[[round(x, 1), round(y, 1)] for x, y in r] for r in rings(topo)]}
+
+
+def land() -> tuple[list, list, str]:
+    topo, sha = topology("land-10m")
     view, parts, malpelo = box(*WINDOW), [], None
-    for poly in (p for g in topo["objects"]["land"]["geometries"] for p in (g["arcs"] if g["type"] == "MultiPolygon" else [g["arcs"]])):
-        ring = [c for i in poly[0] for c in arc(i)]
-        if len(ring) < 4:
-            continue
+    for ring in rings(topo):
         shp = Polygon(ring)
         c = shp.centroid
         if -82 < c.x < -81.3 and 3.7 < c.y < 4.3:
@@ -66,7 +79,7 @@ def land() -> tuple[list, list, str]:
             continue
         cut = shp.buffer(0).intersection(view).simplify(0.02)
         parts += [g for g in getattr(cut, "geoms", [cut]) if g.geom_type == "Polygon" and g.area > 0.002]
-    return [[[round(x, 2), round(y, 2)] for x, y in p.exterior.coords] for p in MultiPolygon(parts).geoms], malpelo, hashlib.sha256(raw).hexdigest()
+    return [[[round(x, 2), round(y, 2)] for x, y in p.exterior.coords] for p in MultiPolygon(parts).geoms], malpelo, sha
 
 
 def slab() -> tuple[dict, list, str]:
@@ -108,6 +121,7 @@ def main() -> None:
             "land": coast, "malpelo": malpelo, "trench": trench, "cut_latitudes": CUTS, "cuts": cuts,
         },
         "city_block.json": city(),
+        "globe_land.json": globe(),
     }
     for name, doc in docs.items():
         (RAW / name).write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
