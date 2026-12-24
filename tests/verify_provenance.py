@@ -8,7 +8,10 @@ or violates scientific-hypothesis separation rules.
 
 from __future__ import annotations
 
+import csv
+import gzip
 import hashlib
+import io
 import json
 import re
 import sys
@@ -40,7 +43,7 @@ LAYER_FILES = {
     "shakemap_stations.geojson",
     "hypotheses.geojson",
     "damage_grid.geojson",
-    "wide_damage_grid.geojson",
+    "wide_damage_grid.geojson", "all_damage_grid.geojson",
     "felt_intensity.geojson",
     "active_faults.geojson",
     "geology_units.geojson",
@@ -154,6 +157,32 @@ def check_claims() -> list[str]:
     if any(z["fv"] < 2 for z in w["soil"]["Pereira"] if z["zone"] in w["soil_test"]["soft_zones"]):
         errs.append("soft ground must be chosen by the decree's factor, not by the damage")
 
+    # The joint map lists sources side by side, never sums them, and never shows less than a 250 m square
+    joint = load("all_damage_grid.geojson")["features"]
+    if len(joint) != len(wide):
+        errs.append("all_damage_grid.geojson: squares missing")
+    for f in joint:
+        p = f["properties"]
+        if (p["level"] is None) is not (not p["looked_by"] and not p["heavy_from"]) or (p["level"] or 0) >= 2 and not p["heavy_from"]:
+            errs.append(f"{p['id']} mixes up 'nobody looked' and 'no damage'")
+        if p["insp_unfit"] + p["insp_limited"] > p["insp_n"] or p["gas_heavy"] + p["gas_light"] > p["gas_n"]:
+            errs.append(f"{p['id']} counts more damage than visits")
+        if shape(f["geometry"]).area < 4e-6:
+            errs.append(f"{p['id']} is smaller than a 250 m square: single buildings must not be published")
+    g = load("municipal_comparison.json")["ground_checks"]
+    if any(z["fv"] < 2 for z in g["zones"] if z["zone"] in g["soil_test"]["soft_zones"]):
+        errs.append("inspections: soft ground must be chosen by the decree's factor, not by the damage")
+    if any(f["properties"]["spectral"] for f in load("microzonation_dosquebradas.geojson")["features"]):
+        errs.append("Dosquebradas: the design values of the study are not public and must not be filled in")
+
+    # Archived inspection lists carry class and rounded position only: no address, name or free text
+    allowed = {"lon", "lat", "shared", "use", "damage", "floors", "building", "class", "area_m2"}
+    for name in ("inspections_pereira.csv.gz", "inspections_pereira_height.csv.gz", "efigas_dosquebradas.csv", "igac_affected_areas.csv"):
+        body = (ROOT / "data" / "raw" / name).read_bytes()
+        rows = list(csv.DictReader(io.StringIO((gzip.decompress(body) if name.endswith(".gz") else body).decode("utf-8"))))
+        if set(rows[0]) - allowed or any(len(r["lon"].partition(".")[2]) > 4 for r in rows):
+            errs.append(f"{name}: holds more than class and rounded position")
+
     # Transcribed survey tables must add up
     fs = load("municipal_comparison.json")["field_survey"]
     for k, c in fs["homes"]["cities"].items():
@@ -212,7 +241,7 @@ def check_media() -> list[str]:
         if m["kind"] == "video":
             if m.get("file") or m.get("poster"):
                 errs.append(f"{where}: a newsroom video must not be copied")
-        elif m.get("licence") != "CC BY 4.0" or not (ROOT / "data" / "raw" / m["file"]).exists():
+        elif m.get("licence") not in ("CC BY 4.0", "Public domain") or not (ROOT / "data" / "raw" / m["file"]).exists():
             errs.append(f"{where}: free licence or raw file missing")
     return errs
 

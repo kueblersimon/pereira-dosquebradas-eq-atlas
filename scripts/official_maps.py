@@ -1,7 +1,8 @@
 """
-Layers taken from Pereira's official map portal (Portal Geográfico de Pereira, mapas-pereira.opendata.arcgis.com).
+Layers taken from Pereira's official map portal (Portal Geográfico de Pereira, mapas-pereira.opendata.arcgis.com),
+and the seismic zones of Dosquebradas, which we found only as a copy in a consultancy's public field map.
 
-The raw files are the portal's own GeoJSON downloads. Nothing is moved or redrawn. Pieces with the same name are joined,
+The raw files are the servers' own GeoJSON downloads. Nothing is moved or redrawn. Pieces with the same name are joined,
 and the detailed soil outlines are thinned by up to 3 m so that phones can draw them.
 """
 
@@ -75,3 +76,32 @@ def build_microzonation(raw: Path, zones: dict, spectra: dict) -> tuple[dict, di
             },
         })
     return {"type": "FeatureCollection", "name": "microzonation_pereira", "features": feats}, full
+
+
+def build_dosquebradas_zones(raw: Path, zones: dict) -> tuple[dict, dict]:
+    """The five zones of the CARDER study, thinned for the map, and the full outlines for counting."""
+    parts: dict[str, list] = {}
+    legend: dict[str, str] = {}
+    for f in json.loads((raw / "dosquebradas_microzonation.geojson").read_text(encoding="utf-8"))["features"]:
+        z = f["properties"]["zona"][-1]
+        parts.setdefault(z, []).append(shape(f["geometry"]).buffer(0))
+        legend[z] = f["properties"]["leyenda"]
+    if set(parts) != set(zones):
+        raise ValueError(f"unexpected soil zones in Dosquebradas: {sorted(parts)}")
+    feats, full = [], {}
+    for z, info in sorted(zones.items()):
+        g = full[z] = unary_union(parts[z])
+        feats.append({
+            "type": "Feature", "geometry": _geom(g.simplify(SIMPLIFY_DEG)),
+            "properties": {
+                "id": f"DQ-MZ-Z{z}", "name": info["name"], "zone_code": f"Zona {z}", "subzone": legend[z],
+                "category": "microzonation", "municipality": "Dosquebradas",
+                "confidence_tier": "approximate_digitized", "geometry_precision": "digitized_polygon",
+                "cutoff_date": "2000-04-01", "source_ids": ["SRC-077", "SRC-012"],
+                "source_notes": f"Outline: copy in a public field map of the consultancy IDOM, legend '{legend[z]}'. It does not name its origin. The legend and the size of Zone 4 (1.50 of 26.14 km2, 5.7%) match the CARDER study of 1999-2000. Its design values are not public, so none are given.",
+                "color": info["color"], "spectral": None,
+                "soil_summary_en": info["en"], "soil_summary_es": info["es"], "vs_note": info["vs_note"], "t0_est_s": info["t0_est_s"],
+                "damage_counts": {"copernicus": 0, "sertit": 0, "ciudadanos": 0, "total": 0},
+            },
+        })
+    return {"type": "FeatureCollection", "name": "microzonation_dosquebradas", "features": feats}, full

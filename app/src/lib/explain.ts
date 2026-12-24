@@ -33,6 +33,21 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
   const T = (title: string, text: string): Plain => ({ title, text });
 
   switch (p.category) {
+    case 'all_damage': {
+      const k = (v: unknown) => Number(v ?? 0);
+      if (typeof p.level !== 'number')
+        return T(en ? 'Nobody looked here' : 'Nadie miró aquí', en ? 'None of the sources we found covers this square. So we cannot say whether buildings here were damaged.' : 'Ninguna de las fuentes que encontramos cubre este cuadro. Así que no podemos decir si aquí hubo edificios dañados.');
+      const seen: string[] = [];
+      if (k(p.insp_n)) seen.push(en ? `City inspectors: ${n(p.insp_unfit)} unfit and ${n(p.insp_limited)} with limits, of ${n(p.insp_n)} visited.` : `Inspectores de la ciudad: ${n(p.insp_unfit)} inhabitables y ${n(p.insp_limited)} con restricciones, de ${n(p.insp_n)} visitados.`);
+      if (k(p.gas_n)) seen.push(en ? `Gas company: ${n(p.gas_heavy)} with heavy damage, ${n(p.gas_light)} with lighter damage, of ${n(p.gas_n)} noted.` : `Empresa de gas: ${n(p.gas_heavy)} con daño grave y ${n(p.gas_light)} con daño menor, de ${n(p.gas_n)} anotados.`);
+      if (k(p.igac_destroyed) + k(p.igac_affected) + k(p.igac_unconfirmed)) seen.push(en ? `Geographic institute, small areas: ${n(p.igac_destroyed)} destroyed, ${n(p.igac_affected)} affected, ${n(p.igac_unconfirmed)} to be confirmed.` : `Instituto geográfico, áreas pequeñas: ${n(p.igac_destroyed)} destruidas, ${n(p.igac_affected)} afectadas, ${n(p.igac_unconfirmed)} por confirmar.`);
+      if (k(p.pc_clear)) seen.push(en ? `Computer, from space: ${n(p.pc_marked)} broken roofs of ${n(p.pc_clear)} it could see.` : `Computador, desde el espacio: ${n(p.pc_marked)} techos rotos de ${n(p.pc_clear)} que pudo ver.`);
+      if (p.ex_assessed) seen.push(en ? `Experts, from space: ${n(p.ex_damaged)} damaged and ${n(p.ex_possible)} possibly damaged.` : `Expertos, desde el espacio: ${n(p.ex_damaged)} dañados y ${n(p.ex_possible)} posiblemente dañados.`);
+      return T(
+        [en ? 'Looked at, no damage recorded' : 'Mirado, sin daño registrado', en ? 'Lighter or unclear damage only' : 'Solo daño menor o dudoso', en ? 'Heavy damage, recorded by one source' : 'Daño grave, registrado por una fuente', en ? 'Heavy damage, recorded by several sources' : 'Daño grave, registrado por varias fuentes'][p.level],
+        `${seen.join(' ')} ${en ? 'The same building can be in several lists, so do not add them up.' : 'El mismo edificio puede estar en varias listas, así que no las sumes.'}`
+      );
+    }
     case 'wide_damage':
       if (!p.assessed)
         return T(
@@ -140,7 +155,12 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
       );
     }
     case 'microzonation': {
-      const s = p.spectral as { Fv?: number } | undefined;
+      const s = p.spectral as { Fv?: number } | null | undefined;
+      if (!s)
+        return T(
+          (en ? p.soil_summary_en : p.soil_summary_es) as string,
+          en ? 'From a copy of the study made for the city in 1999 and 2000. The copy does not name its origin, but it fits the study. How much shaking grows here is in a table that is not public.' : 'De una copia del estudio hecho para la ciudad en 1999 y 2000. La copia no indica su origen, pero encaja con el estudio. Cuánto crece aquí la sacudida está en una tabla que no es pública.'
+        );
       const fv = Math.round(Number(s?.Fv ?? 0) * 10) / 10;
       return T(
         en ? (fv >= 2 ? 'Soft ground: slow shaking grows here' : 'Firmer ground: slow shaking grows less here') : fv >= 2 ? 'Suelo blando: aquí crece la sacudida lenta' : 'Suelo más firme: aquí crece menos la sacudida lenta',
@@ -149,7 +169,7 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
           : `Las normas suponen que la sacudida lenta se hace unas ${n(fv)} veces más fuerte en este suelo que en roca. Eso afecta sobre todo a los edificios más altos.`) +
           (p.confidence_tier === 'verified_official'
             ? en ? ' The outline comes from the city\'s own map. The ground under one house can still differ.' : ' El contorno viene del mapa de la propia ciudad. Aun así, el suelo bajo una casa puede ser distinto.'
-            : en ? ' The edge is blurred because we found no public border map.' : ' El borde es difuso porque no encontramos un mapa público de límites.')
+            : '')
       );
     }
     case 'infrastructure': {

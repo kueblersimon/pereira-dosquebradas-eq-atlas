@@ -1,9 +1,12 @@
 import type { AtlasData, Tectonics } from '../types/atlas';
-import { camera, type P3, type View3D } from './block3d';
-import { blend, ease, hex, lit, pen } from './draw3d';
+import { xy } from './block3d';
+import { camera, type P3, type View3D } from './view3d';
+import { blend, ease, hex, pen } from './draw3d';
+import { Shape, once, solid, type Mesh, type Part, type RGB } from './mesh3d';
 
 /**
- * The slow collision as one block: x is km east of the trench below Pereira, y km north, z km up.
+ * The slow collision, first on the whole planet, then as one block: x is km east of the trench below Pereira,
+ * y km north of the cut, z km up. The planet and the block are cut along the same line, right below Pereira.
  * Everything below the surface has the same scale in all directions. Mountains are drawn RELIEF times taller.
  */
 export const FIRST = -25;
@@ -14,6 +17,7 @@ const CRUST = 41;
 const TEAR = 5;
 const RAD = Math.PI / 180;
 const HERE = 4.85;
+const CUT = 4.8;
 const KX = 111.32 * Math.cos(HERE * RAD);
 const KY = 110.57;
 const BAND = 45; // width of a painted stripe on the plate, km
@@ -61,17 +65,95 @@ export const speedAt = (t: Tectonics, T: number) => {
   const h = T < -0.05 && t.history.find((s) => -T <= s.to_ma);
   return (h ? Math.hypot(h.east, h.north) : t.speed_mm_yr) / 10;
 };
+/** Share of today's height. Our own simple curve: that the Andes grew in this time is known, how high they were at each moment is not known to us. */
+export const grown = (T: number) => 0.3 + 0.7 * ease((T + 22) / 21);
 /** The land rises like a lid while the plate lies flat and tears, because that is when the view below matters. */
 export const autoLift = (T: number) => ease((T + 10) / 1.6) * (1 - ease((T + 2.4) / 1.4));
 
-const HEIGHTS: Array<[number, number[]]> = [[0, hex('#A7BC8C')], [700, hex('#C3C08B')], [1800, hex('#B99B6C')], [3000, hex('#96745A')], [4200, hex('#F4F1EC')]];
-const byHeight = (m: number) => {
-  const i = Math.max(1, HEIGHTS.findIndex(([h]) => m <= h));
-  const [[a, ca], [b, cb]] = m > 4200 ? [HEIGHTS[3], HEIGHTS[4]] : [HEIGHTS[i - 1], HEIGHTS[i]];
-  return blend(ca, cb, Math.min(1, (m - a) / (b - a)));
-};
+export const BASALT = { dark: '#5B4E47', light: '#8A7A6E', mantle: '#8D8B6E', edge: '#2E2723' };
+export const EARTH = { crust: '#CDB88F', mantle: '#D9763C', core: '#F6B13C', inner: '#FFF0B5', sea: '#4F9CC4', magma: '#FF7A1A' };
 
-export function buildDrift(data: AtlasData) {
+const HEIGHTS: Array<[number, RGB]> = [[0, hex('#8FAE74')], [500, hex('#A9B779')], [1500, hex('#B9A070')], [2700, hex('#96785E')], [3700, hex('#8A7B70')], [4300, hex('#F6F5F2')]];
+const byHeight = (m: number) => {
+  const at = HEIGHTS.findIndex(([h]) => m <= h);
+  const i = at < 0 ? HEIGHTS.length - 1 : Math.max(1, at);
+  const [[a, ca], [b, cb]] = [HEIGHTS[i - 1], HEIGHTS[i]];
+  return blend(ca, cb, Math.max(0, Math.min(1, (m - a) / (b - a))));
+};
+const dim = (c: RGB, k: number) => c.map((v) => v * k);
+
+// ---- The planet ----
+const R = 6371;
+const OUTER_CORE = 3480;
+const INNER_CORE = 1220;
+const TOP_LON = -76.2;
+
+/** Turns longitude and latitude into the axes of the block, with the cut below Pereira on top. */
+function globe(rings: number[][][], middle: number) {
+  const [la, lo] = [CUT * RAD, TOP_LON * RAD];
+  const place = (lon: number, lat: number, r = R): P3 => {
+    const [a, b] = [lat * RAD, lon * RAD - lo];
+    const [x, y, z] = [Math.cos(a) * Math.sin(b), Math.sin(a) * Math.cos(la) - Math.cos(a) * Math.cos(b) * Math.sin(la), Math.sin(a) * Math.sin(la) + Math.cos(a) * Math.cos(b) * Math.cos(la)];
+    return [middle + x * r, y * r, z * r - R];
+  };
+  const back = (x: number, y: number, z: number): Pt => [
+    (Math.atan2(x, z * Math.cos(la) - y * Math.sin(la)) + lo) / RAD,
+    Math.asin(Math.max(-1, Math.min(1, y * Math.cos(la) + z * Math.sin(la)))) / RAD,
+  ];
+  // Land or sea, looked up in a small painted world map
+  const [mw, mh] = [1440, 720];
+  const map = document.createElement('canvas');
+  [map.width, map.height] = [mw, mh];
+  const ctx = map.getContext('2d', { willReadFrequently: true })!;
+  ctx.fillStyle = '#fff';
+  for (const ring of rings) {
+    ctx.beginPath();
+    ring.forEach(([lon, lat], i) => ctx[i ? 'lineTo' : 'moveTo'](((lon + 180) / 360) * mw, ((90 - lat) / 180) * mh));
+    ctx.fill();
+  }
+  const pixels = ctx.getImageData(0, 0, mw, mh).data;
+  const isLand = (lon: number, lat: number) => {
+    const x = Math.floor(((((lon + 180) % 360) + 360) % 360) / 360 * mw);
+    return pixels[(Math.min(mh - 1, Math.floor(((90 - lat) / 180) * mh)) * mw + x) * 4 + 3] > 127;
+  };
+  const sun = [-0.42, -0.5, 0.76];
+  const half = (sign: 1 | -1): Mesh => {
+    const sh = new Shape();
+    const [na, nb] = [280, 70];
+    const p = (i: number, j: number) => {
+      const [a, b] = [(i / na) * 2 * Math.PI, ((sign * j) / nb) * (Math.PI / 2)];
+      return [Math.cos(b) * Math.sin(a), Math.sin(b), Math.cos(b) * Math.cos(a)];
+    };
+    const at = (v: number[]): P3 => [middle + v[0] * R, v[1] * R, v[2] * R - R];
+    for (let j = 0; j < nb; j++)
+      for (let i = 0; i < na; i++) {
+        const c = [p(i, j), p(i + 1, j), p(i + 1, j + 1), p(i, j + 1)];
+        const m = p(i + 0.5, j + 0.5);
+        const [lon, lat] = back(m[0], m[1], m[2]);
+        const land = isLand(lon, lat);
+        const cold = Math.abs(lat) > 68 ? 1 : 0;
+        const dry = Math.max(0, 1 - Math.abs(Math.abs(lat) - 24) / 13);
+        const tone = land ? (cold ? hex('#E9EEF0') : blend(hex('#7FA268'), hex('#D3B984'), dry * 0.75)) : blend(hex('#2F7FAE'), hex('#1F5F8C'), Math.abs(lat) / 90);
+        const light = 0.5 + 0.62 * Math.max(0, m[0] * sun[0] + m[1] * sun[1] + m[2] * sun[2]);
+        sh.quad(at(c[0]), at(c[1]), at(c[2]), at(c[3]), dim(tone, light));
+      }
+    return sh.done();
+  };
+  const face = () => {
+    const sh = new Shape();
+    const rings: Array<[number, number, string, string]> = [[0, INNER_CORE, EARTH.inner, '#FFE08A'], [INNER_CORE, OUTER_CORE, '#F9C04E', '#EE8E2E'], [OUTER_CORE, 5700, '#CF5E33', '#B9502F'], [5700, R - 70, '#B14A2C', '#96402A'], [R - 70, R + 6, '#3F2A20', '#3F2A20']];
+    const n = 160;
+    for (const [r0, r1, c0, c1] of rings)
+      for (let i = 0; i < n; i++) {
+        const q = (r: number, k: number): P3 => [middle + r * Math.sin((k / n) * 2 * Math.PI), 0, r * Math.cos((k / n) * 2 * Math.PI) - R];
+        sh.quad(q(r0, i), q(r0, i + 1), q(r1, i + 1), q(r1, i), hex(c0), hex(c0), hex(c1), hex(c1));
+      }
+    return sh.done();
+  };
+  return { north: half(1), south: half(-1), face: face(), place, rings };
+}
+
+function build(data: AtlasData) {
   const t = data.tectonics;
   const g = data.relief.region;
   const [w, s, e, n] = g.bounds;
@@ -84,68 +166,195 @@ export function buildDrift(data: AtlasData) {
   };
   const x0 = lonAt(HERE);
   const X = (lon: number) => (lon - x0) * KX;
-  const Y = (lat: number) => (lat - s) * KY;
-  const quads: Array<{ c: P3[]; color: string }> = [];
-  const walls: Array<{ c: P3[]; east: boolean }> = []; // cut faces from the surface down to sea level
-  const down = (a: P3, b: P3): P3[] => [a, b, [b[0], b[1], 0], [a[0], a[1], 0]];
-  for (let j = 0; j < g.ny - 1; j++)
+  const Y = (lat: number) => (lat - CUT) * KY;
+  const lonOf = (i: number) => w + ((e - w) * i) / (g.nx - 1);
+  const latOf = (j: number) => s + ((n - s) * j) / (g.ny - 1);
+  const j0 = Math.round(((CUT - s) / (n - s)) * (g.ny - 1));
+  const el = (i: number, j: number) => g.elevation_m[Math.max(0, Math.min(g.ny - 1, j)) * g.nx + Math.max(0, Math.min(g.nx - 1, i))];
+  const z = (m: number) => (m > 0 ? (m / 1000) * RELIEF + 0.01 : m / 1000);
+  const land = new Shape();
+  const sea = new Shape();
+  const light = (i: number, j: number) => Math.max(0.55, Math.min(1.22, 1 + (el(i + 1, j) - el(i - 1, j) - (el(i, j + 1) - el(i, j - 1))) / 3600));
+  const water = hex(EARTH.sea);
+  for (let j = j0; j < g.ny - 1; j++)
     for (let i = 0; i < g.nx - 1; i++) {
-      const el = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b]) => g.elevation_m[b * g.nx + a]);
-      const mean = el.reduce((a, b) => a + b, 0) / 4;
-      if (mean <= 0) continue;
-      const lon = (a: number) => X(w + ((e - w) * a) / (g.nx - 1));
-      const lat = (b: number) => Y(s + ((n - s) * b) / (g.ny - 1));
-      const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, b], k): P3 => [lon(a), lat(b), (Math.max(0, el[k]) / 1000) * RELIEF]);
-      const light = 1 + Math.max(-0.4, Math.min(0.22, (el[1] - el[0] - (el[3] - el[0])) / 2600));
-      quads.push({ c, color: lit(byHeight(mean), light) });
-      if (j === 0) walls.push({ c: down(c[0], c[1]), east: false });
-      if (i === g.nx - 2) walls.push({ c: down(c[1], c[2]), east: true });
+      const c: Array<[number, number]> = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
+      const p = c.map(([a, b]): P3 => [X(lonOf(a)), Y(latOf(b)), z(el(a, b))]);
+      const low = c.some(([a, b]) => el(a, b) <= 0);
+      if (low) sea.quad([p[0][0], p[0][1], 0], [p[1][0], p[1][1], 0], [p[2][0], p[2][1], 0], [p[3][0], p[3][1], 0], water);
+      if (lonOf(i) < lonAt(latOf(j))) continue; // west of the trench the sea floor is the plate itself
+      const k = c.map(([a, b]) => dim(el(a, b) > 0 ? byHeight(el(a, b)) : hex('#A89B80'), light(a, b)));
+      land.quad(p[0], p[1], p[2], p[3], k[0], k[1], k[2], k[3]);
     }
-  return { t, quads, walls, X, Y, lonAt, west: X(w), east: X(e), depth: Y(n), south: s, north: n, curves: { here: curve(t.cuts.here), north: curve(t.cuts.north) }, thick: data.underground.plate.at_start.thickness_km };
-}
-export type DriftScene = ReturnType<typeof buildDrift>;
+  const height = (lon: number, lat: number) => {
+    const [p, q] = [((lon - w) / (e - w)) * (g.nx - 1), ((lat - s) / (n - s)) * (g.ny - 1)];
+    return z(Math.max(...[0, 1].flatMap((a) => [0, 1].map((b) => el(Math.floor(p) + a, Math.floor(q) + b)))));
+  };
+  const [west, east, depth] = [X(w), X(e), Y(n)];
 
-export const driftHome = (W: number): View3D => (W < 560
-  ? { yaw: -26, pitch: 17, zoom: 0.62, focus: [140, 190, -72] }
-  : { yaw: -24, pitch: 19, zoom: 0.42, focus: [60, 190, -72] });
-
-/** The land, seen once per camera position and then moved as a picture. */
-export function drawLand(ctx: CanvasRenderingContext2D, sc: DriftScene, view: View3D, W: number, H: number) {
-  const cam = camera(view, W, H);
-  const list = sc.quads.map((q) => ({ q, d: cam.far(q.c[0]) })).sort((a, b) => b.d - a.d);
-  ctx.lineWidth = 0.8;
-  for (const { q } of list) {
-    ctx.beginPath();
-    q.c.forEach((p, i) => (i ? ctx.lineTo(...cam.to(p)) : ctx.moveTo(...cam.to(p))));
-    ctx.closePath();
-    ctx.fillStyle = ctx.strokeStyle = q.color;
-    ctx.fill();
-    ctx.stroke();
-  }
-  const { path, fill, stroke } = pen(ctx, cam, W);
-  for (const { c, east } of sc.walls) {
-    if (east && view.yaw >= 0) continue;
-    path(c);
-    fill(east ? '#B7A177' : '#CDB88F');
-    stroke(east ? '#B7A177' : '#CDB88F', 0.8);
-  }
+  // The inside of the box: walls that glow warmer with depth. Only those behind the plate are drawn
+  const walls = ([[[west, depth], [east, depth], [0, 1]], [[west, 0], [west, depth], [-1, 0]], [[east, 0], [east, depth], [1, 0]], [[west, 0], [east, 0], [0, -1]]] as Array<[Pt, Pt, Pt]>).map(([a, b, out]) => {
+    const sh = new Shape();
+    const tone = (k: number) => blend(hex('#F4E2C8'), hex('#E08F58'), k);
+    for (let i = 0; i < 8; i++) sh.quad([...a, (-DEEP * i) / 8], [...b, (-DEEP * i) / 8], [...b, (-DEEP * (i + 1)) / 8], [...a, (-DEEP * (i + 1)) / 8], tone(i / 8), tone(i / 8), tone((i + 1) / 8), tone((i + 1) / 8));
+    return { mesh: sh.done(), out };
+  });
+  const floor = new Shape().quad([west, 0, -DEEP], [east, 0, -DEEP], [east, depth, -DEEP], [west, depth, -DEEP], hex('#D98350')).done();
+  const middle = X(TOP_LON);
+  return {
+    t, X, Y, lonAt, west, east, depth, south: CUT, north: n, height, walls, floor, middle,
+    land: land.done(), sea: sea.done(),
+    edgeAt: (lat: number) => {
+      const j = Math.round(((lat - s) / (n - s)) * (g.ny - 1));
+      return (x: number) => {
+        const p = ((x / KX + x0 - w) / (e - w)) * (g.nx - 1);
+        const i = Math.max(0, Math.min(g.nx - 2, Math.floor(p)));
+        return el(i, j) + (el(i + 1, j) - el(i, j)) * Math.max(0, Math.min(1, p - i));
+      };
+    },
+    planet: globe(t.globe, middle),
+    cone: { sure: cone(true), idea: cone(false) },
+    curves: { here: curve(t.cuts.here), north: curve(t.cuts.north) },
+    thick: data.underground.plate.at_start.thickness_km,
+    block: data.underground.block.bounds,
+  };
 }
+export const buildDrift = once(build);
+export type DriftScene = ReturnType<typeof build>;
+
+/** A volcano with a crater, gullies and, where we know it stands there today, some snow. Not to scale. */
+function cone(sure: boolean): Mesh {
+  const sh = new Shape();
+  const n = 28;
+  // from the foot to the rim and down into the crater: [radius, height] in km
+  const shape: Pt[] = [[19, 0], [12.5, 6], [8, 13], [5, 20], [3.3, 26], [2.4, 25], [1.2, 22.5]];
+  const tones = sure ? ['#7C705E', '#6E5F52', '#5C4D44', '#6B5F58', '#F1EFEB', '#8C2F17', '#FF7A1A'] : ['#A79A86', '#9F917E', '#968876', '#8D7F6F', '#8A7A6B', '#96624C', '#B87A5A'];
+  for (let k = 0; k < shape.length - 1; k++)
+    for (let i = 0; i < n; i++) {
+      const p = (kk: number, ii: number): P3 => {
+        const a = (ii / n) * 2 * Math.PI;
+        const r = shape[kk][0] * (1 + (kk < 4 ? 0.1 * Math.sin(ii * 2.6 + kk) : 0));
+        return [r * Math.cos(a), r * Math.sin(a), shape[kk][1] + 0.02];
+      };
+      const a = ((i + 0.5) / n) * 2 * Math.PI;
+      const light = 0.92 - 0.24 * Math.cos(a) + 0.12 * Math.sin(a) + 0.07 * Math.sin(i * 2.6);
+      sh.quad(p(k, i), p(k, i + 1), p(k + 1, i + 1), p(k + 1, i), dim(hex(tones[k]), light), dim(hex(tones[k]), light), dim(hex(tones[k + 1]), light), dim(hex(tones[k + 1]), light));
+    }
+  return sh.done();
+}
+
+/** Seconds of the opening on the planet, before the clock of the plates starts. */
+export const INTRO = 9;
+const [OPENS, OPEN, DIVE] = [1.8, 3.4, 5.6];
+const blockHome = (W: number): View3D => (W < 560
+  ? { yaw: -24, pitch: 17, zoom: 0.52, focus: [150, 120, -70] }
+  : { yaw: -24, pitch: 19, zoom: 0.4, focus: [90, 130, -72] });
+/** The camera: whole planet, cut planet, then down to the block. `q` is the second of the opening. */
+export const driftHome = (sc: DriftScene, q: number) => (W: number, H: number): View3D => {
+  const end = blockHome(W);
+  if (q >= INTRO) return end;
+  const unit = Math.min(W / 290, H / 240) || 1;
+  const small = (Math.min(W * 0.47, H * 0.44) || 100) / R / unit;
+  const k = ease((q - DIVE) / (INTRO - DIVE));
+  const zoom = small * (end.zoom / small) ** k;
+  const near = (1 / zoom - 1 / small) / (1 / end.zoom - 1 / small);
+  const turn = ease((q - 0.6) / (OPEN - 0.6));
+  return {
+    yaw: -8 + (end.yaw + 8) * turn,
+    pitch: 60 + (end.pitch - 60) * turn,
+    zoom,
+    focus: [sc.middle, 0, -R].map((v, i) => v + (end.focus[i] - v) * near) as P3,
+  };
+};
+export const DRIFT_LIMITS = { zoom: [0.45, 7] as [number, number], box: [[-9000, 9000], [-7000, 7000], [-13500, 500]] as [[number, number], [number, number], [number, number]] };
 
 export interface DriftOptions {
   view: View3D;
   W: number;
   H: number;
+  dpr: number;
+  /** Second of the opening. From INTRO on only the block is there. */
+  q: number;
   T: number;
   lift: number;
-  land: HTMLCanvasElement;
   en: boolean;
 }
 
-export function drawDrift(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, T, lift, land, en }: DriftOptions) {
+export function drawDrift(ctx: CanvasRenderingContext2D, sc: DriftScene, o: DriftOptions) {
+  const { q } = o;
+  const k = ease((q - DIVE) / (INTRO - DIVE));
+  const planet = q >= INTRO ? 0 : 1 - ease((k - 0.72) / 0.26);
+  if (planet > 0.01) drawPlanet(ctx, sc, o, planet);
+  if (q > DIVE && k > 0.68) {
+    ctx.globalAlpha = q >= INTRO ? 1 : ease((k - 0.68) / 0.28);
+    drawBlock(ctx, sc, o);
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawPlanet(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, dpr, q, en }: DriftOptions, alpha: number) {
+  const { planet, middle } = sc;
+  const cam = camera(view, W, H);
+  const { text, stroke, fill } = pen(ctx, cam, W);
+  const open = ease((q - OPENS) / (OPEN - OPENS));
+  ctx.globalAlpha = alpha;
+  // a thin veil of air
+  const [cx, cy] = cam.to([middle, 0, -R]);
+  const r = R * cam.s;
+  if (r < 2 * W) {
+    const air = ctx.createRadialGradient(cx, cy, r * 0.98, cx, cy, r * 1.07);
+    air.addColorStop(0, 'rgba(120,175,215,0.55)');
+    air.addColorStop(1, 'rgba(120,175,215,0)');
+    ctx.beginPath();
+    ctx.arc(cx, cy, r * 1.07, 0, Math.PI * 2);
+    fill(air);
+  }
+  const parts: Part[] = [{ mesh: planet.north }];
+  if (open > 0) parts.push({ mesh: planet.face, at: [0, -2, 0] });
+  if (open < 1) parts.push({ mesh: planet.south, at: [0, -5200 * open, 0], alpha: (1 - open) ** 1.4 });
+  solid(ctx, view, W, H, dpr, parts, 26000);
+  // Coastlines, only on the side that faces us
+  ctx.beginPath();
+  for (const ring of planet.rings) {
+    let on = false;
+    for (const [lon, lat] of ring) {
+      const p = planet.place(lon, lat, R + 8);
+      const toward = -((p[0] - middle) * cam.away[0] + p[1] * cam.away[1] + (p[2] + R) * cam.away[2]);
+      const seen = toward > 0 && (p[1] >= 0 || open < 0.05);
+      if (seen) ctx[on ? 'lineTo' : 'moveTo'](...cam.to(p));
+      on = seen;
+    }
+  }
+  ctx.globalAlpha = alpha * 0.5;
+  stroke('#F4F1E6', 0.9);
+  ctx.globalAlpha = alpha;
+
+  if (open > 0.85 && r < 1.4 * W) {
+    ctx.globalAlpha = alpha * ease((open - 0.85) / 0.15);
+    const say = (str: string, depth: number, color: string) => text(str, cam.to([middle, -10, -depth]), { align: 'center', color, halo: 'rgba(255,255,255,0.75)', size: W < 560 ? 13 : 15 });
+    say(en ? 'solid inner core' : 'núcleo interno sólido', R + 60, '#5C3A05');
+    say(en ? 'liquid outer core' : 'núcleo externo líquido', 4100, '#5C3A05');
+    say(en ? 'mantle: hot rock that creeps' : 'manto: roca caliente que fluye muy lento', 1900, '#4A1508');
+    const [a, b] = cam.to([middle + 0.62 * R, 0, 0.785 * R - R]);
+    text(en ? 'crust, as thin as an eggshell' : 'corteza, delgada como una cáscara', [a + 6, b - 14], { size: 13, color: '#3F2A20', align: W < 560 ? 'right' : 'left' });
+  }
+  ctx.globalAlpha = alpha;
+  const [a, b] = cam.to([sc.X(-75.6946), 0, 0]);
+  ctx.beginPath();
+  ctx.arc(a, b, 5, 0, Math.PI * 2);
+  fill('#C83E2B');
+  stroke('#fff', 2);
+  text('Pereira', [a, b - 13], { align: 'center', size: 15 });
+  ctx.globalAlpha = 1;
+}
+
+function drawBlock(ctx: CanvasRenderingContext2D, sc: DriftScene, { view, W, H, dpr, T, lift, en }: DriftOptions) {
   const { t, X, Y, lonAt, west, east, depth, curves, thick } = sc;
   const cam = camera(view, W, H);
+  const shown = ctx.globalAlpha;
   const { path, fill, stroke, text, dot } = pen(ctx, cam, W);
-  const up = lift * 105;
+  const up = lift * 95;
+  const tall = grown(T);
   const [ride, northward] = travelled(t, T);
   const today = Math.abs(T) < 0.05;
   const burst = Math.abs(T) < 0.35;
@@ -160,151 +369,162 @@ export function drawDrift(ctx: CanvasRenderingContext2D, sc: DriftScene, { view,
       const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
       return [p[0] - ((b[1] - a[1]) / l) * km, p[1] + ((b[0] - a[0]) / l) * km];
     };
-    return { top, inside };
+    /** Depth of the plate `x` km east of the trench. */
+    const under = (x: number) => {
+      let last = 0;
+      for (let s = 0; s < 1000; s += 12) {
+        const p = top(s);
+        if (p[0] >= x) return p[1];
+        last = p[1];
+      }
+      return last;
+    };
+    return { top, inside, under };
   };
   const south = profile(flatSouth(T));
   const north = profile(flatNorth(T));
 
-  // The empty box: floor, back wall and the depth lines
-  const box = (z: number): P3[] => [[west, 0, z], [east, 0, z], [east, depth, z], [west, depth, z]];
-  path(box(-DEEP));
-  fill('#E9D3BD');
-  path([[west, depth, 0], [east, depth, 0], [east, depth, -DEEP], [west, depth, -DEEP]]);
-  fill('#F5E8DB');
-  for (const z of [100, 200]) {
-    path([[west, depth, -z], [east, depth, -z]], false);
-    stroke('#D3B89C', 1, [3, 5]);
-  }
-
-  // The plate: painted stripes ride along with it, so the eye can follow the movement
-  const first = Math.floor((west - ride) / BAND);
-  const sheet = (p: typeof south, from: number, to: number) => {
-    const rows = 4;
-    const cells: Array<{ d: number; c: P3[]; color: string }> = [];
+  // ---- The plate: a solid slab of old sea floor. Painted stripes ride along, so the eye can follow the movement ----
+  const slab = new Shape();
+  const [dark, pale, body, bodyPale] = [BASALT.dark, BASALT.light, BASALT.mantle, '#A3A184'].map(hex);
+  const piece = (p: typeof south, from: number, to: number) => {
+    const rows = Math.max(1, Math.round((to - from) / 0.55));
+    const step = BAND / 4;
     for (let j = 0; j < rows; j++) {
-      const [la, lb] = [from + ((to - from) * j) / rows, from + ((to - from) * (j + 1)) / rows];
-      const [xa, xb] = [X(lonAt(la)), X(lonAt(lb))];
-      for (let k = first; ; k++) {
-        const begin = ride + k * BAND;
-        if (begin - Math.max(xa, xb) > 900) break;
-        for (const half of [0, 0.5]) {
-          const at = (q: number, lat: number, tx: number): P3 => {
-            const [a, z] = p.top(Math.max(west, begin + q * BAND) - tx);
-            return [tx + a, Y(lat), -z];
-          };
-          const c = [at(half, la, xa), at(half + 0.5, la, xa), at(half + 0.5, lb, xb), at(half, lb, xb)];
-          if (begin + (half + 0.5) * BAND <= west || c[0][2] < -DEEP || c[0][0] > east) continue;
-          const base = (((k % 2) + 2) % 2 ? [86, 137, 170] : [124, 170, 198]) as number[];
-          cells.push({ d: cam.far(c[0]) + cam.far(c[2]), c, color: lit(base, 1.04 + c[0][2] / 520) });
+      const lats = [from + ((to - from) * j) / rows, from + ((to - from) * (j + 1)) / rows];
+      const tx = lats.map((l) => X(lonAt(l)));
+      for (let k = Math.floor((west - Math.max(...tx) - ride) / step); ; k++) {
+        const s0 = ride + k * step;
+        const at = (side: 0 | 1, s: number, km: number): P3 => {
+          const own = Math.max(west - tx[side], s);
+          const [a, d] = km ? p.inside(own, km) : p.top(own);
+          return [Math.max(west, Math.min(east, tx[side] + a)), Y(lats[side]), -Math.min(DEEP, d)];
+        };
+        const a = at(0, s0, 0);
+        if (-a[2] >= DEEP || a[0] >= east) break;
+        if (Math.max(...tx) + s0 + step <= west) continue;
+        const [b, c, d] = [at(0, s0 + step, 0), at(1, s0 + step, 0), at(1, s0, 0)];
+        const stripe = ((Math.floor(k / 2) % 2) + 2) % 2;
+        const warm = (v: RGB, z: number) => blend(v, [150, 78, 44], Math.min(0.3, -z / 700));
+        slab.quad(a, b, c, d, warm(stripe ? dark : pale, a[2]), warm(stripe ? dark : pale, b[2]));
+        const deepB = [at(0, s0, thick), at(0, s0 + step, thick), at(1, s0 + step, thick), at(1, s0, thick)];
+        slab.quad(deepB[0], deepB[1], deepB[2], deepB[3], dim(body, 0.8));
+        // cut faces: a thin dark crust of basalt on a thick body of cooler mantle rock
+        for (const [side, on] of [[0, j === 0], [1, j === rows - 1]] as Array<[0 | 1, boolean]>) {
+          if (!on) continue;
+          const [m0, m1] = [at(side, s0, 8), at(side, s0 + step, 8)];
+          slab.quad(side ? d : a, side ? c : b, m1, m0, hex(BASALT.edge));
+          slab.quad(m0, m1, at(side, s0 + step, thick), at(side, s0, thick), warm(stripe ? body : bodyPale, a[2]));
         }
       }
     }
-    cells.sort((a, b) => b.d - a.d);
-    ctx.save();
-    ctx.beginPath();
-    for (const q of [box(-DEEP), [[west, 0, 0], [east, 0, 0], [east, 0, -DEEP], [west, 0, -DEEP]] as P3[], box(0)]) {
-      q.forEach((v, i) => (i ? ctx.lineTo(...cam.to(v)) : ctx.moveTo(...cam.to(v))));
-      ctx.closePath();
-    }
-    ctx.clip();
-    for (const { c, color } of cells) {
-      path(c);
-      fill(color);
-      stroke(color, 0.8);
-    }
-    ctx.restore();
   };
-  /** The cut edge of the plate, with its true thickness. */
-  const edge = (p: typeof south, lat: number, since: number, color: string) => {
-    const [tx, y] = [X(lonAt(lat)), Y(lat)];
-    const list = Array.from({ length: 100 }, (_, i) => west - tx + i * 14).filter((s) => s >= since);
-    const keep = (q: Pt): P3 => [Math.min(east, Math.max(west, tx + q[0])), y, -Math.min(DEEP, q[1])];
-    const shown = list.filter((s) => p.top(s)[1] <= DEEP && tx + p.top(s)[0] <= east);
-    if (shown.length < 2) return;
-    path([...shown.map((s) => keep(p.top(s))), ...[...shown].reverse().map((s) => keep(p.inside(s, thick)))]);
-    fill(color);
-    stroke('#1F4C66', 1.4);
+  piece(north, TEAR, sc.north);
+  piece(south, sc.south, TEAR);
+  slab.quad([west, 0, -4], [west, depth, -4], [west, depth, -4 - thick], [west, 0, -4 - thick], body);
+
+  // ---- The continent: real hills on a solid crust that ends where the plate slides under ----
+  const crust = new Shape();
+  const [rock, rockLow] = [hex(EARTH.crust), hex('#A98A5C')];
+  const side = (lat: number, p: typeof south, tone: number) => {
+    const [tx, y, el] = [X(lonAt(lat)), Y(lat), sc.edgeAt(lat)];
+    const n = 150;
+    const z = (x: number) => { const m = el(x); return m > 0 ? (m / 1000) * RELIEF * tall : m / 1000; };
+    const base = (x: number) => Math.min(z(x) - 0.5, -Math.min(CRUST, Math.max(4.5, p.under(x - tx) - 0.5)));
+    for (let i = 0; i < n; i++) {
+      const [a, b] = [tx + ((east - tx) * i) / n, tx + ((east - tx) * (i + 1)) / n];
+      crust.quad([a, y, z(a)], [b, y, z(b)], [b, y, base(b)], [a, y, base(a)], dim(rock, tone), dim(rock, tone), dim(rockLow, tone), dim(rockLow, tone));
+    }
   };
-  sheet(north, TEAR, sc.north);
-  const torn = flatNorth(T) - flatSouth(T);
-  if (torn > 0.02) edge(north, TEAR, 60, '#3F7391');
-  sheet(south, sc.south, TEAR);
-  edge(south, sc.south, -1e9, '#48799A');
-  // Marks inside the cut edge, riding along
-  for (let k = first; k < first + 40; k++) {
-    const s = ride + k * BAND - X(lonAt(sc.south));
-    const [a, z] = south.inside(s, 11);
-    const at: P3 = [X(lonAt(sc.south)) + a, 0, -z];
-    if (at[0] > west && at[0] < east && z < DEEP) dot(at, Math.max(1.8, 3.4 * cam.s), '#fff', '#fff', 0);
+  side(sc.south, south, 1);
+  side(sc.north, north, 0.86);
+  const far = 24;
+  for (let i = 0; i < far; i++) {
+    const [la, lb] = [sc.south + ((sc.north - sc.south) * i) / far, sc.south + ((sc.north - sc.south) * (i + 1)) / far];
+    const z = (l: number) => { const m = sc.edgeAt(l)(east); return m > 0 ? (m / 1000) * RELIEF * tall : 0; };
+    crust.quad([east, Y(la), z(la)], [east, Y(lb), z(lb)], [east, Y(lb), -CRUST], [east, Y(la), -CRUST], dim(rock, 0.9), dim(rock, 0.9), dim(rockLow, 0.9), dim(rockLow, 0.9));
   }
 
-  // West wall: the plate and the sea where the block is cut
-  if (view.yaw > 0) {
-    path([[west, 0, -4], [west, depth, -4], [west, depth, -4 - thick], [west, 0, -4 - thick]]);
-    fill('#3F7391');
-  }
-
-  // Sea, crust and land. The lid can be lifted to look below
-  const tx = X(lonAt(sc.south));
-  const front = (z: number): P3 => [east, 0, z + up];
-  ctx.globalAlpha = 0.42;
-  path(box(0));
-  fill('#6FAED3');
-  ctx.globalAlpha = 1;
-  path([[tx, 0, -6 + up], [tx + 40, 0, up], front(0), front(-CRUST), [tx + 118, 0, -CRUST + up]]);
-  fill('#CDB88F');
-  stroke('#8F7A52', 1);
-  if (view.yaw < 0) {
-    path([[east, 0, up], [east, depth, up], [east, depth, up - CRUST], [east, 0, up - CRUST]]);
-    fill('#B7A177');
-    stroke('#8F7A52', 1);
-  }
-  const rise = up * cam.up[2] * cam.s;
-  ctx.drawImage(land, 0, -rise, W, H);
-  if (up > 4) {
-    for (const [a, b] of [[east, 0], [east, depth]]) {
-      path([[a, b, up], [a, b, 0]], false);
-      stroke('#8F7A52', 1, [3, 4]);
-    }
-  }
-  path(t.trench.filter((p) => p[1] >= sc.south && p[1] <= 7).map(([a, b]): P3 => [X(a), Y(b), 0]), false);
-  stroke('#1F4C66', 3);
-
-  // Volcanoes: symbols, not to scale
-  const height = (lon: number, lat: number) => {
-    const c = sc.quads.reduce((a, q) => (Math.hypot(q.c[0][0] - X(lon), q.c[0][1] - Y(lat)) < Math.hypot(a.c[0][0] - X(lon), a.c[0][1] - Y(lat)) ? q : a));
-    return c.c[0][2] + up;
-  };
-  const cone = (lon: number, lat: number, sure: boolean) => {
-    const [a, b] = cam.to([X(lon), Y(lat), height(lon, lat)]);
-    const r = Math.max(8, 26 * cam.s);
-    ctx.beginPath();
-    ctx.moveTo(a - r, b);
-    ctx.lineTo(a - r * 0.25, b - r * 1.35);
-    ctx.lineTo(a + r * 0.25, b - r * 1.35);
-    ctx.lineTo(a + r, b);
-    ctx.closePath();
-    fill(sure ? '#B5402E' : '#D9A28F');
-    stroke(sure ? '#fff' : '#8C5B4C', 1.4, sure ? [] : [3, 2]);
-    ctx.beginPath();
-    for (let i = 0; i < 3; i++) {
-      const q = (((T * 1.1 + i / 3 + lat) % 1) + 1) % 1;
-      ctx.moveTo(a + q * r * 1.1 + 4, b - r * (1.6 + 1.5 * q));
-      ctx.arc(a + q * r * 1.1, b - r * (1.6 + 1.5 * q), 2 + q * r * 0.42, 0, Math.PI * 2);
-    }
-    fill('rgba(110,118,128,0.42)');
-  };
+  // ---- Volcanoes and the way of the magma ----
   // From 9 million years ago the line of volcanoes gets shorter from the north, before it stops
   const old = T >= -14 && T < -9 ? OLD_ARC : T >= -9 && T < -6 ? OLD_ARC.slice(0, 3) : [];
-  [...old].reverse().forEach(([a, b]) => cone(a, b, false));
-  const active = T >= -2 ? t.volcanoes.filter((v) => v.lat > sc.south) : [];
-  [...active].sort((a, b) => b.lat - a.lat).forEach((v) => cone(v.lon, v.lat, true));
+  const vents = [
+    ...old.filter(([, lat]) => lat > sc.south - 0.15).map(([lon, lat]) => ({ lon, lat: Math.max(lat, sc.south + 0.05), sure: false, size: Math.min(1, (T + 14) * 2) })),
+    ...(T >= -2 ? t.volcanoes.filter((v) => v.lat > sc.south).map((v) => ({ lon: v.lon, lat: v.lat, sure: true, size: Math.min(1, (T + 2) * 2 + 0.2) })) : []),
+  ].map((v) => {
+    const foot: P3 = [X(v.lon), Y(v.lat), sc.height(v.lon, v.lat) * tall - 4 + up];
+    const plate = (v.lat < TEAR ? south : north).under(foot[0] - X(lonAt(v.lat)));
+    return { ...v, foot, plate: Math.min(plate, DEEP - 6) };
+  });
+  const magma = new Shape();
+  const hot = hex(EARTH.magma);
+  for (const v of vents) {
+    const [x, y, z] = v.foot;
+    const room = up - 16; // where magma collects before it rises, inside the crust
+    // the way up: thin threads from the plate, one chamber, one pipe
+    const ways: Array<[P3, P3, number]> = [[[x, y, room], [x, y, z + 22 * v.size], 1.5]];
+    for (const d of [-26, 0, 26]) ways.push([[x + d, y, -v.plate], [x + d * 0.12, y, room], 1.1]);
+    for (const [a, b, w] of ways)
+      for (let i = 0; i < 12; i++) {
+        const q = (k: number): P3 => { const f = k / 12; const bow = Math.sin(f * 9 + v.lat * 7) * 2.2 * Math.sin(f * Math.PI); return [a[0] + (b[0] - a[0]) * f ** 1.5 + bow, a[1], a[2] + (b[2] - a[2]) * f]; };
+        const [p, r] = [q(i), q(i + 1)];
+        const c = blend([190, 58, 24], hot, i / 12);
+        magma.quad([p[0] - w, p[1], p[2]], [p[0] + w, p[1], p[2]], [r[0] + w, r[1], r[2]], [r[0] - w, r[1], r[2]], c);
+      }
+    for (let i = 0; i < 20; i++) {
+      const q = (k: number): P3 => [x + 11 * Math.cos((k / 10) * Math.PI), y, room + 5.5 * Math.sin((k / 10) * Math.PI)];
+      magma.tri([x, y, room], q(i), q(i + 1), hex('#FFC04D'), hot, hot);
+    }
+  }
+
+  const facing = (out: Pt) => out[0] * cam.away[0] + out[1] * cam.away[1] > 0; // inner side of a far wall
+  const parts: Part[] = [
+    ...sc.walls.filter((v) => facing(v.out)).map((v) => ({ mesh: v.mesh })),
+    ...(view.pitch > 0 ? [{ mesh: sc.floor }] : []),
+    { mesh: slab.done(), live: true },
+    { mesh: crust.done(), live: true, at: [0, 0, up] as P3 },
+    { mesh: sc.land, tall, at: [0, 0, up] },
+    ...vents.map((v) => ({ mesh: v.sure ? sc.cone.sure : sc.cone.idea, at: v.foot, tall: v.size })),
+    { mesh: sc.sea, alpha: 0.64 },
+    { mesh: magma.done(), live: true, through: true, alpha: 0.92 },
+  ];
+  solid(ctx, view, W, H, dpr, parts, 1800);
+
+  // Depth marks on the edge of the box
+  if (view.pitch > -8 && view.pitch < 50 && Math.cos(view.yaw * RAD) > 0.3)
+    for (const z of [100, 200]) {
+      const p: P3 = [east, 0, -z];
+      path([p, [east - 14, 0, -z]], false);
+      stroke('#6B3A1C', 1.4);
+      const [a, b] = cam.to(p);
+      if (a < W - 8) text(`${z} km`, [a + 5, b + 4], { size: 12, weight: 600, color: '#6B3A1C', must: false });
+    }
+  // Smoke
+  for (const v of vents) {
+    const [a, b] = cam.to([v.foot[0], v.foot[1], v.foot[2] + 26 * v.size]);
+    const r = Math.max(5, 20 * cam.s) * v.size;
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) {
+      const f = (((T * 1.1 + i / 4 + v.lat) % 1) + 1) % 1;
+      ctx.moveTo(a + f * r * 1.5 + 4, b - r * 1.9 * f);
+      ctx.arc(a + f * r * 1.5, b - r * 1.9 * f, 1.5 + f * r * 0.5, 0, Math.PI * 2);
+    }
+    fill('rgba(96,102,110,0.36)');
+  }
+  if (up > 4)
+    for (const [a, b] of [[east, 0], [X(lonAt(sc.south)) + 130, 0]]) {
+      path([[a, b, up - CRUST], [a, b, -CRUST]], false);
+      stroke('#8F7A52', 1.4, [4, 4]);
+    }
 
   // Names of the big parts
+  const tx = X(lonAt(sc.south));
+  const small = W < 560;
   const word = { weight: 650, size: 13 };
-  text(en ? 'Pacific Ocean' : 'Océano Pacífico', cam.to([tx - 95, depth * 0.55, 0]), { ...word, color: '#1F4C66', align: 'center', must: false });
-  text(T < -23 ? (en ? 'Farallon plate →' : 'Placa Farallón →') : en ? 'Nazca plate →' : 'Placa de Nazca →', cam.to([Math.max(west + 14, tx - (W < 560 ? 120 : 330)), 0, -thick - 17]), { ...word, color: '#1F4C66' });
-  text(en ? 'South America' : 'Suramérica', cam.to([east - 20, 0, up - CRUST / 2 - 5]), { ...word, color: '#5C4A26', align: 'right' });
+  text(en ? 'Pacific Ocean' : 'Océano Pacífico', cam.to([tx - (small ? 60 : 110), depth * 0.6, 0]), { ...word, color: '#174A66', align: 'center', must: false });
+  text(T < -23 ? (en ? 'Farallon plate →' : 'Placa Farallón →') : en ? 'Nazca plate →' : 'Placa de Nazca →', cam.to([Math.max(west + 14, tx - (small ? 130 : 330)), 0, -thick - 19]), { ...word, color: '#3A2F28' });
+  const plate = cam.to([east - (small ? 150 : 210), 0, up - CRUST / 2 - 4]);
+  text(en ? 'South American plate' : 'Placa Suramericana', plate, { ...word, color: '#4A3A1C', align: 'center', must: !small });
 
   // Malpelo rides on the sea floor
   const malpelo: P3 = [X(t.malpelo[0]) + ride, Y(t.malpelo[1]) + northward, 0];
@@ -317,13 +537,8 @@ export function drawDrift(ctx: CanvasRenderingContext2D, sc: DriftScene, { view,
   // The rock that broke in 2026 travels with the plate
   const sunk = t.derived.sunk_km + ride;
   const [ra, rz] = today ? [t.start.x_km, t.start.depth_km] : south.inside(sunk, t.derived.inside_km);
-  const rock: P3 = [ra, Y(HERE) + Math.min(0, northward), -rz];
-  if (ra > west && rock[1] > -60 && rz < DEEP) {
-    const at: P3 = [rock[0], Math.max(0, rock[1]), rock[2]];
-    if (ra > 30) {
-      path([at, [at[0], at[1], up]], false);
-      stroke('#9B2819', 1.3, [4, 4]);
-    }
+  if (ra > west && Y(HERE) + northward > -60 && rz < DEEP) {
+    const at: P3 = [ra, Math.max(0, Y(HERE) + Math.min(0, northward)), -rz];
     if (burst)
       for (const r of [17, 29, 42]) {
         ctx.beginPath();
@@ -332,20 +547,39 @@ export function drawDrift(ctx: CanvasRenderingContext2D, sc: DriftScene, { view,
       }
     dot(at, 7, '#FFD166', '#741A10', 2.2);
     const [a, b] = cam.to(at);
-    if (a > 0) text(en ? 'the rock of 2026' : 'la roca de 2026', [a + (burst ? 0 : 12), burst ? b + 60 : b > H - 80 ? b - 14 : b + 18], { color: '#741A10', align: burst ? 'center' : 'left' });
+    if (a > 0) text(en ? 'the rock of 2026' : 'la roca de 2026', [Math.max(a, 62), burst ? b + 60 : b > H - 60 ? b - 16 : b + 25], { color: '#741A10', align: 'center' });
   }
 
   if (T > -2.6) {
-    const city: P3 = [X(-75.6946), Y(4.8144), height(-75.6946, 4.8144)];
+    const city: P3 = [X(-75.6946), Y(4.8144), sc.height(-75.6946, 4.8144) * tall + up];
     dot(city, 5, '#131A22');
     const [a, b] = cam.to(city);
-    text('Pereira', [a - 9, b + 4], { align: 'right', size: 14.5 });
+    path([city, [city[0], city[1], city[2] + 34]], false);
+    stroke('#131A22', 1.4);
+    text('Pereira', [a - 4, b - 36 * cam.s * cam.up[2] - 5], { align: 'center', size: 14.5 });
   }
+  // Where the next picture looks closer
+  if (Math.abs(T) < 0.6 && up < 3) {
+    const [[x1], [x2]] = [xy(sc.block[0], 0), xy(sc.block[2], 0)];
+    const [a, b] = [X(sc.block[0]), X(sc.block[0]) + (x2 - x1)];
+    const back = Y(sc.block[3]);
+    ctx.globalAlpha = shown * ease((0.6 - Math.abs(T)) / 0.3);
+    path([[a, 0, 0], [b, 0, 0], [b, 0, -150], [a, 0, -150]]);
+    stroke('#fff', 3.6);
+    stroke('#131A22', 1.8, [7, 4]);
+    path([[a, 0, 0], [a, back, 0], [b, back, 0], [b, 0, 0]], false);
+    stroke('#131A22', 1.2, [3, 4]);
+    const [c, d] = cam.to([b, 0, -150]);
+    for (let row = 16; row < 60 && !text(en ? 'next picture: this piece' : 'siguiente imagen: esta parte', [c, d + row], { size: 12.5, align: 'center', must: false }); row += 18);
+    ctx.globalAlpha = shown;
+  }
+  if (up < 10) text(en ? 'hot mantle' : 'manto caliente', cam.to([east - (small ? 150 : 190), 0, -150]), { ...word, color: '#8A3D14', align: 'center', must: false });
+  const torn = flatNorth(T) - flatSouth(T);
   if (torn > 0.35 && up > 20) {
     const [a, b] = cam.to([X(lonAt(TEAR)) + 330, Y(TEAR), -along(curves.north, 330)[1]]);
-    text(en ? 'the plate tears here' : 'aquí se rasga la placa', [a, b - 8], { color: '#4F46E5', align: 'center' });
+    text(en ? 'the plate tears here' : 'aquí se rasga la placa', [a, b - 8], { color: '#3730A3', align: 'center' });
   } else if (flatNorth(T) > 0.5 && up > 20) {
     const [a, b] = cam.to([X(lonAt(6)) + 330, Y(6), -along(curves.north, 330)[1]]);
-    text(en ? 'lies flat: no volcanoes above' : 'queda plana: sin volcanes encima', [a, b], { color: '#8A5A2B', align: 'center' });
+    text(en ? 'lies flat: no volcanoes above' : 'queda plana: sin volcanes encima', [a, b], { color: '#5B3413', align: 'center' });
   }
 }

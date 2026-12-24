@@ -1,22 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight, Eye, Map as MapIcon, Pause, Play, ShieldCheck } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowRight, Eye, Map as MapIcon, ShieldCheck } from 'lucide-react';
 import { CitySurvey, HeightDamage } from './FieldSurvey';
-import { HowSureWide, SoilDamage } from './SoilDamage';
+import { HowSureAll, HowSureWide, SoilDamage } from './SoilDamage';
 import { useAtlas } from '../context/AppContext';
-import { buildScene, camera, drawScene, drawSurface, type LayerId, type View3D } from '../lib/block3d';
-import { autoLift } from '../lib/drift3d';
-import { prefersReducedMotion, useClock } from '../lib/hooks';
-import { END_S, P_AT, S_AT } from '../lib/shake';
-import { VIEWS } from '../lib/tour3d';
+import { prefersReducedMotion } from '../lib/hooks';
 import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
-import { GEO_COLORS } from '../lib/geo3d';
-import { GeologyStage } from './GeologyBlock';
+import { DamageHills, GeologyBlock } from './GeologyBlock';
 import { Credit, MediaCard, mediaUrl } from './Media';
-import { DriftStage, whenText } from './PlateDrift';
+import { PereiraRecordings } from './PereiraRecordings';
+import { ChapterFold } from './Plain';
+import { PlateDrift } from './PlateDrift';
 import { SituationArt } from './SafetyArt';
-import { ShakeStage } from './ShakeBlock';
-import { Stage3D, useBaked } from './Stage3D';
-import { RATE_STEPS } from './mapScales';
+import { ScaleTrail } from './ScaleTrail';
+import { ShakeBlock } from './ShakeBlock';
+import { StationTable } from './StationTable';
+import { UndergroundView } from './UndergroundView';
 
 /** Mounts its content shortly before it scrolls into view, so a phone never draws five 3D scenes at once. */
 const Near: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -25,103 +23,11 @@ const Near: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   useEffect(() => {
     const el = ref.current;
     if (!el || near) return;
-    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '70% 0px' });
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setNear(true); }, { rootMargin: '70% 0px' });
     io.observe(el);
     return () => io.disconnect();
   }, [near]);
   return <div ref={ref} className={near ? '' : 'story-wait'}>{near && children}</div>;
-};
-
-type Clock = ReturnType<typeof useClock>;
-const Bar: React.FC<{ clock: Clock; end: number; now: string; label: string }> = ({ clock, end, now, label }) => {
-  const { lang } = useAtlas();
-  const en = lang === 'en';
-  return (
-    <div className="story-bar">
-      <button type="button" className="btn-outline" onClick={clock.toggle} aria-label={clock.playing ? (en ? 'Pause' : 'Pausa') : en ? 'Play' : 'Reproducir'}>{clock.playing ? <Pause size={17} /> : <Play size={17} />}</button>
-      <input type="range" min={0} max={end} step={end / 200} value={clock.t} onChange={(e) => clock.seek(Number(e.target.value))} aria-label={label} aria-valuetext={now} />
-      <strong>{now}</strong>
-    </div>
-  );
-};
-
-const LAYERS: LayerId[] = ['waves', 'break', 'plate', 'crust', 'names'];
-const ON = Object.fromEntries((['waves', 'break', 'cloud', 'plane2', 'plate', 'tear', 'before', 'after', 'faults', 'sgc', 'crust', 'names'] as LayerId[]).map((k) => [k, LAYERS.includes(k)])) as Record<LayerId, boolean>;
-const WAVES_END = 45;
-const BreakScene: React.FC = () => {
-  const { data, lang } = useAtlas();
-  const en = lang === 'en';
-  const clock = useClock(WAVES_END, 4, { initial: prefersReducedMotion() ? 20 : 0 });
-  const baked = useBaked();
-  const scene = useMemo(() => (data ? buildScene(data) : null), [data]);
-  if (!data || !scene) return null;
-  const hypo = data.eventSummary.distance_to_pereira.hypocentral_km;
-  const [p, s] = [arrival(hypo, P_SPEED_KM_S), arrival(hypo, S_SPEED_KM_S)];
-  const t = clock.t;
-  const now = t < 1
-    ? en ? 'The rock snaps' : 'La roca se quiebra'
-    : `${Math.floor(t)} s: ${t < p ? (en ? 'nobody feels it yet' : 'nadie siente nada aún') : t < s ? (en ? 'the quick wave is here' : 'llega la onda rápida') : en ? 'the strong shaking is here' : 'llega la sacudida fuerte'}`;
-  return (
-    <div ref={clock.ref}>
-      <Stage3D<View3D>
-        className="story-stage"
-        home={() => VIEWS.region}
-        limits={{ yaw: [-80, 80], pitch: [4, 80], zoom: [0.8, 3] }}
-        label={en ? '3D block of the Earth below Pereira. Waves spread in every direction from the break deep below.' : 'Bloque 3D de la Tierra bajo Pereira. Las ondas salen en todas las direcciones desde la ruptura profunda.'}
-        draw={(ctx, { W, H, view, dpr }) => {
-          const cover = baked(`${view.yaw},${view.pitch},${view.zoom}`, W, H, dpr, (c) => drawSurface(c, scene, camera(view, W, H), 'plain', 1, W, H, view.zoom));
-          drawScene(ctx, scene, { view, W, H, on: ON, t: Math.round(t * 5) / 5, cover, lang });
-        }}
-      />
-      <Bar clock={clock} end={WAVES_END} now={now} label={en ? 'Seconds after the start' : 'Segundos después del inicio'} />
-    </div>
-  );
-};
-
-const [START, SOON] = [-8, 2];
-const PlateScene: React.FC = () => {
-  const { lang } = useAtlas();
-  const en = lang === 'en';
-  // Starts when the rock of 2026 enters the picture; the full 24 million years are on the "In 3D" page
-  const clock = useClock(SOON - START, 0.75, { initial: prefersReducedMotion() ? -START : 0 });
-  const T = clock.t + START;
-  return (
-    <div ref={clock.ref}>
-      <DriftStage T={T} lift={autoLift(T)} className="story-stage" />
-      <Bar clock={clock} end={SOON - START} now={whenText(T, en)} label={en ? 'Millions of years' : 'Millones de años'} />
-    </div>
-  );
-};
-
-const GroundScene: React.FC = () => {
-  const { lang } = useAtlas();
-  const en = lang === 'en';
-  const clock = useClock(3, 0.45, { initial: prefersReducedMotion() ? 3 : 0 });
-  const phase = clock.t < 0.6 ? 0 : clock.t < 1.8 ? 1 : 2;
-  return (
-    <div ref={clock.ref}>
-      <GeologyStage className="story-stage" stretch={phase ? 5 : 1} open={phase === 2} paint="rock" picked="centro" />
-      <div className="seg story-seg" role="group" aria-label={en ? 'View' : 'Vista'}>
-        {[en ? 'Real height' : 'Altura real', en ? '5 times taller' : '5 veces más alto', en ? 'Cut open' : 'Cortado'].map((name, i) => (
-          <button key={name} type="button" className={phase === i ? 'active' : ''} aria-pressed={phase === i} onClick={() => clock.seek([0, 1.2, 3][i])}>{name}</button>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-const ShakeScene: React.FC = () => {
-  const { lang } = useAtlas();
-  const en = lang === 'en';
-  const clock = useClock(END_S, 0.4, { initial: prefersReducedMotion() ? 6.2 : 0 });
-  const t = clock.t;
-  const now = t < P_AT ? (en ? 'Waves climb' : 'Las ondas suben') : t < S_AT ? (en ? 'Quick wave: a jolt' : 'Onda rápida: un golpe') : t < 8 ? (en ? 'Strong wave: sideways' : 'Onda fuerte: de lado a lado') : en ? 'Soft ground swings on' : 'El suelo blando sigue';
-  return (
-    <div ref={clock.ref}>
-      <ShakeStage t={t} />
-      <Bar clock={clock} end={END_S} now={now} label={en ? 'Moment in the shaking' : 'Momento de la sacudida'} />
-    </div>
-  );
 };
 
 interface Chapter {
@@ -136,7 +42,7 @@ interface Chapter {
 
 /** The whole atlas told once, from the break to the open questions. One idea and one picture per chapter. */
 export const StoryView: React.FC = () => {
-  const { data, lang, openLab, setActiveTab, applyPreset, openVerifySources } = useAtlas();
+  const { data, lang, setActiveTab, applyPreset, openVerifySources } = useAtlas();
   const en = lang === 'en';
   const scroller = useRef<HTMLDivElement>(null);
   const [at, setAt] = useState(0);
@@ -164,8 +70,8 @@ export const StoryView: React.FC = () => {
   const hypo = ev.distance_to_pereira.hypocentral_km;
   const [p, s] = [P_SPEED_KM_S, S_SPEED_KM_S].map((v) => Math.round(arrival(hypo, v)));
   const wide = data.municipalComparison.wide_damage;
-  const [marks, visible] = (['marked', 'roofs_clear'] as const).map((k) => wide.cities.Pereira[k] + wide.cities.Dosquebradas[k]);
-  const packed = wide.soil_test.hottest_marked + wide.dosquebradas_hotspot.marked;
+  const checks = data.municipalComparison.ground_checks;
+  const { Pereira: sqP, Dosquebradas: sqD } = checks.squares;
   const survey = data.municipalComparison.field_survey.homes.cities;
   const hurt = survey.Pereira.affected + survey.Dosquebradas.affected;
   const media = data.media.items;
@@ -178,37 +84,34 @@ export const StoryView: React.FC = () => {
 
   const chapters: Chapter[] = [
     {
-      id: 'break',
-      title: en ? 'It began deep down and far away' : 'Empezó muy abajo y lejos de aquí',
-      text: en
-        ? `At 7:34 in the morning a piece of rock snapped, ${depth} km below San José del Palmar and ${far} km from Pereira on the map. A quick, weak wave arrived after about ${p} seconds. The strong shaking came about ${s - p} seconds later.`
-        : `A las 7:34 de la mañana se quebró un trozo de roca, ${depth} km por debajo de San José del Palmar y a ${far} km de Pereira en el mapa. Una onda rápida y débil llegó tras unos ${p} segundos. La sacudida fuerte llegó unos ${s - p} segundos después.`,
-      look: en ? 'The blue ball grows faster than the red one. Red is the shaking that breaks buildings.' : 'La bola azul crece más rápido que la roja. La roja es la sacudida que rompe edificios.',
-      body: <BreakScene />,
-      sources: ['SRC-001', 'SRC-027'],
-      deeper: { label: en ? 'Explore the break in 3D' : 'Explorar la ruptura en 3D', go: () => openLab('break') },
-    },
-    {
       id: 'plates',
       title: en ? 'The push behind it is millions of years old' : 'El empuje que hay detrás lleva millones de años',
       text: en
-        ? 'The floor of the Pacific slides under South America, about 5 cm a year. The rock that broke in 2026 was once sea floor. It has been sinking and bending ever since it went under.'
-        : 'El fondo del Pacífico se mete bajo Suramérica, unos 5 cm por año. La roca que se rompió en 2026 fue alguna vez fondo del mar. Desde que se hundió, sigue bajando y doblándose.',
-      look: en ? 'The yellow dot is the rock that broke in 2026. Watch it arrive with the striped sea floor and ride down under the land.' : 'El punto amarillo es la roca que se rompió en 2026. Mira cómo llega con el fondo del mar a franjas y baja con él bajo la tierra.',
-      body: <PlateScene />,
-      sources: data.tectonics.source_ids,
-      deeper: { label: en ? 'Go through the ages step by step' : 'Recorrer las épocas paso a paso', go: () => openLab('plates') },
+        ? 'The floor of the Pacific slides under South America, about 5 cm a year. That push raised the Andes and feeds the volcanoes. The rock that broke in 2026 was once sea floor.'
+        : 'El fondo del Pacífico se mete bajo Suramérica, unos 5 cm por año. Ese empuje levantó los Andes y alimenta los volcanes. La roca que se rompió en 2026 fue alguna vez fondo del mar.',
+      look: en ? 'the yellow dot. It is the rock that broke in 2026. Watch it arrive with the old sea floor and ride down under the land.' : 'el punto amarillo. Es la roca que se rompió en 2026. Mira cómo llega con el antiguo fondo del mar y baja con él bajo la tierra.',
+      body: <><ScaleTrail at={1} /><PlateDrift /></>,
+      sources: [...data.tectonics.source_ids, 'SRC-024'],
+    },
+    {
+      id: 'break',
+      title: en ? 'Then the rock snapped, deep down and far away' : 'Entonces la roca se quebró, muy abajo y lejos de aquí',
+      text: en
+        ? `At 7:34 in the morning it broke, ${depth} km below San José del Palmar and ${far} km from Pereira on the map. A quick, weak wave arrived after about ${p} seconds. The strong shaking came about ${s - p} seconds later.`
+        : `A las 7:34 de la mañana se rompió, ${depth} km por debajo de San José del Palmar y a ${far} km de Pereira en el mapa. Una onda rápida y débil llegó tras unos ${p} segundos. La sacudida fuerte llegó unos ${s - p} segundos después.`,
+      look: en ? 'the blue ball. It grows faster than the red one. Red is the shaking that breaks buildings.' : 'la bola azul. Crece más rápido que la roja. La roja es la sacudida que rompe edificios.',
+      body: <><ScaleTrail at={2} /><UndergroundView /></>,
+      sources: data.underground.source_ids,
     },
     {
       id: 'ground',
-      title: en ? 'Then the waves met soft ground' : 'Luego las ondas encontraron suelo blando',
+      title: en ? 'The waves met soft ground' : 'Las ondas encontraron suelo blando',
       text: en
-        ? 'Pereira stands on old volcanic debris, topped by 20 to 25 metres of soft ash in the centre. Dosquebradas fills a valley of lake mud and sand, up to about 70 metres deep.'
-        : 'Pereira está sobre antiguos escombros volcánicos, cubiertos en el centro por 20 a 25 metros de ceniza blanda. Dosquebradas llena un valle de lodo y arena de lago, de hasta unos 70 metros.',
-      look: en ? 'The hills are stretched upwards so you can see them. In the cut, a blurred edge means nobody knows exactly where the layer ends.' : 'Las colinas están estiradas hacia arriba para que se vean. En el corte, un borde borroso significa que nadie sabe exactamente dónde termina la capa.',
-      body: <GroundScene />,
-      sources: ['SRC-011', 'SRC-012', 'SRC-024', 'SRC-026', 'SRC-030'],
-      deeper: { label: en ? 'Compare the ground place by place' : 'Comparar el suelo lugar por lugar', go: () => openLab('ground') },
+        ? 'Pereira stands on old volcanic debris, topped by 20 to 25 metres of soft ash in the centre. The valley floor of Dosquebradas is filled with river and lake deposits, up to about 70 metres deep.'
+        : 'Pereira está sobre antiguos escombros volcánicos, cubiertos en el centro por 20 a 25 metros de ceniza blanda. El fondo del valle de Dosquebradas está lleno de depósitos de río y de lago, de hasta unos 70 metros.',
+      look: en ? 'the thin orange line at the top of the cut. That is the soft ash the city stands on. Dashed edges and question marks mean nobody measured it there.' : 'la línea naranja delgada arriba del corte. Es la ceniza blanda sobre la que está la ciudad. Los bordes discontinuos y los signos de pregunta indican que nadie lo midió allí.',
+      body: <><ScaleTrail at={3} /><GeologyBlock /></>,
+      sources: ['SRC-011', 'SRC-012', 'SRC-077', 'SRC-024', 'SRC-026', 'SRC-030', 'SRC-049'],
     },
     {
       id: 'buildings',
@@ -216,16 +119,15 @@ export const StoryView: React.FC = () => {
       text: en
         ? 'The same wave arrives under three kinds of ground. Soft ground slows it down, the energy piles up, and the swing grows, much like jelly on a plate. This is the leading explanation. It has not been proven for this earthquake.'
         : 'La misma onda llega bajo tres tipos de suelo. El suelo blando la frena, la energía se acumula y el vaivén crece, como una gelatina en un plato. Es la explicación principal. No está demostrada para este sismo.',
-      look: en ? 'Walls turn from yellow to red the more they bend. Compare the same building on firm and on soft ground.' : 'Los muros pasan de amarillo a rojo cuanto más se doblan. Compara el mismo edificio en suelo firme y en suelo blando.',
-      body: <ShakeScene />,
+      look: en ? 'the lines below the picture. They work like a seismograph. Compare the same building on firm and on soft ground.' : 'las líneas bajo la imagen. Funcionan como un sismógrafo. Compara el mismo edificio en suelo firme y en suelo blando.',
+      body: <><ScaleTrail at={4} /><ShakeBlock /></>,
       sources: ['SRC-011', 'SRC-012', 'SRC-031'],
-      deeper: { label: en ? 'Try quick and slow shaking' : 'Probar sacudidas rápidas y lentas', go: () => openLab('buildings') },
     },
     ...(shots.length
       ? [{
           id: 'photos',
           title: en ? 'What real buildings can teach us' : 'Lo que nos enseñan los edificios reales',
-          text: en ? 'Each example explains one thing about how buildings behave. They show single places, not the whole city.' : 'Cada ejemplo explica algo sobre cómo se comportan los edificios. Muestran lugares concretos, no toda la ciudad.',
+          text: en ? 'Each example explains one thing about how buildings behave. They show single places, not the whole city. Two pictures come from other earthquakes and say so.' : 'Cada ejemplo explica algo sobre cómo se comportan los edificios. Muestran lugares concretos, no toda la ciudad. Dos fotos son de otros sismos y lo indican.',
           body: <div className="media-grid">{shots.map((m) => <MediaCard key={m.id} m={m} />)}</div>,
           sources: [...new Set(shots.map((m) => m.source))],
           deeper: { label: en ? 'All news and social media reports' : 'Todos los reportes de prensa y redes', go: () => setActiveTab('impact') },
@@ -233,37 +135,26 @@ export const StoryView: React.FC = () => {
       : []),
     {
       id: 'where',
-      title: en ? 'The collapses were packed into a few neighbourhoods' : 'Los colapsos se concentraron en unos pocos barrios',
+      title: en ? 'Where the damage was found' : 'Dónde se encontró el daño',
       text: en
-        ? `A computer searched a satellite picture of both cities for broken roofs. It marked ${n(marks)} of about ${n(Math.round(visible / 1000) * 1000)}. ${Math.round((100 * packed) / marks)}% of them lie in four districts of Pereira and around ${wide.dosquebradas_hotspot.name} in Dosquebradas.`
-        : `Un computador buscó techos rotos en una imagen satelital de las dos ciudades. Marcó ${n(marks)} de unos ${n(Math.round(visible / 1000) * 1000)}. El ${Math.round((100 * packed) / marks)}% está en cuatro comunas de Pereira y alrededor de ${wide.dosquebradas_hotspot.name}, en Dosquebradas.`,
+        ? `Four kinds of sources side by side: people who went there, the geographic institute, satellite experts and a computer. In ${sqP.heavy_twice} squares in Pereira and ${sqD.heavy_twice} in Dosquebradas, at least two of them recorded heavy damage.`
+        : `Cuatro tipos de fuentes, una al lado de la otra: personas que fueron al lugar, el instituto geográfico, expertos en satélites y un computador. En ${sqP.heavy_twice} cuadros de Pereira y ${sqD.heavy_twice} de Dosquebradas, al menos dos registraron daño grave.`,
       look: en
-        ? `dark red squares, where most roofs broke. Pale squares are not safe squares: cracked walls do not show from above, and most damaged homes are still standing.`
-        : `los cuadros rojo oscuro, donde se rompieron más techos. Un cuadro claro no es un cuadro a salvo: los muros agrietados no se ven desde arriba, y la mayoría de las viviendas dañadas sigue en pie.`,
-      body: (
-        <>
-          <GeologyStage className="story-stage" stretch={3} open={false} paint="damage" picked={null} />
-          <div className="soil-key">
-            <strong>{en ? 'Broken roofs per 1,000' : 'Techos rotos por cada 1.000'}</strong>
-            {RATE_STEPS.map((k) => <span key={k.min}><i style={{ background: k.color }} />{k.label}</span>)}
-            <span><i style={{ background: GEO_COLORS.unchecked }} />{en ? 'no clear view' : 'sin vista clara'}</span>
-          </div>
-          <HowSureWide />
-        </>
-      ),
-      sources: ['SRC-067', 'SRC-068', 'SRC-070', 'SRC-023'],
-      deeper: { label: en ? 'Open the damage map' : 'Abrir el mapa de daños', go: map('rate') },
+        ? 'the darkest squares, where the sources agree. A pale square is not a safe square. And Pereira has more sources than Dosquebradas, which alone can make it look worse.'
+        : 'los cuadros más oscuros, donde las fuentes coinciden. Un cuadro claro no es un cuadro a salvo. Y Pereira tiene más fuentes que Dosquebradas, y solo eso ya puede hacer que se vea peor.',
+      body: <><DamageHills /><HowSureAll /><HowSureWide /></>,
+      sources: [...new Set([...checks.source_ids, 'SRC-067', 'SRC-068', 'SRC-006', 'SRC-007', 'SRC-023'])],
+      deeper: { label: en ? 'Open the map, one source at a time' : 'Abrir el mapa, fuente por fuente', go: map('rate') },
     },
     {
       id: 'match',
-      title: en ? 'Do the collapses follow the ground? Only partly' : '¿Los colapsos siguen al suelo? Solo en parte',
+      title: en ? 'Did the damage follow the ground? In part, perhaps' : '¿El daño siguió al suelo? En parte, quizás',
       text: en
-        ? 'Broken roofs were more common on soft ground. But most of that comes from four districts. In the rest of Pereira, soft and firm ground look alike.'
-        : 'Los techos rotos fueron más comunes en suelo blando. Pero casi todo viene de cuatro comunas. En el resto de Pereira, el suelo blando y el firme se parecen.',
-      look: en ? 'the two upper bars are far apart, the two lower ones are almost equal. So the ground alone does not explain where buildings collapsed.' : 'las dos barras de arriba son muy distintas y las dos de abajo casi iguales. Así que el suelo por sí solo no explica dónde colapsaron los edificios.',
+        ? 'On soft ground, inspectors found more unfit buildings. But they also went there far more often, and of the buildings they looked at, about the same share was unfit on both.'
+        : 'En suelo blando, los inspectores encontraron más edificios inhabitables. Pero también fueron allí con mucha más frecuencia, y de los edificios que miraron, casi la misma proporción era inhabitable en ambos suelos.',
+      look: en ? 'the two pairs of bars. The first pair is far apart, the second almost equal. Neither is the whole answer.' : 'los dos pares de barras. El primero es muy distinto y el segundo casi igual. Ninguno es la respuesta completa.',
       body: <SoilDamage />,
-      sources: wide.source_ids,
-      deeper: { label: en ? 'See every kind of ground' : 'Ver cada tipo de suelo', go: () => openLab('ground') },
+      sources: [...new Set([...checks.source_ids, ...wide.source_ids])],
     },
     {
       id: 'height',
@@ -274,12 +165,11 @@ export const StoryView: React.FC = () => {
       look: en ? 'the two red bars. Low and very tall buildings did better.' : 'las dos barras rojas. Los edificios bajos y los muy altos salieron mejor.',
       body: <HeightDamage />,
       sources: ['SRC-071'],
-      deeper: { label: en ? 'See how height changes the shaking' : 'Ver cómo la altura cambia la sacudida', go: () => openLab('buildings') },
     },
     {
       id: 'people',
-      title: en ? 'On the ground, the damage is far bigger' : 'En el lugar, el daño es mucho mayor',
-      text: en ? `The official damage survey counts ${n(hurt)} damaged homes in both cities. Dosquebradas was hit harder than the satellite pictures suggest: a larger share of its homes is damaged than in Pereira.` : `El censo oficial de daños suma ${n(hurt)} viviendas dañadas en las dos ciudades. Dosquebradas sufrió más de lo que sugieren las imágenes satelitales: tiene un porcentaje mayor de viviendas dañadas que Pereira.`,
+      title: en ? 'Behind the squares are tens of thousands of homes' : 'Detrás de los cuadros hay decenas de miles de hogares',
+      text: en ? `The official damage survey counts ${n(hurt)} damaged homes in both cities. In Dosquebradas a larger share of homes is damaged than in Pereira, although far fewer places there were checked in public view.` : `El censo oficial de daños suma ${n(hurt)} viviendas dañadas en las dos ciudades. En Dosquebradas el porcentaje de viviendas dañadas es mayor que en Pereira, aunque allí hay muchos menos lugares con datos públicos.`,
       body: (
         <>
         <CitySurvey />
@@ -298,24 +188,27 @@ export const StoryView: React.FC = () => {
       title: en ? 'What nobody knows yet' : 'Lo que nadie sabe todavía',
       text: en ? 'An honest map has holes. These are the biggest ones.' : 'Un mapa honesto tiene huecos. Estos son los más grandes.',
       body: (
+        <>
         <ul className="story-gaps">
           {(en
             ? [
                 ['How hard did it shake inside the cities?', 'USGS lists no trusted recording there. A new study shows three from Pereira, but other scientists have not checked it yet.'],
-                ['Which parts of Dosquebradas were hit?', 'We know how many homes are damaged, but not where. The survey is published for the whole city only, and from above a computer sees roofs, not cracked walls.'],
-                ['Where exactly does each kind of ground begin?', 'For Pereira we use the city\'s own map, though it does not say how precisely it was surveyed. For Dosquebradas we found no public map, so its outlines are placed by hand.'],
+                ['Which parts of Dosquebradas were hit worst?', `The city counts ${n(survey.Dosquebradas.affected)} damaged homes but does not publish where. We found ${n(checks.gas.total)} notes by the gas company and areas marked by the geographic institute. They show some places, not the whole picture.`],
+                ['Where exactly does each kind of ground begin?', 'For Pereira we use the city\'s own map, though it does not say how precisely it was surveyed. For Dosquebradas we found a copy of the zones from the study of 1999 to 2000. It does not name its origin, but it fits the study.'],
                 ['Was it really the ground?', 'Buildings of four and five floors came off worst, wherever that comes from. A new study also links damage in Pereira to blocks with poorer basic services. We found no work that separates these effects.'],
               ]
             : [
                 ['¿Qué tan fuerte se movió dentro de las ciudades?', 'El USGS no incluye allí ningún registro confiable. Un estudio nuevo muestra tres de Pereira, pero otros científicos aún no lo han revisado.'],
-                ['¿Qué partes de Dosquebradas sufrieron más?', 'Sabemos cuántas viviendas están dañadas, pero no dónde. El censo solo se publica para toda la ciudad, y desde arriba un computador ve techos, no muros agrietados.'],
-                ['¿Dónde empieza exactamente cada tipo de suelo?', 'Para Pereira usamos el mapa de la propia ciudad, que no indica con qué precisión se levantó. Para Dosquebradas no encontramos un mapa público, así que sus contornos están puestos a mano.'],
+                ['¿Qué partes de Dosquebradas sufrieron más?', `La ciudad cuenta ${n(survey.Dosquebradas.affected)} viviendas dañadas, pero no publica dónde están. Encontramos ${n(checks.gas.total)} notas de la empresa de gas y áreas marcadas por el instituto geográfico. Muestran algunos lugares, no todo el panorama.`],
+                ['¿Dónde empieza exactamente cada tipo de suelo?', 'Para Pereira usamos el mapa de la propia ciudad, que no indica con qué precisión se levantó. Para Dosquebradas encontramos una copia de las zonas del estudio de 1999 a 2000. No indica su origen, pero encaja con el estudio.'],
                 ['¿De verdad fue el suelo?', 'Los edificios de cuatro y cinco pisos salieron peor, sea cual sea la razón. Un estudio nuevo relaciona además el daño en Pereira con manzanas con peores servicios básicos. No encontramos ningún trabajo que separe estos efectos.'],
               ]
           ).map(([q, a]) => <li key={q}><strong>{q}</strong><span>{a}</span></li>)}
         </ul>
+        <ChapterFold id="records" title={en ? 'The few recordings there are' : 'Los pocos registros que existen'}><PereiraRecordings /><StationTable /></ChapterFold>
+        </>
       ),
-      sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-067', 'SRC-069', 'SRC-070', 'SRC-071', 'SRC-011', 'SRC-066'],
+      sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-067', 'SRC-069', 'SRC-070', 'SRC-071', 'SRC-075', 'SRC-076', 'SRC-077', 'SRC-066'],
       deeper: { label: en ? 'Five ideas that need proof' : 'Cinco ideas que necesitan pruebas', go: () => setActiveTab('hypotheses') },
     },
     {
@@ -387,7 +280,7 @@ export const StoryView: React.FC = () => {
         <div>
           {([
             [() => setActiveTab('map'), en ? 'Map' : 'Mapa', en ? 'Tap your neighbourhood and see what is known.' : 'Toca tu barrio y mira qué se sabe.'],
-            [() => openLab('break'), en ? 'In 3D' : 'En 3D', en ? 'Turn the scenes, change the settings, read the details.' : 'Gira las escenas, cambia los ajustes, lee los detalles.'],
+            [() => setActiveTab('ready'), en ? 'Be ready' : 'Prepárate', en ? 'What to do when it shakes, and what to check at home.' : 'Qué hacer cuando tiembla y qué revisar en casa.'],
             [() => setActiveTab('audit'), en ? 'Evidence' : 'Pruebas', en ? 'Every record with its source and date.' : 'Cada registro con su fuente y fecha.'],
           ] as Array<[() => void, string, string]>).map(([go, a, b]) => (
             <button key={a} type="button" onClick={go}><strong>{a} <ArrowRight size={16} /></strong><span>{b}</span></button>

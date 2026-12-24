@@ -1,6 +1,6 @@
 import React from 'react';
 import { useAtlas } from '../context/AppContext';
-import { HowSure } from './Plain';
+import { ChapterFold, HowSure } from './Plain';
 
 /** Pereira's official zones, from the firmest to the softest in the building decree. */
 const GROUNDS: Record<string, { en: string; es: string; color: string }> = {
@@ -15,92 +15,148 @@ const GROUNDS: Record<string, { en: string; es: string; color: string }> = {
 const SOFT = '#D97706';
 const FIRM = '#2E7D6F';
 
-/** Does the damage follow the ground? Short in the story, with every zone in the lab. */
-export const SoilDamage: React.FC<{ full?: boolean }> = ({ full = false }) => {
-  const { data, lang } = useAtlas();
-  if (!data) return null;
-  const en = lang === 'en';
-  const w = data.municipalComparison.wide_damage;
-  const t = w.soil_test;
-  const f = w.soil_test_fine;
-  const d1 = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const n = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO');
-  const sv = data.municipalComparison.field_survey.homes.cities;
-  const zones = [...w.soil.Pereira].sort((a, b) => a.fv - b.fv);
-  const max = Math.max(...zones.map((z) => z.high));
-  const districts = t.hottest_districts.map((k) => ({ 'Bostón': 'Boston', 'El Rocio': 'El Rocío' })[k] ?? k);
-  const list = districts.slice(0, -1).join(', ') + (en ? ' and ' : ' y ') + districts[districts.length - 1];
-  const spot = w.dosquebradas_hotspot;
-  const dq = (z: string) => w.soil.Dosquebradas.find((k) => k.zone === z)!;
-
-  const pair = (title: string, soft: number, firm: number) => (
+const Pair: React.FC<{ title: string; soft: number; firm: number; most: number; digits?: number }> = ({ title, soft, firm, most, digits = 0 }) => {
+  const en = useAtlas().lang === 'en';
+  const show = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return (
     <div className="soil-pair">
       <strong>{title}</strong>
       {([[en ? 'Soft ground' : 'Suelo blando', soft, SOFT], [en ? 'Firmer ground' : 'Suelo más firme', firm, FIRM]] as const).map(([name, v, color]) => (
         <div key={name} className="soil-bar">
           <span>{name}</span>
-          <span className="soil-track"><i style={{ width: `${(v / t.soft.per_1000) * 100}%`, background: color }} /></span>
-          <b className="mono">{d1(v)}</b>
+          <span className="soil-track"><i style={{ width: `${(v / most) * 100}%`, background: color }} /></span>
+          <b className="mono">{show(v)}</b>
         </div>
       ))}
     </div>
   );
+};
+
+/** Does the damage follow the ground? Two honest comparisons on top, every zone and the satellite count in the fold. */
+export const SoilDamage: React.FC = () => {
+  const { data, lang } = useAtlas();
+  if (!data) return null;
+  const en = lang === 'en';
+  const w = data.municipalComparison.wide_damage;
+  const g = data.municipalComparison.ground_checks;
+  const t = w.soil_test;
+  const q = g.soil_test;
+  const f = w.soil_test_fine;
+  const d1 = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const n = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO');
+  const r0 = (v: number) => n(Math.round(v));
+  const zones = [...g.zones].sort((a, b) => a.fv - b.fv);
+  const max = Math.max(...zones.map((z) => z.unfit_per_1000));
+  const districts = t.hottest_districts.map((k) => ({ 'Bostón': 'Boston', 'El Rocio': 'El Rocío' })[k] ?? k);
+  const list = districts.slice(0, -1).join(', ') + (en ? ' and ' : ' y ') + districts[districts.length - 1];
+  const dq = g.dosquebradas_zones.filter((z) => z.zone !== '4');
+  const DQ: Record<string, [string, string]> = {
+    1: ['Volcanic ash, 10 to 20 m', 'Ceniza volcánica, 10 a 20 m'], 2: ['Slopes with 8 m of ash', 'Laderas con 8 m de ceniza'], 3: ['Valley floor, river and lake deposits', 'Fondo del valle, depósitos de río y lago'], 5: ['Man-made fill', 'Rellenos'],
+  };
 
   return (
     <div className="soil-damage card">
-      <p className="soil-unit">{en ? 'Broken roofs marked on the satellite picture, for every 1,000 roofs in Pereira' : 'Techos rotos marcados en la imagen satelital, por cada 1.000 techos de Pereira'}</p>
+      <p className="soil-unit">{en ? 'Pereira, buildings that inspectors found unfit to live in' : 'Pereira, edificios que los inspectores encontraron inhabitables'}</p>
       <div className="soil-pairs">
-        {pair(en ? 'All of Pereira' : 'Todo Pereira', t.soft.per_1000, t.firm.per_1000)}
-        {pair(en ? 'Without the four hardest-hit districts' : 'Sin las cuatro comunas más golpeadas', t.without_hottest.soft.per_1000, t.without_hottest.firm.per_1000)}
+        <Pair title={en ? 'Of every 1,000 buildings standing there' : 'De cada 1.000 edificios que hay allí'} soft={q.soft.unfit_per_1000} firm={q.firm.unfit_per_1000} most={50} />
+        <Pair title={en ? 'Of every 100 buildings they inspected' : 'De cada 100 edificios que inspeccionaron'} soft={q.soft.unfit_pct} firm={q.firm.unfit_pct} most={50} />
       </div>
-      <p className="soil-note">{en ? `The four districts are ${list}.` : `Las cuatro comunas son ${list}.`}</p>
+      <p className="soil-note">
+        {en
+          ? `Per building, soft ground looks ${d1(q.ratio_per_building)} times worse. But inspectors also went there ${d1(q.ratio_visits)} times as often. We do not know how much of that is because there was more to see, and how much because of who asked for a visit.`
+          : `Por edificio, el suelo blando parece ${d1(q.ratio_per_building)} veces peor. Pero los inspectores también fueron allí ${d1(q.ratio_visits)} veces más. No sabemos cuánto se debe a que había más daño y cuánto a quién pidió la visita.`}
+      </p>
 
-      {full && (
-        <>
-          <h3>{en ? 'Every kind of ground, from firmest to softest' : 'Cada tipo de suelo, del más firme al más blando'}</h3>
-          <p>{en ? 'If the ground alone decided, the bars would get longer from top to bottom. They do not. The deepest ash has one of the shortest bars.' : 'Si solo el suelo decidiera, las barras crecerían de arriba hacia abajo. No es así. La ceniza más profunda tiene una de las barras más cortas.'}</p>
-          <ul className="soil-zones">
-            {zones.map((z) => (
-              <li key={z.zone}>
-                <span className="soil-name"><i style={{ background: GROUNDS[z.zone].color }} />{GROUNDS[z.zone][lang]}</span>
-                <span className="soil-track">
-                  <i style={{ width: `${(z.per_1000 / max) * 100}%`, background: '#C2432F' }} />
-                  <em style={{ left: `${(z.low / max) * 100}%`, width: `${((z.high - z.low) / max) * 100}%` }} />
-                </span>
-                <b className="mono">{d1(z.per_1000)}</b>
-                <small>{en ? `${n(z.marked)} of ${n(z.roofs_clear)} roofs` : `${n(z.marked)} de ${n(z.roofs_clear)} techos`}</small>
-              </li>
-            ))}
-          </ul>
-          <p className="soil-note">{en ? 'The thin line shows how the result moves when another map of roofs is used.' : 'La línea delgada muestra cuánto cambia el resultado con otro mapa de techos.'}</p>
-          <h3>{en ? 'And Dosquebradas?' : '¿Y Dosquebradas?'}</h3>
-          <p>
-            {en
-              ? `${n(spot.marked)} of the ${n(spot.marked_in_city)} marked roofs lie within ${spot.radius_m} metres of ${spot.name}. The deep, muddy valley floor shows ${d1(dq('3').per_1000)} per 1,000, much like the city as a whole (${d1(w.cities.Dosquebradas.per_1000)}). So this picture does not show that the valley was hit harder than the rest. But the survey on the ground found more damage in Dosquebradas than in Pereira: ${d1(sv.Dosquebradas.affected_pct)}% of homes against ${d1(sv.Pereira.affected_pct)}%. It does not say in which neighbourhoods. We also placed the outlines of the ground there by hand.`
-              : `${n(spot.marked)} de los ${n(spot.marked_in_city)} techos marcados están a menos de ${spot.radius_m} metros de ${spot.name}. El fondo hondo y lodoso del valle muestra ${d1(dq('3').per_1000)} por cada 1.000, parecido a toda la ciudad (${d1(w.cities.Dosquebradas.per_1000)}). Así que esta imagen no muestra que el valle haya sufrido más que el resto. Pero el censo en el lugar encontró más daño en Dosquebradas que en Pereira: ${d1(sv.Dosquebradas.affected_pct)}% de las viviendas frente a ${d1(sv.Pereira.affected_pct)}%. No dice en qué barrios. Además, allí pusimos a mano los contornos del suelo.`}
-          </p>
-        </>
-      )}
+      <ChapterFold id="soil" title={en ? 'Every kind of ground, the view from space, and Dosquebradas' : 'Cada tipo de suelo, la vista desde el espacio y Dosquebradas'}>
+        <h3>{en ? 'Every kind of ground, from firmest to softest' : 'Cada tipo de suelo, del más firme al más blando'}</h3>
+        <p>{en ? 'Unfit buildings per 1,000. If the ground alone decided, the bars would get longer from top to bottom. They do not. The deepest ash has one of the shorter bars.' : 'Edificios inhabitables por cada 1.000. Si solo el suelo decidiera, las barras crecerían de arriba hacia abajo. No es así. La ceniza más profunda tiene una de las barras más cortas.'}</p>
+        <ul className="soil-zones">
+          {zones.map((z) => (
+            <li key={z.zone}>
+              <span className="soil-name"><i style={{ background: GROUNDS[z.zone].color }} />{GROUNDS[z.zone][lang]}</span>
+              <span className="soil-track"><i style={{ width: `${(z.unfit_per_1000 / max) * 100}%`, background: '#C2432F' }} /></span>
+              <b className="mono">{r0(z.unfit_per_1000)}</b>
+              <small>{en ? `${n(z.unfit)} unfit of ${n(z.inspected)} inspected, ${n(z.buildings)} buildings in all` : `${n(z.unfit)} inhabitables de ${n(z.inspected)} inspeccionados, ${n(z.buildings)} edificios en total`}</small>
+            </li>
+          ))}
+        </ul>
 
-      <HowSure
-        title={en ? 'How sure is this comparison?' : '¿Qué tan segura es esta comparación?'}
-        items={en ? [
-          ['#0F766E', 'From the city: the kinds of ground', 'The outlines are the city\'s own. We call a zone soft if the building decree expects slow shaking to at least double there: zones 3, 4, 6 and 7. We made that choice without looking at the damage.'],
-          ['#B45309', 'Only what shows from above', 'Broken roofs mean collapse or very heavy damage. Cracked but standing buildings are missing here, and they are the majority. Soft ground may matter more or less for them.'],
-          ['#0F766E', 'Same answer with a finer map', `The city put a more detailed ground map online in September 2026. There soft ground has ${d1(f.ratio)} times the rate of firm ground, and ${d1(f.ratio_without_hottest)} times without the four districts.`],
-          ['#B45309', 'Rough: where a zone ends', `Moving the outlines by up to ${t.shift_m} metres changes the gap from ${d1(t.ratio)} times to anything between ${d1(t.ratio_moved[0])} and ${d1(t.ratio_moved[1])} times.`],
-          ['#B45309', 'Depends on the map of roofs', `With three different maps of roofs the gap is ${d1(t.ratio_versions[0])} to ${d1(t.ratio_versions[1])} times. Without the four districts it is ${d1(t.ratio_without_hottest_versions[0])} to ${d1(t.ratio_without_hottest_versions[1])} times.`],
-          ['#64748B', 'Not known: the buildings', 'The centre also has older and taller buildings. We have no open data on the age, height or material of each building, so we cannot separate buildings from ground.'],
-        ] : [
-          ['#0F766E', 'De la ciudad: los tipos de suelo', 'Los contornos son los de la propia ciudad. Llamamos blanda a una zona si el decreto de construcción espera que allí la sacudida lenta al menos se duplique: zonas 3, 4, 6 y 7. Lo decidimos sin mirar el daño.'],
-          ['#B45309', 'Solo lo que se ve desde arriba', 'Un techo roto significa colapso o daño muy grave. Aquí faltan los edificios agrietados que siguen en pie, y son la mayoría. En ellos el suelo blando puede pesar más o menos.'],
-          ['#0F766E', 'La misma respuesta con un mapa más fino', `La ciudad publicó en septiembre de 2026 un mapa de suelos más detallado. Allí el suelo blando tiene ${d1(f.ratio)} veces la tasa del firme, y ${d1(f.ratio_without_hottest)} veces sin las cuatro comunas.`],
-          ['#B45309', 'Aproximado: dónde termina una zona', `Al mover los contornos hasta ${t.shift_m} metros, la diferencia pasa de ${d1(t.ratio)} veces a cualquier valor entre ${d1(t.ratio_moved[0])} y ${d1(t.ratio_moved[1])} veces.`],
-          ['#B45309', 'Depende del mapa de techos', `Con tres mapas de techos distintos, la diferencia va de ${d1(t.ratio_versions[0])} a ${d1(t.ratio_versions[1])} veces. Sin las cuatro comunas, de ${d1(t.ratio_without_hottest_versions[0])} a ${d1(t.ratio_without_hottest_versions[1])} veces.`],
-          ['#64748B', 'No se sabe: los edificios', 'En el centro también hay edificios más antiguos y altos. No tenemos datos abiertos sobre la edad, la altura o el material de cada edificio, así que no podemos separar los edificios del suelo.'],
-        ]}
-      />
+        <h3>{en ? 'Without the four hardest-hit districts' : 'Sin las cuatro comunas más golpeadas'}</h3>
+        <p>{en ? `${list} have most of the damage. Without them, 1,000 buildings on soft ground include ${r0(q.without_hottest.soft.unfit_per_1000)} unfit ones, against ${r0(q.without_hottest.firm.unfit_per_1000)} on firmer ground. Among inspected buildings the order even turns around: ${r0(q.without_hottest.soft.unfit_pct)} against ${r0(q.without_hottest.firm.unfit_pct)} of every 100.` : `${list} concentran la mayor parte del daño. Sin ellas, de 1.000 edificios en suelo blando ${r0(q.without_hottest.soft.unfit_per_1000)} son inhabitables, frente a ${r0(q.without_hottest.firm.unfit_per_1000)} en suelo más firme. Entre los inspeccionados el orden incluso se invierte: ${r0(q.without_hottest.soft.unfit_pct)} frente a ${r0(q.without_hottest.firm.unfit_pct)} de cada 100.`}</p>
+
+        <h3>{en ? 'Same height, different ground' : 'Misma altura, distinto suelo'}</h3>
+        <p>{en ? 'Unfit, of every 100 inspected. Buildings with four and five floors do worst on both kinds of ground.' : 'Inhabitables, de cada 100 inspeccionados. Los de cuatro y cinco pisos salen peor en los dos tipos de suelo.'}</p>
+        <div className="table-scroll">
+          <table className="audit-table">
+            <thead><tr><th>{en ? 'Floors' : 'Pisos'}</th><th>{en ? 'Soft ground' : 'Suelo blando'}</th><th>{en ? 'Firmer ground' : 'Suelo más firme'}</th></tr></thead>
+            <tbody>{q.by_floors.map((k) => <tr key={k.from}><td>{k.to === null ? `${k.from}+` : k.from === k.to ? k.from : `${k.from}–${k.to}`}</td><td className="mono">{d1(k.soft.unfit_pct)} ({k.soft.unfit}/{k.soft.inspected})</td><td className="mono">{d1(k.firm.unfit_pct)} ({k.firm.unfit}/{k.firm.inspected})</td></tr>)}</tbody>
+          </table>
+        </div>
+
+        <h3>{en ? 'Seen from space: broken roofs per 1,000' : 'Visto desde el espacio: techos rotos por cada 1.000'}</h3>
+        <div className="soil-pairs">
+          <Pair digits={1} title={en ? 'All of Pereira' : 'Todo Pereira'} soft={t.soft.per_1000} firm={t.firm.per_1000} most={t.soft.per_1000} />
+          <Pair digits={1} title={en ? 'Without the four districts' : 'Sin las cuatro comunas'} soft={t.without_hottest.soft.per_1000} firm={t.without_hottest.firm.per_1000} most={t.soft.per_1000} />
+        </div>
+
+        <h3>{en ? 'And Dosquebradas?' : '¿Y Dosquebradas?'}</h3>
+        <p>{en ? 'Each source points to a different kind of ground. So we cannot say that the soft valley floor was hit harder, or that it was not. All numbers are per 1,000 buildings.' : 'Cada fuente señala un tipo de suelo distinto. Así que no podemos decir que el fondo blando del valle sufriera más, ni que no. Todos los números son por cada 1.000 edificios.'}</p>
+        <div className="table-scroll">
+          <table className="audit-table">
+            <thead><tr><th>{en ? 'Ground' : 'Suelo'}</th><th>{en ? 'Heavy damage noted by the gas company' : 'Daño grave anotado por la empresa de gas'}</th><th>{en ? 'Areas marked by IGAC' : 'Áreas marcadas por el IGAC'}</th><th>{en ? 'Broken roofs, computer' : 'Techos rotos, computador'}</th></tr></thead>
+            <tbody>{dq.map((z) => <tr key={z.zone}><td>{DQ[z.zone][en ? 0 : 1]}</td><td className="mono">{d1(z.gas_heavy_per_1000)} ({z.gas_heavy})</td><td className="mono">{d1(z.igac_per_1000)} ({z.igac_areas})</td><td className="mono">{d1(z.computer_per_1000)} ({z.computer_marked})</td></tr>)}</tbody>
+          </table>
+        </div>
+        <p className="soil-note">{en ? 'In brackets: the counts behind the rates. Many are small. The small Zone 4 is left out, because hardly anyone looked there.' : 'Entre paréntesis: los conteos detrás de las tasas. Muchos son pequeños. Falta la pequeña Zona 4, porque casi nadie miró allí.'}</p>
+
+        <HowSure
+          title={en ? 'How sure is this comparison?' : '¿Qué tan segura es esta comparación?'}
+          items={en ? [
+            ['#0F766E', 'From the city: the kinds of ground', 'The outlines are the city\'s own. We call a zone soft if the building decree expects slow shaking to at least double there: zones 3, 4, 6 and 7. We made that choice without looking at the damage.'],
+            ['#B45309', 'Inspected is not the same as all', `The city lists ${n(g.inspections.total)} inspections. ${n(g.inspections.placed)} have a position we can trust, and the rest are not counted here. A building without a visit may still be damaged.`],
+            ['#B45309', 'Rough: where a zone ends', `Moving the outlines by up to ${q.shift_m} metres changes the gap between soft and firm from ${d1(q.ratio_per_building)} times to anything between ${d1(q.ratio_moved[0])} and ${d1(q.ratio_moved[1])} times.`],
+            ['#B45309', 'From space only collapse shows', `Broken roofs mean collapse or very heavy damage. With three maps of roofs the gap is ${d1(t.ratio_versions[0])} to ${d1(t.ratio_versions[1])} times, without the four districts ${d1(t.ratio_without_hottest_versions[0])} to ${d1(t.ratio_without_hottest_versions[1])} times. A finer ground map gives ${d1(f.ratio)} and ${d1(f.ratio_without_hottest)} times.`],
+            ['#64748B', 'Not known: the buildings', 'The centre also has older buildings. We have no open data on the age or material of each one, so we cannot separate buildings from ground.'],
+          ] : [
+            ['#0F766E', 'De la ciudad: los tipos de suelo', 'Los contornos son los de la propia ciudad. Llamamos blanda a una zona si el decreto de construcción espera que allí la sacudida lenta al menos se duplique: zonas 3, 4, 6 y 7. Lo decidimos sin mirar el daño.'],
+            ['#B45309', 'Inspeccionado no es lo mismo que todo', `La ciudad registra ${n(g.inspections.total)} inspecciones. ${n(g.inspections.placed)} tienen una posición confiable y el resto no se cuenta aquí. Un edificio sin visita también puede estar dañado.`],
+            ['#B45309', 'Aproximado: dónde termina una zona', `Al mover los contornos hasta ${q.shift_m} metros, la diferencia entre blando y firme pasa de ${d1(q.ratio_per_building)} veces a cualquier valor entre ${d1(q.ratio_moved[0])} y ${d1(q.ratio_moved[1])} veces.`],
+            ['#B45309', 'Desde el espacio solo se ve el colapso', `Un techo roto significa colapso o daño muy grave. Con tres mapas de techos la diferencia va de ${d1(t.ratio_versions[0])} a ${d1(t.ratio_versions[1])} veces; sin las cuatro comunas, de ${d1(t.ratio_without_hottest_versions[0])} a ${d1(t.ratio_without_hottest_versions[1])} veces. Un mapa de suelos más fino da ${d1(f.ratio)} y ${d1(f.ratio_without_hottest)} veces.`],
+            ['#64748B', 'No se sabe: los edificios', 'En el centro también hay edificios más antiguos. No tenemos datos abiertos sobre la edad o el material de cada uno, así que no podemos separar los edificios del suelo.'],
+          ]}
+        />
+      </ChapterFold>
     </div>
+  );
+};
+
+/** What each source of the joined damage map is, and what it cannot tell. */
+export const HowSureAll: React.FC = () => {
+  const { data, lang } = useAtlas();
+  if (!data) return null;
+  const en = lang === 'en';
+  const g = data.municipalComparison.ground_checks;
+  const n = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO');
+  const both = (k: 'destroyed' | 'affected' | 'unconfirmed') => g.igac.Pereira[k] + g.igac.Dosquebradas[k];
+  return (
+    <HowSure
+      title={en ? 'Where do these squares come from?' : '¿De dónde salen estos cuadros?'}
+      items={en ? [
+        ['#0F766E', 'City inspectors, Pereira only', `${n(g.inspections.total)} buildings visited up to 25 November 2026. We show the ${n(g.inspections.on_map)} with a reliable position. "Unfit to live in" counts as heavy damage, "restricted use" as lighter.`],
+        ['#0E6BA8', 'Gas company, Dosquebradas only', `${n(g.gas.total)} notes from the first week. Nobody explains how the places were chosen. It is the only list with positions we found for Dosquebradas.`],
+        ['#B45309', 'Geographic institute (IGAC), both cities', `${n(both('destroyed') + both('affected') + both('unconfirmed'))} small areas marked destroyed, affected or to be confirmed. We found no description of the method.`],
+        ['#B45309', 'Computer and experts, from space', 'A computer read one satellite picture of both cities. Experts marked other pictures, mostly of central Pereira. From above, only collapse and very heavy damage show.'],
+        ['#64748B', 'Never added up', 'The sources count different things, and the same house can be in several. So a square takes the worst thing any source saw, not a sum. Pereira has more sources than Dosquebradas, which alone can make it look darker.'],
+        ['#64748B', 'Pale does not mean undamaged', 'It means someone looked and recorded nothing there. Do not judge a single house by this map.'],
+      ] : [
+        ['#0F766E', 'Inspectores de la ciudad, solo Pereira', `${n(g.inspections.total)} edificios visitados hasta el 25 de noviembre de 2026. Mostramos los ${n(g.inspections.on_map)} con posición confiable. "No habitable" cuenta como daño grave y "uso restringido" como menor.`],
+        ['#0E6BA8', 'Empresa de gas, solo Dosquebradas', `${n(g.gas.total)} notas de la primera semana. Nadie explica cómo se eligieron los lugares. Es la única lista con posiciones que encontramos para Dosquebradas.`],
+        ['#B45309', 'Instituto geográfico (IGAC), las dos ciudades', `${n(both('destroyed') + both('affected') + both('unconfirmed'))} áreas pequeñas marcadas como destruidas, afectadas o por confirmar. No encontramos una descripción del método.`],
+        ['#B45309', 'Computador y expertos, desde el espacio', 'Un computador leyó una imagen satelital de las dos ciudades. Los expertos marcaron otras imágenes, sobre todo del centro de Pereira. Desde arriba solo se ven colapsos y daños muy graves.'],
+        ['#64748B', 'Nunca se suman', 'Las fuentes cuentan cosas distintas, y la misma casa puede estar en varias. Por eso cada cuadro toma lo peor que vio alguna fuente, no una suma. Pereira tiene más fuentes que Dosquebradas, y solo eso ya puede oscurecerla.'],
+        ['#64748B', 'Claro no significa sin daño', 'Significa que alguien miró y no registró nada allí. No juzgues una casa con este mapa.'],
+      ]}
+    />
   );
 };
 

@@ -1088,53 +1088,53 @@
       "Dosquebradas": [
         {
           "zone": "1",
-          "roofs": 2585,
-          "roofs_clear": 2284,
-          "marked": 1,
-          "unsure": 4,
-          "per_1000": 0.4,
-          "low": 0.0,
-          "high": 0.4
+          "roofs": 13034,
+          "roofs_clear": 12303,
+          "marked": 41,
+          "unsure": 18,
+          "per_1000": 3.3,
+          "low": 3.2,
+          "high": 4.7
         },
         {
           "zone": "2",
-          "roofs": 4140,
-          "roofs_clear": 3916,
-          "marked": 34,
-          "unsure": 12,
-          "per_1000": 8.7,
-          "low": 8.7,
-          "high": 11.5
-        },
-        {
-          "zone": "3",
-          "roofs": 15282,
-          "roofs_clear": 14877,
-          "marked": 30,
-          "unsure": 1,
-          "per_1000": 2.0,
-          "low": 0.8,
-          "high": 2.0
-        },
-        {
-          "zone": "4",
-          "roofs": 6779,
-          "roofs_clear": 6413,
-          "marked": 3,
-          "unsure": 9,
+          "roofs": 4325,
+          "roofs_clear": 3937,
+          "marked": 2,
+          "unsure": 6,
           "per_1000": 0.5,
-          "low": 0.2,
+          "low": 0.5,
           "high": 0.8
         },
         {
-          "zone": "5",
-          "roofs": 3028,
-          "roofs_clear": 2865,
-          "marked": 0,
+          "zone": "3",
+          "roofs": 10135,
+          "roofs_clear": 9882,
+          "marked": 27,
           "unsure": 1,
+          "per_1000": 2.7,
+          "low": 0.3,
+          "high": 2.7
+        },
+        {
+          "zone": "4",
+          "roofs": 1497,
+          "roofs_clear": 1436,
+          "marked": 0,
+          "unsure": 5,
           "per_1000": 0.0,
           "low": 0.0,
           "high": 0.0
+        },
+        {
+          "zone": "5",
+          "roofs": 3519,
+          "roofs_clear": 3460,
+          "marked": 2,
+          "unsure": 0,
+          "per_1000": 0.6,
+          "low": 0.3,
+          "high": 1.9
         }
       ]
     },
@@ -1382,18 +1382,18 @@
       "marked": 30,
       "marked_in_city": 73,
       "zones": {
-        "1": 0,
-        "2": 30,
+        "1": 30,
+        "2": 0,
         "3": 0,
         "4": 0,
         "5": 0
       },
       "zone_rates_without": {
-        "1": 0.4,
-        "2": 1.4,
-        "3": 2.0,
-        "4": 0.5,
-        "5": 0.0
+        "1": 1.0,
+        "2": 0.5,
+        "3": 2.7,
+        "4": 0.0,
+        "5": 0.6
       }
     },
     "districts": [
@@ -1891,5 +1891,324 @@
         }
       }
     }
+  },
+  "ground_checks": {
+    "source_ids": [
+      "SRC-074",
+      "SRC-075",
+      "SRC-076",
+      "SRC-066",
+      "SRC-077"
+    ],
+    "inspections": {
+      "total": 12185,
+      "verdicts": {
+        "HABITABLE": 4127,
+        "USO RESTRINGIDO": 4405,
+        "NO HABITABLE": 3340
+      },
+      "placed": 7192,
+      "max_shared": 4,
+      "on_map": 6433
+    },
+    "gas": {
+      "total": 507,
+      "rated": 485,
+      "heavy": 163,
+      "on_map": 427
+    },
+    "igac": {
+      "Dosquebradas": {
+        "destroyed": 24,
+        "affected": 165,
+        "unconfirmed": 27
+      },
+      "Pereira": {
+        "destroyed": 70,
+        "affected": 434,
+        "unconfirmed": 142
+      }
+    },
+    "squares": {
+      "Dosquebradas": {
+        "total": 406,
+        "looked_at": 358,
+        "heavy": 98,
+        "heavy_twice": 15
+      },
+      "Pereira": {
+        "total": 796,
+        "looked_at": 633,
+        "heavy": 345,
+        "heavy_twice": 110
+      }
+    },
+    "soil_test": {
+      "soft_zones": [
+        "3",
+        "4",
+        "6",
+        "7"
+      ],
+      "soft": {
+        "inspected": 5532,
+        "unfit": 1655,
+        "unfit_pct": 29.9,
+        "buildings": 45673,
+        "unfit_per_1000": 36.2,
+        "inspected_per_1000": 121
+      },
+      "firm": {
+        "inspected": 747,
+        "unfit": 202,
+        "unfit_pct": 27.0,
+        "buildings": 14024,
+        "unfit_per_1000": 14.4,
+        "inspected_per_1000": 53
+      },
+      "ratio_per_building": 2.5,
+      "ratio_moved": [
+        1.4,
+        3.0
+      ],
+      "shift_m": 300,
+      "ratio_visits": 2.3,
+      "hottest_districts": [
+        "Bostón",
+        "El Rocio",
+        "San Nicolás",
+        "Centro"
+      ],
+      "without_hottest": {
+        "soft": {
+          "inspected": 2661,
+          "unfit": 651,
+          "unfit_pct": 24.5,
+          "buildings": 27834,
+          "unfit_per_1000": 23.4,
+          "inspected_per_1000": 96
+        },
+        "firm": {
+          "inspected": 695,
+          "unfit": 192,
+          "unfit_pct": 27.6,
+          "buildings": 13623,
+          "unfit_per_1000": 14.1,
+          "inspected_per_1000": 51
+        }
+      },
+      "ratio_without_hottest": 1.7,
+      "by_floors": [
+        {
+          "from": 1,
+          "to": 1,
+          "soft": {
+            "inspected": 991,
+            "unfit": 318,
+            "unfit_pct": 32.1
+          },
+          "firm": {
+            "inspected": 169,
+            "unfit": 52,
+            "unfit_pct": 30.8
+          }
+        },
+        {
+          "from": 2,
+          "to": 2,
+          "soft": {
+            "inspected": 1434,
+            "unfit": 332,
+            "unfit_pct": 23.2
+          },
+          "firm": {
+            "inspected": 185,
+            "unfit": 43,
+            "unfit_pct": 23.2
+          }
+        },
+        {
+          "from": 3,
+          "to": 3,
+          "soft": {
+            "inspected": 768,
+            "unfit": 237,
+            "unfit_pct": 30.9
+          },
+          "firm": {
+            "inspected": 118,
+            "unfit": 33,
+            "unfit_pct": 28.0
+          }
+        },
+        {
+          "from": 4,
+          "to": 5,
+          "soft": {
+            "inspected": 896,
+            "unfit": 381,
+            "unfit_pct": 42.5
+          },
+          "firm": {
+            "inspected": 122,
+            "unfit": 47,
+            "unfit_pct": 38.5
+          }
+        },
+        {
+          "from": 6,
+          "to": null,
+          "soft": {
+            "inspected": 501,
+            "unfit": 96,
+            "unfit_pct": 19.2
+          },
+          "firm": {
+            "inspected": 29,
+            "unfit": 5,
+            "unfit_pct": 17.2
+          }
+        }
+      ]
+    },
+    "zones": [
+      {
+        "zone": "1",
+        "fv": 1.47,
+        "inspected": 178,
+        "unfit": 31,
+        "unfit_pct": 17.4,
+        "buildings": 4626,
+        "unfit_per_1000": 6.7,
+        "inspected_per_1000": 38
+      },
+      {
+        "zone": "2",
+        "fv": 1.67,
+        "inspected": 293,
+        "unfit": 94,
+        "unfit_pct": 32.1,
+        "buildings": 3655,
+        "unfit_per_1000": 25.7,
+        "inspected_per_1000": 80
+      },
+      {
+        "zone": "3",
+        "fv": 2.4,
+        "inspected": 3898,
+        "unfit": 1189,
+        "unfit_pct": 30.5,
+        "buildings": 28400,
+        "unfit_per_1000": 41.9,
+        "inspected_per_1000": 137
+      },
+      {
+        "zone": "4",
+        "fv": 2.4,
+        "inspected": 531,
+        "unfit": 131,
+        "unfit_pct": 24.7,
+        "buildings": 8403,
+        "unfit_per_1000": 15.6,
+        "inspected_per_1000": 63
+      },
+      {
+        "zone": "5",
+        "fv": 1.17,
+        "inspected": 276,
+        "unfit": 77,
+        "unfit_pct": 27.9,
+        "buildings": 5743,
+        "unfit_per_1000": 13.4,
+        "inspected_per_1000": 48
+      },
+      {
+        "zone": "6",
+        "fv": 2.67,
+        "inspected": 1039,
+        "unfit": 312,
+        "unfit_pct": 30.0,
+        "buildings": 7748,
+        "unfit_per_1000": 40.3,
+        "inspected_per_1000": 134
+      },
+      {
+        "zone": "7",
+        "fv": 2.57,
+        "inspected": 64,
+        "unfit": 23,
+        "unfit_pct": 35.9,
+        "buildings": 1122,
+        "unfit_per_1000": 20.5,
+        "inspected_per_1000": 57
+      }
+    ],
+    "dosquebradas_zones": [
+      {
+        "zone": "1",
+        "buildings": 23153,
+        "gas_visits": 159,
+        "gas_heavy": 56,
+        "gas_heavy_pct": 35.2,
+        "gas_heavy_per_1000": 2.4,
+        "igac_areas": 90,
+        "igac_destroyed": 11,
+        "igac_per_1000": 3.9,
+        "computer_per_1000": 3.3,
+        "computer_marked": 41
+      },
+      {
+        "zone": "2",
+        "buildings": 6426,
+        "gas_visits": 81,
+        "gas_heavy": 44,
+        "gas_heavy_pct": 54.3,
+        "gas_heavy_per_1000": 6.8,
+        "igac_areas": 13,
+        "igac_destroyed": 2,
+        "igac_per_1000": 2.0,
+        "computer_per_1000": 0.5,
+        "computer_marked": 2
+      },
+      {
+        "zone": "3",
+        "buildings": 17833,
+        "gas_visits": 125,
+        "gas_heavy": 22,
+        "gas_heavy_pct": 17.6,
+        "gas_heavy_per_1000": 1.2,
+        "igac_areas": 72,
+        "igac_destroyed": 11,
+        "igac_per_1000": 4.0,
+        "computer_per_1000": 2.7,
+        "computer_marked": 27
+      },
+      {
+        "zone": "4",
+        "buildings": 3062,
+        "gas_visits": 1,
+        "gas_heavy": 1,
+        "gas_heavy_pct": null,
+        "gas_heavy_per_1000": 0.3,
+        "igac_areas": 1,
+        "igac_destroyed": 0,
+        "igac_per_1000": 0.3,
+        "computer_per_1000": 0.0,
+        "computer_marked": 0
+      },
+      {
+        "zone": "5",
+        "buildings": 6319,
+        "gas_visits": 36,
+        "gas_heavy": 8,
+        "gas_heavy_pct": 22.2,
+        "gas_heavy_per_1000": 1.3,
+        "igac_areas": 12,
+        "igac_destroyed": 0,
+        "igac_per_1000": 1.9,
+        "computer_per_1000": 0.6,
+        "computer_marked": 2
+      }
+    ]
   }
 }

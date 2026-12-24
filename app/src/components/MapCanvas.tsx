@@ -2,18 +2,19 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Columns2, Mountain, MoveHorizontal, ShieldAlert } from 'lucide-react';
-import { useAtlas } from '../context/AppContext';
+import { NO_LAYERS, useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { LayerControlPanel } from './LayerControlPanel';
 import { FallbackCanvasMap } from './FallbackCanvasMap';
-import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR } from './mapScales';
+import { FELT_STEPS, RATE_STEPS, SQUARE_PAINT, UNASSESSED_COLOR } from './mapScales';
+import { BaseMapSwitch, MapSearch, type Place } from './MapSearch';
 import { MapLegend } from './MapLegend';
 import { prefersReducedMotion } from '../lib/hooks';
 import { explain } from '../lib/explain';
 import { ALL_ICONS, iconId, iconImage } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
 import { shelterPins } from '../lib/shelters';
-import { softZones } from '../lib/softZones';
+import { STREET_TILES } from '../lib/streetTiles';
 import { PLACES, STREET_ZOOM } from '../lib/places';
 import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
 
@@ -22,25 +23,7 @@ const INITIAL_ZOOM = typeof window !== 'undefined' && window.innerWidth < 720 ? 
 
 /** Soil-and-terrain view shown on the right half of the swipe comparison. */
 const compareLayers = (hypotheses: boolean): LayerVisibility => ({
-  satelliteDamage: false,
-  citizenReports: false,
-  infrastructure: true,
-  microzonationPereira: true,
-  microzonationDosquebradas: true,
-  comunas: false,
-  coverageAndGaps: false,
-  seismicStations: true,
-  mmiContours: true,
-  hillshade: true,
-  hypotheses,
-  wideDamage: false,
-  damageGrid: false,
-  feltIntensity: false,
-  activeFaults: false,
-  geologyUnits: false,
-  newsReports: false,
-  plannedShelters: false,
-  satellitePhoto: false,
+  ...NO_LAYERS, infrastructure: true, microzonationPereira: true, microzonationDosquebradas: true, seismicStations: true, mmiContours: true, hillshade: true, hypotheses,
 });
 
 function canRunMapLibre(): boolean {
@@ -137,6 +120,7 @@ function buildBaseStyle(): maplibregl.StyleSpecification {
         tileSize: 256,
         attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics',
       },
+      streets: { type: 'raster', tiles: [STREET_TILES.url], tileSize: 256, maxzoom: STREET_TILES.maxzoom, attribution: STREET_TILES.credit },
       terrainDem: {
         type: 'raster-dem',
         tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
@@ -156,6 +140,12 @@ function buildBaseStyle(): maplibregl.StyleSpecification {
         id: 'basemap-photo',
         type: 'raster',
         source: 'esriPhoto',
+        layout: { visibility: 'none' },
+      },
+      {
+        id: 'basemap-streets',
+        type: 'raster',
+        source: 'streets',
         layout: { visibility: 'none' },
       },
       {
@@ -196,7 +186,7 @@ const withIcon = (fc: { type: 'FeatureCollection'; features: GeoFeature[] }) => 
 /** MapLibre hands nested properties back as JSON strings. */
 function toFeature(raw: { geometry: unknown; properties: Record<string, unknown> }): GeoFeature {
   const props = { ...raw.properties };
-  for (const k of ['source_ids', 'spectral', 'damage_counts', 't0_est_s', 'shakemap_flags', 'reports', 'press_codes']) {
+  for (const k of ['source_ids', 'spectral', 'damage_counts', 't0_est_s', 'shakemap_flags', 'reports', 'press_codes', 'looked_by', 'heavy_from']) {
     if (typeof props[k] === 'string') {
       try {
         props[k] = JSON.parse(props[k] as string);
@@ -229,6 +219,8 @@ function addPlaceLabels(map: MapLibreMap, epicentre: { lon: number; lat: number 
   sync();
 }
 
+const OWN_PAINT = ['allDamage', 'inspections', 'igacAreas'] as const;
+
 function registerAtlasLayers(
   map: MapLibreMap,
   data: AtlasData,
@@ -253,7 +245,6 @@ function registerAtlasLayers(
   const sources: Record<string, object> = {
     mzPereira: filterValidFeatures(data.microzonationPereira),
     mzDosq: filterValidFeatures(data.microzonationDosquebradas),
-    mzDosqSoft: softZones(data.microzonationDosquebradas),
     comunas: filterValidFeatures(data.comunasApprox),
     satCov: filterValidFeatures(data.satelliteCoverage),
     mmi: filterValidFeatures(data.shakemapMmi),
@@ -281,6 +272,10 @@ function registerAtlasLayers(
     news: withIcon(filterValidFeatures(data.newsReports)),
     shelters: filterValidFeatures(data.sheltersPlanned),
     shelterPins: withIcon(shelterPins(data)),
+    allDamage: {
+      ...data.allDamage,
+      features: data.allDamage.features.map((f) => ({ ...f, properties: { ...f.properties, ...Object.fromEntries(OWN_PAINT.map((k) => [`c_${k}`, SQUARE_PAINT[k](f.properties) ?? ''])) } })),
+    },
     wideDamage: filterValidFeatures(data.wideDamage),
     damageGrid: filterValidFeatures(data.damageGrid),
     feltIntensity: filterValidFeatures(data.feltIntensity),
@@ -321,6 +316,13 @@ function registerAtlasLayers(
       'line-dasharray': [5, 3],
     },
   });
+
+  // All sources joined, and two of them alone. Squares without paint stay out, so the map shows through
+  for (const k of OWN_PAINT) {
+    const painted = ['!=', ['get', `c_${k}`], ''] as unknown as maplibregl.FilterSpecification;
+    map.addLayer({ id: `${k}-fill`, type: 'fill', source: 'allDamage', filter: painted, paint: { 'fill-color': ['get', `c_${k}`], 'fill-opacity': 0.8 } });
+    map.addLayer({ id: `${k}-line`, type: 'line', source: 'allDamage', filter: painted, paint: { 'line-color': '#FFFFFF', 'line-width': 0.6, 'line-opacity': 0.7 } });
+  }
 
   // Damage per 1,000 buildings in 250 m squares. Grey: nobody had a usable view. Close up the experts' squares give
   // way to their single buildings; too many of the computer's marks could not be confirmed for that, so its squares stay visible.
@@ -364,7 +366,7 @@ function registerAtlasLayers(
     paint: { 'line-color': '#4A3AA7', 'line-width': 1, 'line-dasharray': [3, 3] },
   });
 
-  // 2. Microzonation: the city's own outlines for Pereira, fading hand-placed ones for Dosquebradas
+  // 2. Microzonation: the city's own outlines for Pereira, a copy of the CARDER zones for Dosquebradas
   map.addLayer({
     id: 'mz-per-fill',
     type: 'fill',
@@ -381,22 +383,15 @@ function registerAtlasLayers(
   map.addLayer({
     id: 'mz-dq-fill',
     type: 'fill',
-    source: 'mzDosqSoft',
-    paint: { 'fill-color': ['coalesce', ['get', 'color'], '#C83E2B'], 'fill-opacity': 0.1, 'fill-antialias': false },
+    source: 'mzDosq',
+    paint: { 'fill-color': ['coalesce', ['get', 'color'], '#C83E2B'], 'fill-opacity': 0.42 },
   });
-  map.addLayer({
-    id: 'mz-dq-hatch',
-    type: 'fill',
-    source: 'mzDosqSoft',
-    filter: ['==', ['get', 'soft_step'], 3],
-    paint: { 'fill-pattern': 'hatch-approx', 'fill-opacity': 0.35, 'fill-antialias': false },
-  });
-  // The hand-placed box itself, shown in Audit Mode only
+  // Dashed: a copy whose origin is not stated
   map.addLayer({
     id: 'mz-dq-line',
     type: 'line',
     source: 'mzDosq',
-    paint: { 'line-color': ['coalesce', ['get', 'color'], '#C83E2B'], 'line-width': 3.2, 'line-dasharray': [3, 2] },
+    paint: { 'line-color': ['coalesce', ['get', 'color'], '#C83E2B'], 'line-width': 0.9, 'line-dasharray': [4, 2] },
   });
 
   // 4. Urban comunas & curfew sectors
@@ -582,6 +577,7 @@ function registerAtlasLayers(
     'faults-hit',
     'shelter-fill',
     'hyp-fill',
+    ...OWN_PAINT.map((k) => `${k}-fill`),
     'wide-fill',
     'grid-fill',
     'dyfi-fill',
@@ -627,14 +623,21 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['citizen-pts'], v.citizenReports);
   setVis(['infra-pts', 'official-inc-pts'], v.infrastructure);
   setVis(['mz-per-fill', 'mz-per-line'], v.microzonationPereira);
-  setVis(['mz-dq-fill', 'mz-dq-hatch'], v.microzonationDosquebradas);
-  setVis(['mz-dq-line'], v.microzonationDosquebradas && auditMode);
+  setVis(['mz-dq-fill', 'mz-dq-line'], v.microzonationDosquebradas);
+  if (map.getLayer('mz-dq-line')) map.setPaintProperty('mz-dq-line', 'line-width', auditMode ? 3 : 0.9);
   setVis(['comunas-fill', 'comunas-line'], v.comunas);
   setVis(['sat-cov-fill', 'sat-cov-hatch', 'sat-cov-line'], v.coverageAndGaps);
   setVis(['stations-pts'], v.seismicStations);
   setVis(['mmi-line'], v.mmiContours);
-  setVis(['dem-hillshade'], v.hillshade);
+  setVis(['dem-hillshade'], v.hillshade && !v.streetMap && !v.satellitePhoto);
   setVis(['basemap-photo'], v.satellitePhoto);
+  setVis(['basemap-streets'], v.streetMap);
+  setVis(['basemap-esri-ref'], !v.streetMap);
+  for (const k of OWN_PAINT) {
+    setVis([`${k}-fill`, `${k}-line`], v[k]);
+    // streets and roofs have to stay readable through the squares
+    if (map.getLayer(`${k}-fill`)) map.setPaintProperty(`${k}-fill`, 'fill-opacity', v.streetMap || v.satellitePhoto ? 0.5 : ['interpolate', ['linear'], ['zoom'], 13.5, 0.8, 15, 0.5]);
+  }
   setVis(['hyp-fill', 'hyp-line'], v.hypotheses);
   setVis(['wide-fill', 'wide-line'], v.wideDamage);
   setVis(['grid-fill', 'grid-line'], v.damageGrid);
@@ -683,6 +686,8 @@ export const MapCanvas: React.FC = () => {
   const [useFallbackMap, setUseFallbackMap] = useState<boolean>(() => !canRunMapLibre());
   const [splitPct, setSplitPct] = useState(50);
   const draggingRef = useRef(false);
+  const [found, setFound] = useState<Place | null>(null);
+  const viewRef = useRef({ lng: INITIAL_CENTER[0], lat: INITIAL_CENTER[1], zoom: INITIAL_ZOOM });
   // Initialize main map (WebGL2 MapLibre with automatic 2D Canvas fallback)
   useEffect(() => {
     if (useFallbackMap || !data || !mainContainerRef.current || mainMapRef.current) return;
@@ -719,6 +724,9 @@ export const MapCanvas: React.FC = () => {
           setUseFallbackMap(true);
         }
       });
+      map.on('moveend', () => {
+        if (map) viewRef.current = { ...map.getCenter(), zoom: map.getZoom() };
+      });
       mainMapRef.current = map;
     } catch (err) {
       console.warn('[MapCanvas] MapLibre init threw, switching to 2D Canvas:', err);
@@ -748,6 +756,7 @@ export const MapCanvas: React.FC = () => {
     if (!useFallbackMap && mapReady && mainMapRef.current) {
       applyLayerVisibility(mainMapRef.current, visibleLayers, auditMode);
     }
+    mainContainerRef.current?.classList.toggle('street-map', visibleLayers.streetMap);
   }, [useFallbackMap, mapReady, visibleLayers, auditMode]);
 
   // Fly-to requests from Hypotheses / Audit Table
@@ -763,6 +772,14 @@ export const MapCanvas: React.FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useFallbackMap, mapReady, flyTarget]);
+
+  // The place somebody searched for
+  useEffect(() => {
+    const map = mainMapRef.current;
+    if (!found || !map || !mapReady) return;
+    const marker = new maplibregl.Marker({ color: '#0E6BA8' }).setLngLat([found.lng, found.lat]).addTo(map);
+    return () => { marker.remove(); };
+  }, [found, mapReady]);
 
   // 3D relief from the same open elevation tiles as the hillshade
   useEffect(() => {
@@ -879,6 +896,8 @@ export const MapCanvas: React.FC = () => {
           auditMode={auditMode}
           onSelect={setSelectedFeature}
           flyTarget={flyTarget}
+          found={found}
+          onView={(v) => { viewRef.current = v; }}
         />
       ) : (
         <div ref={mainContainerRef} className="map-container" aria-label="Interactive Earthquake Map" />
@@ -917,6 +936,7 @@ export const MapCanvas: React.FC = () => {
 
           <div className={`map-top-left-controls ${auditMode ? 'audit-offset' : ''}`}>
             <div className="map-floating-bar">
+              {!splitMode && <MapSearch found={found} onFound={setFound} view={() => viewRef.current} />}
               <LayerControlPanel onCompare={useFallbackMap ? undefined : () => setSplitMode(true)} />
               {!useFallbackMap && !splitMode && (
                 <button
@@ -935,6 +955,7 @@ export const MapCanvas: React.FC = () => {
                   <span>3D</span>
                 </button>
               )}
+              {!splitMode && <BaseMapSwitch />}
               {splitMode && (
                 <button id="split-toggle-btn" type="button" className="map-pill-btn active" onClick={() => setSplitMode(false)}>
                   <Columns2 size={15} />

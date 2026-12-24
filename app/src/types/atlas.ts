@@ -17,9 +17,7 @@ export type GeometryPrecision =
   | 'missing_geometry';
 
 export type Language = 'en' | 'es';
-/** The four 3D scenes and the recordings on the "In 3D" page, shown one at a time. */
-export type LabScene = 'break' | 'plates' | 'ground' | 'buildings' | 'records';
-export type ActiveTab = 'story' | 'map' | 'physics' | 'impact' | 'ready' | 'hypotheses' | 'audit';
+export type ActiveTab = 'story' | 'map' | 'impact' | 'ready' | 'hypotheses' | 'audit';
 
 export interface SourceRecord {
   source_id: string;
@@ -316,6 +314,8 @@ export interface Tectonics {
   source_ids: string[];
   window: [number, number, number, number];
   land: number[][][];
+  /** Rough outlines of all continents, for the planet. */
+  globe: number[][][];
   trench: Array<[number, number]>;
   malpelo: [number, number];
   volcanoes: Array<{ name: string; lon: number; lat: number }>;
@@ -484,8 +484,33 @@ export interface MunicipalComparison {
   exposure_analysis: ExposureAnalysis;
   wide_damage: WideDamage;
   field_survey: FieldSurvey;
+  ground_checks: GroundChecks;
   rud_daily_series: RudDay[];
   unlocated_records: UnlocatedRecord[];
+}
+
+export interface InspectedGroup { inspected: number; unfit: number; unfit_pct: number }
+export interface InspectedGround extends InspectedGroup { buildings: number; unfit_per_1000: number; inspected_per_1000: number }
+/** What people saw on the ground: city inspections, notes of the gas company, areas marked by IGAC. */
+export interface GroundChecks {
+  source_ids: string[];
+  inspections: { total: number; verdicts: Record<'HABITABLE' | 'USO RESTRINGIDO' | 'NO HABITABLE', number>; placed: number; on_map: number };
+  gas: { total: number; rated: number; heavy: number; on_map: number };
+  igac: Record<'Dosquebradas' | 'Pereira', { destroyed: number; affected: number; unconfirmed: number }>;
+  squares: Record<'Dosquebradas' | 'Pereira', { total: number; looked_at: number; heavy: number; heavy_twice: number }>;
+  soil_test: {
+    soft: InspectedGround;
+    firm: InspectedGround;
+    ratio_per_building: number;
+    ratio_moved: [number, number];
+    shift_m: number;
+    ratio_visits: number;
+    without_hottest: { soft: InspectedGround; firm: InspectedGround };
+    ratio_without_hottest: number;
+    by_floors: Array<{ from: number; to: number | null; soft: InspectedGroup; firm: InspectedGroup }>;
+  };
+  zones: Array<InspectedGround & { zone: string; fv: number }>;
+  dosquebradas_zones: Array<{ zone: string; buildings: number; gas_visits: number; gas_heavy: number; gas_heavy_per_1000: number; igac_areas: number; igac_per_1000: number; computer_per_1000: number; computer_marked: number }>;
 }
 
 export interface HypothesisRecord {
@@ -515,6 +540,10 @@ export interface LayerVisibility {
   mmiContours: boolean;
   hillshade: boolean;
   hypotheses: boolean;
+  /** All sources side by side, or only the one picked in `source`. */
+  allDamage: boolean;
+  inspections: boolean;
+  igacAreas: boolean;
   wideDamage: boolean;
   damageGrid: boolean;
   feltIntensity: boolean;
@@ -523,6 +552,8 @@ export interface LayerVisibility {
   newsReports: boolean;
   plannedShelters: boolean;
   satellitePhoto: boolean;
+  /** The everyday street map of OpenStreetMap in place of the plain grey one. */
+  streetMap: boolean;
 }
 
 export interface FlyTarget {
@@ -586,6 +617,7 @@ export interface AtlasData {
   comunasApprox: GeoFeatureCollection;
   hypothesesGeo: GeoFeatureCollection;
   hypothesesList: HypothesisRecord[];
+  allDamage: GeoFeatureCollection;
   wideDamage: GeoFeatureCollection;
   damageGrid: GeoFeatureCollection;
   feltIntensity: GeoFeatureCollection;

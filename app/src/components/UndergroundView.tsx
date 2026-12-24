@@ -1,194 +1,47 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Layers, Maximize2, Minus, Move, Pause, Play, Plus, RotateCcw, ShieldCheck, X } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import { Layers, X } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
-import { UI_TEXT } from '../i18n/translations';
 import { prefersReducedMotion, useClock } from '../lib/hooks';
 import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
-import { GUESSED_DEPTH_KM, CLOUD_KM, COLORS, KX, KY, SLIP_RAMP, TEAR_LAT, buildScene, camera, drawScene, drawSurface, pick, type LayerId, type Surface, type View3D } from '../lib/block3d';
-import { VIEWS, buildTour3d } from '../lib/tour3d';
-import { Answer, HowSure, More, TechDetails } from './Plain';
+import { GUESSED_DEPTH_KM, CLOUD_KM, COLORS, KX, KY, SLIP_RAMP, TEAR_LAT, buildScene, drawScene, pick, type LayerId, type Surface } from '../lib/block3d';
+import { buildTour3d } from '../lib/tour3d';
+import { ClockBar } from './ClockBar';
+import { Answer, ChapterFold, HowSure, More, TechDetails } from './Plain';
+import { Key, Stage3D, type Limits } from './Stage3D';
 
 const END_S = 90;
 const SPEED = 5;
 const LAYER_IDS: LayerId[] = ['waves', 'break', 'cloud', 'plane2', 'plate', 'tear', 'before', 'after', 'faults', 'sgc', 'crust', 'names'];
 const only = (ids: LayerId[]) => Object.fromEntries(LAYER_IDS.map((id) => [id, ids.includes(id)])) as Record<LayerId, boolean>;
-const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
-const wrap = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
-
-/** Keeps the block reachable: no turning past the poles, no zooming or sliding it out of sight. */
-const tame = (v: View3D): View3D => ({
-  yaw: wrap(v.yaw),
-  pitch: clamp(v.pitch, -60, 89),
-  zoom: clamp(v.zoom, 0.6, 40),
-  focus: [clamp(v.focus[0], -120, 120), clamp(v.focus[1], -100, 100), clamp(v.focus[2], -150, 20)],
-});
-const slide = (v: View3D, dx: number, dy: number, W: number, H: number): View3D => {
-  const c = camera(v, W, H);
-  return { ...v, focus: v.focus.map((f, k) => f - (dx * c.right[k] - dy * c.up[k]) / c.s) as View3D['focus'] };
-};
-/** Zoom that keeps the point under the finger or the mouse where it is. */
-const zoomAt = (v: View3D, factor: number, x: number, y: number, W: number, H: number): View3D => {
-  const next = tame({ ...v, zoom: v.zoom * factor });
-  const k = 1 - next.zoom / v.zoom;
-  return slide(next, (x - W / 2) * k, (y - H / 2) * k, W, H);
-};
-
-function newCanvas(W: number, H: number, dpr: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
-  const c = document.createElement('canvas');
-  c.width = W * dpr;
-  c.height = H * dpr;
-  const x = c.getContext('2d')!;
-  x.scale(dpr, dpr);
-  return [c, x];
-}
+const LIMITS: Limits = { zoom: [0.5, 40], box: [[-120, 120], [-100, 100], [-150, 20]] };
+const PLATE = 'linear-gradient(90deg, #6E5F55 50%, #A39588 50%)';
 
 type Picked = NonNullable<ReturnType<typeof pick>>;
 
 export const UndergroundView: React.FC = () => {
-  const { data, lang, openVerifySources } = useAtlas();
-  const { ref: stage, t, playing, toggle, seek, play } = useClock(END_S, SPEED);
-  const [size, setSize] = useState({ W: 640, H: 420 });
-  const [view, setView] = useState<View3D>(VIEWS.region);
+  const { data, lang } = useAtlas();
+  const clock = useClock(END_S, SPEED);
   const [on, setOn] = useState(() => only(['waves', 'break', 'crust']));
   const [surface, setSurface] = useState<Surface>('plain');
-  const [moving, setMoving] = useState(false);
-  const [free, setFree] = useState(false);
-  const [full, setFull] = useState(false);
   const [panel, setPanel] = useState(false);
   const [step, setStep] = useState(0);
   const [picked, setPicked] = useState<Picked | null>(null);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const card = useRef<HTMLElement>(null);
-  const shell = useRef<HTMLDivElement>(null);
-  const fingers = useRef(new Map<number, { x: number; y: number }>());
-  const travelled = useRef(0);
-  const anim = useRef(0);
-  const settle = useRef(0);
   const en = lang === 'en';
   const u = data?.underground;
-  const { W, H } = size;
-  const loose = free || full;
-  const dpr = typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1);
   const scene = useMemo(() => (data ? buildScene(data) : null), [data]);
   const tour = useMemo(() => (u ? buildTour3d(u, lang) : []), [u, lang]);
-
-  useEffect(() => {
-    const el = stage.current;
-    if (!el) return;
-    const measure = () => el.clientWidth > 0 && el.clientHeight > 0 && setSize({ W: el.clientWidth, H: el.clientHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [stage, scene]);
-
-  /** While things move the hills are drawn coarsely; the full picture follows as soon as they rest. */
-  const touchMotion = useCallback(() => {
-    setMoving(true);
-    window.clearTimeout(settle.current);
-    settle.current = window.setTimeout(() => setMoving(false), 160);
-  }, []);
-  const change = useCallback((f: (v: View3D) => View3D) => {
-    cancelAnimationFrame(anim.current);
-    touchMotion();
-    setView((v) => tame(f(v)));
-  }, [touchMotion]);
-  const flyTo = useCallback((to: View3D) => {
-    cancelAnimationFrame(anim.current);
-    if (prefersReducedMotion()) return setView(to);
-    let from: View3D | null = null;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const k = clamp((now - t0) / 1100, 0, 1);
-      const e = k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2;
-      touchMotion();
-      setView((v) => {
-        from ??= v;
-        const mix = (a: number, b: number) => a + (b - a) * e;
-        return k >= 1 ? to : { yaw: wrap(from.yaw + wrap(to.yaw - from.yaw) * e), pitch: mix(from.pitch, to.pitch), zoom: from.zoom * (to.zoom / from.zoom) ** e, focus: from.focus.map((f, i) => mix(f, to.focus[i])) as View3D['focus'] };
-      });
-      if (k < 1) anim.current = requestAnimationFrame(tick);
-    };
-    anim.current = requestAnimationFrame(tick);
-  }, [touchMotion]);
-  useEffect(() => () => {
-    cancelAnimationFrame(anim.current);
-    window.clearTimeout(settle.current);
-  }, []);
-
-  const goTo = useCallback((i: number) => {
+  if (!data || !u || !scene) return null;
+  const second = Math.round(clock.t * 5) / 5;
+  const goTo = (i: number) => {
     setPicked(null);
     setStep(i);
     const s = tour[i];
     setOn(only(s.layers));
     setSurface(s.surface);
     setPanel(false);
-    flyTo(s.view);
-    if (s.play && !prefersReducedMotion()) play(s.clock);
-    else seek(s.still ?? s.clock);
-  }, [tour, flyTo, play, seek]);
-
-  // Full screen: Escape and the phone's back button close it, and the page behind stays still
-  const openFull = () => {
-    window.history.pushState({ block3d: true }, '');
-    setFull(true);
+    if (s.play && !prefersReducedMotion()) clock.play(s.clock);
+    else clock.seek(s.still ?? s.clock);
   };
-  const closeFull = useCallback(() => {
-    if (window.history.state?.block3d) window.history.back();
-    else setFull(false);
-  }, []);
-  useEffect(() => {
-    if (!full) return;
-    const leave = () => setFull(false);
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && closeFull();
-    window.addEventListener('popstate', leave);
-    window.addEventListener('keydown', key);
-    document.body.classList.add('block3d-open');
-    shell.current?.focus({ preventScroll: true });
-    return () => {
-      window.removeEventListener('popstate', leave);
-      window.removeEventListener('keydown', key);
-      document.body.classList.remove('block3d-open');
-    };
-  }, [full, closeFull]);
-
-  // React listens to the wheel passively, which would scroll the page along with the zoom
-  useEffect(() => {
-    const el = canvas.current;
-    if (!el) return;
-    const wheel = (e: WheelEvent) => {
-      if (!loose && !e.ctrlKey) return;
-      e.preventDefault();
-      const r = el.getBoundingClientRect();
-      change((v) => zoomAt(v, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top, r.width, r.height));
-    };
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => el.removeEventListener('wheel', wheel);
-  }, [loose, change, scene]);
-
-  // The hills have thousands of pieces and change only when the block moves, so they are kept as a picture
-  const cover = useMemo(() => {
-    if (!scene || surface === 'off') return null;
-    const [c, x] = newCanvas(W, H, moving ? 1 : dpr);
-    drawSurface(x, scene, camera(view, W, H), surface, moving ? 2 : 1, W, H, view.zoom);
-    return c;
-  }, [scene, W, H, dpr, view, surface, moving]);
-
-  const second = Math.round(t * 5) / 5;
-  useEffect(() => {
-    const cv = canvas.current;
-    const ctx = cv?.getContext('2d');
-    if (!cv || !ctx || !scene) return;
-    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
-      cv.width = Math.round(W * dpr);
-      cv.height = Math.round(H * dpr);
-    }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    drawScene(ctx, scene, { view, W, H, on, t: second, cover, lang });
-  }, [scene, W, H, dpr, view, on, second, cover, lang]);
-
-  if (!data || !u || !scene) return null;
   const m = u.model;
   const top = u.plate.at_start;
   const share = Math.floor(m.main_band_share * 100);
@@ -205,45 +58,6 @@ export const UndergroundView: React.FC = () => {
   const hypo = ev.distance_to_pereira.hypocentral_km;
   const [tP, tS] = [P_SPEED_KM_S, S_SPEED_KM_S].map((v) => Math.round(arrival(hypo, v)));
   const num = (v: number) => (en ? String(v) : String(v).replace('.', ','));
-
-  const onDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    e.currentTarget.setPointerCapture(e.pointerId);
-    if (!fingers.current.size) travelled.current = 0;
-    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  };
-  const onMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const was = fingers.current.get(e.pointerId);
-    if (!was) return;
-    const [dx, dy] = [e.clientX - was.x, e.clientY - was.y];
-    const other = [...fingers.current].find(([id]) => id !== e.pointerId)?.[1];
-    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    travelled.current += Math.abs(dx) + Math.abs(dy);
-    if (travelled.current < 6) return;
-    if (other) {
-      // two fingers: spread to zoom around the point between them, move together to slide
-      const r = e.currentTarget.getBoundingClientRect();
-      const gap = (p: { x: number; y: number }) => Math.max(20, Math.hypot(p.x - other.x, p.y - other.y));
-      const factor = gap({ x: e.clientX, y: e.clientY }) / gap(was);
-      change((v) => slide(zoomAt(v, factor, (e.clientX + other.x) / 2 - r.left, (e.clientY + other.y) / 2 - r.top, W, H), dx / 2, dy / 2, W, H));
-    } else if (e.shiftKey || e.buttons === 2 || e.buttons === 4) change((v) => slide(v, dx, dy, W, H));
-    // on touch screens an up-down swipe scrolls the page, unless the block may move freely
-    else change((v) => ({ ...v, yaw: v.yaw - dx * 0.4, pitch: v.pitch + (loose || e.pointerType === 'mouse' ? dy * 0.3 : 0) }));
-  };
-  const onUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    fingers.current.delete(e.pointerId);
-    if (e.type === 'pointerup' && travelled.current < 6) {
-      const r = e.currentTarget.getBoundingClientRect();
-      setPicked(pick(scene, view, W, H, on, e.clientX - r.left, e.clientY - r.top));
-    }
-  };
-  const onKey = (e: React.KeyboardEvent) => {
-    const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-    if (step) change((v) => (e.shiftKey ? slide(v, step[0] * -30, step[1] * -30, W, H) : { ...v, yaw: v.yaw - step[0] * 8, pitch: v.pitch - step[1] * 6 }));
-    else if (e.key === '+' || e.key === '=') change((v) => ({ ...v, zoom: v.zoom * 1.3 }));
-    else if (e.key === '-') change((v) => ({ ...v, zoom: v.zoom / 1.3 }));
-    else return;
-    e.preventDefault();
-  };
 
   const KIND = {
     measured: { c: '#0F766E', en: 'measured', es: 'medido' },
@@ -269,7 +83,7 @@ export const UndergroundView: React.FC = () => {
     {
       head: en ? 'Inside the Earth' : 'Dentro de la Tierra',
       rows: [
-        ['plate', { background: 'rgba(14,107,168,0.35)' }, en ? 'Sinking plate' : 'Placa que se hunde', 'model'],
+        ['plate', { background: PLATE }, en ? 'Sinking plate' : 'Placa que se hunde', 'model'],
         ['tear', dash(COLORS.tear), en ? 'Possible tear in the plate' : 'Posible desgarre de la placa', 'study'],
         ['crust', { background: 'rgba(138,112,84,0.45)' }, en ? 'Base of the crust' : 'Base de la corteza', 'model'],
       ],
@@ -325,125 +139,90 @@ export const UndergroundView: React.FC = () => {
         ['#4F46E5', 'Añadido nuestro: la nube suave', `Llega a ${CLOUD_KM} km alrededor de las zonas que se deslizaron 1 metro o más. Elegimos esa distancia porque allá abajo las posiciones pueden variar más o menos eso. No es una medición.`],
       ];
 
+  const now = clock.t < 1
+    ? en ? 'The rock snaps' : 'La roca se quiebra'
+    : `${Math.floor(clock.t)} s: ${clock.t < tP ? (en ? 'nobody in Pereira feels it yet' : 'en Pereira nadie siente nada aún') : clock.t < tS ? (en ? 'the quick wave is there' : 'llega la onda rápida') : en ? 'the strong shaking is there' : 'llega la sacudida fuerte'}`;
+
   return (
-    <section className="card illo" id="underground-view" ref={card}>
-      <div className="card-header">
-        <div>
-          <h2 className="card-title">{en ? 'Where it broke, deep under your feet' : 'Dónde se rompió, muy por debajo'}</h2>
-          <p className="card-subtitle">{en ? 'Pick a question. Drag to turn. Tap a dot or a dark line to see what it is.' : 'Elige una pregunta. Arrastra para girar. Toca un punto o una línea oscura para saber qué es.'}</p>
-        </div>
-        <button type="button" className="verify-btn" onClick={() => openVerifySources(u.source_ids)}>
-          <ShieldCheck size={12} /> {UI_TEXT[lang].verifySource}
-        </button>
-      </div>
-
-      <div ref={shell} className={`block3d-shell ${full ? 'full' : ''}`} tabIndex={-1} {...(full ? { role: 'dialog', 'aria-modal': true, 'aria-label': en ? '3D view, full screen' : 'Vista 3D, pantalla completa' } : {})}>
-        <div ref={stage} className="block3d">
-          <canvas
-            ref={canvas}
-            className={loose ? 'loose' : ''}
-            role="img"
-            tabIndex={0}
-            aria-label={en ? `3D block: the break lies ${m.top_km} to ${m.bottom_km} km below the surface, far under the faults near Pereira. Arrow keys turn it, plus and minus zoom.` : `Bloque 3D: la ruptura está entre ${m.top_km} y ${m.bottom_km} km bajo la superficie, muy por debajo de las fallas cercanas a Pereira. Las flechas lo giran, más y menos acercan o alejan.`}
-            onPointerDown={onDown}
-            onPointerMove={onMove}
-            onPointerUp={onUp}
-            onPointerCancel={onUp}
-            onContextMenu={(e) => e.preventDefault()}
-            onKeyDown={onKey}
-          />
-          <div className="block3d-tools">
-            {full ? (
-              <button type="button" className="tool" onClick={closeFull} aria-label={en ? 'Close full screen' : 'Cerrar pantalla completa'}><X size={19} /></button>
-            ) : (
-              <button type="button" className="tool" id="block3d-full" onClick={openFull} aria-label={en ? 'Full screen' : 'Pantalla completa'}><Maximize2 size={18} /></button>
-            )}
-            <button type="button" className="tool" onClick={() => change((v) => ({ ...v, zoom: v.zoom * 1.5 }))} aria-label={en ? 'Zoom in' : 'Acercar'}><Plus size={19} /></button>
-            <button type="button" className="tool" onClick={() => change((v) => ({ ...v, zoom: v.zoom / 1.5 }))} aria-label={en ? 'Zoom out' : 'Alejar'}><Minus size={19} /></button>
-            <button type="button" className="tool" onClick={() => flyTo(VIEWS.region)} aria-label={en ? 'Back to the first view' : 'Volver a la vista inicial'}><RotateCcw size={17} /></button>
-          </div>
-          {pickedText && (
-            <div className="block3d-picked" role="status">
-              <strong>{pickedText[0]}</strong>
-              <span>{pickedText[1]}</span>
-              <button type="button" className="icon-btn" onClick={() => setPicked(null)} aria-label={en ? 'Close' : 'Cerrar'}><X size={15} /></button>
-            </div>
-          )}
-        </div>
-
-        <div className="block3d-dock">
-          <div className="chip-row block3d-chips" id="ask-3d">
-            {tour.map((q, i) => (
-              <button key={q.ask} type="button" className={`chip-btn ${i === step ? 'active' : ''}`} aria-pressed={i === step} onClick={() => goTo(i)}>{q.ask}</button>
-            ))}
-          </div>
-          <div className="block3d-tour" aria-live="polite">
-            <strong>{s.title}</strong>
-            <p>
-              {s.text}
-              {s.more && <More key={step}>{s.more}</More>}
-            </p>
-          </div>
-
-          <div className="illo-controls">
-            <button type="button" className="btn-outline" onClick={toggle} aria-label={playing ? (en ? 'Pause' : 'Pausa') : en ? 'Play' : 'Reproducir'}>
-              {playing ? <Pause size={16} /> : <Play size={16} />}
-            </button>
-            <input type="range" min={0} max={END_S} step={0.5} value={t} onChange={(e) => seek(Number(e.target.value))} aria-label={en ? 'Seconds after the start' : 'Segundos después del inicio'} />
-            <span className="block3d-time mono">{Math.floor(t)} s</span>
-          </div>
-
-          <div className="chip-row block3d-chips">
-            <button type="button" className={`chip-btn ${panel ? 'active' : ''}`} id="block3d-layers" aria-expanded={panel} onClick={() => setPanel((v) => !v)}><Layers size={15} /> {en ? 'Layers' : 'Capas'}</button>
-            {!full && (
-              <button type="button" className={`chip-btn ${free ? 'active' : ''}`} id="block3d-free" aria-pressed={free} onClick={() => setFree((v) => !v)}><Move size={15} /> {en ? 'Move freely' : 'Mover libremente'}</button>
-            )}
-          </div>
-          {loose && <p className="block3d-hint">{en ? 'One finger turns. Two fingers zoom and slide. With a mouse: drag, wheel, and Shift + drag.' : 'Un dedo gira. Dos dedos acercan y desplazan. Con ratón: arrastrar, rueda y Mayús + arrastrar.'}</p>}
-
-          {panel && (
-            <div className="block3d-layers" role="group" aria-label={en ? 'Layers' : 'Capas'}>
-              {layerRows.map((g) => (
-                <fieldset key={g.head}>
-                  <legend>{g.head}</legend>
-                  {g.rows.map(([id, look, name, kind]) => (
-                    <label key={id}>
-                      <input type="checkbox" checked={on[id]} onChange={() => flip(id)} />
-                      <i style={look} />
-                      <span>{name}<small style={{ color: KIND[kind].c }}>{KIND[kind][lang]}</small></span>
-                    </label>
-                  ))}
-                  {g === layerRows[2] && (
-                    <div className="chip-row">
-                      {(['rock', 'plain', 'off'] as Surface[]).map((v) => (
-                        <button key={v} type="button" className={`chip-btn ${surface === v ? 'active' : ''}`} aria-pressed={surface === v} onClick={() => setSurface(v)}>
-                          {{ rock: en ? 'Rocks' : 'Rocas', plain: en ? 'Plain hills' : 'Solo relieve', off: en ? 'No surface' : 'Sin superficie' }[v]}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </fieldset>
+    <div className="illo" ref={clock.ref}>
+      <Stage3D
+        className="story-stage"
+        home={() => s.view}
+        homeKey={String(step)}
+        limits={LIMITS}
+        label={en ? `3D block: the break lies ${m.top_km} to ${m.bottom_km} km below the surface, far under the faults near Pereira.` : `Bloque 3D: la ruptura está entre ${m.top_km} y ${m.bottom_km} km bajo la superficie, muy por debajo de las fallas cercanas a Pereira.`}
+        draw={(ctx, f) => drawScene(ctx, scene, { ...f, on, surface, t: second, lang })}
+        onTap={(x, y, f) => setPicked(pick(scene, f.view, f.W, f.H, on, x, y))}
+        legend={(
+          <>
+            {on.waves && <Key look={COLORS.p}>{en ? 'quick, weak wave' : 'onda rápida y débil'}</Key>}
+            {on.waves && <Key look={COLORS.s}>{en ? 'strong shaking' : 'sacudida fuerte'}</Key>}
+            {on.break && <Key look={{ width: 40, background: `linear-gradient(90deg, ${[...SLIP_RAMP].reverse().map(([, c]) => c).join(',')})` }}>{en ? 'the break: slid 0.3 to over 3 m' : 'la ruptura: se deslizó de 0,3 a más de 3 m'}</Key>}
+            {on.plate && <Key look={PLATE}>{en ? 'top of the sinking plate' : 'techo de la placa que se hunde'}</Key>}
+            {on.after && <Key look={{ background: COLORS.after, borderRadius: '50%' }}>{en ? 'earthquakes since then' : 'sismos posteriores'}</Key>}
+            {on.before && <Key look={{ background: COLORS.before, borderRadius: '50%' }}>{en ? 'earlier earthquake, deep' : 'sismo anterior, profundo'}</Key>}
+            {on.before && <Key look={{ background: COLORS.beforeShallow, borderRadius: '50%' }}>{en ? 'earlier, less than 60 km deep' : 'anterior, a menos de 60 km'}</Key>}
+            {on.faults && <Key look={COLORS.fault}>{en ? 'active fault' : 'falla activa'}</Key>}
+            {on.faults && <Key look={{ background: 'rgba(79,70,229,0.13)', border: '1.5px dashed #4F46E5' }}>{en ? 'tilt known, depth is our guess' : 'inclinación conocida, profundidad supuesta'}</Key>}
+            {on.faults && <Key look={{ background: '#fff', border: `2px solid ${COLORS.fault}`, borderRadius: '50%' }}>{en ? 'the record ends here' : 'el registro termina aquí'}</Key>}
+            {surface === 'rock' && u.groups.map((g) => <Key key={g.id} look={g.color}>{en ? g.en : g.es}</Key>)}
+            <Key look={{ background: 'transparent', border: '1.5px dashed #131A22' }}>{en ? 'the piece shown in the next chapter' : 'la parte que muestra el próximo capítulo'}</Key>
+          </>
+        )}
+        dock={(
+          <>
+            <ClockBar clock={clock} end={END_S} now={now} label={en ? 'Seconds after the start' : 'Segundos después del inicio'} />
+            <div className="chip-row block3d-chips" id="ask-3d">
+              {tour.map((q, i) => (
+                <button key={q.ask} type="button" className={`chip-btn ${i === step ? 'active' : ''}`} aria-pressed={i === step} onClick={() => goTo(i)}>{q.ask}</button>
               ))}
+              <button type="button" className={`chip-btn ${panel ? 'active' : ''}`} id="block3d-layers" aria-expanded={panel} onClick={() => setPanel((v) => !v)}><Layers size={15} /> {en ? 'Layers' : 'Capas'}</button>
             </div>
-          )}
-        </div>
-      </div>
+            <div className="stage-say" aria-live="polite">
+              <strong>{s.title}</strong>
+              <p>
+                {s.text}
+                {s.more && <More key={step}>{s.more}</More>}
+              </p>
+            </div>
+            {panel && (
+              <div className="block3d-layers" role="group" aria-label={en ? 'Layers' : 'Capas'}>
+                {layerRows.map((g) => (
+                  <fieldset key={g.head}>
+                    <legend>{g.head}</legend>
+                    {g.rows.map(([id, look, name, kind]) => (
+                      <label key={id}>
+                        <input type="checkbox" checked={on[id]} onChange={() => flip(id)} />
+                        <i style={look} />
+                        <span>{name}<small style={{ color: KIND[kind].c }}>{KIND[kind][lang]}</small></span>
+                      </label>
+                    ))}
+                    {g === layerRows[2] && (
+                      <div className="chip-row">
+                        {(['rock', 'plain', 'off'] as Surface[]).map((v) => (
+                          <button key={v} type="button" className={`chip-btn ${surface === v ? 'active' : ''}`} aria-pressed={surface === v} onClick={() => setSurface(v)}>
+                            {{ rock: en ? 'Rocks' : 'Rocas', plain: en ? 'Plain hills' : 'Solo relieve', off: en ? 'No surface' : 'Sin superficie' }[v]}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </fieldset>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      >
+        {pickedText && (
+          <div className="block3d-picked" role="status">
+            <strong>{pickedText[0]}</strong>
+            <span>{pickedText[1]}</span>
+            <button type="button" className="icon-btn" onClick={() => setPicked(null)} aria-label={en ? 'Close' : 'Cerrar'}><X size={15} /></button>
+          </div>
+        )}
+      </Stage3D>
 
-      <ul className="block3d-key">
-        {on.break && [...SLIP_RAMP].reverse().map(([v, c], i, all) => (
-          <li key={c}><i style={{ background: c }} />{i === all.length - 1 ? `${v}+ m` : `${num(v)}–${all[i + 1][0]} m`}{i === 0 && (en ? ' of sliding' : ' de deslizamiento')}</li>
-        ))}
-        {on.waves && <li><i style={{ background: COLORS.p }} />{en ? 'Quick, weak wave' : 'Onda rápida y débil'}</li>}
-        {on.waves && <li><i style={{ background: COLORS.s }} />{en ? 'Strong shaking' : 'Sacudida fuerte'}</li>}
-        {on.waves && <li><i style={{ background: '#7A1022', height: 4 }} />{en ? 'Strong shaking from the darkest patch' : 'Sacudida fuerte desde la zona más oscura'}</li>}
-        {on.plate && <li><i style={{ background: 'rgba(14,107,168,0.3)' }} />{en ? 'Top of the sinking plate' : 'Techo de la placa que se hunde'}</li>}
-        {on.faults && <li><i style={{ background: COLORS.fault }} />{en ? 'Active fault' : 'Falla activa'}</li>}
-        {on.faults && <li><i style={{ background: 'rgba(79,70,229,0.13)', border: '1.5px dashed #4F46E5' }} />{en ? 'Fault with a known tilt, depth is our guess' : 'Falla con inclinación conocida, profundidad supuesta'}</li>}
-        {on.faults && <li><i style={{ background: '#fff', border: `2px solid ${COLORS.fault}`, borderRadius: '50%' }} />{en ? 'The record ends here' : 'El registro termina aquí'}</li>}
-        {on.before && <li><i style={{ background: COLORS.beforeShallow, borderRadius: '50%' }} />{en ? 'Earlier earthquake less than 60 km deep' : 'Sismo anterior a menos de 60 km'}</li>}
-        {surface === 'rock' && u.groups.map((g) => <li key={g.id}><i style={{ background: g.color }} />{en ? g.en : g.es}</li>)}
-      </ul>
-
+      <ChapterFold id="break" title={en ? 'More about the break: common questions, how sure we are' : 'Más sobre la ruptura: preguntas frecuentes y qué tan seguro es'}>
       <div className="answers">
       <Answer
         id="flat-sheet"
@@ -592,6 +371,7 @@ export const UndergroundView: React.FC = () => {
           ))}
         </div>
       </TechDetails>
-    </section>
+      </ChapterFold>
+    </div>
   );
 };

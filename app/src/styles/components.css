@@ -676,7 +676,6 @@
   text-transform: uppercase;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border-medium);
-  white-space: nowrap;
 }
 
 .audit-table td {
@@ -1190,7 +1189,8 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 }
 
 /* Short answer first, the rest on tap */
-.more-link { border: 0; background: none; padding: 10px 6px; margin: -10px -6px; font: inherit; font-weight: 600; color: var(--accent-geo); text-decoration: underline; text-underline-offset: 3px; }
+.more-link {
+  min-height: 44px; border: 0; background: none; padding: 10px 6px; margin: -10px -6px; font: inherit; font-weight: 600; color: var(--accent-geo); text-decoration: underline; text-underline-offset: 3px; }
 .answers { display: grid; gap: 10px; align-items: start; }
 .facts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
 .facts div { padding: 12px 15px; border: 1px solid var(--border-light); border-radius: var(--radius-sm); background: var(--bg-elevated); font-size: 0.92rem; color: var(--text-secondary); }
@@ -1242,13 +1242,9 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 
 /* ---- 3D stages shared by the story and the "In 3D" page ---- */
 .block3d-tools.row { top: auto; bottom: 10px; flex-direction: row; }
-.drift-stage { height: clamp(330px, 46vw, 520px); }
-.under-stage { margin-top: 10px; flex-wrap: wrap; }
-.under-stage input[type='range'] { min-width: 120px; }
 .btn-outline.active { border-color: var(--text-primary); background: var(--bg-subtle); }
 .drift-speed .drift-tag { margin-right: 6px; }
 @media (min-width: 860px) { .illo-split.wide { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: start; } }
-.geo-stage { height: clamp(340px, 42vw, 520px); }
 .stage-options { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 10px; }
 .seg { display: inline-flex; align-items: center; gap: 4px; }
 .seg > span { font-size: 13px; color: var(--text-secondary); margin-right: 4px; }
@@ -1265,17 +1261,61 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 .ask-body strong { color: var(--text-primary); }
 .ask > .sure-list { padding: 0 14px 14px; }
 
+/* A picture and its legend are one piece */
+.stage-frame { min-width: 0; }
+.stage-frame.keyed .block3d { border-radius: 10px 10px 0 0; }
+.stage-legend { display: flex; flex-wrap: wrap; gap: 5px 14px; padding: 9px 12px; border: 1px solid var(--border-light); border-top: 0; border-radius: 0 0 10px 10px; background: var(--bg-surface); font-size: 0.84rem; line-height: 1.3; color: var(--text-primary); }
+.stage-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.stage-legend i { width: 15px; height: 13px; border-radius: 3px; flex-shrink: 0; }
+.full .stage-frame { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+.full .stage-legend { border-radius: 0; border-left: 0; border-right: 0; max-height: 23dvh; overflow-y: auto; flex-shrink: 0; }
+.stage-say { min-height: 5.6em; }
+.stage-say strong { font-family: var(--font-display); font-size: 1.12rem; line-height: 1.25; }
+.stage-say p { font-size: 0.97rem; color: var(--text-secondary); margin-top: 3px; }
+.stage-say em { font-style: normal; font-weight: 600; }
+.stage-options { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+
+/* The scenes sit inside each other */
+.scale-trail { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.scale-trail button { min-height: 48px; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 5px 3px; border: 0; border-bottom: 3px solid var(--border-light); background: none; color: var(--text-muted); text-align: left; cursor: pointer; }
+.scale-trail button.on { border-color: var(--accent-damage); color: var(--text-primary); }
+.scale-trail i { display: none; width: 24px; height: 24px; border: 1.5px solid currentColor; border-radius: 4px; place-items: center; }
+.scale-trail button:first-child i { border-radius: 50%; }
+.scale-trail b { display: block; width: 8px; height: 8px; border: 1.5px dashed currentColor; }
+.scale-trail strong { display: block; font-size: 0.82rem; line-height: 1.15; }
+.scale-trail small { font-size: 0.74rem; white-space: nowrap; }
+@media (max-width: 719px) { .scale-trail button { text-align: center; } }
+@media (min-width: 720px) { .scale-trail i { display: grid; } .scale-trail strong { font-size: 0.92rem; } .scale-trail small { font-size: 0.8rem; } }
+
+/* Seismographs side by side: one row per height, one column per ground */
+.gauge { display: grid; gap: 4px; padding: 10px; border: 1px solid var(--border-light); border-radius: 10px; background: var(--bg-surface); }
+.gauge-row { display: grid; grid-template-columns: 62px repeat(3, minmax(0, 1fr)); gap: 4px; align-items: center; }
+.gauge-head { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+.gauge-head i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.gauge-name { font-size: 0.84rem; font-weight: 600; line-height: 1.15; }
+.gauge button { position: relative; display: flex; align-items: stretch; gap: 3px; height: 46px; min-width: 0; padding: 2px 3px; border: 1px solid transparent; border-radius: 7px; background: var(--bg-elevated); cursor: pointer; }
+.gauge button.on { border-color: var(--text-primary); }
+.gauge svg { flex: 1; min-width: 0; height: 100%; }
+.gauge-bar { width: 6px; border-radius: 3px; background: #E5E0D5; display: flex; align-items: flex-end; overflow: hidden; flex-shrink: 0; }
+.gauge-bar i { width: 100%; }
+.gauge b { position: absolute; right: 13px; top: 2px; font-size: 0.8rem; color: #741A10; background: rgba(255, 255, 255, 0.82); border-radius: 4px; padding: 0 3px; }
+.gauge p { font-size: 0.82rem; color: var(--text-muted); }
+@media (min-width: 720px) { .gauge-row { grid-template-columns: 92px repeat(3, minmax(0, 1fr)); gap: 8px; } .gauge b { font-size: 0.92rem; } }
+
+/* Details of a chapter, closed at first */
+.chapter-fold { border: 1px solid var(--border-medium); border-radius: 12px; background: var(--bg-surface); scroll-margin-top: 12px; min-width: 0; }
+.chapter-fold > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 16px; font-weight: 650; cursor: pointer; list-style: none; }
+.chapter-fold > summary::-webkit-details-marker { display: none; }
+.chapter-fold > summary svg { flex-shrink: 0; transition: transform 0.2s; }
+.chapter-fold[open] > summary svg { transform: rotate(180deg); }
+.chapter-fold-body { display: grid; gap: 14px; padding: 4px 14px 16px; min-width: 0; }
+.chapter-fold-body > * { min-width: 0; }
+.chapter-fold-body h3 { font-family: var(--font-display); font-size: 1.1rem; }
+
 /* One scene at a time */
-.scene-nav { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(-1 * var(--panel-pad, 0px)); padding: 2px; scrollbar-width: none; }
-.scene-nav::-webkit-scrollbar { display: none; }
-.scene-nav button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 15px 0 9px; border: 1px solid var(--border-medium); border-radius: 99px; background: var(--bg-surface); font-size: 0.93rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
-.scene-nav i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-subtle); font-style: normal; font-size: 0.82rem; }
-.scene-nav button.active { background: var(--bg-ink-bar); border-color: var(--bg-ink-bar); color: #fff; }
-.scene-nav button.active i { background: rgba(255, 255, 255, 0.18); }
 .block3d-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .block3d-chips::-webkit-scrollbar { display: none; }
 .block3d-chips .chip-btn { flex-shrink: 0; }
-.scene-nav button.plain { padding: 0 16px; }
 
 /* ---- The story ---- */
 .panel-scroll-view.story { padding-top: 0; padding-left: 0; padding-right: 0; scroll-padding-top: 34px; }
@@ -1339,7 +1379,7 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 }
 
 /* Photos and videos */
-.media-grid { display: grid; gap: 16px; }
+.media-grid { display: grid; gap: 16px; align-items: start; }
 .media { margin: 0; border: 1px solid var(--border-light); border-radius: 12px; overflow: hidden; background: var(--bg-surface); display: flex; flex-direction: column; }
 .media img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
 .media video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #1B2530; }
@@ -1452,8 +1492,41 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 .soil-zones .soil-track { height: 13px; }
 .soil-zones small { grid-column: 1 / -1; color: var(--text-secondary); font-size: 0.78rem; }
 @media (min-width: 720px) {
-  .soil-zones li { grid-template-columns: 250px minmax(0, 1fr) 38px 120px; }
+  .soil-zones li { grid-template-columns: 230px minmax(0, 1fr) 38px 170px; }
   .soil-name, .soil-zones small { grid-column: auto; }
 }
 .height-list li { grid-template-columns: 84px minmax(0, 1fr) 30px 92px; }
 .height-list .soil-name, .height-list small { grid-column: auto; }
+
+/* Search and background of the map */
+.map-search .layer-panel { gap: 10px; }
+.map-search form { display: flex; gap: 6px; }
+.map-search input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--border-medium); border-radius: 8px; font: inherit; font-size: 16px; background: #fff; color: var(--text-primary); }
+.map-search ul { list-style: none; margin: 0; padding: 0; }
+.map-search li button { width: 100%; min-height: 44px; padding: 8px 6px; border: 0; border-bottom: 1px solid var(--border-light); background: none; text-align: left; font: inherit; font-size: 0.92rem; color: var(--text-primary); cursor: pointer; }
+.map-search p { font-size: 0.86rem; color: var(--text-secondary); }
+.map-search .map-search-note { font-size: 0.78rem; color: var(--text-muted); }
+.map-found { position: absolute; top: calc(100% + 6px); left: 0; display: flex; align-items: center; gap: 6px; max-width: min(320px, calc(100vw - 90px)); padding: 2px 2px 2px 12px; border-radius: 8px; background: #fff; box-shadow: var(--shadow-md); font-size: 0.86rem; font-weight: 600; }
+.map-found span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.base-switch { background: #fff; box-shadow: var(--shadow-md); border-radius: 8px; gap: 0; }
+.base-switch button { border-color: transparent; background: none; padding: 0 10px; border-radius: 8px; }
+.base-switch > svg { margin: 0 2px 0 9px; color: var(--text-muted); }
+.street-map .place-label:not(.epicentre) { display: none; }
+
+/* On a phone the zoom buttons move to the emptier foot of the picture */
+@media (max-width: 719px) {
+  .block3d-tools { top: 8px; right: 8px; bottom: 8px; align-items: flex-end; pointer-events: none; }
+  .block3d-tools .tool { pointer-events: auto; opacity: 0.92; }
+  .block3d-tools .tool:nth-child(2) { margin-top: auto; }
+}
+.source-switch { display: flex; flex-wrap: wrap; gap: 5px; }
+.source-switch button { min-height: 44px; padding: 0 11px; border: 1px solid var(--border-medium); border-radius: 22px; background: #fff; color: var(--text-primary); font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+.source-switch button.active { background: var(--text-primary); border-color: var(--text-primary); color: #fff; }
+.scene-nav { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(-1 * var(--panel-pad, 0px)); padding: 2px; scrollbar-width: none; }
+.scene-nav::-webkit-scrollbar { display: none; }
+.scene-nav button { flex-shrink: 0; display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 15px 0 9px; border: 1px solid var(--border-medium); border-radius: 99px; background: var(--bg-surface); font-size: 0.93rem; font-weight: 600; color: var(--text-secondary); cursor: pointer; }
+.scene-nav i { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--bg-subtle); font-style: normal; font-size: 0.82rem; }
+.scene-nav button.active { background: var(--bg-ink-bar); border-color: var(--bg-ink-bar); color: #fff; }
+.scene-nav button.active i { background: rgba(255, 255, 255, 0.18); }
+.scene-nav button.plain { padding: 0 16px; }
+.badge-neutral { background: var(--bg-subtle); border-color: var(--border-medium); color: var(--text-primary); }

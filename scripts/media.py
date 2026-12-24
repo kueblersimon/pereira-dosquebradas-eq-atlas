@@ -37,6 +37,31 @@ PHOTOS: list[dict] = [
     },
 ]
 
+# Teaching pictures from other earthquakes: public domain, from the US Geological Survey's own picture pages
+PUBLIC = {"licence": "Public domain", "licence_url": "https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits", "source": "SRC-078"}
+PHOTOS += [
+    {
+        "id": "MED-P2", "kind": "photo", "file": "media_wall_cracks.jpg", "chapter": "buildings", "date": "2013-04-20", **PUBLIC,
+        "credit": "Hebei Earthquake Administration, via USGS", "page": "https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16",
+        "title": {"en": "What a slanted crack tells you", "es": "Qué dice una grieta inclinada"},
+        "text": {
+            "en": "The cracks run slanting through the wall between the windows. The floor above moved sideways and dragged the top of the wall along. Slanted or X-shaped cracks mean that the wall itself was overloaded. A thin, straight crack in the plaster is usually less serious.",
+            "es": "Las grietas cruzan inclinadas el muro entre las ventanas. El piso de arriba se movió de lado y arrastró la parte alta del muro. Las grietas inclinadas o en X indican que el propio muro quedó sobrecargado. Una grieta fina y recta en el pañete suele ser menos grave.",
+        },
+        "basis": {"en": "Another earthquake: Lushan, China, magnitude 6.6. The date is that of the earthquake.", "es": "Otro sismo: Lushan, China, magnitud 6,6. La fecha es la del sismo."},
+    },
+    {
+        "id": "MED-P3", "kind": "photo", "file": "media_weak_ground_floor.jpg", "chapter": "buildings", "date": "1989-10-17", **PUBLIC,
+        "credit": "C. E. Meyer, USGS", "page": "https://www.usgs.gov/media/images/apartment-danger-collapse",
+        "title": {"en": "Garages and shops below, flats above", "es": "Garajes y locales abajo, apartamentos arriba"},
+        "text": {
+            "en": "The doorway leans while the floor above it stays straight. Ground floors with wide openings have few walls to stop them from leaning, so the bending gathers there. This house stood in the Marina district, on loose, filled-in ground.",
+            "es": "La entrada se inclinó mientras el piso de arriba sigue recto. Las plantas bajas con grandes aberturas tienen pocos muros que las sujeten, así que la deformación se concentra ahí. Esta casa estaba en el barrio Marina, sobre un relleno suelto.",
+        },
+        "basis": {"en": "Another earthquake: Loma Prieta, San Francisco, magnitude 6.9. The date is that of the earthquake.", "es": "Otro sismo: Loma Prieta, San Francisco, magnitud 6,9. La fecha es la del sismo."},
+    },
+]
+
 VIDEOS = [
     {
         "id": "MED-V1", "youtube": "J5KdTQ4UGUI", "credit": "El Tiempo",
@@ -81,10 +106,10 @@ def jpeg_size(path: Path) -> tuple[int, int]:
 def build_media(raw: Path) -> dict:
     items = []
     for p in PHOTOS:
-        item = {**p, **CC_BY, "credit": WCK, "source": "SRC-057", "basis": FILED, "page": FILE_PAGE + COMMONS[p["file"]].replace(" ", "_")}
+        item = dict(p) if "page" in p else {**p, **CC_BY, "credit": WCK, "source": "SRC-057", "basis": FILED, "page": FILE_PAGE + COMMONS[p["file"]].replace(" ", "_")}
         if p["kind"] == "photo":
             item["width"], item["height"] = jpeg_size(raw / p["file"])
         items.append(item)
     for v in VIDEOS:
         items.append({**v, "kind": "video", "chapter": "buildings", "basis": CHANNEL, "source": "SRC-058", "page": f"https://www.youtube.com/watch?v={v['youtube']}"})
-    return {"source_ids": ["SRC-057", "SRC-058"], "items": items}
+    return {"source_ids": ["SRC-057", "SRC-058", "SRC-078"], "items": items}

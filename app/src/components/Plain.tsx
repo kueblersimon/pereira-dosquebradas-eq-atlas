@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 
 const TERMS = {
@@ -80,5 +81,16 @@ export const More: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         {open ? (lang === 'en' ? 'Less' : 'Menos') : lang === 'en' ? 'More' : 'Más'}
       </button>
     </>
+  );
+};
+
+/** Everything behind the main picture of a chapter. Closed at first. */
+export const ChapterFold: React.FC<{ id: string; title: string; children: React.ReactNode }> = ({ id, title, children }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="chapter-fold" id={`more-${id}`} open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary><span>{title}</span><ChevronDown size={18} /></summary>
+      {open && <div className="chapter-fold-body">{children}</div>}
+    </details>
   );
 };

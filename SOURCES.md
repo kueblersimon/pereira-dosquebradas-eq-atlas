@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (73 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (78 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -77,6 +77,11 @@ Generated automatically from `data/sources.json` (73 canonical sources, access d
 | **SRC-071** | [August 10, 2026, Mw 7.4 San José del Palmar Earthquake, Colombia: GEER-SCG reconnaissance report (GEER-089)](https://www.geerassociation.org/components/com_geer_reports/geerfiles/GEER_Colombia_2026_Final.pdf) | GEER Association, Sociedad Colombiana de Geotecnia and Servicio Geológico Colombiano | `2026-09-22` | `verified_official` | `56b93649c526` |
 | **SRC-072** | [Risaralda, tres meses después del terremoto: vivienda y recuperación económica marcan la hoja de ruta](https://www.risaralda.gov.co/publicaciones/164411/risaralda-tres-meses-despues-del-terremoto-vivienda-y-recuperacion-economica-marcan-la-hoja-de-ruta/) | Gobernación de Risaralda | `2026-11-27` | `verified_official` | `—` |
 | **SRC-073** | [ZRS: Zonas de Respuesta Sísmica (seismic risk study of Pereira)](https://services3.arcgis.com/Zdpg0E6lri7EggIc/arcgis/rest/services/ZRS/FeatureServer/1) | Alcaldía de Pereira, Portal Geográfico de Pereira | `2026-09-02` | `verified_official` | `e1460b185303` |
+| **SRC-074** | [Habitabilidad: building inspections after the earthquake (public map layers of 16 September and 25 November 2026)](https://experience.arcgis.com/experience/b711bf766fd24d5f8374b106b9f6cadc) | Alcaldía de Pereira, Portal Geográfico de Pereira | `2026-11-25` | `verified_official` | `79c4ca91f95e` |
+| **SRC-075** | [Afectacion_Dosquebradas (damage seen by the gas company)](https://www.arcgis.com/home/item.html?id=ffbdda432b6340519a5c0ad835a95915) | EFIGAS, Gas Natural del Eje Cafetero | `2026-08-18` | `citizen_reported` | `9fd0c08f4cb2` |
+| **SRC-076** | [Áreas afectadas IGAC (affected areas in Pereira and Dosquebradas)](https://www.arcgis.com/home/item.html?id=c987823b4edb43f591d78138d2e0049e) | Instituto Geográfico Agustín Codazzi (IGAC), copy in a public field map of the consultancy IDOM | `2026-12-07` | `satellite_unvalidated` | `f22d04318bdd` |
+| **SRC-077** | [Zonificación sísmica - Dosquebradas (map layer)](https://services5.arcgis.com/a9zm1mBer1rufOmu/arcgis/rest/services/Pereira_Dosquebradas_Campo_WFL1/FeatureServer/16) | Copy in a public field map of the consultancy IDOM; study by CARDER and Universidad de los Andes | `2000-04-01` | `approximate_digitized` | `b85d8334aefc` |
+| **SRC-078** | [USGS picture library: wall cracks (Lushan 2013) and a leaning ground floor (Loma Prieta 1989)](https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16) | United States Geological Survey (USGS) | `2013-04-20` | `verified_official` | `8752f0f87b51` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -196,7 +201,7 @@ Generated automatically from `data/sources.json` (73 canonical sources, access d
 - **Spatial Precision:** approximate_digitized (5 homogeneous zones)
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Technical Reference / Non-vectorized
-- **Caveats / Notes:** Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). Official GIS shapefiles are NOT publicly exposed.
+- **Caveats / Notes:** Documents Dosquebradas' 5 homogeneous seismic zones including Zone 3 (fluvio-lacustrine and marshy deposits up to ~70 m thick in central valley: La Rosa, Los Naranjos, Galaxia, Romelia) and Zone 5 (anthropic fills including Playa Rica, San Félix, Guayacán, Bosques de la Acuarela). We found no official download of the zones. A copy that fits the study is SRC-077.
 
 ### SRC-013 — Seis clústeres de afectación del sismo del 10 de agosto de 2026
 - **Publisher:** Instituto de Estudios Interculturales, Pontificia Universidad Javeriana Cali
@@ -309,7 +314,7 @@ Generated automatically from `data/sources.json` (73 canonical sources, access d
 - **Publisher:** Mapzen / Tilezen, hosted by AWS Open Data
 - **URL:** https://registry.opendata.aws/terrain-tiles/
 - **Publication / Cutoff / Access:** `2017-01-01` / `2017-01-01` / `2026-12-23`
-- **Spatial Precision:** zoom-13 elevation tiles (~19 m pixels), sampled every ~30 m
+- **Spatial Precision:** zoom-13 elevation tiles (~19 m pixels); transect every ~30 m, the 3D hills every ~110 m
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Open data, attribution required (see Tilezen joerd attribution)
 - **Archived Snapshot:** `data/raw/terrain_transect.json` (SHA-256: `728cd1e6bf99d95ffaf6cc24721249d6a7433c77bc4c8921b9459bdb2131827e`)
@@ -572,7 +577,7 @@ Generated automatically from `data/sources.json` (73 canonical sources, access d
 - **Confidence Tier:** `approximate_digitized`
 - **License:** Public domain
 - **Archived Snapshot:** `data/raw/tectonics.json` (SHA-256: `3aaba43d566859cf45c453982f5bc36b4988a3919057a26081603d3b46e1cefb`)
-- **Caveats / Notes:** Coastline of today and the position of Malpelo island. The date is approximate. The coast is not reconstructed for the past or the future.
+- **Caveats / Notes:** Coastline of today, the position of Malpelo island and, for the planet view, a coarse outline of all continents. The date is approximate. The coast is not reconstructed for the past or the future.
 
 ### SRC-053 — Transient slab flattening beneath Colombia
 - **Publisher:** Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017)
@@ -750,7 +755,7 @@ Generated automatically from `data/sources.json` (73 canonical sources, access d
 - **Confidence Tier:** `verified_official`
 - **License:** No licence stated. Numbers cited; the document (200 MB) is not stored here.
 - **Archived Snapshot:** `data/raw/field_surveys.json` (SHA-256: `56b93649c5268fbe34a58a21f46d782801e40224e9609f68228fc8983784ae60`)
-- **Caveats / Notes:** Engineers' field report, not peer reviewed; pages 218 to 224 read. 9,593 inspections by the city of Pereira (platform RiesGeoPereira, read by the authors on 22 September 2026): 33.6% habitable, 36.4% restricted use, 30.1% uninhabitable, by number of storeys (Tables 7.2 and 7.3). The authors warn that the inspections say nothing about buildings that were not inspected, that height cannot be separated from building type, and that tall groups are small. No such data for Dosquebradas. The inspections themselves are not public as far as we know. Day of publication is a placeholder. The archived file is our transcription.
+- **Caveats / Notes:** Engineers' field report, not peer reviewed; pages 218 to 224 read. 9,593 inspections by the city of Pereira (platform RiesGeoPereira, read by the authors on 22 September 2026): 33.6% habitable, 36.4% restricted use, 30.1% uninhabitable, by number of storeys (Tables 7.2 and 7.3). The authors warn that the inspections say nothing about buildings that were not inspected, that height cannot be separated from building type, and that tall groups are small. No such data for Dosquebradas. The inspections themselves are public as a map of the city, see SRC-074. Day of publication is a placeholder. The archived file is our transcription.
 
 ### SRC-072 — Risaralda, tres meses después del terremoto: vivienda y recuperación económica marcan la hoja de ruta
 - **Publisher:** Gobernación de Risaralda
@@ -770,3 +775,53 @@ Generated automatically from `data/sources.json` (73 canonical sources, access d
 - **License:** Public open data portal of the city; no licence text given
 - **Archived Snapshot:** `data/raw/pereira_ground_response_zones.geojson` (SHA-256: `e1460b185303b663dd6dc77ed34e3ad7ff84ea5bc63a1b27be613f2fa0d59fbc`)
 - **Caveats / Notes:** Ten zones (1A to 5B) with a short label each, for example 'Volcánico +40 m Blando'. Tagged as part of the city's seismic risk study. Put online after the earthquake; the age of the study is not stated on the layer. Used only to repeat the damage test: zones labelled Blando count as soft, Duro and Firme as firm, and 3B (Firme-Blando) is left out. Neighbouring zones overlap by up to 0.7 km2. The map in the atlas still shows SRC-066, to which the values of Decree 932 belong.
+
+### SRC-074 — Habitabilidad: building inspections after the earthquake (public map layers of 16 September and 25 November 2026)
+- **Publisher:** Alcaldía de Pereira, Portal Geográfico de Pereira
+- **URL:** https://experience.arcgis.com/experience/b711bf766fd24d5f8374b106b9f6cadc
+- **Publication / Cutoff / Access:** `2026-09-16` / `2026-11-25` / `2026-12-24`
+- **Spatial Precision:** one point per inspection in the source; rounded to about 11 m here and shown only as 250 m squares
+- **Confidence Tier:** `verified_official`
+- **License:** Public map of the city; no licence text given. Only class, floors and rounded position are kept.
+- **Archived Snapshot:** `data/raw/inspections_pereira.csv.gz` (SHA-256: `79c4ca91f95efc31f17c55234e65c7d699033177bfbdb29b80c8fbc6e1168478`)
+- **Caveats / Notes:** 12,185 inspections: 4,127 fit to live in, 4,405 restricted, 3,340 unfit, 313 without a result. 1,818 have no usable position, and about 3,000 sit on spots shared by five or more records, one of them 410 times. On such spots the stated district fits the position in at most a third of the cases, against 81% for single points, so the atlas leaves them out. The September layer (10,970 inspections) also gives the number of floors. Inspected buildings are not all buildings: people asked for a visit or inspectors chose where to go. Addresses and building names in the layers are not copied.
+
+### SRC-075 — Afectacion_Dosquebradas (damage seen by the gas company)
+- **Publisher:** EFIGAS, Gas Natural del Eje Cafetero
+- **URL:** https://www.arcgis.com/home/item.html?id=ffbdda432b6340519a5c0ad835a95915
+- **Publication / Cutoff / Access:** `2026-08-18` / `2026-08-18` / `2026-12-24`
+- **Spatial Precision:** one point per record in the source; rounded to about 11 m here and shown only as 250 m squares
+- **Confidence Tier:** `citizen_reported`
+- **License:** Public map layer; no licence text given. Only class, building type and rounded position are kept.
+- **Archived Snapshot:** `data/raw/efigas_dosquebradas.csv` (SHA-256: `9fd0c08f4cb2e461a7fb9a2434187f4b9af0bddacae3c0d655d042ed99f7c7bb`)
+- **Caveats / Notes:** 507 records in the first week, each with one of five levels from 'no visible damage' to 'total collapse', and the building type. The layer has no description: who judged the damage and how the places were chosen is not stated. We read it as what gas crews saw from the outside, not as an engineering check. It is the only damage list with positions we found for Dosquebradas.
+
+### SRC-076 — Áreas afectadas IGAC (affected areas in Pereira and Dosquebradas)
+- **Publisher:** Instituto Geográfico Agustín Codazzi (IGAC), copy in a public field map of the consultancy IDOM
+- **URL:** https://www.arcgis.com/home/item.html?id=c987823b4edb43f591d78138d2e0049e
+- **Publication / Cutoff / Access:** `2026-12-07` / `2026-12-07` / `2026-12-24`
+- **Spatial Precision:** small areas of about 2,700 m2 (median), holding about 10 buildings each; only their middle is kept here
+- **Confidence Tier:** `satellite_unvalidated`
+- **License:** No licence text given. Only class, size and rounded middle are kept.
+- **Archived Snapshot:** `data/raw/igac_affected_areas.csv` (SHA-256: `f22d04318bdde467d500bb363c6488d8acf88730e8efd8480994af7f43d28e44`)
+- **Caveats / Notes:** 862 areas: 94 destroyed, 599 affected, 169 to be confirmed. By the municipal outline 216 lie in Dosquebradas and 646 in Pereira. A university StoryMap that uses the same number of areas calls them a qualitative classification taken from IGAC's Colombia en Mapas. We found no description of the method, so we do not know if they come from pictures or from visits. The date is that of the copy, not of the survey.
+
+### SRC-077 — Zonificación sísmica - Dosquebradas (map layer)
+- **Publisher:** Copy in a public field map of the consultancy IDOM; study by CARDER and Universidad de los Andes
+- **URL:** https://services5.arcgis.com/a9zm1mBer1rufOmu/arcgis/rest/services/Pereira_Dosquebradas_Campo_WFL1/FeatureServer/16
+- **Publication / Cutoff / Access:** `2026-12-07` / `2000-04-01` / `2026-12-24`
+- **Spatial Precision:** 60 polygons; probably good to some tens of metres
+- **Confidence Tier:** `approximate_digitized`
+- **License:** No licence text given
+- **Archived Snapshot:** `data/raw/dosquebradas_microzonation.geojson` (SHA-256: `b85d8334aefc8d997386c57496f752e3573ad7cd5502931ed852cc69d19444ae`)
+- **Caveats / Notes:** The layer does not name its origin. Three things speak for the CARDER study of 1999-2000 (SRC-012): the five legends fit it, Zone 3 is given as up to 70 m thick in both, and Zone 4 measures 1.50 of 26.14 km2, the 150 ha and 5.73% the study states. The Pereira zones in the same field map lie within about 30 m of the city's own layer (SRC-066), though some outlines differ. A request to CARDER or the city should confirm it. The design values of the study are not included.
+
+### SRC-078 — USGS picture library: wall cracks (Lushan 2013) and a leaning ground floor (Loma Prieta 1989)
+- **Publisher:** United States Geological Survey (USGS)
+- **URL:** https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16
+- **Publication / Cutoff / Access:** `2013-04-20` / `2013-04-20` / `2026-12-24`
+- **Spatial Precision:** town or city named in the caption, not in Colombia
+- **Confidence Tier:** `verified_official`
+- **License:** Public domain, stated on both picture pages
+- **Archived Snapshot:** `data/raw/media_wall_cracks.jpg` (SHA-256: `8752f0f87b51529b7acdf5035c3c61d8e75290552b3ac765981a0b194331a2cb`)
+- **Caveats / Notes:** Two teaching pictures from other earthquakes, because we found no free picture of cracks in Pereira. They say nothing about the damage there. The second one is at https://www.usgs.gov/media/images/apartment-danger-collapse. What the pictures teach is our wording: the captions only name diagonal shear cracks and an apartment house in danger of collapse. The word 'usually' in the text on thin cracks follows the crack widths in SRC-059.

@@ -1,5 +1,6 @@
 import type { Language, Underground } from '../types/atlas';
-import { xy, type LayerId, type Surface, type View3D } from './block3d';
+import { xy, type LayerId, type Surface } from './block3d';
+import type { View3D } from './view3d';
 
 const at = (lon: number, lat: number, z: number): View3D['focus'] => [...xy(lon, lat), z] as View3D['focus'];
 export const VIEWS = {
@@ -68,9 +69,9 @@ export function buildTour3d(u: Underground, lang: Language): Tour3dStep[] {
       view: { ...VIEWS.break, yaw: 28, pitch: 24, zoom: 1.45 }, surface: 'off', layers: ['break', 'cloud', 'plane2', 'after', 'crust'], clock: 60,
     },
     {
-      ask: en ? 'What is the blue sheet?' : '¿Qué es la lámina azul?',
+      ask: en ? 'What is the striped sheet?' : '¿Qué es la lámina a franjas?',
       title: en ? 'Sea floor slides under South America' : 'El fondo del mar se mete bajo Suramérica',
-      text: en ? 'The blue sheet is the top of the Pacific sea floor. It sinks to the right, about 5 cm a year.' : 'La lámina azul es el techo del fondo del Pacífico. Se hunde hacia la derecha, unos 5 cm por año.',
+      text: en ? 'The striped sheet is the plate from the picture before, the old Pacific sea floor. It sinks to the right, about 5 cm a year.' : 'La lámina a franjas es la placa de la imagen anterior, el antiguo fondo del Pacífico. Se hunde hacia la derecha, unos 5 cm por año.',
       view: VIEWS.side, surface: 'rock', layers: ['plate', 'crust'], clock: 0,
     },
     {

@@ -2,53 +2,21 @@ import React from 'react';
 import { AlertTriangle, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
-import type { LabScene } from '../types/atlas';
-import { GeologyBlock } from './GeologyBlock';
 import { TechDetails } from './Plain';
-import { PlateDrift } from './PlateDrift';
-import { PereiraRecordings } from './PereiraRecordings';
-import { UndergroundView } from './UndergroundView';
-import { ShakeBlock } from './ShakeBlock';
 
 const FLAG_LABEL: Record<string, { en: string; es: string }> = {
   ManuallyFlagged: { en: 'Withheld by USGS reviewer', es: 'Excluida por revisor del USGS' },
   Outlier: { en: 'Excluded as outlier', es: 'Excluida por atípica' },
 };
 
-/** One scene at a time, in the order things happened. */
-const SCENES: Array<[LabScene, string, string]> = [
-  ['break', 'The break', 'La ruptura'],
-  ['plates', 'The slow collision', 'El choque lento'],
-  ['ground', 'The ground', 'El suelo'],
-  ['buildings', 'The buildings', 'Los edificios'],
-  ['records', 'The recordings', 'Los registros'],
-];
-
-export const WaveAndResonanceLab: React.FC = () => {
-  const { data, lang, openVerifySources, labScene, setLabScene } = useAtlas();
+/** The instruments around the cities that recorded the shaking. */
+export const StationTable: React.FC = () => {
+  const { data, lang, openVerifySources } = useAtlas();
   const t = UI_TEXT[lang];
   if (!data) return null;
-
-  const ev = data.eventSummary;
-  const stations = ev.regional_stations_130km.slice(0, 10);
-
+  const stations = data.eventSummary.regional_stations_130km.slice(0, 10);
   return (
-    <div className="panel-scroll-view" id="physics-panel">
-      <div className="panel-inner">
-        <nav className="scene-nav" aria-label={lang === 'en' ? 'Scenes' : 'Escenas'}>
-          {SCENES.map(([id, en, es], i) => (
-            <button key={id} id={`scene-${id}`} type="button" className={labScene === id ? 'active' : ''} aria-current={labScene === id ? 'page' : undefined} onClick={() => setLabScene(id)}>
-              <i>{i + 1}</i>{lang === 'en' ? en : es}
-            </button>
-          ))}
-        </nav>
-        {labScene === 'break' && <UndergroundView />}
-        {labScene === 'plates' && <PlateDrift />}
-        {labScene === 'ground' && <GeologyBlock />}
-        {labScene === 'buildings' && <ShakeBlock />}
-        {labScene === 'records' && <PereiraRecordings />}
-
-        {labScene === 'records' && (<TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
+    <TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
           <p>
             {lang === 'en'
               ? 'Damage rate behind the comparison above: 9.58 mapped buildings per 10,000 people in Pereira, 4.35 in Istmina (Javeriana Cali, Table 2).'
@@ -116,9 +84,6 @@ export const WaveAndResonanceLab: React.FC = () => {
             </table>
           </div>
         </div>
-        </TechDetails>
-        )}
-      </div>
-    </div>
+    </TechDetails>
   );
 };
