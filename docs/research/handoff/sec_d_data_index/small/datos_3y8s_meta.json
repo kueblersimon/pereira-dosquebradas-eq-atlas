@@ -1,0 +1,1344 @@
+{
+  "id" : "3y8s-i9t8",
+  "name" : "Directorio Centros Educativos Públicos - Dosquebradas",
+  "assetType" : "dataset",
+  "attribution" : "Alcaldía de Dosquebradas, Risaralda",
+  "attributionLink" : "https://www.datos.gov.co/d/3y8s-i9t8",
+  "averageRating" : 0,
+  "category" : "Educación",
+  "createdAt" : 1601569854,
+  "description" : "Directorio de los Centros Educativos Públicos a julio del 2020 ubicados en el Municipio de Dosquebradas en el departamento del Risaralda.",
+  "diciBackend" : false,
+  "displayType" : "table",
+  "downloadCount" : 1127,
+  "hideFromCatalog" : false,
+  "hideFromDataJson" : false,
+  "licenseId" : "CC_40_BY_SA",
+  "locked" : false,
+  "newBackend" : true,
+  "numberOfComments" : 0,
+  "oid" : 35428271,
+  "provenance" : "official",
+  "publicationAppendEnabled" : false,
+  "publicationDate" : 1602005072,
+  "publicationGroup" : 17615173,
+  "publicationStage" : "published",
+  "rowsUpdatedAt" : 1602005072,
+  "tableId" : 17638266,
+  "totalTimesRated" : 0,
+  "viewCount" : 8695,
+  "viewLastModified" : 1779122501,
+  "viewType" : "tabular",
+  "approvals" : [ {
+    "reviewedAt" : 1602443637,
+    "reviewedAutomatically" : false,
+    "state" : "approved",
+    "submissionId" : 2772410,
+    "submissionObject" : "public_audience_request",
+    "submissionOutcome" : "change_audience",
+    "submittedAt" : 1602005145,
+    "targetAudience" : "public",
+    "workflowId" : 2188,
+    "reviewer" : {
+      "id" : "r4qn-dwdd",
+      "displayName" : "Ministerio de Tecnologías de la Información y las Comunicaciones - Datos Abiertos"
+    },
+    "submissionDetails" : {
+      "permissionType" : "read"
+    },
+    "submissionOutcomeApplication" : {
+      "endedAt" : 1602443637,
+      "failureCount" : 0,
+      "startedAt" : 1602443637,
+      "status" : "success"
+    },
+    "submitter" : {
+      "id" : "tjng-xfsk",
+      "displayName" : "Municipio de Dosquebradas - Risaralda"
+    }
+  } ],
+  "clientContext" : {
+    "clientContextVariables" : [ ],
+    "inheritedVariables" : { }
+  },
+  "columns" : [ {
+    "id" : 500316659,
+    "name" : "ID",
+    "dataTypeName" : "number",
+    "description" : "Identicifador",
+    "fieldName" : "id",
+    "position" : 1,
+    "renderTypeName" : "number",
+    "tableColumnId" : 117480039,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "72",
+      "null" : "0",
+      "top" : [ {
+        "item" : "70",
+        "count" : "1"
+      }, {
+        "item" : "33",
+        "count" : "1"
+      }, {
+        "item" : "55",
+        "count" : "1"
+      }, {
+        "item" : "19",
+        "count" : "1"
+      }, {
+        "item" : "29",
+        "count" : "1"
+      }, {
+        "item" : "14",
+        "count" : "1"
+      }, {
+        "item" : "3",
+        "count" : "1"
+      }, {
+        "item" : "17",
+        "count" : "1"
+      }, {
+        "item" : "64",
+        "count" : "1"
+      }, {
+        "item" : "7",
+        "count" : "1"
+      }, {
+        "item" : "52",
+        "count" : "1"
+      }, {
+        "item" : "37",
+        "count" : "1"
+      }, {
+        "item" : "34",
+        "count" : "1"
+      }, {
+        "item" : "39",
+        "count" : "1"
+      }, {
+        "item" : "58",
+        "count" : "1"
+      }, {
+        "item" : "18",
+        "count" : "1"
+      }, {
+        "item" : "25",
+        "count" : "1"
+      }, {
+        "item" : "59",
+        "count" : "1"
+      }, {
+        "item" : "28",
+        "count" : "1"
+      }, {
+        "item" : "8",
+        "count" : "1"
+      } ],
+      "smallest" : "1",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316681,
+    "name" : "Periodo",
+    "dataTypeName" : "text",
+    "description" : "Periodo de cada registro publicado",
+    "fieldName" : "periodo",
+    "position" : 2,
+    "renderTypeName" : "text",
+    "tableColumnId" : 118223338,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "2020",
+      "null" : "0",
+      "top" : [ {
+        "item" : "2020",
+        "count" : "71"
+      } ],
+      "smallest" : "2020",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316660,
+    "name" : "CodigoDaneDepartamento",
+    "dataTypeName" : "text",
+    "description" : "Código Dane del Departamento",
+    "fieldName" : "codigodanedepartamento",
+    "position" : 3,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479890,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "66",
+      "null" : "0",
+      "top" : [ {
+        "item" : "66",
+        "count" : "71"
+      } ],
+      "smallest" : "66",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316661,
+    "name" : "Departamento",
+    "dataTypeName" : "text",
+    "description" : "Departamento",
+    "fieldName" : "departamento",
+    "position" : 4,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480038,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "Risaralda",
+      "null" : "0",
+      "top" : [ {
+        "item" : "Risaralda",
+        "count" : "71"
+      } ],
+      "smallest" : "Risaralda",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316662,
+    "name" : "CodigoSecretaria",
+    "dataTypeName" : "text",
+    "description" : "Código Secretaría de Educación",
+    "fieldName" : "codigosecretaria",
+    "position" : 5,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479891,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "3807",
+      "null" : "0",
+      "top" : [ {
+        "item" : "3807",
+        "count" : "71"
+      } ],
+      "smallest" : "3807",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316663,
+    "name" : "Secretaria",
+    "dataTypeName" : "text",
+    "description" : "Municipio Sede Secretaría",
+    "fieldName" : "secretaria",
+    "position" : 6,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480037,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "DOSQUEBRADAS",
+      "null" : "0",
+      "top" : [ {
+        "item" : "DOSQUEBRADAS",
+        "count" : "71"
+      } ],
+      "smallest" : "DOSQUEBRADAS",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316664,
+    "name" : "CodigoDaneMunicipio",
+    "dataTypeName" : "text",
+    "description" : "Código Dane del Municipio",
+    "fieldName" : "codigodanemunicipio",
+    "position" : 7,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479902,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "66185",
+      "null" : "0",
+      "top" : [ {
+        "item" : "66170",
+        "count" : "56"
+      }, {
+        "item" : "66172",
+        "count" : "1"
+      }, {
+        "item" : "66185",
+        "count" : "1"
+      }, {
+        "item" : "66177",
+        "count" : "1"
+      }, {
+        "item" : "66179",
+        "count" : "1"
+      }, {
+        "item" : "66182",
+        "count" : "1"
+      }, {
+        "item" : "66173",
+        "count" : "1"
+      }, {
+        "item" : "66171",
+        "count" : "1"
+      }, {
+        "item" : "66180",
+        "count" : "1"
+      }, {
+        "item" : "66181",
+        "count" : "1"
+      }, {
+        "item" : "66183",
+        "count" : "1"
+      }, {
+        "item" : "66176",
+        "count" : "1"
+      }, {
+        "item" : "66174",
+        "count" : "1"
+      }, {
+        "item" : "66184",
+        "count" : "1"
+      }, {
+        "item" : "66175",
+        "count" : "1"
+      }, {
+        "item" : "66178",
+        "count" : "1"
+      } ],
+      "smallest" : "66170",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316665,
+    "name" : "Municipio",
+    "dataTypeName" : "text",
+    "description" : "Nombre del Municipio",
+    "fieldName" : "municipio",
+    "position" : 8,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480022,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "DOSQUEBRADAS",
+      "null" : "0",
+      "top" : [ {
+        "item" : "DOSQUEBRADAS",
+        "count" : "71"
+      } ],
+      "smallest" : "DOSQUEBRADAS",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316666,
+    "name" : "Establecimiento_ID",
+    "dataTypeName" : "text",
+    "description" : "Identificador del Establecimiento Educativo",
+    "fieldName" : "establecimiento_id",
+    "position" : 9,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479994,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "SIN DEFINIR",
+      "null" : "0",
+      "top" : [ {
+        "item" : "17906",
+        "count" : "10"
+      }, {
+        "item" : "17905",
+        "count" : "8"
+      }, {
+        "item" : "17907",
+        "count" : "6"
+      }, {
+        "item" : "99122",
+        "count" : "4"
+      }, {
+        "item" : "17901",
+        "count" : "4"
+      }, {
+        "item" : "17899",
+        "count" : "4"
+      }, {
+        "item" : "17902",
+        "count" : "4"
+      }, {
+        "item" : "17898",
+        "count" : "4"
+      }, {
+        "item" : "17890",
+        "count" : "3"
+      }, {
+        "item" : "SIN DEFINIR",
+        "count" : "3"
+      }, {
+        "item" : "17917",
+        "count" : "3"
+      }, {
+        "item" : "17903",
+        "count" : "3"
+      }, {
+        "item" : "17904",
+        "count" : "3"
+      }, {
+        "item" : "17894",
+        "count" : "3"
+      }, {
+        "item" : "17891",
+        "count" : "2"
+      }, {
+        "item" : "17896",
+        "count" : "2"
+      }, {
+        "item" : "17892",
+        "count" : "1"
+      }, {
+        "item" : "17895",
+        "count" : "1"
+      }, {
+        "item" : "17893",
+        "count" : "1"
+      }, {
+        "item" : "132455",
+        "count" : "1"
+      } ],
+      "smallest" : "132455",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316667,
+    "name" : "CodigoDane_EE",
+    "dataTypeName" : "text",
+    "description" : "Código Dane del Establecimiento Educativo",
+    "fieldName" : "codigodane_ee",
+    "position" : 10,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479921,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "266170000927",
+      "null" : "0",
+      "top" : [ {
+        "item" : "266170000846",
+        "count" : "10"
+      }, {
+        "item" : "266170000803",
+        "count" : "8"
+      }, {
+        "item" : "266170000854",
+        "count" : "6"
+      }, {
+        "item" : "166170001023",
+        "count" : "4"
+      }, {
+        "item" : "166170001716",
+        "count" : "4"
+      }, {
+        "item" : "166170000884",
+        "count" : "4"
+      }, {
+        "item" : "166170001911",
+        "count" : "4"
+      }, {
+        "item" : "166170001881",
+        "count" : "4"
+      }, {
+        "item" : "266170000927",
+        "count" : "3"
+      }, {
+        "item" : "166170002496",
+        "count" : "3"
+      }, {
+        "item" : "166170000027",
+        "count" : "3"
+      }, {
+        "item" : "166170000078",
+        "count" : "3"
+      }, {
+        "item" : "166170000256",
+        "count" : "3"
+      }, {
+        "item" : "166170000159",
+        "count" : "2"
+      }, {
+        "item" : "166170000108",
+        "count" : "2"
+      }, {
+        "item" : "166170800104",
+        "count" : "2"
+      }, {
+        "item" : "166170000728",
+        "count" : "2"
+      }, {
+        "item" : "166170000388",
+        "count" : "1"
+      }, {
+        "item" : "166170000949",
+        "count" : "1"
+      }, {
+        "item" : "166170000116",
+        "count" : "1"
+      } ],
+      "smallest" : "166170000027",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316668,
+    "name" : "NombreEstablecimientoEducativo",
+    "dataTypeName" : "text",
+    "description" : "Nombre del Establecimiento Educativo",
+    "fieldName" : "nombreestablecimientoeducativo",
+    "position" : 11,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480006,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "MEGACOLEGIO BERNARDO LOPEZ PEREZ",
+      "null" : "0",
+      "top" : [ {
+        "item" : "I.E. ENRIQUE MILLAN RUBIO",
+        "count" : "10"
+      }, {
+        "item" : "I.E. CARTAGENA",
+        "count" : "8"
+      }, {
+        "item" : "I.E. EDUARDO CORREA URIBE",
+        "count" : "6"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA SANTA ISABEL",
+        "count" : "4"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA EMPRESARIAL",
+        "count" : "4"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA BOSQUES DE LA ACUARELA",
+        "count" : "4"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA FABIO VASQUEZ BOTERO",
+        "count" : "4"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA MANUEL ELKIN PATARROYO",
+        "count" : "4"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA PABLO SEXTO",
+        "count" : "3"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA AGUSTIN NIETO CABALLERO",
+        "count" : "3"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA POPULAR DIOCESANO",
+        "count" : "3"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA SANTA SOFIA",
+        "count" : "3"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA JUAN MANUEL GONZALEZ",
+        "count" : "3"
+      }, {
+        "item" : "MEGACOLEGIO BERNARDO LOPEZ PEREZ",
+        "count" : "2"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA CRISTO REY",
+        "count" : "2"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA SANTA JUANA DE LESTONNAC",
+        "count" : "2"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA NUEVA GRANADA",
+        "count" : "2"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA MARIA AUXILIADORA",
+        "count" : "1"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA NUESTRA SENORA DE GUADALUPE",
+        "count" : "1"
+      }, {
+        "item" : "INSTITUCIÓN EDUCATIVA LOS ANDES",
+        "count" : "1"
+      } ],
+      "smallest" : "I.E. CARTAGENA",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316669,
+    "name" : "Sede_ID",
+    "dataTypeName" : "text",
+    "description" : "Identificador de la Sede",
+    "fieldName" : "sede_id",
+    "position" : 12,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479957,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "SIN DEFINIR",
+      "null" : "0",
+      "top" : [ {
+        "item" : "SIN DEFINIR",
+        "count" : "3"
+      }, {
+        "item" : "79193",
+        "count" : "2"
+      }, {
+        "item" : "79164",
+        "count" : "1"
+      }, {
+        "item" : "79202",
+        "count" : "1"
+      }, {
+        "item" : "79359",
+        "count" : "1"
+      }, {
+        "item" : "79215",
+        "count" : "1"
+      }, {
+        "item" : "79181",
+        "count" : "1"
+      }, {
+        "item" : "79172",
+        "count" : "1"
+      }, {
+        "item" : "79175",
+        "count" : "1"
+      }, {
+        "item" : "79203",
+        "count" : "1"
+      }, {
+        "item" : "79200",
+        "count" : "1"
+      }, {
+        "item" : "134126",
+        "count" : "1"
+      }, {
+        "item" : "79186",
+        "count" : "1"
+      }, {
+        "item" : "79372",
+        "count" : "1"
+      }, {
+        "item" : "79209",
+        "count" : "1"
+      }, {
+        "item" : "79204",
+        "count" : "1"
+      }, {
+        "item" : "79192",
+        "count" : "1"
+      }, {
+        "item" : "79208",
+        "count" : "1"
+      }, {
+        "item" : "79195",
+        "count" : "1"
+      }, {
+        "item" : "79189",
+        "count" : "1"
+      } ],
+      "smallest" : "134125",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316670,
+    "name" : "CodigoSede_EE",
+    "dataTypeName" : "number",
+    "description" : "Código de la Sede del Establecimiento Educativo",
+    "fieldName" : "codigosede_ee",
+    "position" : 13,
+    "renderTypeName" : "number",
+    "tableColumnId" : 117480005,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "266170001982",
+      "null" : "0",
+      "top" : [ {
+        "item" : "166170001562",
+        "count" : "1"
+      }, {
+        "item" : "266170000757",
+        "count" : "1"
+      }, {
+        "item" : "166170000744",
+        "count" : "1"
+      }, {
+        "item" : "266170000781",
+        "count" : "1"
+      }, {
+        "item" : "166170000949",
+        "count" : "1"
+      }, {
+        "item" : "166170000264",
+        "count" : "1"
+      }, {
+        "item" : "266170000862",
+        "count" : "1"
+      }, {
+        "item" : "166170001741",
+        "count" : "1"
+      }, {
+        "item" : "166170000019",
+        "count" : "1"
+      }, {
+        "item" : "166170000353",
+        "count" : "1"
+      }, {
+        "item" : "266170000846",
+        "count" : "1"
+      }, {
+        "item" : "166170000078",
+        "count" : "1"
+      }, {
+        "item" : "266170000820",
+        "count" : "1"
+      }, {
+        "item" : "266170001061",
+        "count" : "1"
+      }, {
+        "item" : "166170000728",
+        "count" : "1"
+      }, {
+        "item" : "166170001716",
+        "count" : "1"
+      }, {
+        "item" : "266170001770",
+        "count" : "1"
+      }, {
+        "item" : "266170000986",
+        "count" : "1"
+      }, {
+        "item" : "166170000027",
+        "count" : "1"
+      }, {
+        "item" : "166170000931",
+        "count" : "1"
+      } ],
+      "smallest" : "166170000019",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316671,
+    "name" : "NombreSede_EE",
+    "dataTypeName" : "text",
+    "description" : "Nombre de la Sede del Establecimiento Educativo",
+    "fieldName" : "nombresede_ee",
+    "position" : 14,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480004,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "VILLA FANNY",
+      "null" : "0",
+      "top" : [ {
+        "item" : "JUAN MANUEL GONZALEZ",
+        "count" : "1"
+      }, {
+        "item" : "MANUELA BELTRAN",
+        "count" : "1"
+      }, {
+        "item" : "LA AURORA",
+        "count" : "1"
+      }, {
+        "item" : "EL ALTO DEL OSO",
+        "count" : "1"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA SANTA JUANA DE LESTONNAC",
+        "count" : "1"
+      }, {
+        "item" : "NUEVA REPUBLICA",
+        "count" : "1"
+      }, {
+        "item" : "MIRALINDO",
+        "count" : "1"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA MARIA AUXILIADORA",
+        "count" : "1"
+      }, {
+        "item" : "ALTO GAITAN",
+        "count" : "1"
+      }, {
+        "item" : "BASICO OTUN",
+        "count" : "1"
+      }, {
+        "item" : "JORGE ELIECER GAITAN",
+        "count" : "1"
+      }, {
+        "item" : "POPULAR DIOCESANO",
+        "count" : "1"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA NUESTRA SENORA DE GUADALUPE",
+        "count" : "1"
+      }, {
+        "item" : "LUIS CARLOS GONZALES MEJIA",
+        "count" : "1"
+      }, {
+        "item" : "INSTITUCION EDUCATIVA CARTAGENA - SEDE PRINCIPAL",
+        "count" : "1"
+      }, {
+        "item" : "CENTRO EDUCATIVO LAS VIOLETAS",
+        "count" : "1"
+      }, {
+        "item" : "CENTRO EDUCATIVO SANTIAGO LONDONO",
+        "count" : "1"
+      }, {
+        "item" : "CENTRO EDUCATIVO NARANJALES",
+        "count" : "1"
+      }, {
+        "item" : "LA BADEA",
+        "count" : "1"
+      }, {
+        "item" : "SANTA ANA",
+        "count" : "1"
+      } ],
+      "smallest" : "ALTO DEL TORO",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316672,
+    "name" : "Sector",
+    "dataTypeName" : "text",
+    "description" : "Sector Público",
+    "fieldName" : "sector",
+    "position" : 15,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480003,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "OFICIAL",
+      "null" : "0",
+      "top" : [ {
+        "item" : "OFICIAL",
+        "count" : "71"
+      } ],
+      "smallest" : "OFICIAL",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316673,
+    "name" : "Tipo",
+    "dataTypeName" : "text",
+    "description" : "Tipo de Establecimiento Educativo",
+    "fieldName" : "tipo",
+    "position" : 16,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480002,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "INSTITUCIÓN EDUCATIVA",
+      "null" : "0",
+      "top" : [ {
+        "item" : "INSTITUCIÓN EDUCATIVA",
+        "count" : "71"
+      } ],
+      "smallest" : "INSTITUCIÓN EDUCATIVA",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316674,
+    "name" : "Zona",
+    "dataTypeName" : "text",
+    "description" : "Ubicación del Establecimiento Educativo",
+    "fieldName" : "zona",
+    "position" : 17,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480001,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "URBANA,RURAL",
+      "null" : "0",
+      "top" : [ {
+        "item" : "URBANA",
+        "count" : "43"
+      }, {
+        "item" : "RURAL",
+        "count" : "27"
+      }, {
+        "item" : "URBANA,RURAL",
+        "count" : "1"
+      } ],
+      "smallest" : "RURAL",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316675,
+    "name" : "Direccion",
+    "dataTypeName" : "text",
+    "description" : "Dirección Física del Establecimiento Educativo",
+    "fieldName" : "direccion",
+    "position" : 18,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117480000,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "VEREDA SANTA ANA BAJA",
+      "null" : "0",
+      "top" : [ {
+        "item" : "KR 43 # 15A 29",
+        "count" : "2"
+      }, {
+        "item" : "VEREDA BUENA VISTA",
+        "count" : "2"
+      }, {
+        "item" : "KR 11 CALLE 46 ESQUINA LOS NARANJOS",
+        "count" : "1"
+      }, {
+        "item" : "KR 13A # 35 31",
+        "count" : "1"
+      }, {
+        "item" : "VEREDA SANTA ANA BAJA",
+        "count" : "1"
+      }, {
+        "item" : "NARANJALES",
+        "count" : "1"
+      }, {
+        "item" : "VEREDA LA FRIA",
+        "count" : "1"
+      }, {
+        "item" : "KR 24 # 9 46  JAPON",
+        "count" : "1"
+      }, {
+        "item" : "KR 10A # 42A 23",
+        "count" : "1"
+      }, {
+        "item" : "LA PRADERA PARTE ALTA",
+        "count" : "1"
+      }, {
+        "item" : "CL 50 # 14 14",
+        "count" : "1"
+      }, {
+        "item" : "KR 16 CALLE 79 LA ROMELIA",
+        "count" : "1"
+      }, {
+        "item" : "LA BADEA - ANTIGUA PLAZA DE FERIAS",
+        "count" : "1"
+      }, {
+        "item" : "KR 20 # 73 20",
+        "count" : "1"
+      }, {
+        "item" : "CL 73 BIS KR 21 EQ",
+        "count" : "1"
+      }, {
+        "item" : "VEREDA LA DIVISA",
+        "count" : "1"
+      }, {
+        "item" : "LA BADEA",
+        "count" : "1"
+      }, {
+        "item" : "VEREDA ALTO DEL OSO",
+        "count" : "1"
+      }, {
+        "item" : "SEDE SABANITAS",
+        "count" : "1"
+      }, {
+        "item" : "IND ESTACION GUTIERREZ",
+        "count" : "1"
+      } ],
+      "smallest" : "BARRIO LA BADEA (ENSEGUIDA A LA IGLESIA)",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316676,
+    "name" : "Telefono",
+    "dataTypeName" : "text",
+    "description" : "Teléfono de Contacto del Establecimiento Educativo",
+    "fieldName" : "telefono",
+    "position" : 19,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479999,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "SIN DEFINIR",
+      "null" : "0",
+      "top" : [ {
+        "item" : "SIN DEFINIR",
+        "count" : "14"
+      }, {
+        "item" : "3300830",
+        "count" : "3"
+      }, {
+        "item" : "3393292",
+        "count" : "3"
+      }, {
+        "item" : "3284160",
+        "count" : "3"
+      }, {
+        "item" : "3303100",
+        "count" : "2"
+      }, {
+        "item" : "3435762",
+        "count" : "2"
+      }, {
+        "item" : "3394481",
+        "count" : "2"
+      }, {
+        "item" : "3304720",
+        "count" : "2"
+      }, {
+        "item" : "3282420",
+        "count" : "1"
+      }, {
+        "item" : "3113823242",
+        "count" : "1"
+      }, {
+        "item" : "3108327492",
+        "count" : "1"
+      }, {
+        "item" : "3422889",
+        "count" : "1"
+      }, {
+        "item" : "3326037",
+        "count" : "1"
+      }, {
+        "item" : "3280594",
+        "count" : "1"
+      }, {
+        "item" : "3307352",
+        "count" : "1"
+      }, {
+        "item" : "3401426",
+        "count" : "1"
+      }, {
+        "item" : "3323529",
+        "count" : "1"
+      }, {
+        "item" : "3229865",
+        "count" : "1"
+      }, {
+        "item" : "3322245",
+        "count" : "1"
+      }, {
+        "item" : "3332795",
+        "count" : "1"
+      } ],
+      "smallest" : "3108327492",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316677,
+    "name" : "CorreoElectronico",
+    "dataTypeName" : "text",
+    "description" : "Correo Electrónico de Contacto",
+    "fieldName" : "correoelectronico",
+    "position" : 20,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479998,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "i.e.santasofia@dosquebradas.gov.co",
+      "null" : "0",
+      "top" : [ {
+        "item" : "i.e.enriquemillanrubio@dosquebradas.gov.co",
+        "count" : "10"
+      }, {
+        "item" : "i.e.cartagena@dosquebradas.gov.co",
+        "count" : "8"
+      }, {
+        "item" : "i.e.eduardocorreauribe@dosquebradas.gov.co",
+        "count" : "6"
+      }, {
+        "item" : "i.e.bosquesdelaacuarela@dosquebradas.gov.co",
+        "count" : "4"
+      }, {
+        "item" : "i.e.fabiovasquezbotero@dosquebradas.gov.co",
+        "count" : "4"
+      }, {
+        "item" : "i.e.santaisabel@dosquebradas.gov.co",
+        "count" : "4"
+      }, {
+        "item" : "i.e.manuelelkinpatarroyo@dosquebradas.gov.co",
+        "count" : "4"
+      }, {
+        "item" : "i.e.empresarial@dosquebradas.gov.co",
+        "count" : "4"
+      }, {
+        "item" : "i.e.pablosexto@dosquebradas.gov.co",
+        "count" : "3"
+      }, {
+        "item" : "i.e.agustinnietocaballero@dosquebradas.gov.co",
+        "count" : "3"
+      }, {
+        "item" : "i.e.diocesano@dosquebradas.gov.co",
+        "count" : "3"
+      }, {
+        "item" : "i.e.juanmanuelgonzalez@dosquebradas.gov.co",
+        "count" : "3"
+      }, {
+        "item" : "i.e.santasofia@dosquebradas.gov.co",
+        "count" : "3"
+      }, {
+        "item" : "i.e.cristorey@dosquebradas.gov.co",
+        "count" : "2"
+      }, {
+        "item" : "i.e.santajuana@dosquebradas.gov.co",
+        "count" : "2"
+      }, {
+        "item" : "i.e.nuevagranada@dosquebradas.gov.co",
+        "count" : "2"
+      }, {
+        "item" : "i.e.bernardolopezperez@dosquebradas.gov.co",
+        "count" : "2"
+      }, {
+        "item" : "i.e.mariaauxiliadora@dosquebradas.gov.co",
+        "count" : "1"
+      }, {
+        "item" : "i.e.guadalupe@dosquebradas.gov.co",
+        "count" : "1"
+      }, {
+        "item" : "i.e.losandes@dosquebradas.gov.co",
+        "count" : "1"
+      } ],
+      "smallest" : "i.e.agustinnietocaballero@dosquebradas.gov.co",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : {
+      "displayStyle" : "email"
+    }
+  }, {
+    "id" : 500316678,
+    "name" : "Genero",
+    "dataTypeName" : "text",
+    "description" : "Género",
+    "fieldName" : "genero",
+    "position" : 21,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479997,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "MIXTO",
+      "null" : "0",
+      "top" : [ {
+        "item" : "MIXTO",
+        "count" : "69"
+      }, {
+        "item" : "FEMENINO",
+        "count" : "2"
+      } ],
+      "smallest" : "FEMENINO",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316679,
+    "name" : "Rector",
+    "dataTypeName" : "text",
+    "description" : "Nombre del Rector",
+    "fieldName" : "rector",
+    "position" : 22,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479996,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "ROBINSON OROZCO VALENCIA",
+      "null" : "0",
+      "top" : [ {
+        "item" : "ALBA LUCIA JARAMILLO RAMIREZ",
+        "count" : "10"
+      }, {
+        "item" : "PRUDENCIO ARTURO SÁNCHEZ LOAIZA",
+        "count" : "8"
+      }, {
+        "item" : "MAGDA CORDOBA MOSQUERA",
+        "count" : "6"
+      }, {
+        "item" : "HUMBERTO QUIROGA QUIROGA",
+        "count" : "4"
+      }, {
+        "item" : "ISAIAS GARCIA OSPINA",
+        "count" : "4"
+      }, {
+        "item" : "ROBINSON OROZCO VALENCIA",
+        "count" : "4"
+      }, {
+        "item" : "JULIO ANDRES HURTADO GIRALDO",
+        "count" : "4"
+      }, {
+        "item" : "ALVARO DUSSAN ARBELAEZ",
+        "count" : "4"
+      }, {
+        "item" : "GABRIEL ANTONIO ESCOBAR HERRERA",
+        "count" : "3"
+      }, {
+        "item" : "LUIS FERNANDO MARULANDA",
+        "count" : "3"
+      }, {
+        "item" : "ALVARO ALFONSO TABORDA DUQUE",
+        "count" : "3"
+      }, {
+        "item" : "DANIEL GONZALEZ RAYO",
+        "count" : "3"
+      }, {
+        "item" : "FIXONDER DE JESUS QUIROZ GRAJALES",
+        "count" : "3"
+      }, {
+        "item" : "JHON JAIRO JIMENEZ",
+        "count" : "2"
+      }, {
+        "item" : "ALBA LUCIA CORREA OBANDO",
+        "count" : "2"
+      }, {
+        "item" : "RAMON ELIAS HENAO HERRERA",
+        "count" : "2"
+      }, {
+        "item" : "LUVIN HERNADO RESTREPO SAMPEDRO",
+        "count" : "2"
+      }, {
+        "item" : "ORLANDO MILLÁN TRIANA",
+        "count" : "1"
+      }, {
+        "item" : "HNA. BERTHA LIGIA VALENCIA",
+        "count" : "1"
+      }, {
+        "item" : "LUZ CARIME CORTÉS SALAZAR",
+        "count" : "1"
+      } ],
+      "smallest" : "ALBA LUCIA CORREA OBANDO",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  }, {
+    "id" : 500316680,
+    "name" : "Comuna",
+    "dataTypeName" : "text",
+    "description" : "Comuna donde está ubicado",
+    "fieldName" : "comuna",
+    "position" : 23,
+    "renderTypeName" : "text",
+    "tableColumnId" : 117479995,
+    "cachedContents" : {
+      "non_null" : "71",
+      "largest" : "LAS MARCADAS",
+      "null" : "0",
+      "top" : [ {
+        "item" : "ALTO DEL NUDO",
+        "count" : "14"
+      }, {
+        "item" : "LAS MARCADAS",
+        "count" : "10"
+      }, {
+        "item" : "COMUNA 1",
+        "count" : "7"
+      }, {
+        "item" : "COMUNA 11",
+        "count" : "6"
+      }, {
+        "item" : "COMUNA 2",
+        "count" : "6"
+      }, {
+        "item" : "COMUNA 5",
+        "count" : "6"
+      }, {
+        "item" : "COMUNA 10",
+        "count" : "5"
+      }, {
+        "item" : "COMUNA 4",
+        "count" : "5"
+      }, {
+        "item" : "COMUNA 9",
+        "count" : "4"
+      }, {
+        "item" : "COMUNA 7",
+        "count" : "3"
+      }, {
+        "item" : "COMUNA 8",
+        "count" : "2"
+      }, {
+        "item" : "COMUNA 3",
+        "count" : "1"
+      }, {
+        "item" : "COMUNA 12",
+        "count" : "1"
+      }, {
+        "item" : "COMUNA 6",
+        "count" : "1"
+      } ],
+      "smallest" : "ALTO DEL NUDO",
+      "count" : "71",
+      "cardinality" : "71"
+    },
+    "format" : { }
+  } ],
+  "grants" : [ {
+    "inherited" : false,
+    "type" : "viewer",
+    "flags" : [ "public" ]
+  } ],
+  "license" : {
+    "name" : "Creative Commons Attribution | Share Alike 4.0 International",
+    "logoUrl" : "images/licenses/cc30bysa.png",
+    "termsLink" : "http://creativecommons.org/licenses/by-sa/4.0/legalcode"
+  },
+  "metadata" : {
+    "custom_fields" : {
+      "Información de la Entidad" : {
+        "Municipio" : "Dosquebradas",
+        "Nombre de la Entidad" : "Alcaldía de Dosquebradas, Risaralda",
+        "DIVIPOLA Municipio" : "66170",
+        "Orden" : "Territorial",
+        "Sector" : "Planeación",
+        "Departamento" : "Risaralda"
+      },
+      "Información de Datos" : {
+        "Cobertura Geográfica" : "Municipal",
+        "Idioma" : "Español",
+        "Frecuencia de Actualización" : "Anual"
+      }
+    }
+  },
+  "owner" : {
+    "id" : "tjng-xfsk",
+    "displayName" : "Municipio de Dosquebradas - Risaralda",
+    "profileImageUrlLarge" : "/api/users/tjng-xfsk/profile_images/LARGE",
+    "profileImageUrlMedium" : "/api/users/tjng-xfsk/profile_images/THUMB",
+    "profileImageUrlSmall" : "/api/users/tjng-xfsk/profile_images/TINY",
+    "screenName" : "Municipio de Dosquebradas - Risaralda",
+    "type" : "interactive",
+    "flags" : [ "acceptedEula", "mayBeStoriesCoOwner" ]
+  },
+  "query" : { },
+  "rights" : [ "read" ],
+  "tableAuthor" : {
+    "id" : "tjng-xfsk",
+    "displayName" : "Municipio de Dosquebradas - Risaralda",
+    "profileImageUrlLarge" : "/api/users/tjng-xfsk/profile_images/LARGE",
+    "profileImageUrlMedium" : "/api/users/tjng-xfsk/profile_images/THUMB",
+    "profileImageUrlSmall" : "/api/users/tjng-xfsk/profile_images/TINY",
+    "screenName" : "Municipio de Dosquebradas - Risaralda",
+    "type" : "interactive",
+    "flags" : [ "acceptedEula", "mayBeStoriesCoOwner" ]
+  },
+  "tags" : [ "directorio", "centros educativos", "dosquebradas", "sedes", "instituciones educativas" ],
+  "flags" : [ "default", "ownerMayBeContacted", "restorable", "restorePossibleForType" ]
+}
