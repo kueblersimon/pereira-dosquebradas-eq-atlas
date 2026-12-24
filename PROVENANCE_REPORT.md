@@ -41,6 +41,7 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (56 canon
    - **Sources disagree on Armenia and Montenegro:** 72° east in `SRC-025`, steep to the west in `SRC-055`. We draw the east version, because `SRC-055` also describes both as normal faults with the west side up, which fits an east tilt better. That last step is our inference.
    - Past plate motion is calculated from the stage rotations of `SRC-056`, at the trench at 4.85° N. Today and the future use 51.9 mm per year toward N78°E, held constant. Other published values for today are 52.8 and 69.0. The dates for the rock entering the trench (3.3 to 3.6 million years ago) and for Malpelo reaching it (about 7.6 million years ahead) are our arithmetic.
    - Volcano dates come from `SRC-053` (full paper read) and `SRC-054` (a conference abstract, no full paper found). When the Panamá block arrived is disputed.
+   - The scene "From the waves to your walls" is calculated, not recorded. Published: ash thickness and maximum depth of the lake deposits (`SRC-011`, `SRC-012`). Assumed by us: wave speeds in the ground, the incoming shaking, building rhythms, and the bend at which cracks are drawn.
 
 ---
 

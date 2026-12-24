@@ -10,6 +10,7 @@ import { PlateDrift } from './PlateDrift';
 import { PereiraRecordings } from './PereiraRecordings';
 import { UndergroundView } from './UndergroundView';
 import { QuakeJourney } from './QuakeJourney';
+import { ShakeBlock } from './ShakeBlock';
 
 const FLAG_LABEL: Record<string, { en: string; es: string }> = {
   ManuallyFlagged: { en: 'Withheld by USGS reviewer', es: 'Excluida por revisor del USGS' },
@@ -49,9 +50,14 @@ export const WaveAndResonanceLab: React.FC = () => {
         <UndergroundView />
         <PlateDrift />
         <CrossSection />
-        <GroundSection />
+        <ShakeBlock />
+        <TechDetails id="closer-ground" title={lang === 'en' ? 'Closer look: which ground lies where, from Cuba to La Romelia' : 'Más de cerca: qué suelo hay en cada lugar, de Cuba a La Romelia'}>
+          <GroundSection />
+        </TechDetails>
+        <TechDetails id="closer-rhythm" title={lang === 'en' ? 'Closer look: set the rhythm of the shaking yourself' : 'Más de cerca: elige tú el ritmo de la sacudida'}>
+          <BuildingRhythm />
+        </TechDetails>
         <PereiraRecordings />
-        <BuildingRhythm />
 
         <TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
           <p>

@@ -1355,3 +1355,17 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 .news-counts ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0; padding: 0; }
 .news-counts i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
 @media (max-width: 719px) { .news-link { min-height: 44px; } }
+
+/* Waves, ground and buildings in one 3D scene */
+.shake-stage { height: clamp(380px, 62vw, 560px); }
+.shake-stage .block3d-tools { top: auto; bottom: 10px; flex-direction: row; }
+#shake-picked { margin-top: 10px; }
+.shake-key { margin-top: 10px; }
+.shake-table { width: 100%; max-width: 620px; border-collapse: separate; border-spacing: 6px; margin: -6px; font-size: 0.95rem; }
+.shake-table th { text-align: left; font-weight: 650; padding: 4px 6px; }
+.shake-table thead th { font-size: 0.88rem; color: var(--text-secondary); vertical-align: bottom; }
+.shake-table thead i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.shake-table td { width: 36%; padding: 0; }
+.shake-table button { width: 100%; min-height: 46px; padding: 6px 12px; text-align: left; font-size: 1.12rem; color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-light); border-left-width: 9px; border-radius: var(--radius-sm); }
+.shake-table button.on { background: var(--bg-surface); box-shadow: 0 0 0 2px var(--text-primary); }
+#closer-ground > .tech-body, #closer-rhythm > .tech-body { padding: 0; }
