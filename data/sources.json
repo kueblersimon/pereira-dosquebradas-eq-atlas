@@ -1186,6 +1186,36 @@
       "raw_file": "data/raw/plate_boundaries.json",
       "notes": "Edges of 52 plates, drawn as red lines on the globe in the first picture of the story. Taken from the GeoJSON files at github.com/fraxen/tectonicplates. The model also holds small plates such as the North Andes and Panama. Where broad zones deform, as in the northern Andes, a single line is a simplification. The atlas names only the largest plates, and where each name stands is our choice.",
       "sha256": "3ee468209ab6d96448cf38debb2b8b89cadaec07a4be654ecd118691e0ae75ae"
+    },
+    {
+      "source_id": "SRC-080",
+      "title": "Geologically current motion of 56 plates relative to the no-net-rotation reference frame (NNR-MORVEL56)",
+      "publisher": "Argus, Gordon & DeMets, Geochemistry Geophysics Geosystems 12, Q11001 (2011)",
+      "url": "https://doi.org/10.1029/2011GC003751",
+      "publication_date": "2011-11-01",
+      "cutoff_date": "2011-11-01",
+      "access_date": "2026-12-24",
+      "spatial_precision": "whole plates, treated as rigid",
+      "confidence_tier": "approximate_digitized",
+      "license": "Numbers cited from a published table",
+      "raw_file": "data/raw/plate_motions.json",
+      "notes": "How each plate turns today. We could not open the paper itself. The table was read from the open software MintPy (github.com/insarlab/MintPy, euler_pole.py), which names this paper as its source. The atlas calculates arrows from it at 300 points spread over the Earth, using the plate outlines of SRC-079. Speeds are measured against the average of all plates, so they differ from the speed between two neighbours: the 5 cm a year in the story is the Nazca plate against the northern Andes (SRC-048). Day and month of publication are placeholders.",
+      "sha256": "2c540dd2d991a3325ced99934c9b41eccf567619fdc8fef27eeb9a896ca9dd4c"
+    },
+    {
+      "source_id": "SRC-081",
+      "title": "What drives tectonic plates?",
+      "publisher": "Coltice, Husson, Faccenna & Arnould, Science Advances 5(10), eaax4295 (2019)",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6821462/",
+      "publication_date": "2019-10-30",
+      "cutoff_date": "2019-10-30",
+      "access_date": "2026-12-24",
+      "spatial_precision": "computer model of a planet like the Earth, not a map",
+      "confidence_tier": "approximate_digitized",
+      "license": "CC BY-NC 4.0. Only findings are cited; no figure is copied.",
+      "raw_file": null,
+      "notes": "Peer reviewed. About the first half of the text was read word for word. Plates and mantle belong to one system that moves by convection, and the plates are its cold upper layer. Earlier work points to the pull of sinking plates as stronger than the drag of the mantle below. In the authors' model, 20 to 40% of the surface is dragged along by the mantle instead. A sinking plate typically carries about ten times the driving weight difference of a hot plume. The edges of plates also feel ridge push and friction. Most sinking plates stall below 660 km before they go deeper.",
+      "sha256": null
     }
   ]
 }

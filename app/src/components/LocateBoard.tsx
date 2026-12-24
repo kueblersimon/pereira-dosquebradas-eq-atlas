@@ -29,7 +29,7 @@ export const LocateBoard: React.FC<{ clock: StoryClock }> = ({ clock }) => {
           d += `${s ? 'L' : 'M'}${x(s).toFixed(1)} ${(MID + (weak + strong) * Math.sin(s * 7.3 + i) * Math.cos(s * 2.1 + i * 2)).toFixed(1)}`;
         }
         const heard = now >= st.s;
-        const far = t > LISTEN_TO + i * 0.7;
+        const far = t > LISTEN_TO + i * 0.8;
         return (
           <div key={st.id} className="locate-row">
             <b style={{ background: st.color }}>{st.n}</b>
@@ -45,8 +45,8 @@ export const LocateBoard: React.FC<{ clock: StoryClock }> = ({ clock }) => {
       })}
       <p>
         {en
-          ? `Blue line: the quick wave arrives. Red line: the strong one. Each second between them means about ${Math.round(KM_PER_SECOND)} km. Calculated for three real stations, not their recordings.`
-          : `Línea azul: llega la onda rápida. Línea roja: la fuerte. Cada segundo entre las dos equivale a unos ${Math.round(KM_PER_SECOND)} km. Calculado para tres estaciones reales, no son sus registros.`}
+          ? `Blue line: the quick wave arrives. Red line: the strong one. Each second between them means about ${Math.round(KM_PER_SECOND)} km. That distance is the size of the ball around the station. Calculated for three real stations, not their recordings.`
+          : `Línea azul: llega la onda rápida. Línea roja: la fuerte. Cada segundo entre las dos equivale a unos ${Math.round(KM_PER_SECOND)} km. Esa distancia es el tamaño de la bola alrededor de la estación. Calculado para tres estaciones reales, no son sus registros.`}
       </p>
     </div>
   );

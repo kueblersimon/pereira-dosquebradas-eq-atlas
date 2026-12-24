@@ -5,6 +5,7 @@ Archive what the plate animation and the zoomed-in 3D view need (network require
   tectonics.json    today's coastline, trench, two west-east cuts through the sinking plate, Malpelo island
   city_block.json   ground height every ~450 m around Pereira and Dosquebradas
   plate_boundaries.json   edges of the plates of the whole Earth, for the first picture
+  plate_motions.json      how each plate turns today, and points spread over the Earth with the plate they lie on
 
 Usage: python3 scripts/fetch_tectonics.py [name.json ...]   (only the named files, or all of them)
 Extra dependencies (not needed to rebuild the atlas): pillow, shapely.
@@ -16,6 +17,7 @@ import hashlib
 import io
 import json
 import math
+import re
 import sys
 import tarfile
 import urllib.request
@@ -23,13 +25,17 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from PIL import Image
-from shapely.geometry import LineString, MultiPolygon, Polygon, box
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shape
 
 RAW = Path(__file__).resolve().parent.parent / "data" / "raw"
 SLAB_ITEM = "https://www.sciencebase.gov/catalog/item/5aa41473e4b0b1c392eaaf2d?format=json"
 SLAB_FILE = "sam_slab2_dep_02.23.18.xyz"
 LAND_URL = "https://registry.npmjs.org/world-atlas/-/world-atlas-2.0.2.tgz"  # Natural Earth 1:10m, public domain
 PLATES_URL = "https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_boundaries.json"  # Bird (2003), ODC-By 1.0
+OUTLINES_URL = "https://raw.githubusercontent.com/fraxen/tectonicplates/master/GeoJSON/PB2002_plates.json"
+# Table 1 of Argus, Gordon & DeMets (2011) as typed into the open software MintPy
+MOTION_URL = "https://raw.githubusercontent.com/insarlab/MintPy/main/src/mintpy/objects/euler_pole.py"
+MOTION_CODES = {"AF": "NU", "SO": "SM", "YA": "YZ"}  # names that differ between the two models
 WINDOW = (-85.0, -1.5, -71.0, 10.5)
 # Today's shape at the latitude of the earthquake, and north of the tear where the plate lies flatter
 CUTS = {"here": 4.85, "north": 6.5}
@@ -80,6 +86,22 @@ def plates() -> dict:
             line = LineString([c[:2] for c in part]).simplify(0.15)
             lines.append({"pair": [p["PlateA"], p["PlateB"]], "line": [[round(x, 1), round(y, 1)] for x, y in line.coords]})
     return {"source": PLATES_URL, "source_sha256": hashlib.sha256(raw).hexdigest(), "boundaries": lines}
+
+
+def motions() -> dict:
+    """Turning poles of the plates (NNR-MORVEL56), read as text and never run, and points with the plate below them."""
+    raw, shapes = get(MOTION_URL), get(OUTLINES_URL)
+    table = raw.decode().split("NNR_MORVEL56_PMM = {")[1].split("\n}")[0]
+    poles = {c: [float(a), float(b), float(w)] for c, a, b, w in re.findall(r"Tag\('(\w+)'\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\)", table)}
+    plates_ = [(f["properties"]["Code"], shape(f["geometry"]).buffer(0)) for f in json.loads(shapes)["features"]]
+    n, points = 300, []
+    for i in range(n):
+        lat = math.degrees(math.asin(1 - 2 * (i + 0.5) / n))
+        lon = (i * 137.50776405 + 180) % 360 - 180
+        code = next((c for c, p in plates_ if p.contains(Point(lon, lat))), None)
+        if code and MOTION_CODES.get(code, code) in poles:
+            points.append([round(lon, 1), round(lat, 1), MOTION_CODES.get(code, code)])
+    return {"source": MOTION_URL, "source_sha256": hashlib.sha256(raw).hexdigest(), "outlines": OUTLINES_URL, "outlines_sha256": hashlib.sha256(shapes).hexdigest(), "poles": poles, "points": points}
 
 
 def land() -> tuple[list, list, str]:
@@ -137,7 +159,7 @@ def tectonics() -> dict:
 
 
 def main() -> None:
-    docs = {"tectonics.json": tectonics, "city_block.json": city, "globe_land.json": globe, "plate_boundaries.json": plates}
+    docs = {"tectonics.json": tectonics, "city_block.json": city, "globe_land.json": globe, "plate_boundaries.json": plates, "plate_motions.json": motions}
     for name in sys.argv[1:] or docs:
         (RAW / name).write_text(json.dumps(docs[name](), separators=(",", ":")), encoding="utf-8")
         print(name, (RAW / name).stat().st_size // 1024, "KB")

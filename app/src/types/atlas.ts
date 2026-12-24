@@ -318,6 +318,8 @@ export interface Tectonics {
   globe: number[][][];
   /** Edges of the plates on the whole planet (PB2002). */
   plate_edges: number[][][];
+  /** Points spread over the Earth: longitude, latitude, movement east and north in mm a year, code of the plate. */
+  plate_moves: Array<[number, number, number, number, string]>;
   trench: Array<[number, number]>;
   malpelo: [number, number];
   volcanoes: Array<{ name: string; lon: number; lat: number }>;

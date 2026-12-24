@@ -290,6 +290,19 @@ def age_of(km: float, history: list[dict], less: float = 0) -> float:
     raise ValueError("longer than the record")
 
 
+def plate_moves(raw: Path) -> list:
+    """Points on the Earth with today's movement in mm a year, east and north, measured against the average of all plates."""
+    doc = load(raw, "plate_motions.json")
+    out = []
+    for lon, lat, code in doc["points"]:
+        plat, plon, rate = doc["poles"][code]
+        (a, b), (p, q), w = map(math.radians, (lat, lon)), map(math.radians, (plat, plon)), math.radians(rate) * 6371  # km per million years = mm a year
+        east = w * (math.sin(p) * math.cos(a) - math.cos(p) * math.sin(a) * math.cos(b - q))
+        north = w * math.cos(p) * math.sin(b - q)
+        out.append([lon, lat, round(east, 1), round(north, 1), code])
+    return out
+
+
 def build_tectonics(raw: Path, event: dict) -> dict:
     """Plate animation: today's shapes from data, moved back with published speeds and forward at today's."""
     t = load(raw, "tectonics.json")
@@ -314,8 +327,8 @@ def build_tectonics(raw: Path, event: dict) -> dict:
     history = build_history(t["cut_latitudes"]["here"], x0)
     andes_east = ANDES_DRIFT[0] * math.sin(math.radians(ANDES_DRIFT[1]))
     return {
-        "source_ids": ["SRC-045", "SRC-046", "SRC-047", "SRC-048", "SRC-049", "SRC-050", "SRC-051", "SRC-029", "SRC-052", "SRC-053", "SRC-054", "SRC-056", "SRC-079"],
-        "window": t["window"], "land": t["land"], "globe": load(raw, "globe_land.json")["land"], "plate_edges": [b["line"] for b in load(raw, "plate_boundaries.json")["boundaries"]], "trench": t["trench"], "malpelo": t["malpelo"], "volcanoes": [{"name": n, "lon": x, "lat": y} for n, x, y in VOLCANOES],
+        "source_ids": ["SRC-045", "SRC-046", "SRC-047", "SRC-048", "SRC-049", "SRC-050", "SRC-051", "SRC-029", "SRC-052", "SRC-053", "SRC-054", "SRC-056", "SRC-079", "SRC-080", "SRC-081"],
+        "window": t["window"], "land": t["land"], "globe": load(raw, "globe_land.json")["land"], "plate_edges": [b["line"] for b in load(raw, "plate_boundaries.json")["boundaries"]], "plate_moves": plate_moves(raw), "trench": t["trench"], "malpelo": t["malpelo"], "volcanoes": [{"name": n, "lon": x, "lat": y} for n, x, y in VOLCANOES],
         "speed_mm_yr": speed, "bearing_deg": bearing, "east_mm_yr": round(east, 1), "speed_range_mm_yr": PLATE_SPEED_RANGE, "history": history,
         "cuts": cuts, "cut_lat": t["cut_latitudes"],
         "start": {"x_km": round(start), "depth_km": round(depth)}, "pereira_x_km": round((PEREIRA[0] - x0) * kx), "ruiz_x_km": round((-75.3192 - x0) * kx),

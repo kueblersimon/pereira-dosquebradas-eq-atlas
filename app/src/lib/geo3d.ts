@@ -145,10 +145,10 @@ export type GeoScene = ReturnType<typeof build>;
 export const lifted = (m: number, stretch: number) => ((m - MID_M) / 1000) * stretch;
 
 export const geoHome = (W: number): View3D => (W < 560
-  ? { yaw: -22, pitch: 27, zoom: 14, focus: [21, 9.4, 0.5] }
+  ? { yaw: -22, pitch: 27, zoom: 12.5, focus: [20, 9.4, 0.3] }
   : { yaw: -22, pitch: 27, zoom: W > 900 ? 11 : 9.4, focus: [16, 9.6, 0] });
 /** Close to the two cities, where the damage squares are large enough to see. */
-export const cityHome = (W: number): View3D => ({ yaw: -16, pitch: 46, zoom: W < 560 ? 27 : 26, focus: [23, 7, 0.8] });
+export const cityHome = (W: number): View3D => ({ yaw: -16, pitch: 46, zoom: W < 560 ? 21 : 23, focus: [22.5, 7.5, 0.8] });
 /** Straight onto the slice, like a drawing in a textbook. */
 export const sliceHome = (W: number, H: number): View3D => {
   const s = Math.min(W / 290, H / 240);

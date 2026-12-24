@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
 Generated: **2026-12-24**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (79 canonical sources, 5,472 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (81 canonical sources, 5,472 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -47,10 +47,13 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (79 canon
    - Volcano dates come from `SRC-053` (full paper read) and `SRC-054` (a conference abstract, no full paper found). When the Panamá block arrived is disputed.
    - The scene "From the waves to your walls" is calculated, not recorded. Published: ash thickness and maximum depth of the lake deposits (`SRC-011`, `SRC-012`). Assumed by us: wave speeds in the ground, the incoming shaking, building rhythms, and the bend at which cracks are drawn.
    - The red plate edges on the globe come from the model PB2002 (`SRC-079`), simplified to about 17 km. The names stand where there was room.
+   - The arrows on the globe are calculated from the turning poles of `SRC-080`. We could not open that paper and read its table from the open software MintPy. They show speed against the average of all plates (Nazca about 7 cm a year, South America about 1), not against the northern Andes (5 cm, `SRC-048`).
+   - The loops inside the planet are drawn as an idea. That sinking plates pull most follows `SRC-081`, of which we read about the first half. How deep the plate reaches below Colombia is not in our sources.
+   - The flash and the branching crack on the sheet are drawn. Only the order and the times come from `SRC-027`.
    - "How stations find the place" uses the real positions of CTRUJ, ARMEC and CANSE (`SRC-002`). The waits of 13.0 to 13.4 seconds are calculated with average speeds (7.7 and 4.4 km per second), not read off recordings, so the three distances meet perfectly. Real locations use many more stations and keep an error of several kilometres.
    - The dashed outline around the break is the edge of the flat plane that `SRC-027` assumes.
 10. **Stretched Heights, Soil Columns and Pictures:**  
-   - Heights come from `SRC-024`. The plate scene stretches the land 12 times and lifts it off for show. The city view offers true height, 2 and 4 times.
+   - Heights come from `SRC-024`. The plate scene stretches the land 12 times. A button lifts it off for show. The city view offers true height, 2 and 4 times.
    - The soil columns use the depth ranges of `SRC-011`, `SRC-012` and `SRC-030`. Where only an upper or lower limit is published, the edge is blurred. The places for Cuba, the airport, filled-in land, the centre and the Otún lie in the matching zone of the city's map. The dot for Villa Santana sits on the drawn line, about 900 m north of the zone it describes. The Dosquebradas valley follows Zone 3 of `SRC-077`.
    - The photo (`SRC-057`) says "Colombia" in its caption. Only the Commons category says Pereira. It names no street and no cause, shows a single place and is not evidence of how common such damage was.
    - Newsroom videos (`SRC-058`): we confirmed title and channel only, not the footage, the place or the date.
