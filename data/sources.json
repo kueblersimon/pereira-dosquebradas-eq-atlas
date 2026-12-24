@@ -787,14 +787,14 @@
       "title": "Transient slab flattening beneath Colombia",
       "publisher": "Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017)",
       "url": "https://doi.org/10.1002/2017GL073981",
-      "publication_date": "2017-07-01",
-      "cutoff_date": "2017-07-01",
+      "publication_date": "2017-07-03",
+      "cutoff_date": "2017-07-03",
       "access_date": "2026-12-23",
       "spatial_precision": "regional",
       "confidence_tier": "approximate_digitized",
-      "license": "Abstract read in full, paper not read. Only findings are cited.",
+      "license": "Full paper read. Only findings are cited, the PDF is not stored here.",
       "raw_file": null,
-      "notes": "Peer reviewed. In the mid-Miocene a continuous line of volcanoes reached 7 N. By about 6 million years ago it had stopped completely north of 3 N, which points to a flat plate. Volcanoes did not return between 3 and 6 N until after 4 million years ago, consistent with a tear and a steeper southern part. Day of publication approximate.",
+      "notes": "Peer reviewed. About 125 rock ages compiled. From 14 to 9 million years ago a nearly continuous line of volcanoes ran from 1.5 to 7 N. From 9 it grew shorter and weaker, and from 5.9 to 4 there was none north of 3 N, which points to a flat plate. First returns at 3.8 and 3.5, the whole modern line from 3 million years ago. The authors propose a tear along the extinct Sandra Ridge. The gap between 3 and 4.5 N before 6 million years ago may only reflect missing samples.",
       "sha256": null
     },
     {

@@ -119,7 +119,8 @@ export const PlateDrift: React.FC = () => {
       if (past < 620) marks.push({ x: X(lon + at / kx), y: Y(lat), o: past <= 0 ? 0.95 : 0.5 * (1 - past / 620) });
     }
 
-  const oldArc = T >= -14 && T < -6 ? OLD_ARC : T >= -6 && T < -2 ? OLD_ARC.slice(0, 2) : [];
+  // From 9 million years ago the line of volcanoes gets shorter from the north, before it stops
+  const oldArc = T >= -14 && T < -9 ? OLD_ARC : T >= -9 && T < -6 ? OLD_ARC.slice(0, 5) : T >= -6 && T < -2 ? OLD_ARC.slice(0, 2) : [];
   const newArc = T >= -2;
   const age = Math.abs(T);
   const num = (v: number, digits = 0) => v.toLocaleString(en ? 'en-US' : 'es-CO', { maximumFractionDigits: digits });
@@ -295,7 +296,7 @@ export const PlateDrift: React.FC = () => {
           ? [
               ['#0F766E', 'Measured: the speed today', `GPS stations give about ${num(x.speed_mm_yr)} mm a year here. Other models give up to ${num(x.speed_range_mm_yr[1])}.`],
               ['#0E6BA8', "Model: today's shape of the plate", 'From a USGS model built on many earthquakes. It can be off by about 20 km.'],
-              ['#D97706', 'Good evidence: when the volcanoes stopped and returned', 'Rocks were dated in laboratories. The silence began about 6 million years ago. One study says volcanoes came back after 4 million years ago, a newer one says about 2. We show the change between the two.'],
+              ['#D97706', 'Good evidence: when the volcanoes stopped and returned', 'Rocks were dated in laboratories. The silence began about 6 million years ago. One study finds the first new volcanoes at 3.8 and 3.5 million years ago, a newer one at 2.1. We let the plate drop between 4 and 2. Few rocks from just south of Pereira have been dated, so details there are less certain.'],
               ['#9B2819', 'Disputed: when Panamá joined', 'The studies we follow say before 12 million years ago. Others date the last closing of the sea between the Americas to about 3 million years ago.'],
               ['#8A5A2B', 'Simplified: the past', 'We move everything at today\'s speed, although it changed over time. The coast is drawn as it is today, because it is only there to help you find your way. For the flat plate we use the shape it has farther north today.'],
               ['#4F46E5', 'Extrapolated: the future', 'We simply let today\'s movement run on. Over millions of years the speed, the direction and the shape can all change.'],
@@ -303,7 +304,7 @@ export const PlateDrift: React.FC = () => {
           : [
               ['#0F766E', 'Medido: la velocidad de hoy', `Las estaciones GPS dan aquí unos ${num(x.speed_mm_yr)} mm por año. Otros modelos dan hasta ${num(x.speed_range_mm_yr[1])}.`],
               ['#0E6BA8', 'Modelo: la forma actual de la placa', 'Viene de un modelo del USGS hecho con muchos sismos. Puede variar unos 20 km.'],
-              ['#D97706', 'Buena evidencia: cuándo se apagaron y volvieron los volcanes', 'Las rocas se fecharon en laboratorio. El silencio empezó hace unos 6 millones de años. Un estudio dice que los volcanes volvieron hace menos de 4 millones de años; uno más nuevo, hace unos 2. Mostramos el cambio entre ambas fechas.'],
+              ['#D97706', 'Buena evidencia: cuándo se apagaron y volvieron los volcanes', 'Las rocas se fecharon en laboratorio. El silencio empezó hace unos 6 millones de años. Un estudio encuentra los primeros volcanes nuevos hace 3,8 y 3,5 millones de años; uno más reciente, hace 2,1. Hacemos caer la placa entre hace 4 y 2. Se han fechado pocas rocas justo al sur de Pereira, así que allí los detalles son menos seguros.'],
               ['#9B2819', 'En discusión: cuándo se unió Panamá', 'Los estudios que seguimos dicen que antes de hace 12 millones de años. Otros ubican el último cierre del mar entre las Américas hace unos 3 millones de años.'],
               ['#8A5A2B', 'Simplificado: el pasado', 'Movemos todo a la velocidad de hoy, aunque cambió con el tiempo. La costa se dibuja como es hoy, porque solo sirve para ubicarse. Para la placa plana usamos la forma que hoy tiene más al norte.'],
               ['#4F46E5', 'Extrapolado: el futuro', 'Solo dejamos correr el movimiento de hoy. En millones de años pueden cambiar la velocidad, la dirección y la forma.'],
@@ -323,8 +324,8 @@ export const PlateDrift: React.FC = () => {
         </p>
         <p>
           {en
-            ? 'Volcanoes: Wagner et al. (2017) find a continuous arc up to 7° N in the mid-Miocene, a complete stop north of 3° N by about 6 million years ago, and a return between 3° and 6° N after 4. Ishimwe et al. (2024, conference abstract) date the silence from 6.4 to 2.1. The dashed triangles show how far the old arc reached, not where each volcano stood. First Ruiz volcano: from about 1.8 million years ago. The Quindío-Risaralda fan under Pereira grew during most of the Pleistocene, which began 2.6 million years ago. Plate split: Lonsdale (2005).'
-            : 'Volcanes: Wagner et al. (2017) encuentran un arco continuo hasta 7° N en el Mioceno medio, un cese completo al norte de 3° N hace unos 6 millones de años y un regreso entre 3° y 6° N después de los 4. Ishimwe et al. (2024, resumen de congreso) fechan el silencio entre 6,4 y 2,1. Los triángulos discontinuos muestran hasta dónde llegaba el arco antiguo, no dónde estaba cada volcán. Primer volcán Ruiz: desde hace unos 1,8 millones de años. El abanico Quindío-Risaralda bajo Pereira creció durante casi todo el Pleistoceno, que empezó hace 2,6 millones de años. División de la placa: Lonsdale (2005).'}
+            ? 'Volcanoes: Wagner et al. (2017) compiled about 125 rock ages. They find a nearly continuous arc from 1.5° to 7° N between 14 and 9 million years ago, a shorter and weaker one until 6, none north of 3° N from 5.9 to 4, first returns at 3.8 and 3.5, and the whole modern arc from 3. Between 3° and 4.5° N the gap before 6 may only reflect missing samples. They propose that the plate tore along the Sandra Ridge, an extinct spreading ridge on the sea floor. Ishimwe et al. (2024, conference abstract) date the silence from 6.4 to 2.1. The dashed triangles show how far the old arc reached, not where each volcano stood. First Ruiz volcano: from about 1.8 million years ago. The Quindío-Risaralda fan under Pereira grew during most of the Pleistocene, which began 2.6 million years ago. Plate split: Lonsdale (2005).'
+            : 'Volcanes: Wagner et al. (2017) reunieron unas 125 edades de rocas. Encuentran un arco casi continuo de 1,5° a 7° N entre hace 14 y 9 millones de años, uno más corto y débil hasta los 6, ninguno al norte de 3° N entre 5,9 y 4, los primeros regresos a los 3,8 y 3,5 y todo el arco moderno desde los 3. Entre 3° y 4,5° N, el vacío anterior a los 6 puede deberse solo a falta de muestras. Proponen que la placa se rasgó por la dorsal de Sandra, una dorsal extinta del fondo del mar. Ishimwe et al. (2024, resumen de congreso) fechan el silencio entre 6,4 y 2,1. Los triángulos discontinuos muestran hasta dónde llegaba el arco antiguo, no dónde estaba cada volcán. Primer volcán Ruiz: desde hace unos 1,8 millones de años. El abanico Quindío-Risaralda bajo Pereira creció durante casi todo el Pleistoceno, que empezó hace 2,6 millones de años. División de la placa: Lonsdale (2005).'}
         </p>
       </TechDetails>
     </section>

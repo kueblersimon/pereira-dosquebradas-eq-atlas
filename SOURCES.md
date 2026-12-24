@@ -56,7 +56,7 @@ Generated automatically from `data/sources.json` (55 canonical sources, access d
 | **SRC-050** | [The volcanic front in Colombia: Segmentation and recent and historical activity](https://doi.org/10.32685/pub.esp.38.2019.03) | Monsalve-Bustamante, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020) | `2020-11-27` | `approximate_digitized` | `—` |
 | **SRC-051** | [Geological evolution of the Nevado del Ruiz Volcanic Complex](https://doi.org/10.32685/pub.esp.38.2019.07) | Ceballos-Hernández et al., in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020) | `2020-11-27` | `approximate_digitized` | `—` |
 | **SRC-052** | [Natural Earth land polygons, 1:10m](https://www.naturalearthdata.com/) | Natural Earth, packaged by world-atlas 2.0.2 | `2018-05-21` | `approximate_digitized` | `3aaba43d5668` |
-| **SRC-053** | [Transient slab flattening beneath Colombia](https://doi.org/10.1002/2017GL073981) | Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017) | `2017-07-01` | `approximate_digitized` | `—` |
+| **SRC-053** | [Transient slab flattening beneath Colombia](https://doi.org/10.1002/2017GL073981) | Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017) | `2017-07-03` | `approximate_digitized` | `—` |
 | **SRC-054** | [Geochronological Evidence of Flat slab Subduction in Colombia](https://par.nsf.gov/biblio/10635174-geochronological-evidence-flat-slab-subduction-colombia) | Ishimwe et al., AGU Fall Meeting Abstracts (December 2024) | `2024-12-01` | `approximate_digitized` | `—` |
 | **SRC-055** | [Map and Database of Quaternary Faults and Folds in Colombia and its Offshore Regions](https://pubs.usgs.gov/of/2000/ofr-00-0284/ofr-00-0284.pdf) | Paris, Machette, Dart and Haller, U.S. Geological Survey Open-File Report 00-0284 (2000) | `2000-12-31` | `approximate_digitized` | `be4687daada2` |
 
@@ -559,11 +559,11 @@ Generated automatically from `data/sources.json` (55 canonical sources, access d
 ### SRC-053 — Transient slab flattening beneath Colombia
 - **Publisher:** Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017)
 - **URL:** https://doi.org/10.1002/2017GL073981
-- **Publication / Cutoff / Access:** `2017-07-01` / `2017-07-01` / `2026-12-23`
+- **Publication / Cutoff / Access:** `2017-07-03` / `2017-07-03` / `2026-12-23`
 - **Spatial Precision:** regional
 - **Confidence Tier:** `approximate_digitized`
-- **License:** Abstract read in full, paper not read. Only findings are cited.
-- **Caveats / Notes:** Peer reviewed. In the mid-Miocene a continuous line of volcanoes reached 7 N. By about 6 million years ago it had stopped completely north of 3 N, which points to a flat plate. Volcanoes did not return between 3 and 6 N until after 4 million years ago, consistent with a tear and a steeper southern part. Day of publication approximate.
+- **License:** Full paper read. Only findings are cited, the PDF is not stored here.
+- **Caveats / Notes:** Peer reviewed. About 125 rock ages compiled. From 14 to 9 million years ago a nearly continuous line of volcanoes ran from 1.5 to 7 N. From 9 it grew shorter and weaker, and from 5.9 to 4 there was none north of 3 N, which points to a flat plate. First returns at 3.8 and 3.5, the whole modern line from 3 million years ago. The authors propose a tear along the extinct Sandra Ridge. The gap between 3 and 4.5 N before 6 million years ago may only reflect missing samples.
 
 ### SRC-054 — Geochronological Evidence of Flat slab Subduction in Colombia
 - **Publisher:** Ishimwe et al., AGU Fall Meeting Abstracts (December 2024)
