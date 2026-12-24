@@ -338,7 +338,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
         </div>
         </Fold>
 
-        <Fold id="fold-rate" title={lang === 'en' ? 'Which parts of Pereira had the most damage per building?' : '¿Qué partes de Pereira tuvieron más daño por edificio?'}>
+        <Fold id="fold-rate" title={lang === 'en' ? 'Which districts had the most damage per building?' : '¿Qué comunas tuvieron más daño por edificio?'}>
         <DamageRateCard />
         </Fold>
 

@@ -40,6 +40,7 @@ LAYER_FILES = {
     "shakemap_stations.geojson",
     "hypotheses.geojson",
     "damage_grid.geojson",
+    "wide_damage_grid.geojson",
     "felt_intensity.geojson",
     "active_faults.geojson",
     "geology_units.geojson",
@@ -136,6 +137,22 @@ def check_claims() -> list[str]:
         p = f["properties"]
         if p["assessed"] is not (p["per_1000"] is not None) or p["assessed"] is not (p["aoi_pct"] >= 50):
             errs.append(f"{p['id']} mixes up 'not assessed' and 'no damage'")
+
+    # Wider damage data: no view is never 'no damage', no single homes, and the unsure marks stay uncounted
+    wide = load("wide_damage_grid.geojson")["features"]
+    for f in wide:
+        p = f["properties"]
+        if p["assessed"] is not (p["per_1000"] is not None) or (not p["assessed"] and (p["marked"] is not None or not p["why_not"])):
+            errs.append(f"{p['id']} mixes up 'no clear view' and 'no damage'")
+        if p["assessed"] and p["marked"] > p["roofs_clear"]:
+            errs.append(f"{p['id']} has more marks than roofs")
+        if f["geometry"]["type"] != "Polygon" or shape(f["geometry"]).area < 4e-6:
+            errs.append(f"{p['id']} is smaller than a 250 m square: single roofs must not be published")
+    w = load("municipal_comparison.json")["wide_damage"]
+    if len(wide) != len(load("damage_grid.geojson")["features"]) or w["squares"]["computer"] != sum(f["properties"]["assessed"] for f in wide):
+        errs.append("wide_damage_grid.geojson: squares missing or miscounted")
+    if any(z["fv"] < 2 for z in w["soil"]["Pereira"] if z["zone"] in w["soil_test"]["soft_zones"]):
+        errs.append("soft ground must be chosen by the decree's factor, not by the damage")
 
     # Stations USGS withheld must say why
     for s in load("event_summary.json")["regional_stations_130km"]:

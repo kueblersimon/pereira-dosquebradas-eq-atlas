@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Eye, Map as MapIcon, Pause, Play, ShieldCheck } from 'lucide-react';
+import { HowSureWide, SoilDamage } from './SoilDamage';
 import { useAtlas } from '../context/AppContext';
 import { buildScene, camera, drawScene, drawSurface, type LayerId, type View3D } from '../lib/block3d';
 import { autoLift } from '../lib/drift3d';
@@ -157,12 +158,14 @@ export const StoryView: React.FC = () => {
   const n = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO');
   const ev = data.eventSummary;
   const { Pereira: per, Dosquebradas: dq } = data.municipalComparison.municipalities;
-  const ex = data.municipalComparison.exposure_analysis;
   const depth = Math.round(ev.usgs_final.depth_km);
   const far = Math.round(ev.distance_to_pereira.epicentral_km);
   const hypo = ev.distance_to_pereira.hypocentral_km;
   const [p, s] = [P_SPEED_KM_S, S_SPEED_KM_S].map((v) => Math.round(arrival(hypo, v)));
-  const missed = Math.round((100 * ex.coverage.Dosquebradas.footprints_unassessed) / ex.coverage.Dosquebradas.footprints);
+  const wide = data.municipalComparison.wide_damage;
+  const [marks, visible] = (['marked', 'roofs_clear'] as const).map((k) => wide.cities.Pereira[k] + wide.cities.Dosquebradas[k]);
+  const packed = wide.soil_test.hottest_marked + wide.dosquebradas_hotspot.marked;
+  const homes = per.rud_viv_destruidas + per.rud_nohabitables + dq.rud_unusable_total;
   const media = data.media.items;
   const hero = media.find((m) => m.chapter === 'hero' && m.kind === 'photo');
   const shots = media.filter((m) => m !== hero);
@@ -228,23 +231,37 @@ export const StoryView: React.FC = () => {
       : []),
     {
       id: 'where',
-      title: en ? 'The centre stands out. Most of Dosquebradas was never checked' : 'El centro resalta. Casi todo Dosquebradas quedó sin revisar',
+      title: en ? 'The damage was packed into a few neighbourhoods' : 'El daño se concentró en unos pocos barrios',
       text: en
-        ? `Experts marked ${n(per.satellite_copernicus_buildings)} damaged buildings on satellite photos. But the survey left out about ${missed} of every 100 buildings in Dosquebradas, where official records list ${n(dq.rud_unusable_total)} homes that people cannot live in.`
-        : `Los expertos marcaron ${n(per.satellite_copernicus_buildings)} edificios dañados en fotos satelitales. Pero el estudio dejó por fuera unos ${missed} de cada 100 edificios de Dosquebradas, donde los registros oficiales suman ${n(dq.rud_unusable_total)} viviendas en las que no se puede vivir.`,
-      look: en ? 'Dark red squares have the most damage per building. Blue-grey squares are buildings nobody checked from space, so blue-grey does not mean safe.' : 'Los cuadros rojo oscuro tienen más daño por edificio. Los cuadros azul grisáceo son edificios que nadie revisó desde el espacio: ese color no significa a salvo.',
+        ? `A computer searched a satellite picture of both cities for broken roofs. It marked ${n(marks)} of about ${n(Math.round(visible / 1000) * 1000)}. ${Math.round((100 * packed) / marks)}% of them lie in four districts of Pereira and around ${wide.dosquebradas_hotspot.name} in Dosquebradas.`
+        : `Un computador buscó techos rotos en una imagen satelital de las dos ciudades. Marcó ${n(marks)} de unos ${n(Math.round(visible / 1000) * 1000)}. El ${Math.round((100 * packed) / marks)}% está en cuatro comunas de Pereira y alrededor de ${wide.dosquebradas_hotspot.name}, en Dosquebradas.`,
+      look: en
+        ? `dark red squares, where most roofs broke. Pale squares are not safe squares. The register lists ${n(homes)} homes destroyed or unfit to live in, and cracked walls do not show from above.`
+        : `los cuadros rojo oscuro, donde se rompieron más techos. Un cuadro claro no es un cuadro a salvo. El registro suma ${n(homes)} viviendas destruidas o inhabitables, y los muros agrietados no se ven desde arriba.`,
       body: (
         <>
           <GeologyStage className="story-stage" stretch={3} open={false} paint="damage" picked={null} />
           <div className="soil-key">
-            <strong>{en ? 'Damaged per 1,000 buildings' : 'Dañados por cada 1.000 edificios'}</strong>
+            <strong>{en ? 'Broken roofs per 1,000' : 'Techos rotos por cada 1.000'}</strong>
             {RATE_STEPS.map((k) => <span key={k.min}><i style={{ background: k.color }} />{k.label}</span>)}
-            <span><i style={{ background: GEO_COLORS.unchecked }} />{en ? 'buildings nobody checked' : 'edificios sin revisar'}</span>
+            <span><i style={{ background: GEO_COLORS.unchecked }} />{en ? 'no clear view' : 'sin vista clara'}</span>
           </div>
+          <HowSureWide />
         </>
       ),
-      sources: ['SRC-006', 'SRC-008', 'SRC-023'],
+      sources: ['SRC-067', 'SRC-068', 'SRC-008', 'SRC-023'],
       deeper: { label: en ? 'Open the damage map' : 'Abrir el mapa de daños', go: map('rate') },
+    },
+    {
+      id: 'match',
+      title: en ? 'Does the damage follow the ground? Only partly' : '¿El daño sigue al suelo? Solo en parte',
+      text: en
+        ? 'Broken roofs were more common on soft ground. But most of that comes from four districts. In the rest of Pereira, soft and firm ground look alike.'
+        : 'Los techos rotos fueron más comunes en suelo blando. Pero casi todo viene de cuatro comunas. En el resto de Pereira, el suelo blando y el firme se parecen.',
+      look: en ? 'the two upper bars are far apart, the two lower ones are almost equal. So the ground alone does not explain the damage.' : 'las dos barras de arriba son muy distintas y las dos de abajo casi iguales. Así que el suelo por sí solo no explica el daño.',
+      body: <SoilDamage />,
+      sources: wide.source_ids,
+      deeper: { label: en ? 'See every kind of ground' : 'Ver cada tipo de suelo', go: () => openLab('ground') },
     },
     {
       id: 'people',
@@ -253,7 +270,7 @@ export const StoryView: React.FC = () => {
       body: (
         <div className="facts story-facts">
           <div><strong>{n(per.rud_familias + dq.rud_familias)}</strong>{en ? 'families on the official register of those affected, in both cities' : 'familias en el registro oficial de damnificados, en las dos ciudades'}</div>
-          <div><strong>{n(per.rud_viv_destruidas + per.rud_nohabitables + dq.rud_unusable_total)}</strong>{en ? 'homes destroyed or unfit to live in' : 'viviendas destruidas o inhabitables'}</div>
+          <div><strong>{n(homes)}</strong>{en ? 'homes destroyed or unfit to live in' : 'viviendas destruidas o inhabitables'}</div>
           <div><strong>{n(dq.men_students_enrolled ?? 0)}</strong>{en ? 'pupils at three schools in Dosquebradas that collapsed fully or in part' : 'estudiantes de tres colegios de Dosquebradas con colapso total o parcial'}</div>
           <div><strong>80</strong>{en ? 'beds closed at San Jorge hospital on the 4th and 5th floors' : 'camas cerradas en el hospital San Jorge, en los pisos 4 y 5'}</div>
         </div>
@@ -270,20 +287,20 @@ export const StoryView: React.FC = () => {
           {(en
             ? [
                 ['How hard did it shake inside the cities?', 'USGS lists no trusted recording there. A new study shows three from Pereira, but other scientists have not checked it yet.'],
-                ['How bad was it in Dosquebradas?', 'We found no public satellite survey of the city after the earthquake.'],
+                ['How bad was it in Dosquebradas?', 'Experts mapped only its southern edge. A computer has read a picture of the whole city, but it sees roofs, not cracked walls. The city\'s house inspections are not public.'],
                 ['Where exactly does each kind of ground begin?', 'For Pereira we use the city\'s own map, though it does not say how precisely it was surveyed. For Dosquebradas we found no public map, so its outlines are placed by hand.'],
-                ['Was it really the ground?', 'Older and taller buildings also stand in the centre. Nobody has yet separated the two effects.'],
+                ['Was it really the ground?', 'Old and tall buildings may matter just as much. A new study also links damage in Pereira to blocks with poor basic services. We found no work that separates these effects.'],
               ]
             : [
                 ['¿Qué tan fuerte se movió dentro de las ciudades?', 'El USGS no incluye allí ningún registro confiable. Un estudio nuevo muestra tres de Pereira, pero otros científicos aún no lo han revisado.'],
-                ['¿Qué tan grave fue en Dosquebradas?', 'No encontramos un estudio satelital público de la ciudad después del sismo.'],
+                ['¿Qué tan grave fue en Dosquebradas?', 'Los expertos mapearon solo su borde sur. Un computador leyó una imagen de toda la ciudad, pero ve techos, no muros agrietados. Las inspecciones casa por casa no son públicas.'],
                 ['¿Dónde empieza exactamente cada tipo de suelo?', 'Para Pereira usamos el mapa de la propia ciudad, que no indica con qué precisión se levantó. Para Dosquebradas no encontramos un mapa público, así que sus contornos están puestos a mano.'],
-                ['¿De verdad fue el suelo?', 'En el centro también están los edificios más antiguos y altos. Nadie ha separado todavía los dos efectos.'],
+                ['¿De verdad fue el suelo?', 'Los edificios antiguos y altos pueden pesar igual. Un estudio nuevo también relaciona el daño en Pereira con manzanas con malos servicios básicos. No encontramos ningún trabajo que separe estos efectos.'],
               ]
           ).map(([q, a]) => <li key={q}><strong>{q}</strong><span>{a}</span></li>)}
         </ul>
       ),
-      sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-011', 'SRC-066'],
+      sources: ['SRC-002', 'SRC-031', 'SRC-006', 'SRC-067', 'SRC-069', 'SRC-011', 'SRC-066'],
       deeper: { label: en ? 'Five ideas that need proof' : 'Cinco ideas que necesitan pruebas', go: () => setActiveTab('hypotheses') },
     },
     {

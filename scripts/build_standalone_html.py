@@ -31,6 +31,7 @@ KEY_MAP = [
     ("microzonationDosquebradas", "microzonation_dosquebradas.geojson"),
     ("comunasApprox", "comunas_approx.geojson"),
     ("hypothesesGeo", "hypotheses.geojson"),
+    ("wideDamage", "wide_damage_grid.geojson"),
     ("damageGrid", "damage_grid.geojson"),
     ("feltIntensity", "felt_intensity.geojson"),
     ("activeFaults", "active_faults.geojson"),

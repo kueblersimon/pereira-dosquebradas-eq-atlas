@@ -1427,3 +1427,26 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
   .ready-cards { grid-template-columns: repeat(3, 1fr); }
 }
 @media (min-width: 980px) { .house-grid { grid-template-columns: repeat(4, 1fr); } }
+
+/* Damage by kind of ground */
+.soil-damage { display: grid; gap: 14px; min-width: 0; }
+.soil-damage h3, .illo-question { font-size: 1.05rem; margin: 8px 0 0; }
+.soil-damage p { margin: 0; }
+.soil-unit, .soil-note { font-size: 0.85rem; color: var(--text-secondary); }
+.soil-pairs { display: grid; gap: 18px; }
+.soil-pair { display: grid; gap: 7px; }
+.soil-bar { display: grid; grid-template-columns: 112px minmax(0, 1fr) 38px; gap: 10px; align-items: center; font-size: 0.92rem; }
+.soil-bar b, .soil-zones b { text-align: right; }
+.soil-track { position: relative; display: block; height: 18px; }
+.soil-track i { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; }
+.soil-track em { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: #131A22; }
+.soil-zones { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.soil-zones li { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 3px 10px; align-items: center; font-size: 0.9rem; }
+.soil-name { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.soil-name i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.soil-zones .soil-track { height: 13px; }
+.soil-zones small { grid-column: 1 / -1; color: var(--text-secondary); font-size: 0.78rem; }
+@media (min-width: 720px) {
+  .soil-zones li { grid-template-columns: 250px minmax(0, 1fr) 38px 120px; }
+  .soil-name, .soil-zones small { grid-column: auto; }
+}

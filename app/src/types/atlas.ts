@@ -199,6 +199,55 @@ export interface ComunaExposure {
   ciudadanos: number;
 }
 
+/** Counted from Microsoft's roof-by-roof marks. `low` and `high` span three maps of roofs. */
+export interface RoofCount {
+  roofs: number;
+  roofs_clear: number;
+  marked: number;
+  unsure: number;
+  per_1000: number;
+}
+
+export interface RoofRate extends RoofCount {
+  low: number;
+  high: number;
+}
+
+interface Look {
+  rubble: number;
+  unclear: number;
+  nothing: number;
+}
+
+export interface WideDamage {
+  source_ids: string[];
+  picture_date: string;
+  squares: { total: number; experts: number; computer: number; new: number };
+  cities: Record<'Pereira' | 'Dosquebradas', RoofRate & { buildings: number; buildings_in_assessed_squares: number; covered_pct: number }>;
+  soil: { Pereira: Array<RoofRate & { zone: string; fv: number }>; Dosquebradas: Array<RoofRate & { zone: string }> };
+  soil_test: {
+    soft_zones: string[];
+    soft: RoofCount;
+    firm: RoofCount;
+    ratio: number;
+    ratio_versions: [number, number];
+    shift_m: number;
+    ratio_moved: [number, number];
+    hottest_districts: string[];
+    hottest_marked: number;
+    ratio_without_hottest: number;
+    ratio_without_hottest_versions: [number, number];
+    without_hottest: { soft: RoofCount; firm: RoofCount };
+  };
+  dosquebradas_hotspot: { name: string; radius_m: number; marked: number; marked_in_city: number };
+  districts: Array<RoofRate & { name: string }>;
+  checks: {
+    distance_m: number;
+    found_of_expert_points: Record<'sertit_destroyed' | 'sertit_damaged' | 'copernicus', { points: number; near_a_mark: number }>;
+    our_look: Record<'sure' | 'unsure' | 'not_marked', Look>;
+  };
+}
+
 export interface ExposureAnalysis {
   source_ids: string[];
   coverage: Record<
@@ -426,6 +475,7 @@ export interface MunicipalComparison {
     note: string;
   };
   exposure_analysis: ExposureAnalysis;
+  wide_damage: WideDamage;
   rud_daily_series: RudDay[];
   unlocated_records: UnlocatedRecord[];
 }
@@ -457,6 +507,7 @@ export interface LayerVisibility {
   mmiContours: boolean;
   hillshade: boolean;
   hypotheses: boolean;
+  wideDamage: boolean;
   damageGrid: boolean;
   feltIntensity: boolean;
   activeFaults: boolean;
@@ -527,6 +578,7 @@ export interface AtlasData {
   comunasApprox: GeoFeatureCollection;
   hypothesesGeo: GeoFeatureCollection;
   hypothesesList: HypothesisRecord[];
+  wideDamage: GeoFeatureCollection;
   damageGrid: GeoFeatureCollection;
   feltIntensity: GeoFeatureCollection;
   activeFaults: GeoFeatureCollection;

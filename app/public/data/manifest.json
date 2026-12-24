@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T05:04:43Z",
+  "generated_at": "2026-12-24T15:10:47Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -39,14 +39,14 @@
     },
     {
       "file": "hypotheses.geojson",
-      "bytes": 18456,
-      "sha256": "a5043023d58b75bccdb0e8676d8981d68d1ed5350268f4d1121cc17be5af9fe6",
+      "bytes": 20671,
+      "sha256": "5c7e919d01a01a74f201225f14d438eddc2e5b7f5d5e8b97cf59b2dc1020a35f",
       "feature_count": 5
     },
     {
       "file": "hypotheses.json",
-      "bytes": 13271,
-      "sha256": "8acc0cf5bfa9a4ac57db1974ae39ccf9b52d5e389ec8153275388be05e65ae9a"
+      "bytes": 14811,
+      "sha256": "481b509857d10629e0b827de23b8c80c4392f384ad8fb4343baeff064a3cc7c1"
     },
     {
       "file": "impacts_points.geojson",
@@ -79,8 +79,8 @@
     },
     {
       "file": "municipal_comparison.json",
-      "bytes": 16660,
-      "sha256": "1bf75df62791c476275d3a1a4c2a8f728925230fae941cb3d7664470b9fe124a"
+      "bytes": 25584,
+      "sha256": "6d09d9fae01ce8b81f09b03c5408130191ba7f3dd8f7ea1411c168a3e71afb1b"
     },
     {
       "file": "news_reports.geojson",
@@ -110,8 +110,8 @@
     },
     {
       "file": "satellite_coverage.geojson",
-      "bytes": 14827,
-      "sha256": "7b6c265614be4be06f424584ed0b83ce176bb56336af94e40d286bd1db14bea4",
+      "bytes": 14901,
+      "sha256": "3dc38f8d2474fcd47b8fd587beca01f1ca53be50b538dd8119b8886353d1d8c9",
       "feature_count": 2
     },
     {
@@ -148,11 +148,17 @@
       "sha256": "f28cc59e4be11e83324e142140a800a47109a51aa042f423fa230d75c98f884c"
     },
     {
+      "file": "wide_damage_grid.geojson",
+      "bytes": 902419,
+      "sha256": "a988ea341ef3fb561044899726ae69235d1c6a272d3226ac8546574ad9737df3",
+      "feature_count": 1202
+    },
+    {
       "file": "sources.json",
-      "bytes": 57016,
-      "sha256": "ebf82a03582029e67d847762aa1d29c26e23915cf71433ca27845132579e9b9b",
-      "source_count": 66
+      "bytes": 60526,
+      "sha256": "b01e6484d6f03c0cd1720d9e146aff8f9b6dba2e493d63c58650e5fdced0a81d",
+      "source_count": 69
     }
   ],
-  "total_bytes": 3323503
+  "total_bytes": 4242185
 }

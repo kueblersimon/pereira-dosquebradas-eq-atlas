@@ -12,6 +12,7 @@ export const DataAsymmetryBanner: React.FC = () => {
   const per = data.municipalComparison.municipalities.Pereira;
   const dq = data.municipalComparison.municipalities.Dosquebradas;
   const cov = data.municipalComparison.exposure_analysis.coverage;
+  const wide = data.municipalComparison.wide_damage.cities.Dosquebradas;
   const en = lang === 'en';
   const n = (v: number) => v.toLocaleString(en ? 'en-US' : 'es-CO');
   const cc = data.municipalComparison.cross_correlations;
@@ -27,15 +28,15 @@ export const DataAsymmetryBanner: React.FC = () => {
               : 'Sin revisar no significa sin daño'}
           </strong>
         </div>
-        <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-006', 'SRC-007', 'SRC-008', 'SRC-023'])}>
+        <button type="button" className="verify-btn" onClick={() => openVerifySources(['SRC-006', 'SRC-007', 'SRC-008', 'SRC-023', 'SRC-067'])}>
           <ShieldCheck size={12} /> {t.verifySource}
         </button>
       </div>
 
       <p style={{ fontSize: '0.95rem' }}>
         {en
-          ? `Satellite teams left out most of Dosquebradas. Yet official records list ${n(dq.rud_unusable_total)} homes there that people cannot live in.`
-          : `Los equipos satelitales dejaron por fuera casi todo Dosquebradas. Aun así, los registros oficiales suman allí ${n(dq.rud_unusable_total)} viviendas en las que no se puede vivir.`}
+          ? `The satellite experts left out most of Dosquebradas. A computer has since searched a picture of the whole city and marked ${n(wide.marked)} broken roofs. Official records list ${n(dq.rud_unusable_total)} homes there that people cannot live in.`
+          : `Los expertos satelitales dejaron por fuera casi todo Dosquebradas. Después, un computador revisó una imagen de toda la ciudad y marcó ${n(wide.marked)} techos rotos. Los registros oficiales suman allí ${n(dq.rud_unusable_total)} viviendas en las que no se puede vivir.`}
         <More>
           {en
             ? `${n(cov.Dosquebradas.footprints_unassessed)} of its ${n(cov.Dosquebradas.footprints)} buildings were outside the area Copernicus studied, which was mainly central Pereira. The records also list ${dq.men_schools_affected} damaged schools with ${n(dq.men_students_enrolled)} students.`
@@ -63,7 +64,7 @@ export const DataAsymmetryBanner: React.FC = () => {
         <div style={{ background: '#EDF0F3', border: '1.5px dashed #526071', borderRadius: 8, padding: 11 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
             <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>Dosquebradas (DANE {dq.dane_code})</span>
-            <span className="badge badge-unverified_gap">{Math.round((100 * cov.Dosquebradas.footprints_unassessed) / cov.Dosquebradas.footprints)}% {en ? 'not assessed' : 'sin evaluar'}</span>
+            <span className="badge badge-unverified_gap">{Math.round((100 * cov.Dosquebradas.footprints_unassessed) / cov.Dosquebradas.footprints)}% {en ? 'not assessed by experts' : 'sin evaluar por expertos'}</span>
           </div>
           <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginTop: 6, display: 'grid', gap: 3 }}>
             <div>{en ? 'Buildings outside the Copernicus area' : 'Edificios fuera del área Copernicus'}: <strong className="mono">{n(cov.Dosquebradas.footprints_unassessed)}</strong> {en ? 'of' : 'de'} <strong className="mono">{n(cov.Dosquebradas.footprints)}</strong></div>

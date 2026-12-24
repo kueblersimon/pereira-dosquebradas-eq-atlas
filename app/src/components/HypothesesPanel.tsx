@@ -16,12 +16,12 @@ const HYP_FOCUS: Record<string, { lng: number; lat: number; zoom: number }> = {
 /** The idea in everyday words. The full scientific wording stays in the details of each card. */
 const PLAIN: Record<string, { en: [string, string]; es: [string, string] }> = {
   'HYP-001': {
-    en: ['Did volcanic ash make the shaking stronger in Pereira?', 'Soft ash can make shaking grow. Pereira shows about twice the damage rate of Istmina, which is just as far from the start.'],
-    es: ['¿La ceniza volcánica hizo más fuerte la sacudida en Pereira?', 'La ceniza blanda puede hacer crecer la sacudida. Pereira muestra cerca del doble de la tasa de daño de Istmina, que está igual de lejos del inicio.'],
+    en: ['Did volcanic ash make the shaking stronger in Pereira?', 'Soft ash can make shaking grow, and broken roofs are more common on soft ground. But that difference comes from four districts. Without them it disappears.'],
+    es: ['¿La ceniza volcánica hizo más fuerte la sacudida en Pereira?', 'La ceniza blanda puede hacer crecer la sacudida, y los techos rotos son más comunes en suelo blando. Pero esa diferencia viene de cuatro comunas. Sin ellas desaparece.'],
   },
   'HYP-002': {
-    en: ['Was Dosquebradas hit harder than the satellite map shows?', 'About 97% of its buildings were outside the satellite survey. Its deep, soft valley may have kept the waves bouncing.'],
-    es: ['¿Dosquebradas sufrió más de lo que muestra el mapa satelital?', 'Cerca del 97% de sus edificios quedaron fuera del estudio satelital. Su valle hondo y blando pudo mantener las ondas rebotando.'],
+    en: ['Did the soft valley of Dosquebradas trap the waves?', 'A deep, soft valley can keep waves bouncing. But a satellite picture does not show more broken roofs on the valley floor than elsewhere in the city. Cracked houses would not show there.'],
+    es: ['¿El valle blando de Dosquebradas atrapó las ondas?', 'Un valle hondo y blando puede mantener las ondas rebotando. Pero una imagen satelital no muestra más techos rotos en el fondo del valle que en el resto de la ciudad. Las casas agrietadas no se verían allí.'],
   },
   'HYP-003': {
     en: ['Were older buildings already weakened in 1999?', 'Damage bunched up in areas that also suffered in the 1999 earthquake. Small cracks left from then may have played a part.'],
