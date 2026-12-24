@@ -270,6 +270,8 @@ export interface Tectonics {
   bearing_deg: number;
   east_mm_yr: number;
   speed_range_mm_yr: [number, number];
+  /** Past speed at the trench, step by step back in time. mm a year equals km per million years. */
+  history: Array<{ from_ma: number; to_ma: number; east: number; north: number }>;
   /** Top of the sinking plate today, km from the trench and km deep, at two latitudes. */
   cuts: { here: Array<[number, number]>; north: Array<[number, number]> };
   cut_lat: { here: number; north: number };
@@ -277,7 +279,7 @@ export interface Tectonics {
   pereira_x_km: number;
   ruiz_x_km: number;
   coast_x_km: number;
-  derived: { rock_in_trench_ma: number; sunk_km: number; inside_km: number; malpelo_km: number; malpelo_in_ma: number };
+  derived: { rock_in_trench_ma: number; rock_in_trench_late_ma: number; sunk_km: number; inside_km: number; malpelo_km: number; malpelo_in_ma: number };
 }
 
 export interface Underground {

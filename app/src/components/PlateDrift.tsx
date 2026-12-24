@@ -40,6 +40,25 @@ const flatness = (T: number) => (T < -9 || T > -2 ? 0 : T < -6 ? (T + 9) / 3 : T
 /** Where a line of volcanoes ran before the plate flattened. The study gives its reach (to 7° N), not its exact course. */
 const OLD_ARC: Pt[] = [[-77.4, 1.2], [-76.6, 2.3], [-76.1, 3.5], [-75.8, 4.7], [-75.7, 5.8], [-75.8, 6.8]];
 
+/** How far the plate is from where it is today, in km east and north. Negative in the past. */
+const travelled = (t: Tectonics, T: number): Pt => {
+  const go = t.speed_mm_yr * T;
+  if (T >= 0) return [go * Math.sin(t.bearing_deg * RAD), go * Math.cos(t.bearing_deg * RAD)];
+  let [e, n] = [0, 0];
+  for (const h of t.history) {
+    const years = Math.min(-T, h.to_ma) - h.from_ma;
+    if (years <= 0) break;
+    e -= h.east * years;
+    n -= h.north * years;
+  }
+  return [e, n];
+};
+/** Speed at a time, in cm a year. */
+const speedAt = (t: Tectonics, T: number) => {
+  const h = T < -0.05 && t.history.find((s) => -T <= s.to_ma);
+  return (h ? Math.hypot(h.east, h.north) : t.speed_mm_yr) / 10;
+};
+
 const trenchLon = (t: Tectonics, lat: number) => {
   const i = Math.max(1, t.trench.findIndex((p) => p[1] >= lat));
   const [a, b] = [t.trench[i - 1], t.trench[i]];
@@ -91,7 +110,7 @@ export const PlateDrift: React.FC = () => {
   const P = ([a, b]: Pt) => `${sx(a).toFixed(1)} ${sy(b).toFixed(1)}`;
   const steps = Array.from({ length: 58 }, (_, i) => -250 + i * 17);
   const slab = `M${steps.map((s) => P(top(s))).join('L')}L${[...steps].reverse().map((s) => P(inside(s, thick))).join('L')}Z`;
-  const ride = x.east_mm_yr * T; // km the plate has moved east compared with today
+  const [ride, northward] = travelled(x, T); // km the plate has moved east compared with today
   const phaseOf = (v: number, gap: number) => ((v % gap) + gap) % gap;
   const beads = Array.from({ length: 24 }, (_, i) => -270 + phaseOf(ride, 40) + i * 40).map((s) => inside(s, 5));
 
@@ -99,20 +118,17 @@ export const PlateDrift: React.FC = () => {
   const rockS = d.sunk_km + ride;
   const rock = T === 0 ? ([x.start.x_km, x.start.depth_km] as Pt) : inside(rockS, d.inside_km);
   const kx = 111.32 * Math.cos(4.85 * RAD);
-  const [ux, uy] = [Math.sin(x.bearing_deg * RAD), Math.cos(x.bearing_deg * RAD)];
   const o = data.underground.origin;
-  const rockGo = (rock[0] - x.start.x_km) / ux;
-  const rockLL: Pt = [o.lon + (rockGo * ux) / kx, o.lat + (rockGo * uy) / 110.57];
-  const malpelo: Pt = [x.malpelo[0] + (x.speed_mm_yr * T * ux) / kx, x.malpelo[1] + (x.speed_mm_yr * T * uy) / 110.57];
+  const rockLL: Pt = [o.lon + (rock[0] - x.start.x_km) / kx, o.lat + northward / 110.57];
+  const malpelo: Pt = [x.malpelo[0] + ride / kx, x.malpelo[1] + northward / 110.57];
   const malpeloSunk = T >= d.malpelo_in_ma;
 
   // Marks painted on the plate. East of the trench they are under the continent, so they fade
-  const go = x.speed_mm_yr * T;
   const marks: Array<{ x: number; y: number; o: number }> = [];
   for (let i = -8; i < 16; i++)
     for (let j = -3; j < 14; j++) {
-      const lon = -78 + (phaseOf(go * ux, DOT_KM) + i * DOT_KM) / kx;
-      const lat = (phaseOf(go * uy, DOT_KM) + j * DOT_KM) / 110.57 - 1;
+      const lon = -78 + (phaseOf(ride, DOT_KM) + i * DOT_KM) / kx;
+      const lat = (phaseOf(northward, DOT_KM) + j * DOT_KM) / 110.57 - 1;
       if (lat < -1.4 || lat > 6.7) continue;
       const past = (lon - trenchLon(x, lat)) * kx;
       const at = past > 0 ? top(past)[0] - past : 0;
@@ -136,22 +152,25 @@ export const PlateDrift: React.FC = () => {
     ? [
         [-25, -23, 'A new plate is born', 'About 23 million years ago a giant ocean plate splits. One piece becomes the Nazca plate.'],
         [-14, -12, 'Volcanoes line the mountains', 'The plate sinks steeply. In the north, a block with Panamá joins South America.'],
-        [-9, -6, 'The plate slides in flat', 'It stays close under the continent. By about 6 million years ago the volcanoes here fall silent.'],
-        [-4.5, -4.5, 'The rock of 2026 goes under', 'About 4 to 5 million years ago, the rock that later broke slips into the trench.'],
-        [-4, -2, 'The plate tears and drops', 'South of the tear it sinks steeply again. Volcanoes return, and their mudflows build the ground under Pereira.'],
+        [-9, -6, 'The plate slides in flat', 'It stays close under the continent. About 6 million years ago the volcanoes here fall silent and the plate slows down.'],
+        [-4, -3.8, 'The plate tears', 'South of the tear it starts to sink steeply again. The first volcanoes return.'],
+        [-3.5, -d.rock_in_trench_ma, 'The rock of 2026 goes under', 'About 3 to 4 million years ago, the rock that later broke slips into the trench.'],
+        [-2, -1.5, 'Volcanoes build the land', 'Their mudflows pile up and form the ground under Pereira.'],
         [0, 0, '10 August 2026', `The rock is now ${x.start.depth_km} km down. It breaks.`],
         [0.1, LAST, 'If it goes on like this', `In about ${Math.round(d.malpelo_in_ma)} million years Malpelo island reaches the trench. More earthquakes will come. Nobody can say when.`],
       ]
     : [
         [-25, -23, 'Nace una nueva placa', 'Hace unos 23 millones de años se parte una placa oceánica gigante. Un pedazo pasa a ser la placa de Nazca.'],
         [-14, -12, 'Volcanes a lo largo de la cordillera', 'La placa se hunde con fuerza. En el norte, un bloque con Panamá se une a Suramérica.'],
-        [-9, -6, 'La placa entra casi plana', 'Se queda pegada bajo el continente. Hace unos 6 millones de años los volcanes de aquí se apagan.'],
-        [-4.5, -4.5, 'La roca de 2026 entra', 'Hace unos 4 a 5 millones de años, la roca que después se rompió entra en la fosa.'],
-        [-4, -2, 'La placa se rasga y cae', 'Al sur del desgarre vuelve a hundirse con fuerza. Los volcanes regresan, y sus flujos de lodo forman el suelo bajo Pereira.'],
+        [-9, -6, 'La placa entra casi plana', 'Se queda pegada bajo el continente. Hace unos 6 millones de años los volcanes de aquí se apagan y la placa frena.'],
+        [-4, -3.8, 'La placa se rasga', 'Al sur del desgarre empieza a hundirse con fuerza otra vez. Regresan los primeros volcanes.'],
+        [-3.5, -d.rock_in_trench_ma, 'La roca de 2026 entra', 'Hace unos 3 a 4 millones de años, la roca que después se rompió entra en la fosa.'],
+        [-2, -1.5, 'Los volcanes forman el terreno', 'Sus flujos de lodo se acumulan y forman el suelo bajo Pereira.'],
         [0, 0, '10 de agosto de 2026', `La roca está ahora a ${x.start.depth_km} km de profundidad. Se rompe.`],
         [0.1, LAST, 'Si todo sigue igual', `En unos ${Math.round(d.malpelo_in_ma)} millones de años la isla Malpelo llega a la fosa. Vendrán más sismos. Nadie puede decir cuándo.`],
       ];
-  const now = age < 0.05 ? 5 : T > 0 ? 6 : T < -14 ? 0 : T < -9 ? 1 : T < -5 ? 2 : T < -4 ? 3 : 4;
+  const [today, future] = [6, 7];
+  const now = age < 0.05 ? today : T > 0 ? future : T < -14 ? 0 : T < -9 ? 1 : T < -4 ? 2 : T < -3.6 ? 3 : T < -2 ? 4 : 5;
 
   const halo = { paintOrder: 'stroke' as const, stroke: 'rgba(255,255,255,0.9)', strokeWidth: 3.5, strokeLinejoin: 'round' as const };
   const tri = (a: number, b: number, r: number) => `M${a} ${b - r}L${a + r} ${b + r * 0.8}H${a - r}Z`;
@@ -203,8 +222,10 @@ export const PlateDrift: React.FC = () => {
               {rock[0] > SIDE.w && rock[1] < SIDE.deep && (
                 <g>
                   {burst && [16, 26].map((r) => <circle key={r} cx={sx(rock[0])} cy={sy(rock[1])} r={r} fill="none" stroke="#C83E2B" strokeWidth="2.5" opacity={26 / r / 2} />)}
+                  {/* Near the sea floor the name goes up into the sky, where no other name is in the way */}
+                  {rock[0] < 120 && <line x1={sx(rock[0])} x2={sx(rock[0])} y1={24} y2={sy(rock[1])} stroke="#741A10" strokeWidth="1.2" />}
                   {star(sx(rock[0]), sy(rock[1]))}
-                  <text x={Math.min(sx(rock[0]) + 12, W - 130)} y={sy(rock[1]) + (rock[0] < 40 ? 24 : 20)} fontSize="12.5" fontWeight="700" fill="#741A10" {...halo}>{en ? 'the rock of 2026' : 'la roca de 2026'}</text>
+                  <text x={Math.min(rock[0] < 120 ? Math.max(4, sx(rock[0]) - 8) : sx(rock[0]) + 12, W - 130)} y={rock[0] < 120 ? 19 : sy(rock[1]) + 20} fontSize="12.5" fontWeight="700" fill="#741A10" {...halo}>{en ? 'the rock of 2026' : 'la roca de 2026'}</text>
                 </g>
               )}
               {f > 0.4 && <text x={sx(300)} y={sy(118)} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#8A5A2B" {...halo}>{en ? 'flat: no volcanoes' : 'plana: sin volcanes'}</text>}
@@ -244,6 +265,7 @@ export const PlateDrift: React.FC = () => {
         <div className="illo-side">
           <div className="drift-when" aria-live="off">{when}</div>
           <span className="drift-tag" style={{ color: tag.c }}>{tag.t}</span>
+          <p className="drift-speed">{en ? 'Plate speed' : 'Velocidad de la placa'}: <strong>{num(speedAt(x, T), 0)} {en ? 'cm a year' : 'cm por año'}</strong></p>
           <div className="illo-controls">
             <button type="button" className="btn-primary" onClick={clock.toggle}>
               {clock.playing ? <Pause size={15} /> : <Play size={15} />}
@@ -254,8 +276,8 @@ export const PlateDrift: React.FC = () => {
           <ol className="illo-steps">
             {chapters.map(([from, at, title, text], i) => (
               <li key={title} className={i === now ? 'on' : ''}>
-                <button type="button" onClick={() => clock.seek((i === 0 ? from + 0.5 : i === 6 ? d.malpelo_in_ma - 0.4 : at) - FIRST)}>
-                  <i style={{ background: i === 5 ? '#C83E2B' : i === 6 ? '#4F46E5' : '#8A5A2B' }} />
+                <button type="button" onClick={() => clock.seek((i === 0 ? from + 0.5 : i === future ? d.malpelo_in_ma - 0.4 : at) - FIRST)}>
+                  <i style={{ background: i === today ? '#C83E2B' : i === future ? '#4F46E5' : '#8A5A2B' }} />
                   <span>
                     <strong>{title}</strong>
                     {i === now && <span>{text}</span>}
@@ -298,7 +320,7 @@ export const PlateDrift: React.FC = () => {
               ['#0E6BA8', "Model: today's shape of the plate", 'From a USGS model built on many earthquakes. It can be off by about 20 km.'],
               ['#D97706', 'Good evidence: when the volcanoes stopped and returned', 'Rocks were dated in laboratories. The silence began about 6 million years ago. One study finds the first new volcanoes at 3.8 and 3.5 million years ago, a newer one at 2.1. We let the plate drop between 4 and 2. Few rocks from just south of Pereira have been dated, so details there are less certain.'],
               ['#9B2819', 'Disputed: when Panamá joined', 'The studies we follow say before 12 million years ago. Others date the last closing of the sea between the Americas to about 3 million years ago.'],
-              ['#8A5A2B', 'Simplified: the past', 'We move everything at today\'s speed, although it changed over time. The coast is drawn as it is today, because it is only there to help you find your way. For the flat plate we use the shape it has farther north today.'],
+              ['#8A5A2B', 'Simplified: the past', 'The past speeds come from magnetic stripes on the sea floor. They are averages over long steps, so the jumps look sharper than they were. The coast is drawn as it is today, because it is only there to help you find your way. For the flat plate we use the shape it has farther north today.'],
               ['#4F46E5', 'Extrapolated: the future', 'We simply let today\'s movement run on. Over millions of years the speed, the direction and the shape can all change.'],
             ]
           : [
@@ -306,7 +328,7 @@ export const PlateDrift: React.FC = () => {
               ['#0E6BA8', 'Modelo: la forma actual de la placa', 'Viene de un modelo del USGS hecho con muchos sismos. Puede variar unos 20 km.'],
               ['#D97706', 'Buena evidencia: cuándo se apagaron y volvieron los volcanes', 'Las rocas se fecharon en laboratorio. El silencio empezó hace unos 6 millones de años. Un estudio encuentra los primeros volcanes nuevos hace 3,8 y 3,5 millones de años; uno más reciente, hace 2,1. Hacemos caer la placa entre hace 4 y 2. Se han fechado pocas rocas justo al sur de Pereira, así que allí los detalles son menos seguros.'],
               ['#9B2819', 'En discusión: cuándo se unió Panamá', 'Los estudios que seguimos dicen que antes de hace 12 millones de años. Otros ubican el último cierre del mar entre las Américas hace unos 3 millones de años.'],
-              ['#8A5A2B', 'Simplificado: el pasado', 'Movemos todo a la velocidad de hoy, aunque cambió con el tiempo. La costa se dibuja como es hoy, porque solo sirve para ubicarse. Para la placa plana usamos la forma que hoy tiene más al norte.'],
+              ['#8A5A2B', 'Simplificado: el pasado', 'Las velocidades del pasado vienen de franjas magnéticas del fondo del mar. Son promedios de etapas largas, así que los saltos parecen más bruscos de lo que fueron. La costa se dibuja como es hoy, porque solo sirve para ubicarse. Para la placa plana usamos la forma que hoy tiene más al norte.'],
               ['#4F46E5', 'Extrapolado: el futuro', 'Solo dejamos correr el movimiento de hoy. En millones de años pueden cambiar la velocidad, la dirección y la forma.'],
             ]}
       />
@@ -314,13 +336,13 @@ export const PlateDrift: React.FC = () => {
       <TechDetails title={en ? 'Technical details and studies' : 'Detalles técnicos y estudios'}>
         <p>
           {en
-            ? `Speed: ${num(x.speed_mm_yr, 1)} mm/yr towards N${x.bearing_deg}°E, Nazca against the North Andean Block at 4° N, 78° W (Mora-Páez et al. 2019, in Sagiya & Mora-Páez 2020). Eastward part ${num(x.east_mm_yr, 1)} mm/yr. Side view: top of Slab2 at ${x.cut_lat.here}° N, true scale, plate drawn ${Math.round(thick)} km thick. The flat stage uses the Slab2 profile at ${x.cut_lat.north}° N as a stand-in, blended in from 9 to 6 and out from 4 to 2 million years ago.`
-            : `Velocidad: ${num(x.speed_mm_yr, 1)} mm/año hacia N${x.bearing_deg}°E, Nazca respecto al Bloque Norandino en 4° N, 78° O (Mora-Páez et al. 2019, en Sagiya y Mora-Páez 2020). Parte hacia el este: ${num(x.east_mm_yr, 1)} mm/año. Vista lateral: techo de Slab2 a ${num(x.cut_lat.here, 2)}° N, a escala real, con la placa dibujada de ${Math.round(thick)} km de espesor. La etapa plana usa el perfil de Slab2 a ${num(x.cut_lat.north, 1)}° N como sustituto, mezclado entre 9 y 6 y retirado entre 4 y 2 millones de años.`}
+            ? `Past speed: Nazca against South America at ${x.cut_lat.here}° N on the trench, calculated from the stage rotations in Table 2 of Wilson & DeMets (2025). They find that the plate slowed by about 30 mm/yr in the north 5.9 million years ago and link this to the flat plate under northern Colombia. Speed today and in the future: ${num(x.speed_mm_yr, 1)} mm/yr towards N${x.bearing_deg}°E, Nazca against the North Andean Block at 4° N, 78° W (Mora-Páez et al. 2019, in Sagiya & Mora-Páez 2020). Eastward part ${num(x.east_mm_yr, 1)} mm/yr. Side view: top of Slab2 at ${x.cut_lat.here}° N, true scale, plate drawn ${Math.round(thick)} km thick. The flat stage uses the Slab2 profile at ${x.cut_lat.north}° N as a stand-in, blended in from 9 to 6 and out from 4 to 2 million years ago.`
+            : `Velocidad en el pasado: Nazca respecto a Suramérica en la fosa a ${num(x.cut_lat.here, 2)}° N, calculada con las rotaciones por etapas de la Tabla 2 de Wilson y DeMets (2025). Ellos encuentran que la placa frenó unos 30 mm/año en el norte hace 5,9 millones de años y lo relacionan con la placa plana bajo el norte de Colombia. Velocidad de hoy y del futuro: ${num(x.speed_mm_yr, 1)} mm/año hacia N${x.bearing_deg}°E, Nazca respecto al Bloque Norandino en 4° N, 78° O (Mora-Páez et al. 2019, en Sagiya y Mora-Páez 2020). Parte hacia el este: ${num(x.east_mm_yr, 1)} mm/año. Vista lateral: techo de Slab2 a ${num(x.cut_lat.here, 2)}° N, a escala real, con la placa dibujada de ${Math.round(thick)} km de espesor. La etapa plana usa el perfil de Slab2 a ${num(x.cut_lat.north, 1)}° N como sustituto, mezclado entre 9 y 6 y retirado entre 4 y 2 millones de años.`}
         </p>
         <p>
           {en
-            ? `The rock of 2026: the USGS starting point lies ${num(d.inside_km)} km inside the plate, ${num(d.sunk_km)} km along it from the trench. At today's speed that is ${num(d.rock_in_trench_ma, 1)} million years. With the faster models it would be about ${num(d.sunk_km / x.speed_range_mm_yr[1], 1)}. Malpelo: ${num(d.malpelo_km)} km to the trench along the direction of travel.`
-            : `La roca de 2026: el punto de inicio del USGS está ${num(d.inside_km)} km dentro de la placa y a ${num(d.sunk_km)} km de la fosa a lo largo de ella. A la velocidad de hoy son ${num(d.rock_in_trench_ma, 1)} millones de años. Con los modelos más rápidos serían unos ${num(d.sunk_km / x.speed_range_mm_yr[1], 1)}. Malpelo: ${num(d.malpelo_km)} km hasta la fosa en la dirección del movimiento.`}
+            ? `The rock of 2026: the USGS starting point lies ${num(d.inside_km)} km inside the plate, ${num(d.sunk_km)} km along it from the trench. With the past speeds that took ${num(d.rock_in_trench_ma, 1)} million years, or ${num(d.rock_in_trench_late_ma, 1)} if the northern Andes always drifted away as they do today (SRC-047). At today's slower speed it would have been ${num(d.sunk_km / x.east_mm_yr, 1)}. Malpelo: ${num(d.malpelo_km)} km to the trench along the direction of travel.`
+            : `La roca de 2026: el punto de inicio del USGS está ${num(d.inside_km)} km dentro de la placa y a ${num(d.sunk_km)} km de la fosa a lo largo de ella. Con las velocidades del pasado tardó ${num(d.rock_in_trench_ma, 1)} millones de años, o ${num(d.rock_in_trench_late_ma, 1)} si los Andes del norte siempre se alejaron como hoy (SRC-047). A la velocidad de hoy, más lenta, serían ${num(d.sunk_km / x.east_mm_yr, 1)}. Malpelo: ${num(d.malpelo_km)} km hasta la fosa en la dirección del movimiento.`}
         </p>
         <p>
           {en

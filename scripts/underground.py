@@ -239,6 +239,16 @@ def build_city(raw: Path) -> dict:
 # Nazca plate against the North Andean Block at 4 N 78 W: (mm per year, direction). Sagiya & Mora-Paez (2020), Table 2
 PLATE_SPEED = (51.9, 78)
 PLATE_SPEED_RANGE = (51.9, 69.0)
+# Nazca plate against South America since 26 million years ago. Wilson & DeMets (2025), Table 2, stage rotations:
+# (start of the step in million years, pole latitude, pole longitude, degrees per million years)
+PLATE_STAGES = [
+    (0.781, 58.22, -96.65, 0.656), (2.581, 57.94, -102.84, 0.819), (3.596, 57.22, -105.49, 0.819), (6.010, 62.79, -98.78, 0.814),
+    (7.176, 68.30, -90.86, 0.993), (8.108, 65.31, -101.65, 1.289), (9.960, 68.35, -107.23, 1.175), (11.076, 63.39, -93.61, 0.948),
+    (12.494, 70.82, -111.00, 1.146), (13.759, 64.87, -106.66, 1.120), (15.974, 70.42, -101.10, 1.251), (18.715, 76.38, -73.52, 1.621),
+    (22.342, 29.53, -88.96, 1.619), (24.109, 64.88, -110.98, 1.348), (26.420, 69.73, 165.45, 1.262),
+]
+# The northern Andes themselves drift northeast at 8.6 mm a year today (SRC-047). Direction rounded to N 55 E
+ANDES_DRIFT = (8.6, 55)
 # Volcanoes active in recent geological time, a selection from Monsalve-Bustamante (2020), Table 1
 VOLCANOES = [
     ("Galeras", -77.3592, 1.2214), ("Puracé (Coconucos)", -76.3833, 2.3167), ("Nevado del Huila", -76.0286, 2.9238), ("Cerro Machín", -75.3862, 4.4866),
@@ -246,8 +256,36 @@ VOLCANOES = [
 ]
 
 
+def plate_velocity(pole_lat: float, pole_lon: float, rate: float, lat: float, lon: float) -> tuple[float, float]:
+    """East and north speed (mm per year, the same as km per million years) at a place, for a plate turning around a pole."""
+    a, b, d = math.radians(pole_lat), math.radians(lat), math.radians(lon - pole_lon)
+    w = math.radians(rate) * 6371
+    return w * (math.sin(a) * math.cos(b) - math.cos(a) * math.sin(b) * math.cos(d)), w * math.cos(a) * math.sin(d)
+
+
+def build_history(lat: float, lon: float) -> list[dict]:
+    """How fast the sea floor arrived at one place on the trench, step by step back in time."""
+    out, since = [], 0.0
+    for until, *pole in PLATE_STAGES:
+        east, north = plate_velocity(*pole, lat, lon)
+        out.append({"from_ma": since, "to_ma": until, "east": round(east, 1), "north": round(north, 1)})
+        since = until
+    return out
+
+
+def age_of(km: float, history: list[dict], less: float = 0) -> float:
+    """Million years the plate needed for its last `km` towards the east."""
+    for h in history:
+        east = h["east"] - less
+        step = east * (h["to_ma"] - h["from_ma"])
+        if km <= step:
+            return h["from_ma"] + km / east
+        km -= step
+    raise ValueError("longer than the record")
+
+
 def build_tectonics(raw: Path, event: dict) -> dict:
-    """Plate animation: today's shapes from data, moved back and forward at today's measured speed."""
+    """Plate animation: today's shapes from data, moved back with published speeds and forward at today's."""
     t = load(raw, "tectonics.json")
     lon, lat, depth = event["geometry"]["coordinates"]
     speed, bearing = PLATE_SPEED
@@ -267,14 +305,16 @@ def build_tectonics(raw: Path, event: dict) -> dict:
     far = LineString([(mx, my), (mx + 1500 * math.sin(math.radians(bearing)), my + 1500 * math.cos(math.radians(bearing)))])
     hit = far.intersection(LineString([(x * KX, y * KY) for x, y in t["trench"]]))
     malpelo_km = Point(mx, my).distance(hit)
+    history = build_history(t["cut_latitudes"]["here"], x0)
+    andes_east = ANDES_DRIFT[0] * math.sin(math.radians(ANDES_DRIFT[1]))
     return {
-        "source_ids": ["SRC-045", "SRC-046", "SRC-047", "SRC-048", "SRC-049", "SRC-050", "SRC-051", "SRC-029", "SRC-052", "SRC-053", "SRC-054"],
+        "source_ids": ["SRC-045", "SRC-046", "SRC-047", "SRC-048", "SRC-049", "SRC-050", "SRC-051", "SRC-029", "SRC-052", "SRC-053", "SRC-054", "SRC-056"],
         "window": t["window"], "land": t["land"], "trench": t["trench"], "malpelo": t["malpelo"], "volcanoes": [{"name": n, "lon": x, "lat": y} for n, x, y in VOLCANOES],
-        "speed_mm_yr": speed, "bearing_deg": bearing, "east_mm_yr": round(east, 1), "speed_range_mm_yr": PLATE_SPEED_RANGE,
+        "speed_mm_yr": speed, "bearing_deg": bearing, "east_mm_yr": round(east, 1), "speed_range_mm_yr": PLATE_SPEED_RANGE, "history": history,
         "cuts": cuts, "cut_lat": t["cut_latitudes"],
         "start": {"x_km": round(start), "depth_km": round(depth)}, "pereira_x_km": round((PEREIRA[0] - x0) * kx), "ruiz_x_km": round((-75.3192 - x0) * kx),
         "coast_x_km": round((coast_at(t["land"], t["cut_latitudes"]["here"]) - x0) * kx),
-        "derived": {"rock_in_trench_ma": round(sunk / east, 1), "sunk_km": round(sunk, 1), "inside_km": round(top.distance(Point(start, depth)), 1), "malpelo_km": round(malpelo_km), "malpelo_in_ma": round(malpelo_km / speed, 1)},
+        "derived": {"rock_in_trench_ma": round(age_of(sunk, history), 1), "rock_in_trench_late_ma": round(age_of(sunk, history, andes_east), 1), "sunk_km": round(sunk, 1), "inside_km": round(top.distance(Point(start, depth)), 1), "malpelo_km": round(malpelo_km), "malpelo_in_ma": round(malpelo_km / speed, 1)},
     }
 
 

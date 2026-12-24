@@ -795,7 +795,7 @@ def build_sources() -> dict:
             "confidence_tier": "approximate_digitized",
             "license": 'Servicio Geológico Colombiano, open access. Only values are cited.',
             "raw_file": None,
-            "notes": 'Table 2: the Nazca plate moves at 51.9 mm a year towards N 78 E against the North Andean Block (Mora-Páez et al., 2019). Two other models give 52.8 and 69.0. The atlas uses 51.9 for every past and future position.',
+            "notes": 'Table 2: the Nazca plate moves at 51.9 mm a year towards N 78 E against the North Andean Block (Mora-Páez et al., 2019). Two other models give 52.8 and 69.0. The atlas uses 51.9 for today and the future, and SRC-056 for the past.',
         },
         {
             "source_id": "SRC-049",
@@ -894,6 +894,20 @@ def build_sources() -> dict:
             "license": 'U.S. Geological Survey report (preliminary, not reviewed to USGS editorial standards)',
             "raw_file": "data/raw/usgs_ofr_00_0284.pdf",
             "notes": 'Average tilt: Romeral system 65 E (p. 20), Garrapatas 50 NW (p. 52), Ibagué commonly vertical (p. 50), Toro unknown (p. 51), Montenegro high to the west and Armenia very high to the west (p. 21). The last two disagree with SRC-025, which has 72 E. The report also calls both normal faults with the west side up, which fits an east tilt better. Day of publication approximate.',
+        },
+        {
+            "source_id": "SRC-056",
+            "title": 'Changes in Motion of the Nazca/Farallon Plate Over the Last 34 Million Years',
+            "publisher": 'Wilson and DeMets, Journal of Geophysical Research: Solid Earth 130, e2025JB031933 (2025)',
+            "url": "https://doi.org/10.1029/2025JB031933",
+            "publication_date": "2025-10-21",
+            "cutoff_date": "2025-10-21",
+            "access_date": access,
+            "spatial_precision": "whole plate, steps of about 1 to 4 million years",
+            "confidence_tier": "approximate_digitized",
+            "license": 'CC BY-NC-ND 4.0. Rotation values from Table 2 are cited, the PDF is not stored here.',
+            "raw_file": None,
+            "notes": 'Peer reviewed, open access. Table 2 gives the turning of the Nazca plate against South America step by step. The atlas calculates from it how fast the sea floor arrived at the trench at 4.85 N. The authors find sudden slowdowns, one of about 30 mm a year in the north 5.9 million years ago, and link it to the flat plate under northern Colombia. Date given is the date of acceptance.',
         },
     ]
 

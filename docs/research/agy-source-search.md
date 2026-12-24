@@ -53,9 +53,8 @@ Try the SGC reports, "Mapa de Deformaciones Cuaternarias de Colombia" and studie
 1. Open full texts of sources the atlas knows only from their abstract:
    - Ishimwe and others 2024, https://par.nsf.gov/biblio/10635174 (look for a full paper after the abstract)
    Which ages do they give for volcanoes near 5° N, and with what uncertainty?
-2. Speed of the Nazca plate over the last 25 million years, not only today:
-   Wilson and others 2025, https://doi.org/10.1029/2025JB031933, and similar reconstructions.
-   The atlas holds 51.9 mm per year constant. How wrong is that for the past?
+2. Motion of the northern Andes against South America before the GPS era. The atlas has 8.6 mm per year for
+   today (SRC-047) and the Nazca plate since 26 million years ago (SRC-056). When did the drift begin?
 3. When did the Panamá block reach South America? Give the main positions with their evidence.
 4. Position and age of the plate tear near 5.5° N (Caldas tear). Compare with SRC-032 and SRC-033.
 

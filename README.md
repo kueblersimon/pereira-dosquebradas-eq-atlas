@@ -46,7 +46,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
   - **Look under the ground in 3D**: a block you can turn, tilt, slide and zoom freely (also full screen), from the whole region down to the 250 m damage squares of the city. It has a 9-step tour, a 90-second clock for the break and the waves, and 13 layers. Each layer says whether it is measured, a model, calculated, or our own extrapolation.
     - The flat sheet is the USGS rupture model, which assumes one plane. The second plane that also fits, and a rough "break in 3D" cloud (our extrapolation), can be shown next to it.
     - White rings mark where the record of a fault ends. That is not where the fault is known to end.
-  - **The bigger picture: plates over millions of years**: side view and map from 25 million years ago to 10 million years ahead, in seven chapters. The past is a simplified reconstruction. The future only continues today's plate speed and is not a forecast.
+  - **The bigger picture: plates over millions of years**: side view and map from 25 million years ago to 10 million years ahead, in eight chapters. The past is a simplified reconstruction with published plate speeds. The future only continues today's plate speed and is not a forecast.
   - **A slice through the ground**: west-east cross-section through Pereira. Height and surface rock are data, depths are published ranges at five places, and the boundary is blurred wherever it is not known.
   - **What lies under your feet**: measured ground surface with published soil thicknesses drawn below it. Stretches without a published thickness are marked `?`.
   - **Every building has its own rhythm**: slider showing resonance for 2, 6 and 12 storeys.
@@ -73,7 +73,7 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-055)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-056)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses

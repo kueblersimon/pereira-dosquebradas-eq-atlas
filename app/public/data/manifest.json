@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T02:38:17Z",
+  "generated_at": "2026-12-24T02:46:25Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -118,8 +118,8 @@
     },
     {
       "file": "tectonics.json",
-      "bytes": 12653,
-      "sha256": "eb20a97a25033f9dd957c50c6c8a270a0b0ead2e374590735e7125f10f7702bd"
+      "bytes": 13574,
+      "sha256": "38f5c9df33ce2d5d68ea4357fb129b3053a70db82372590322d7df67eeb08d83"
     },
     {
       "file": "terrain_transect.json",
@@ -133,10 +133,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 46461,
-      "sha256": "22c0328207df64db95d27509d11a07adf2c120bac2bba3587bd3c81f11c0ac07",
-      "source_count": 55
+      "bytes": 47457,
+      "sha256": "8436df70b907644b327ca37c6473683b9efce185c0278e6f06713e994a7d5256",
+      "source_count": 56
     }
   ],
-  "total_bytes": 2952706
+  "total_bytes": 2954623
 }
