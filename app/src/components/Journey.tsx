@@ -3,7 +3,6 @@ import { ArrowLeft, Pause, Play, RotateCcw, ZoomOut } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { pick, type LayerId, type Surface } from '../lib/block3d';
 import { useMoment, type Run, type StoryClock } from '../lib/clock';
-import { autoLift } from '../lib/drift3d';
 import { pickPin } from '../lib/geo3d';
 import { useGlide } from '../lib/hooks';
 import type { Shake } from '../lib/shake';
@@ -17,9 +16,11 @@ import { Stage3D } from './Stage3D';
 export interface Setting {
   /** Planet cut open. */
   open: boolean;
-  /** Million years from today, and whether the land is lifted off (null: at the right moment by itself). */
+  /** Clock of the arrows on and in the planet, or null without them. */
+  flow: number | null;
+  /** Million years from today, and whether the land is lifted off. */
   T: number;
-  lift: boolean | null;
+  lift: boolean;
   on: Record<LayerId, boolean>;
   surface: Surface;
   /** Seconds after the break began. */
@@ -86,7 +87,7 @@ export const Journey: React.FC<{
   const kept = useRef(start);
   // in the first picture after a change the clock still shows the old one
   const at = clock.run.key === key ? t : 0;
-  const set = (kept.current = { ...kept.current, frame: false, lift: null, ...shot.set(at) });
+  const set = (kept.current = { ...kept.current, frame: false, lift: false, flow: null, ...shot.set(at) });
   const open = useGlide(set.open ? 1 : 0, 1.7);
   const lift = useGlide(set.lift ? 1 : 0, 1.3);
   const stretch = useGlide(set.stretch, 1.4);
@@ -95,8 +96,8 @@ export const Journey: React.FC<{
   const frame = useGlide(set.frame ? 1 : 0, 0.7);
   const street = { model: set.model, scale: set.scale, t: set.street, picked: set.picked };
   const looks: Looks = out !== null ? plainLooks(street, 1) : [
-    { open, frame },
-    { T: set.T, lift: set.lift === null ? Math.max(lift, autoLift(set.T)) : lift, frame },
+    { open, frame, flow: set.flow },
+    { T: set.T, lift, frame },
     { on: set.on, surface: set.surface, t: Math.round(set.quake * 5) / 5, frame, locate: set.locate },
     { stretch, damage, open: cut, picked: set.pin },
     street,
@@ -165,8 +166,8 @@ export const Journey: React.FC<{
         )}
         {out !== null && <button type="button" className="tool wide main" id="stage-back" onClick={() => onLevel(null)}><ArrowLeft size={17} /> {en ? 'Back to the story' : 'Volver a la historia'}</button>}
         {up !== null && (
-          <button type="button" className="tool wide" id="stage-out" onClick={() => onLevel(up)} title={`${names[up][lang]}, ${wide(up)}`}>
-            <ZoomOut size={17} /> <span>{out === null ? (en ? 'Zoom out: ' : 'Alejar: ') : ''}{names[up][lang]}</span>
+          <button type="button" className="tool wide" id="stage-out" onClick={() => onLevel(up)} aria-label={`${en ? 'Zoom out: ' : 'Alejar: '}${names[up][lang]}`} title={`${names[up][lang]}, ${wide(up)}`}>
+            <ZoomOut size={17} /> <span>{out === null && <span className="pill-more">{en ? 'Zoom out: ' : 'Alejar: '}</span>}{names[up][lang]}</span>
           </button>
         )}
       </div>

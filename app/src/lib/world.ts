@@ -8,7 +8,7 @@ import { once } from './mesh3d';
 import type { Shake } from './shake';
 import { SHAKE_LIMITS, drawShake, shakeHome, type Hit, type Picked, type Scale } from './shakeScene';
 import { VIEWS } from './tour3d';
-import type { P3, View3D } from './view3d';
+import { clear, room, type P3, type View3D } from './view3d';
 
 /**
  * One world, five levels. Each level is drawn in its own units, but all share one camera, in kilometres east, north
@@ -62,11 +62,11 @@ export const limitsOf = (w: World, level: Level): Limits => {
 
 /** The plain picture of a level: shown on the way past it and when somebody zooms out to look around. */
 export const overview = (w: World, level: Level) => (W: number, H: number): View3D =>
-  [planetHome(w.drift, false)(W, H), regionHome(W), VIEWS.region as View3D, geoHome(W), shakeHome(W, H)][level];
+  [clear(planetHome(w.drift, false), room), clear(regionHome, room), clear(() => VIEWS.region as View3D, room), clear(geoHome, room), clear(shakeHome, room)][level](W, H);
 export const plainLooks = (street: StreetLook, frame: number): Looks => [
-  { open: 0, frame },
+  { open: 0, frame, flow: 2 },
   { T: 0, lift: 0, frame },
-  { on: only(['plate', 'break', 'crust', 'names']), surface: 'plain', t: 90, frame, locate: null },
+  { on: only(['plate', 'break', 'names']), surface: 'plain', t: 90, frame, locate: null },
   { stretch: 2, damage: 0, open: 0, picked: 'centro' },
   street,
 ];

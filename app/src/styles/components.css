@@ -1347,6 +1347,7 @@ body.block3d-open .atlas-header, body.block3d-open .mobile-bottom-nav { visibili
 .stage-pills { position: absolute; left: 10px; bottom: 10px; max-width: calc(100% - 20px); display: flex; flex-wrap: wrap; gap: 6px; }
 .stage-pills .tool { height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border-medium); border-radius: 10px; background: rgba(255, 255, 255, 0.93); color: var(--text-primary); }
 .stage-pills .wide { padding: 0 13px; font-size: 0.86rem; font-weight: 600; }
+.pill-more { white-space: pre; }
 .stage-pills .main { background: var(--text-primary); border-color: var(--text-primary); color: #fff; }
 .player-stage .block3d-picked { bottom: 62px; }
 .stage-grow { display: none; }
@@ -1567,6 +1568,8 @@ body.block3d-open .player-bar { visibility: hidden; }
   .block3d-tools { top: 8px; right: 8px; bottom: 8px; align-items: flex-end; pointer-events: none; }
   .block3d-tools .tool { pointer-events: auto; opacity: 0.92; }
   .block3d-tools .tool:nth-child(2) { margin-top: auto; }
+  /* beside the text the picture stays free: two fingers zoom, and full screen has the buttons */
+  .player-stage .block3d-shell:not(.full) .nudge, .player-stage .block3d-shell:not(.full) .pill-more { display: none; }
 }
 .source-switch { display: flex; flex-wrap: wrap; gap: 5px; }
 .source-switch button { min-height: 44px; padding: 0 11px; border: 1px solid var(--border-medium); border-radius: 22px; background: #fff; color: var(--text-primary); font-size: 0.82rem; font-weight: 600; cursor: pointer; }

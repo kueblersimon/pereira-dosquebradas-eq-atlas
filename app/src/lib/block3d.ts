@@ -1,7 +1,7 @@
 import type { AtlasData, GeoFeature, Underground } from '../types/atlas';
-import { hex } from './draw3d';
+import { ease, hex } from './draw3d';
 import { PLACES } from './places';
-import { STATION_IDS, buildStations, drawStations, drawStrings, SWING_TO } from './locate';
+import { STATION_IDS, buildStations, drawStations, drawSpheres, MEET_TO } from './locate';
 import { Shape, once, solid } from './mesh3d';
 import { camera, type P3, type View3D } from './view3d';
 import { P_SPEED_KM_S, S_SPEED_KM_S, surfaceRadius } from './waves';
@@ -125,6 +125,7 @@ export const buildScene = once((data: AtlasData) => {
     return { ...p, v, mid };
   });
   const start: P3 = [...xy(u.origin.lon, u.origin.lat), -u.origin.depth_km] as P3;
+  const crack = branches(patches, start);
   const st = u.model.strongest;
   const strongest: P3 = [...xy(st.lon, st.lat), -st.depth_km] as P3;
 
@@ -148,9 +149,37 @@ export const buildScene = once((data: AtlasData) => {
   const spots = patches.flatMap((p) => p.v);
   const farthest = (a: number, d: number) => spots.reduce((b, q) => (a * (q[0] * sx + q[1] * sy) - d * q[2] * 3 > a * (b[0] * sx + b[1] * sy) - d * b[2] * 3 ? q : b));
   const sheet = [farthest(-1, -1), farthest(1, -1), farthest(1, 1), farthest(-1, 1)];
-  return { u, stations, sheet, coarse, fine, faults, sgc, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA), next: data.relief.city.bounds };
+  return { u, stations, sheet, crack, coarse, fine, faults, sgc, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA), next: data.relief.city.bounds };
 });
 export type Scene = ReturnType<typeof buildScene>;
+
+interface Branch { pts: P3[]; from: number; to: number; weight: number }
+/**
+ * A drawn crack that spreads over the sheet. Each square is joined to the nearest one that broke before it, so the
+ * order comes from the calculation. The jagged course between the squares is only drawing.
+ */
+function branches(patches: Array<{ v: P3[]; mid: P3; slip: number; t: number }>, start: P3): Branch[] {
+  const list = patches.filter((p) => p.slip >= 0.3).sort((a, b) => a.t - b.t);
+  const jag = (seed: number) => { const v = Math.sin(seed * 127.1) * 43758.5453; return v - Math.floor(v) - 0.5; };
+  const [o, a, , d] = patches[0].v;
+  /** A point moved within the sheet, in shares of a square. */
+  const shift = (p: P3, i: number, size: number) => p.map((v, k) => v + ((a[k] - o[k]) * jag(i * 2 + 1) + (d[k] - o[k]) * jag(i * 2 + 2)) * size) as P3;
+  const node = [{ at: start, t: 0, up: -1, kids: 1 }];
+  list.forEach((p, i) => {
+    let [best, near] = [0, Infinity];
+    node.forEach((n, k) => {
+      const far = Math.hypot(...p.mid.map((v, j) => v - n.at[j]));
+      if (far < near && n.t <= p.t) [best, near] = [k, far];
+    });
+    node.push({ at: shift(p.mid, i + 1, 0.6), t: p.t, up: best, kids: 1 });
+  });
+  for (let i = node.length - 1; i > 0; i--) node[node[i].up].kids += node[i].kids;
+  return node.slice(1).map((n, i) => {
+    const m = node[n.up];
+    const n3 = (k: number) => shift(m.at.map((v, j) => v + (n.at[j] - v) * k) as P3, i * 5 + k * 9, 0.42);
+    return { pts: [m.at, n3(0.25), n3(0.5), n3(0.75), n.at], from: Math.min(m.t, n.t - 1.5), to: n.t, weight: Math.min(1, Math.sqrt(n.kids / 24)) };
+  });
+}
 
 /** Hills and rocks as one solid skin, with the finer grid around the two cities. */
 const skins = once((sc: Scene) => ({ rock: skin(sc, true), plain: skin(sc, false) }));
@@ -364,11 +393,36 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
       ctx.globalAlpha = on.cloud ? 0.75 : 1;
       fill(color && q.t <= t ? color : 'rgba(82,96,113,0.12)');
       ctx.globalAlpha = 1;
+      const fresh = 1 - (t - q.t) / 4;
+      if (color && fresh > 0 && fresh <= 1) {
+        ctx.globalAlpha = 0.85 * fresh;
+        fill('#FFF3C4');
+        ctx.globalAlpha = 1;
+      }
       stroke('rgba(82,96,113,0.28)', 0.6);
     }
   if (on.break) {
     path(sc.sheet);
     stroke('#131A22', 1.4, [6, 4]);
+    // the crack runs from the start over the sheet: glowing where it is new, dark where it has passed
+    const wide = Math.max(0.55, Math.min(1.5, cam.s / 2.2));
+    for (const b of sc.crack) {
+      const done = (t - b.from) / (b.to - b.from);
+      if (done <= 0) continue;
+      const whole = Math.min(1, done) * (b.pts.length - 1);
+      const pts = b.pts.slice(0, Math.floor(whole) + 1);
+      const i = Math.floor(whole);
+      if (whole > i) pts.push(b.pts[i].map((v, k) => v + (b.pts[i + 1][k] - v) * (whole - i)) as P3);
+      const w = (0.9 + 2.6 * b.weight) * wide;
+      const heat = Math.max(0, Math.min(1, 1 - (t - b.to) / 6));
+      path(pts, false);
+      ctx.lineJoin = 'round';
+      if (heat > 0) {
+        stroke(`rgba(255,122,26,${0.45 * heat})`, w + 7 * wide);
+        stroke(`rgba(255,226,122,${0.7 * heat})`, w + 3.4 * wide);
+      }
+      stroke(heat > 0.5 ? '#fff' : '#2A0E08', w);
+    }
   }
 
   if (on.before || on.after) {
@@ -447,8 +501,8 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
 
   // Starting point: the flat ring is the horizontal error USGS gives
   const o = u.origin;
-  const found = locate === null || locate >= SWING_TO;
-  if (locate !== null) drawStrings(ctx, cam, sc.stations, sc.start, locate);
+  const found = locate === null || locate >= MEET_TO;
+  if (locate !== null) drawSpheres(ctx, cam, sc.stations, sc.start, locate);
   if (found) {
   path([sc.start, [sc.start[0], sc.start[1], 0]], false);
   stroke('#9B2819', 1.4, [4, 4]);
@@ -457,9 +511,23 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
   stroke('#9B2819', 1.4);
   dot(sc.start, 5.5, '#FFD166', '#741A10', 2);
   }
+  // the moment the rock snaps
+  if (on.break && t > 0 && t < 7) {
+    const [x, y] = cam.to(sc.start);
+    const k = t / 7;
+    const r = (14 + 62 * ease(k * 1.6)) * Math.max(0.8, Math.min(1.6, cam.s / 1.6));
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - k)})`);
+    g.addColorStop(0.35, `rgba(255,226,122,${0.75 * (1 - k)})`);
+    g.addColorStop(1, 'rgba(255,122,26,0)');
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.fill();
+  }
   if (locate !== null && found)
     for (const r of [0, 0.5]) {
-      const k = ((locate - SWING_TO) * 0.7 + r) % 1;
+      const k = ((locate - MEET_TO) * 0.7 + r) % 1;
       ctx.beginPath();
       ctx.arc(...cam.to(sc.start), 8 + 26 * k, 0, Math.PI * 2);
       stroke(`rgba(200,62,43,${0.8 * (1 - k)})`, 2.4);
@@ -501,7 +569,14 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
   dot(sc.city, 5, '#131A22', '#fff', 2);
   if (locate !== null) label('Pereira', sc.city, 10, 14, '#131A22', 'left');
   else label('Pereira', sc.city, 0, -12, '#131A22', 'center');
-  if (locate !== null) drawStations(ctx, cam, sc.stations, locate);
+  if (locate !== null) {
+    if (found) {
+      const top: P3 = [sc.start[0], sc.start[1], sc.coarse.height(o.lon, o.lat) ?? 0];
+      dot(top, 5, '#fff', '#741A10', 2.4);
+      label(en ? 'Epicentre' : 'Epicentro', top, 0, 19, '#741A10', 'center');
+    }
+    drawStations(ctx, cam, sc.stations, locate, W, en);
+  }
   if (found) label(en ? `Start, ${Math.round(o.depth_km)} km down` : `Inicio, a ${Math.round(o.depth_km)} km`, sc.start, 12, 5, '#741A10');
   const edge = (sign: number) => corners.reduce((p, q) => (sign * cam.to([...p, 0])[0] < sign * cam.to([...q, 0])[0] ? p : q));
   if (view.pitch < 60) {

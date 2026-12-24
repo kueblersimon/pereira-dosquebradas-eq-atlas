@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (79 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (81 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -83,6 +83,8 @@ Generated automatically from `data/sources.json` (79 canonical sources, access d
 | **SRC-077** | [Zonificación sísmica - Dosquebradas (map layer)](https://services5.arcgis.com/a9zm1mBer1rufOmu/arcgis/rest/services/Pereira_Dosquebradas_Campo_WFL1/FeatureServer/16) | Copy in a public field map of the consultancy IDOM; study by CARDER and Universidad de los Andes | `2000-04-01` | `approximate_digitized` | `b85d8334aefc` |
 | **SRC-078** | [USGS picture library: wall cracks (Lushan 2013) and a leaning ground floor (Loma Prieta 1989)](https://www.usgs.gov/media/images/mw66-lushan-china-earthquake-april-20-2013-16) | United States Geological Survey (USGS) | `2013-04-20` | `verified_official` | `8752f0f87b51` |
 | **SRC-079** | [PB2002: an updated digital model of plate boundaries](https://doi.org/10.1029/2001GC000252) | Bird, Geochemistry Geophysics Geosystems 4(3), 1027 (2003); GeoJSON version by H. Ahlenius (Nordpil) | `2003-03-14` | `approximate_digitized` | `3ee468209ab6` |
+| **SRC-080** | [Geologically current motion of 56 plates relative to the no-net-rotation reference frame (NNR-MORVEL56)](https://doi.org/10.1029/2011GC003751) | Argus, Gordon & DeMets, Geochemistry Geophysics Geosystems 12, Q11001 (2011) | `2011-11-01` | `approximate_digitized` | `2c540dd2d991` |
+| **SRC-081** | [What drives tectonic plates?](https://pmc.ncbi.nlm.nih.gov/articles/PMC6821462/) | Coltice, Husson, Faccenna & Arnould, Science Advances 5(10), eaax4295 (2019) | `2019-10-30` | `approximate_digitized` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -836,3 +838,22 @@ Generated automatically from `data/sources.json` (79 canonical sources, access d
 - **License:** Open Data Commons Attribution License (ODC-By 1.0)
 - **Archived Snapshot:** `data/raw/plate_boundaries.json` (SHA-256: `3ee468209ab6d96448cf38debb2b8b89cadaec07a4be654ecd118691e0ae75ae`)
 - **Caveats / Notes:** Edges of 52 plates, drawn as red lines on the globe in the first picture of the story. Taken from the GeoJSON files at github.com/fraxen/tectonicplates. The model also holds small plates such as the North Andes and Panama. Where broad zones deform, as in the northern Andes, a single line is a simplification. The atlas names only the largest plates, and where each name stands is our choice.
+
+### SRC-080 — Geologically current motion of 56 plates relative to the no-net-rotation reference frame (NNR-MORVEL56)
+- **Publisher:** Argus, Gordon & DeMets, Geochemistry Geophysics Geosystems 12, Q11001 (2011)
+- **URL:** https://doi.org/10.1029/2011GC003751
+- **Publication / Cutoff / Access:** `2011-11-01` / `2011-11-01` / `2026-12-24`
+- **Spatial Precision:** whole plates, treated as rigid
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Numbers cited from a published table
+- **Archived Snapshot:** `data/raw/plate_motions.json` (SHA-256: `2c540dd2d991a3325ced99934c9b41eccf567619fdc8fef27eeb9a896ca9dd4c`)
+- **Caveats / Notes:** How each plate turns today. We could not open the paper itself. The table was read from the open software MintPy (github.com/insarlab/MintPy, euler_pole.py), which names this paper as its source. The atlas calculates arrows from it at 300 points spread over the Earth, using the plate outlines of SRC-079. Speeds are measured against the average of all plates, so they differ from the speed between two neighbours: the 5 cm a year in the story is the Nazca plate against the northern Andes (SRC-048). Day and month of publication are placeholders.
+
+### SRC-081 — What drives tectonic plates?
+- **Publisher:** Coltice, Husson, Faccenna & Arnould, Science Advances 5(10), eaax4295 (2019)
+- **URL:** https://pmc.ncbi.nlm.nih.gov/articles/PMC6821462/
+- **Publication / Cutoff / Access:** `2019-10-30` / `2019-10-30` / `2026-12-24`
+- **Spatial Precision:** computer model of a planet like the Earth, not a map
+- **Confidence Tier:** `approximate_digitized`
+- **License:** CC BY-NC 4.0. Only findings are cited; no figure is copied.
+- **Caveats / Notes:** Peer reviewed. About the first half of the text was read word for word. Plates and mantle belong to one system that moves by convection, and the plates are its cold upper layer. Earlier work points to the pull of sinking plates as stronger than the drag of the mantle below. In the authors' model, 20 to 40% of the surface is dragged along by the mantle instead. A sinking plate typically carries about ten times the driving weight difference of a hot plume. The edges of plates also feel ridge push and friction. Most sinking plates stall below 660 km before they go deeper.

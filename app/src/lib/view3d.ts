@@ -44,11 +44,14 @@ export function flightPath(from: View3D, to: View3D, k: number): View3D {
   };
 }
 
-/** The same picture, pushed down so that `px` pixels at the top stay free for words. */
-export const below = (home: (W: number, H: number) => View3D, px: (H: number) => number) => (W: number, H: number): View3D => {
-  const free = H > 0 ? px(H) : 0;
-  const v = home(W, H - free);
-  const zoom = (v.zoom * Math.min(W / 290, (H - free) / 240)) / (Math.min(W / 290, H / 240) || 1) || v.zoom;
+/** The same picture, made smaller and moved so that some pixels at the top and bottom stay free for words and buttons. */
+export const clear = (home: (W: number, H: number) => View3D, room: (H: number) => [number, number]) => (W: number, H: number): View3D => {
+  const [top, foot] = H > 0 ? room(H) : [0, 0];
+  const h = H - top - foot;
+  const v = home(W, h);
+  const zoom = (v.zoom * Math.min(W / 290, h / 240)) / (Math.min(W / 290, H / 240) || 1) || v.zoom;
   const c = camera({ ...v, zoom }, W, H);
-  return c.s > 0 ? { ...v, zoom, focus: v.focus.map((f, i) => f + (c.up[i] * free) / 2 / c.s) as P3 } : v;
+  return c.s > 0 ? { ...v, zoom, focus: v.focus.map((f, i) => f + (c.up[i] * (top - foot)) / 2 / c.s) as P3 } : v;
 };
+/** Room for the words and buttons that lie on the picture. The small strip above the text carries less of them. */
+export const room = (H: number): [number, number] => (H < 215 ? [20, 0] : [46, 24]);

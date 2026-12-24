@@ -249,8 +249,8 @@ export const Stage3D: React.FC<{
             {full
               ? <button type="button" className="tool stage-close" onClick={closeFull} aria-label={en ? 'Close full screen' : 'Cerrar pantalla completa'}><X size={19} /></button>
               : <button type="button" className="tool stage-full" onClick={openFull} aria-label={en ? 'Full screen, move freely' : 'Pantalla completa, mover libremente'} title={en ? 'Full screen' : 'Pantalla completa'}><Maximize2 size={18} /></button>}
-            <button type="button" className="tool" onClick={() => change((v, w, h) => zoomAt(v, 1.4, w * aim[0], h * aim[1], w, h))} aria-label={en ? 'Zoom in' : 'Acercar'}><Plus size={19} /></button>
-            <button type="button" className="tool" onClick={() => change((v) => ({ ...v, zoom: v.zoom / 1.4 }))} aria-label={en ? 'Zoom out' : 'Alejar'}><Minus size={19} /></button>
+            <button type="button" className="tool nudge" onClick={() => change((v, w, h) => zoomAt(v, 1.4, w * aim[0], h * aim[1], w, h))} aria-label={en ? 'Zoom in' : 'Acercar'}><Plus size={19} /></button>
+            <button type="button" className="tool nudge" onClick={() => change((v) => ({ ...v, zoom: v.zoom / 1.4 }))} aria-label={en ? 'Zoom out' : 'Alejar'}><Minus size={19} /></button>
             {touched && <button type="button" className="tool" onClick={() => flyFrom(view, 0.9)} aria-label={en ? 'Back to the first view' : 'Volver a la vista inicial'}><RotateCcw size={17} /></button>}
           </div>
           {children}

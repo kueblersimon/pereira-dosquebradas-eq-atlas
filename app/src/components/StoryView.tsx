@@ -95,7 +95,7 @@ export const StoryView: React.FC = () => {
         el.classList.remove('small');
         return;
       }
-      const full = Math.max(230, Math.min(460, root.clientHeight * 0.47));
+      const full = Math.max(230, Math.min(480, root.clientHeight * 0.5));
       const h = Math.max(Math.min(STRIP, full), full - root.scrollTop);
       el.style.height = `${h}px`;
       el.style.marginBottom = `${full - h}px`;
@@ -115,7 +115,7 @@ export const StoryView: React.FC = () => {
 
   const kept = useRef<Shot | null>(null);
   const first = useMemo<Setting>(() => ({
-    open: false, T: 0, lift: null, on: only([]), surface: 'plain', quake: 0, locate: null, stretch: 2, cut: false, damage: false,
+    open: false, flow: null, T: 0, lift: false, on: only([]), surface: 'plain', quake: 0, locate: null, stretch: 2, cut: false, damage: false,
     pin: 'centro', model: shake('quake'), scale: exaggeration(shake('quake')), street: 0, picked: null, frame: false,
   }), []);
   if (!data) return null;
