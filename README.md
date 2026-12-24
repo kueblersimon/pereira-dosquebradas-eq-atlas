@@ -43,7 +43,10 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
 - **Click-to-Trace Provenance Drawer**: Every feature opens exact metrics, underlying microzone correlation, caveats, clickable `source_ids`, SHA-256 hashes, and **Verify Source**.
 - **Why here? tab** (plain words first, technical details one tap away):
   - **How the shaking reached the city**: side view to scale (62 km across, 116 km deep) with the two waves travelling. Arrival times are calculated from assumed average speeds, not recorded.
-  - **Look under the ground in 3D**: a turnable block with relief, surface rock, fault planes where the tilt is recorded, the USGS rupture model playing in time, the sinking plate (Slab2), and 264 earlier earthquakes that trace the sinking plate. Includes a "How sure is this picture?" list.
+  - **Look under the ground in 3D**: a block you can turn, tilt, slide and zoom freely (also full screen), from the whole region down to the 250 m damage squares of the city. It has a 9-step tour, a 90-second clock for the break and the waves, and 13 layers. Each layer says whether it is measured, a model, calculated, or our own extrapolation.
+    - The flat sheet is the USGS rupture model, which assumes one plane. The second plane that also fits, and a rough "break in 3D" cloud (our extrapolation), can be shown next to it.
+    - White rings mark where the record of a fault ends. That is not where the fault is known to end.
+  - **The bigger picture: plates over millions of years**: side view and map from 25 million years ago to 10 million years ahead, in seven chapters. The past is a simplified reconstruction. The future only continues today's plate speed and is not a forecast.
   - **A slice through the ground**: west-east cross-section through Pereira. Height and surface rock are data, depths are published ranges at five places, and the boundary is blurred wherever it is not known.
   - **What lies under your feet**: measured ground surface with published soil thicknesses drawn below it. Stretches without a published thickness are marked `?`.
   - **Every building has its own rhythm**: slider showing resonance for 2, 6 and 12 storeys.
@@ -56,6 +59,7 @@ Open `http://127.0.0.1:5173`. Works seamlessly on **Android mobile viewports** (
   - **Fasecolda Private Insurance Payouts** (`$841.4B` Pereira #1, `$219.7B` Dosquebradas #3, `$1.09T` Risaralda #1) vs. uninsured RUD households.
   - **Zero Silent Fabrication** card showing `IE Popular Diocesano` (1,221 students, total collapse, missing coordinates in MEN/SISE).
 - **Scientific Hypotheses (`HYP-001`–`HYP-005`)**: Dedicated speculative synthesis tab with evidence anchors, proposed mechanisms, map jumps, and concrete falsification/verification tests.
+- **Short first, details on request**: long explanations open with "More", so nothing was removed.
 - **Audit Table & Export**: Search, filter, inspect every feature & source, and export **CSV** or **GeoJSON** preserving full provenance fields.
 
 ---
@@ -69,7 +73,7 @@ pereira-dosquebradas-eq-atlas/
 ├── requirements.txt
 ├── data/
 │   ├── raw/                     # Archived snapshots (PDFs, JSON, GeoJSON, HTML)
-│   ├── sources.json             # Canonical source registry (SRC-001..SRC-044)
+│   ├── sources.json             # Canonical source registry (SRC-001..SRC-054)
 │   ├── checksums.sha256         # SHA-256 integrity hashes for all raw files
 │   ├── schema/                  # Draft 2020-12 JSON Schemas
 │   └── processed/               # Normalized GeoJSON/JSON layers + hypotheses
@@ -78,7 +82,8 @@ pereira-dosquebradas-eq-atlas/
 │   ├── fetch_open_context.py    # Overture footprints/boundaries + elevation (network, extra deps)
 │   ├── fetch_faults.py          # Active faults near Pereira from the GEM database (network)
 │   ├── fetch_geology.py         # National geology, USGS rupture model and catalogue, relief block (network, extra deps)
-│   ├── underground.py           # Builds the geology, fault and 3D layers from data/raw
+│   ├── fetch_tectonics.py       # Coast, trench, plate cuts and city heights (network)
+│   ├── underground.py           # Builds the geology, fault, 3D and plate-motion layers from data/raw
 │   ├── exposure_analysis.py     # Damage per building, boundaries, press list
 │   ├── news_reports.py          # Hand-read news reports, grouped by neighbourhood
 │   ├── normalize_and_validate.py

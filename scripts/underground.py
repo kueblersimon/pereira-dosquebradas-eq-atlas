@@ -13,6 +13,7 @@ from pathlib import Path
 
 from shapely.affinity import scale
 from shapely.geometry import LineString, Point, shape
+from shapely.prepared import prep
 
 PEREIRA = (-75.6946, 4.8144)
 KY = 110.57
@@ -192,6 +193,80 @@ def build_plate(raw: Path, lon: float, lat: float) -> dict:
     }
 
 
+def later_offset(quakes: list, corner: list, strike: float, dip: float, since: str) -> int:
+    """Typical (median) distance in km between the deep earthquakes since the main one and the modelled plane."""
+    st, di = math.radians(strike), math.radians(dip)
+    normal = (-math.cos(st) * math.sin(di), math.sin(st) * math.sin(di), -math.cos(di))
+    at = lambda c: (c[0] * KX, c[1] * KY, -c[2])
+    o = at(corner)
+    far = sorted(abs(sum((a - b) * n for a, b, n in zip(at(q["p"]), o, normal))) for q in quakes if q["date"] >= since and q["p"][2] >= 50)
+    return round(far[len(far) // 2])
+
+
+def build_city(raw: Path) -> dict:
+    """Finer relief around the two cities for zooming in, coloured with the same surface units."""
+    c = load(raw, "city_block.json")
+    w, s, e, n = c["bounds"]
+    units = [(prep(shape(f["geometry"])), group_of(f["properties"]["symbol"])) for f in load(raw, "sgc_agc2023_units.geojson")["features"]]
+    keys = list(GROUPS)
+    group = []
+    for j in range(c["ny"]):
+        for i in range(c["nx"]):
+            here = Point(w + (e - w) * i / (c["nx"] - 1), s + (n - s) * j / (c["ny"] - 1))
+            g = next((g for u, g in units if u.contains(here)), None)
+            group.append(keys.index(g) if g else -1)
+    return {**{k: c[k] for k in ("bounds", "nx", "ny", "elevation_m")}, "group": group}
+
+
+# Nazca plate against the North Andean Block at 4 N 78 W: (mm per year, direction). Sagiya & Mora-Paez (2020), Table 2
+PLATE_SPEED = (51.9, 78)
+PLATE_SPEED_RANGE = (51.9, 69.0)
+# Volcanoes active in recent geological time, a selection from Monsalve-Bustamante (2020), Table 1
+VOLCANOES = [
+    ("Galeras", -77.3592, 1.2214), ("Puracé (Coconucos)", -76.3833, 2.3167), ("Nevado del Huila", -76.0286, 2.9238), ("Cerro Machín", -75.3862, 4.4866),
+    ("Nevado del Tolima", -75.3295, 4.6586), ("Nevado del Ruiz", -75.3192, 4.8931), ("Cerro Bravo", -75.2925, 5.0909),
+]
+
+
+def build_tectonics(raw: Path, event: dict) -> dict:
+    """Plate animation: today's shapes from data, moved back and forward at today's measured speed."""
+    t = load(raw, "tectonics.json")
+    lon, lat, depth = event["geometry"]["coordinates"]
+    speed, bearing = PLATE_SPEED
+    east = speed * math.sin(math.radians(bearing))
+    cuts = {}
+    for name, cut in t["cuts"].items():
+        kx = 111.32 * math.cos(math.radians(t["cut_latitudes"][name]))
+        cuts[name] = [[round((x - cut[0][0]) * kx, 1), z] for x, z in cut]
+    x0 = t["cuts"]["here"][0][0]
+    kx = 111.32 * math.cos(math.radians(t["cut_latitudes"]["here"]))
+    start = (lon - x0) * kx
+    # The start lies inside the plate: nearest point on its top, and the length of plate between there and the trench
+    top = LineString(cuts["here"])
+    sunk = top.project(Point(start, depth))
+    # Malpelo island rides on the Nazca plate: straight on, in the direction of motion, until it meets the trench
+    mx, my = t["malpelo"][0] * KX, t["malpelo"][1] * KY
+    far = LineString([(mx, my), (mx + 1500 * math.sin(math.radians(bearing)), my + 1500 * math.cos(math.radians(bearing)))])
+    hit = far.intersection(LineString([(x * KX, y * KY) for x, y in t["trench"]]))
+    malpelo_km = Point(mx, my).distance(hit)
+    return {
+        "source_ids": ["SRC-045", "SRC-046", "SRC-047", "SRC-048", "SRC-049", "SRC-050", "SRC-051", "SRC-029", "SRC-052", "SRC-053", "SRC-054"],
+        "window": t["window"], "land": t["land"], "trench": t["trench"], "malpelo": t["malpelo"], "volcanoes": [{"name": n, "lon": x, "lat": y} for n, x, y in VOLCANOES],
+        "speed_mm_yr": speed, "bearing_deg": bearing, "east_mm_yr": round(east, 1), "speed_range_mm_yr": PLATE_SPEED_RANGE,
+        "cuts": cuts, "cut_lat": t["cut_latitudes"],
+        "start": {"x_km": round(start), "depth_km": round(depth)}, "pereira_x_km": round((PEREIRA[0] - x0) * kx), "ruiz_x_km": round((-75.3192 - x0) * kx),
+        "coast_x_km": round((coast_at(t["land"], t["cut_latitudes"]["here"]) - x0) * kx),
+        "derived": {"rock_in_trench_ma": round(sunk / east, 1), "sunk_km": round(sunk, 1), "inside_km": round(top.distance(Point(start, depth)), 1), "malpelo_km": round(malpelo_km), "malpelo_in_ma": round(malpelo_km / speed, 1)},
+    }
+
+
+def coast_at(land: list, lat: float) -> float:
+    """Longitude where a line of latitude reaches the Pacific coast of the mainland."""
+    main = max((shape({"type": "Polygon", "coordinates": [r]}).buffer(0) for r in land), key=lambda p: p.area)
+    cut = main.intersection(LineString([(-85, lat), (-71, lat)]))
+    return min(g.bounds[0] for g in getattr(cut, "geoms", [cut]))
+
+
 def build_underground(raw: Path, event: dict) -> dict:
     """Everything the 3D view draws: relief with surface geology, and the USGS rupture model with slip and timing."""
     block = load(raw, "regional_block.json")
@@ -227,6 +302,7 @@ def build_underground(raw: Path, event: dict) -> dict:
 
     # Earlier earthquakes: the deep ones line up along the sinking plate
     olon, olat, odep = event["geometry"]["coordinates"]
+    props_time = event["properties"]["time"]
     quakes = []
     for f in load(raw, "usgs_catalog_block.geojson")["features"]:
         x, y, z = f["geometry"]["coordinates"]
@@ -239,10 +315,17 @@ def build_underground(raw: Path, event: dict) -> dict:
     props = event["properties"]["products"]["origin"][0]["properties"]
     ffm = event["properties"]["products"]["finite-fault"][0]["properties"]
     hypo = model["metadata"]["hypocenter"]
+    mt = event["properties"]["products"]["moment-tensor"][0]["properties"]
+    planes = [(round(float(mt[f"nodal-plane-{i}-strike"])), round(float(mt[f"nodal-plane-{i}-dip"]))) for i in (1, 2)]
+    used = (round(float(ffm["model-strike"])), round(float(ffm["model-dip"])))
+    other = next(p for p in planes if p != used)
+    event_date = datetime.fromtimestamp(props_time / 1000, UTC).date().isoformat()
     return {
         "source_ids": ["SRC-001", "SRC-024", "SRC-026", "SRC-027", "SRC-028", "SRC-029", "SRC-032", "SRC-033", "SRC-005"],
         "groups": [{"id": k, "color": v[0], "en": v[1], "es": v[2]} for k, v in GROUPS.items()],
         "block": {**{k: block[k] for k in ("bounds", "nx", "ny", "elevation_m")}, "group": [by_symbol[i] if i >= 0 else -1 for i in block["symbol_index"]]},
+        "city": build_city(raw),
+        "event_date": event_date,
         "origin": {
             "lon": event["geometry"]["coordinates"][0], "lat": event["geometry"]["coordinates"][1], "depth_km": event["geometry"]["coordinates"][2],
             "horizontal_error_km": float(props["horizontal-error"]), "vertical_error_km": round(float(props["vertical-error"]), 1),
@@ -253,6 +336,8 @@ def build_underground(raw: Path, event: dict) -> dict:
             "length_km": float(ffm["model-length"]), "width_km": float(ffm["model-width"]),
             "top_km": round(min(c[2] for p in patches for c in p["c"])), "bottom_km": round(max(c[2] for p in patches for c in p["c"])),
             "max_slip_m": round(strongest["slip"], 1), "strongest": {"lon": round(slon, 3), "lat": round(slat, 3), "depth_km": round(mid(strongest))},
+            "later_quakes_off_km": later_offset(quakes, patches[0]["c"][0], float(ffm["model-strike"]), float(ffm["model-dip"]), event_date),
+            "strongest_t_s": strongest["t"], "other_plane": {"strike": other[0], "dip": other[1]},
             "main_band_km": [88, 111], "main_band_share": round(sum(p["m"] for p in main) / total, 3),
             "t05_s": marks[0.05], "t95_s": marks[0.95], "crust_base_km": round(crust),
         },

@@ -1,7 +1,7 @@
 # Master Provenance & Audit Report (`PROVENANCE_REPORT.md`)
 
-Generated: **2026-12-23**  
-Verification Status: `python3 tests/verify_provenance.py` → **PASS** (44 canonical sources, 3,065 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
+Generated: **2026-12-24**  
+Verification Status: `python3 tests/verify_provenance.py` → **PASS** (54 canonical sources, 3,065 GeoJSON features, 0 orphan `source_ids`, 0 missing `cutoff_date` fields, 0 fabricated coordinates).
 
 ---
 
@@ -34,6 +34,12 @@ Verification Status: `python3 tests/verify_provenance.py` → **PASS** (44 canon
    **Risaralda** leads Colombia in private insurance payouts (**\$1.09T COP, 43.6% of \$2.50T national**), with **Pereira #1 (\$841.4B)** and **Dosquebradas #3 (\$219.7B)** — highlighting a sharp recovery gap against **55,327 RUD-registered households**.
 8. **Zero Silent Fabrication (`IE Popular Diocesano`):**  
    `cod_dane: 166170000256` (1,221 students, `Colapso total`) has `geometry: null` in MEN/SISE (`confianza_geo: 3 - BAJA`). It is enforced to have `geometry: null` by `tests/verify_provenance.py`.
+9. **Drawn, Calculated or Extrapolated Parts of the 3D View and the Plate Animation:**  
+   These are illustrations, not map features, so they are not in the table above.
+   - The USGS rupture model assumes one flat plane (strike 226°, dip 72°). A second plane (strike 124°, dip 59°) also fits the waves. Deep later earthquakes typically lie 32 km to the side of the first plane. The "break in 3D" cloud, 10 km thick, is our extrapolation.
+   - Only 3 of the 7 active faults near Pereira have a recorded tilt and depth, so only those 3 are drawn below ground.
+   - Plate motion uses 51.9 mm per year toward N78°E, held constant. Other published values are 52.8 and 69.0. The dates for the rock entering the trench (about 4.5 million years ago) and for Malpelo reaching it (about 7.6 million years ahead) are our arithmetic from that speed.
+   - Volcano dates come from `SRC-053` and `SRC-054`, of which we read only the abstracts. When the Panamá block arrived is disputed.
 
 ---
 

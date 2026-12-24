@@ -2,6 +2,7 @@ import React from 'react';
 import { FlaskConical, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
+import { More, TechDetails } from './Plain';
 
 const HYP_FOCUS: Record<string, { lng: number; lat: number; zoom: number }> = {
   'HYP-001': { lng: -75.712, lat: 4.805, zoom: 12.6 },
@@ -9,6 +10,30 @@ const HYP_FOCUS: Record<string, { lng: number; lat: number; zoom: number }> = {
   'HYP-003': { lng: -75.693, lat: 4.808, zoom: 13.4 },
   'HYP-004': { lng: -75.646, lat: 4.782, zoom: 12.4 },
   'HYP-005': { lng: -75.695, lat: 4.822, zoom: 12.0 },
+};
+
+/** The idea in everyday words. The full scientific wording stays in the details of each card. */
+const PLAIN: Record<string, { en: [string, string]; es: [string, string] }> = {
+  'HYP-001': {
+    en: ['Did volcanic ash make the shaking stronger in Pereira?', 'Soft ash can make shaking grow. Pereira shows about twice the damage rate of Istmina, which is just as far from the start.'],
+    es: ['¿La ceniza volcánica hizo más fuerte la sacudida en Pereira?', 'La ceniza blanda puede hacer crecer la sacudida. Pereira muestra cerca del doble de la tasa de daño de Istmina, que está igual de lejos del inicio.'],
+  },
+  'HYP-002': {
+    en: ['Was Dosquebradas hit harder than the satellite map shows?', 'About 97% of its buildings were outside the satellite survey. Its deep, soft valley may have kept the waves bouncing.'],
+    es: ['¿Dosquebradas sufrió más de lo que muestra el mapa satelital?', 'Cerca del 97% de sus edificios quedaron fuera del estudio satelital. Su valle hondo y blando pudo mantener las ondas rebotando.'],
+  },
+  'HYP-003': {
+    en: ['Were older buildings already weakened in 1999?', 'Damage bunched up in areas that also suffered in the 1999 earthquake. Small cracks left from then may have played a part.'],
+    es: ['¿Los edificios antiguos ya venían debilitados desde 1999?', 'El daño se concentró en zonas que también sufrieron en el sismo de 1999. Pequeñas grietas de entonces pudieron influir.'],
+  },
+  'HYP-004': {
+    en: ['How hard did the ground really shake inside the cities?', 'We have no recording there that other scientists have reviewed. The nearest station showed surprisingly weak shaking, and USGS did not use it.'],
+    es: ['¿Qué tan fuerte se movió de verdad el suelo en las ciudades?', 'No tenemos allí un registro que otros científicos hayan revisado. La estación más cercana mostró una sacudida sorprendentemente débil, y el USGS no la usó.'],
+  },
+  'HYP-005': {
+    en: ['Will families without insurance recover more slowly?', 'Insurers paid out large sums in both cities. Yet 55,327 families are in the public registry, and we suspect that many of them had no insurance.'],
+    es: ['¿Las familias sin seguro se recuperarán más despacio?', 'Las aseguradoras pagaron grandes sumas en ambas ciudades. Aun así, 55.327 familias están en el registro público, y sospechamos que muchas no tenían seguro.'],
+  },
 };
 
 export const HypothesesPanel: React.FC = () => {
@@ -22,13 +47,18 @@ export const HypothesesPanel: React.FC = () => {
         <div className="section-hero">
           <h1>
             {lang === 'en'
-              ? 'Informed Scientific Speculation & Open Hypotheses'
-              : 'Especulación científica informada e hipótesis abiertas'}
+              ? 'Five ideas that still need proof'
+              : 'Cinco ideas que aún necesitan pruebas'}
           </h1>
           <p>
             {lang === 'en'
-              ? 'These five analytical hypotheses synthesize verified seismology, microzonation decrees, satellite blind spots, RUD records, and insurance payouts to propose WHY damage concentrated where it did. They are explicitly NOT official conclusions.'
-              : 'Estas cinco hipótesis analíticas sintetizan sismología verificada, microzonificación, puntos ciegos satelitales, RUD y seguros para explicar POR QUÉ el daño se concentró allí. NO son conclusiones oficiales.'}
+              ? 'They try to explain why damage bunched up where it did. None is an official conclusion.'
+              : 'Intentan explicar por qué el daño se concentró donde lo hizo. Ninguna es una conclusión oficial.'}
+            <More>
+              {lang === 'en'
+                ? 'They combine checked earthquake data, soil decrees, satellite blind spots, the official registry (RUD) and insurance payouts.'
+                : 'Combinan datos sísmicos revisados, decretos de suelo, puntos ciegos satelitales, el registro oficial (RUD) y pagos de seguros.'}
+            </More>
           </p>
         </div>
 
@@ -37,14 +67,19 @@ export const HypothesesPanel: React.FC = () => {
             <Sparkles size={18} color="var(--tier-hypothesis)" />
             <strong style={{ color: 'var(--tier-hypothesis)', fontSize: '0.9rem' }}>
               {lang === 'en'
-                ? 'EPISTEMIC SEPARATION NOTICE — confidence_tier: "scientific_hypothesis"'
-                : 'AVISO DE SEPARACIÓN EPISTÉMICA — confidence_tier: "scientific_hypothesis"'}
+                ? 'Kept apart from the facts'
+                : 'Separadas de los hechos'}
             </strong>
           </div>
           <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
             {lang === 'en'
-              ? 'Every hypothesis below is rendered on the map with a distinct dashed indigo outline, flagged is_speculative=true in the data schema, and paired with concrete evidence sources plus a falsification/verification test.'
-              : 'Cada hipótesis se muestra en el mapa con borde punteado índigo, lleva is_speculative=true en el esquema de datos y detalla tanto las fuentes base como una prueba de falsación/verificación.'}
+              ? 'On the map they always have a dashed violet outline.'
+              : 'En el mapa siempre tienen un borde violeta punteado.'}
+            <More>
+              {lang === 'en'
+                ? 'Each one lists its sources and a test that could prove it wrong. In the data they carry confidence_tier "scientific_hypothesis" and is_speculative=true.'
+                : 'Cada una muestra sus fuentes y una prueba que podría refutarla. En los datos llevan confidence_tier "scientific_hypothesis" e is_speculative=true.'}
+            </More>
           </p>
         </div>
 
@@ -87,12 +122,14 @@ export const HypothesesPanel: React.FC = () => {
                 </div>
 
                 <h2 style={{ fontSize: '1.15rem', color: 'var(--text-primary)' }}>
-                  {lang === 'en' ? h.title_en : h.title_es}
+                  {PLAIN[h.id]?.[lang][0] ?? (lang === 'en' ? h.title_en : h.title_es)}
                 </h2>
-                <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)' }}>
-                  {lang === 'en' ? h.summary_en : h.summary_es}
+                <p style={{ fontSize: '0.95rem', color: 'var(--text-secondary)' }}>
+                  {PLAIN[h.id]?.[lang][1] ?? (lang === 'en' ? h.summary_en : h.summary_es)}
                 </p>
 
+                <TechDetails title={lang === 'en' ? 'Full wording, how it would work and how to test it' : 'Texto completo, cómo funcionaría y cómo comprobarlo'}>
+                  <p><strong>{lang === 'en' ? h.title_en : h.title_es}.</strong> {lang === 'en' ? h.summary_en : h.summary_es}</p>
                 <div className="grid-2" style={{ marginTop: 4 }}>
                   <div style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-light)', borderRadius: 8, padding: 11 }}>
                     <div className="mono" style={{ fontSize: '0.65rem', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', marginBottom: 4 }}>
@@ -115,6 +152,7 @@ export const HypothesesPanel: React.FC = () => {
                 <div className="mono" style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                   {lang === 'en' ? 'Evidence anchors:' : 'Fuentes base:'} {h.source_ids.join(', ')}
                 </div>
+                </TechDetails>
               </article>
             );
           })}

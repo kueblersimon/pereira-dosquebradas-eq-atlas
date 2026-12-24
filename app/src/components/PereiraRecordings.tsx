@@ -5,7 +5,7 @@ import { UI_TEXT } from '../i18n/translations';
 import { useWidth } from '../lib/hooks';
 import type { PereiraRecords } from '../types/atlas';
 import { BUILDINGS } from './BuildingRhythm';
-import { TechDetails } from './Plain';
+import { Answer, HowSure, More, TechDetails } from './Plain';
 
 type Station = PereiraRecords['stations'][number];
 
@@ -58,18 +58,18 @@ export const PereiraRecordings: React.FC = () => {
 
   const sure: Array<[string, string, string]> = en
     ? [
-        ['#0F766E', 'Measured', 'All three instruments on soft ground recorded strong shaking, and each one a different kind.'],
+        ['#0F766E', 'Measured: strong shaking on soft ground', 'All three instruments on soft ground recorded strong shaking, and each one a different kind.'],
         ['#D97706', 'Our reading of a chart', 'We could not get the original numbers, so we measured the printed curves. Expect small errors of a few percent.'],
-        ['#D97706', 'Not yet reviewed', 'Other scientists have not formally checked the study.'],
-        ['#9B2819', 'A contradiction', 'The text of the study describes stations 4 and 5 the other way round from its own chart. The two names may be swapped.'],
-        ['#526071', 'Missing', 'The study does not say where the three stations stand, so they are not on our map. It mentions a fourth recording in Pereira but does not show it. There is none from Dosquebradas.'],
+        ['#D97706', 'Not yet reviewed by other scientists', 'Other scientists have not formally checked the study.'],
+        ['#9B2819', 'A contradiction inside the study', 'The text of the study describes stations 4 and 5 the other way round from its own chart. The two names may be swapped.'],
+        ['#526071', 'Missing: where the stations stood', 'The study does not say where the three stations stand, so they are not on our map. It mentions a fourth recording in Pereira but does not show it. There is none from Dosquebradas.'],
       ]
     : [
-        ['#0F766E', 'Medido', 'Los tres instrumentos sobre suelo blando registraron una sacudida fuerte, y cada uno de un tipo distinto.'],
+        ['#0F766E', 'Medido: sacudida fuerte sobre suelo blando', 'Los tres instrumentos sobre suelo blando registraron una sacudida fuerte, y cada uno de un tipo distinto.'],
         ['#D97706', 'Lectura nuestra de una gráfica', 'No pudimos obtener los números originales, así que medimos las curvas impresas. Puede haber errores pequeños, de unos pocos puntos por ciento.'],
-        ['#D97706', 'Aún sin revisar', 'Otros científicos no han revisado formalmente el estudio.'],
-        ['#9B2819', 'Una contradicción', 'El texto del estudio describe las estaciones 4 y 5 al revés de su propia gráfica. Puede que los dos nombres estén cambiados.'],
-        ['#526071', 'Falta', 'El estudio no dice dónde están las tres estaciones, así que no aparecen en nuestro mapa. Menciona un cuarto registro en Pereira, pero no lo muestra. De Dosquebradas no hay ninguno.'],
+        ['#D97706', 'Aún sin revisar por otros científicos', 'Otros científicos no han revisado formalmente el estudio.'],
+        ['#9B2819', 'Una contradicción dentro del estudio', 'El texto del estudio describe las estaciones 4 y 5 al revés de su propia gráfica. Puede que los dos nombres estén cambiados.'],
+        ['#526071', 'Falta: dónde estaban las estaciones', 'El estudio no dice dónde están las tres estaciones, así que no aparecen en nuestro mapa. Menciona un cuarto registro en Pereira, pero no lo muestra. De Dosquebradas no hay ninguno.'],
       ];
 
   return (
@@ -79,8 +79,8 @@ export const PereiraRecordings: React.FC = () => {
           <h2 className="card-title">{en ? 'What the instruments inside Pereira recorded' : 'Lo que registraron los instrumentos dentro de Pereira'}</h2>
           <p className="card-subtitle">
             {en
-              ? 'Three of them stood on soft ground in the city. The higher the line, the harder buildings of that height were pushed. Tap a building, or anywhere in the chart.'
-              : 'Tres de ellos estaban sobre suelo blando en la ciudad. Cuanto más alta la línea, más fuerte fue el empujón para edificios de esa altura. Toca un edificio o cualquier punto de la gráfica.'}
+              ? 'The higher the line, the harder buildings of that height were pushed. Tap a building or the chart.'
+              : 'Cuanto más alta la línea, más fuerte fue el empujón para edificios de esa altura. Toca un edificio o la gráfica.'}
           </p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(rec.source_ids)}>
@@ -140,36 +140,34 @@ export const PereiraRecordings: React.FC = () => {
         </strong>
         <p>
           {en
-            ? `On soft ground it would have felt a sideways push of about ${near5(lo)} to ${near5(hi)}% of its own weight, strongest at station ${LOOK[top.s.id].short}. At the rock station the reading was about ${num(rock.v)}%. This is for a simple, undamaged building. A real one bends and cracks, so the push it carries is lower.`
-            : `Sobre suelo blando habría sentido un empujón lateral de cerca del ${near5(lo)} al ${near5(hi)}% de su propio peso, el más fuerte en la estación ${LOOK[top.s.id].short}. En la estación sobre roca la lectura fue de cerca del ${num(rock.v)}%. Esto vale para un edificio simple y sin daños. Uno real se deforma y se agrieta, así que el empujón que soporta es menor.`}
+            ? `On soft ground: a sideways push of about ${near5(lo)} to ${near5(hi)}% of its own weight. On rock: about ${num(rock.v)}%.`
+            : `Sobre suelo blando: un empujón lateral de cerca del ${near5(lo)} al ${near5(hi)}% de su propio peso. Sobre roca: cerca del ${num(rock.v)}%.`}
+          <More>
+            {en
+              ? `The push was strongest at station ${LOOK[top.s.id].short}. This is for a simple, undamaged building. A real one bends and cracks, so the push it carries is lower.`
+              : `El empujón fue más fuerte en la estación ${LOOK[top.s.id].short}. Esto vale para un edificio simple y sin daños. Uno real se deforma y se agrieta, así que el empujón que soporta es menor.`}
+          </More>
         </p>
       </div>
 
-      <div className="illo-answer" id="soft-ground-question">
-        <strong>{en ? 'Does this prove the soft ground made it worse?' : '¿Prueba esto que el suelo blando lo empeoró?'}</strong>
+      <Answer
+        id="soft-ground-question"
+        title={en ? 'Does this prove the soft ground made it worse?' : '¿Prueba esto que el suelo blando lo empeoró?'}
+        lead={en ? 'It fits the idea, but it does not prove it. The rock reading we would compare with is in dispute.' : 'Encaja con la idea, pero no la prueba. La lectura en roca con la que se compara está en disputa.'}
+      >
         <p>
           {en
-            ? `It fits the idea, but it does not prove it. The strongest jolt on soft ground was ${gap[0]} to ${gap[1]} times stronger than at the rock station. That gap is suspiciously large. The US Geological Survey (USGS) expected about ${num(rec.usgs_expected_rock_pga_g * 100)}% of gravity on rock at that spot. The instrument showed under 2%.`
-            : `Encaja con la idea, pero no la prueba. La sacudida máxima del suelo blando fue de ${gap[0]} a ${gap[1]} veces la de la estación en roca. Esa diferencia es sospechosamente grande. El Servicio Geológico de EE. UU. (USGS) esperaba en roca, en ese punto, cerca del ${num(rec.usgs_expected_rock_pga_g * 100)}% de la gravedad. El instrumento mostró menos del 2%.`}
+            ? `The strongest jolt on soft ground was ${gap[0]} to ${gap[1]} times stronger than at the rock station. That gap is suspiciously large. The US Geological Survey (USGS) expected about ${num(rec.usgs_expected_rock_pga_g * 100)}% of gravity on rock at that spot. The instrument showed under 2%.`
+            : `La sacudida máxima del suelo blando fue de ${gap[0]} a ${gap[1]} veces la de la estación en roca. Esa diferencia es sospechosamente grande. El Servicio Geológico de EE. UU. (USGS) esperaba en roca, en ese punto, cerca del ${num(rec.usgs_expected_rock_pga_g * 100)}% de la gravedad. El instrumento mostró menos del 2%.`}
         </p>
         <p>
           {en
             ? 'USGS left that station out of its map. The new study treats it as sound. We do not know who is right, so please do not read the whole gap as the effect of the soil. The authors warn about that too.'
             : 'El USGS dejó esa estación fuera de su mapa. El nuevo estudio la trata como válida. No sabemos quién tiene razón, así que no conviene leer toda la diferencia como efecto del suelo. Los autores también lo advierten.'}
         </p>
-      </div>
+      </Answer>
 
-      <div>
-        <h3 className="block3d-h">{en ? 'How sure is this?' : '¿Qué tan seguro es esto?'}</h3>
-        <dl className="block3d-sure">
-          {sure.map(([c, a, b]) => (
-            <div key={a}>
-              <dt><i style={{ background: c }} />{a}</dt>
-              <dd>{b}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      <HowSure title={en ? 'How sure is this?' : '¿Qué tan seguro es esto?'} items={sure} />
 
       <TechDetails title={en ? 'Technical details: spectra and comparison with the building rules' : 'Detalles técnicos: espectros y comparación con la norma'}>
         <p>

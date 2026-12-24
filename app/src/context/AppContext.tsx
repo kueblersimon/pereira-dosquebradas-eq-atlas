@@ -102,6 +102,7 @@ const DATA_FILES = {
   activeFaults: 'active_faults.geojson',
   geologyUnits: 'geology_units.geojson',
   underground: 'underground.json',
+  tectonics: 'tectonics.json',
   pereiraRecords: 'pereira_records.json',
   pressInventory: 'press_inventory.json',
   newsReports: 'news_reports.geojson',

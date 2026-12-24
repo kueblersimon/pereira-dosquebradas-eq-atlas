@@ -3,7 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { useWidth } from '../lib/hooks';
-import { TechDetails } from './Plain';
+import { Answer, More, TechDetails } from './Plain';
 
 const TOP_M = 1900;
 const FADE = 9;
@@ -13,14 +13,15 @@ const ROCK = '#8FA398';
 const INTRUSION = '#C48AA6';
 
 type Text = { en: string; es: string };
-const SPOTS: Array<{ id: string; at: number; name: Text; how: Text; found: Text }> = [
+const SPOTS: Array<{ id: string; at: number; name: Text; how: Text; found: Text; more?: Text }> = [
   {
     id: 'cerritos', at: -75.845,
     name: { en: 'Cerritos area', es: 'Zona de Cerritos' },
     how: { en: 'Measured from the surface', es: 'Medido desde la superficie' },
-    found: {
-      en: 'Scientists sent sound-like waves into the ground, similar to an ultrasound, and also measured gravity, magnetism and electricity. The old volcanic debris is up to 300 m thick on their line and up to 750 m at the deepest place in their model. The exact line was not published, so its place here is approximate.',
-      es: 'Un equipo envió ondas al suelo, de forma parecida a una ecografía, y también midió gravedad, magnetismo y electricidad. Los antiguos escombros volcánicos tienen hasta 300 m de espesor en su línea y hasta 750 m en el punto más hondo de su modelo. No se publicó la línea exacta, así que aquí su lugar es aproximado.',
+    found: { en: 'The old volcanic debris is up to 300 m thick here, and up to 750 m at the deepest place in the model.', es: 'Los antiguos escombros volcánicos tienen aquí hasta 300 m de espesor, y hasta 750 m en el punto más hondo del modelo.' },
+    more: {
+      en: 'Scientists sent sound-like waves into the ground, similar to an ultrasound, and also measured gravity, magnetism and electricity. The exact line was not published, so its place here is approximate.',
+      es: 'Un equipo envió ondas al suelo, de forma parecida a una ecografía, y también midió gravedad, magnetismo y electricidad. No se publicó la línea exacta, así que aquí su lugar es aproximado.',
     },
   },
   {
@@ -159,7 +160,10 @@ export const CrossSection: React.FC = () => {
       </div>
       <div className="illo-answer" aria-live="polite">
         <strong>{text(picked.name)} · {text(picked.how)}</strong>
-        <p>{text(picked.found)}</p>
+        <p>
+          {text(picked.found)}
+          {picked.more && <More key={picked.id}>{text(picked.more)}</More>}
+        </p>
       </div>
 
       <ul className="block3d-key">
@@ -169,14 +173,16 @@ export const CrossSection: React.FC = () => {
         <li><i style={{ background: INTRUSION }} />{en ? 'Magma that cooled underground (gabbro)' : 'Magma que se enfrió bajo tierra (gabro)'}</li>
       </ul>
 
-      <div className="illo-answer">
-        <strong>{en ? 'How sure is this slice?' : '¿Qué tan seguro es este corte?'}</strong>
+      <Answer
+        title={en ? 'How sure is this slice?' : '¿Qué tan seguro es este corte?'}
+        lead={en ? 'The ground height is measured. Depths are known only at the marked places, as ranges.' : 'La altura del terreno está medida. Las profundidades solo se conocen en los lugares marcados, como rangos.'}
+      >
         <p>
           {en
-            ? 'The ground height is measured. The coloured strip on top comes from the national map and can be off by a few hundred metres. Depths are known only at the marked places, as ranges. Between them the drawing simply connects the values, so do not read it as a measurement. Faults are left out, because we found no measured tilt for them that we could use.'
-            : 'La altura del terreno está medida. La franja de color de arriba viene del mapa nacional y puede variar unos cientos de metros. Las profundidades solo se conocen en los lugares marcados, como rangos. Entre ellos el dibujo solo une los valores, así que no es una medición. No se dibujan fallas, porque no encontramos una inclinación medida que pudiéramos usar.'}
+            ? 'Between those places the drawing simply connects the values, so do not read it as a measurement. The coloured strip on top comes from the national map and can be off by a few hundred metres. Faults are left out, because we found no measured tilt for them that we could use.'
+            : 'Entre esos lugares el dibujo solo une los valores, así que no es una medición. La franja de color de arriba viene del mapa nacional y puede variar unos cientos de metros. No se dibujan fallas, porque no encontramos una inclinación medida que pudiéramos usar.'}
         </p>
-      </div>
+      </Answer>
 
       <TechDetails title={en ? 'Technical details and the original survey' : 'Detalles técnicos y el estudio original'}>
         <p>

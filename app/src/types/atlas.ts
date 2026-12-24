@@ -259,10 +259,33 @@ export interface NewsList {
 }
 
 /** Data for the 3D view: relief with surface geology, and the USGS rupture model. */
+export interface Tectonics {
+  source_ids: string[];
+  window: [number, number, number, number];
+  land: number[][][];
+  trench: Array<[number, number]>;
+  malpelo: [number, number];
+  volcanoes: Array<{ name: string; lon: number; lat: number }>;
+  speed_mm_yr: number;
+  bearing_deg: number;
+  east_mm_yr: number;
+  speed_range_mm_yr: [number, number];
+  /** Top of the sinking plate today, km from the trench and km deep, at two latitudes. */
+  cuts: { here: Array<[number, number]>; north: Array<[number, number]> };
+  cut_lat: { here: number; north: number };
+  start: { x_km: number; depth_km: number };
+  pereira_x_km: number;
+  ruiz_x_km: number;
+  coast_x_km: number;
+  derived: { rock_in_trench_ma: number; sunk_km: number; inside_km: number; malpelo_km: number; malpelo_in_ma: number };
+}
+
 export interface Underground {
   source_ids: string[];
   groups: Array<{ id: string; color: string; en: string; es: string }>;
   block: { bounds: [number, number, number, number]; nx: number; ny: number; elevation_m: number[]; group: number[] };
+  city: { bounds: [number, number, number, number]; nx: number; ny: number; elevation_m: number[]; group: number[] };
+  event_date: string;
   origin: { lon: number; lat: number; depth_km: number; horizontal_error_km: number; vertical_error_km: number };
   model: {
     lon: number;
@@ -276,6 +299,9 @@ export interface Underground {
     bottom_km: number;
     max_slip_m: number;
     strongest: { lon: number; lat: number; depth_km: number };
+    strongest_t_s: number;
+    later_quakes_off_km: number;
+    other_plane: { strike: number; dip: number };
     main_band_km: [number, number];
     main_band_share: number;
     t05_s: number;
@@ -464,6 +490,7 @@ export interface AtlasData {
   activeFaults: GeoFeatureCollection;
   geologyUnits: GeoFeatureCollection;
   underground: Underground;
+  tectonics: Tectonics;
   pereiraRecords: PereiraRecords;
   pressInventory: PressInventory;
   newsReports: GeoFeatureCollection;

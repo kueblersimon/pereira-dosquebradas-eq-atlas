@@ -5,7 +5,8 @@ import { UI_TEXT } from '../i18n/translations';
 import { BuildingRhythm } from './BuildingRhythm';
 import { CrossSection } from './CrossSection';
 import { GroundSection } from './GroundSection';
-import { TechDetails } from './Plain';
+import { More, TechDetails } from './Plain';
+import { PlateDrift } from './PlateDrift';
 import { PereiraRecordings } from './PereiraRecordings';
 import { UndergroundView } from './UndergroundView';
 import { QuakeJourney } from './QuakeJourney';
@@ -34,13 +35,19 @@ export const WaveAndResonanceLab: React.FC = () => {
           </h1>
           <p>
             {lang === 'en'
-              ? 'The town of Istmina is just as far from the source as Pereira. Yet for its population, Pereira shows about twice as many damaged buildings on satellite photos. Soft ground is the leading explanation. It has not been proven.'
-              : 'El municipio de Istmina está igual de lejos del origen que Pereira. Sin embargo, para su población, Pereira muestra cerca del doble de edificios dañados en las fotos satelitales. El suelo blando es la explicación principal. No está demostrada.'}
+              ? 'Soft ground is the leading explanation. It has not been proven.'
+              : 'El suelo blando es la explicación principal. No está demostrada.'}
+            <More>
+              {lang === 'en'
+                ? 'The town of Istmina is just as far from the source as Pereira. Yet for its population, Pereira shows about twice as many damaged buildings on satellite photos.'
+                : 'El municipio de Istmina está igual de lejos del origen que Pereira. Sin embargo, para su población, Pereira muestra cerca del doble de edificios dañados en las fotos satelitales.'}
+            </More>
           </p>
         </div>
 
         <QuakeJourney />
         <UndergroundView />
+        <PlateDrift />
         <CrossSection />
         <GroundSection />
         <PereiraRecordings />

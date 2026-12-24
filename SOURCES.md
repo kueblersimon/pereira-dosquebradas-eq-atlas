@@ -1,6 +1,6 @@
 # Master Sources Registry (SOURCES.md)
 
-Generated automatically from `data/sources.json` (44 canonical sources, access date: 2026-12-23).
+Generated automatically from `data/sources.json` (54 canonical sources, access date: 2026-12-23).
 
 | ID | Title | Publisher | Cutoff | Tier | Raw SHA-256 (prefix) |
 |---|---|---|---|---|---|
@@ -48,6 +48,16 @@ Generated automatically from `data/sources.json` (44 canonical sources, access d
 | **SRC-042** | [Serviciudad entrega parte de tranquilidad sobre el acueducto en Dosquebradas](https://www.dosquebradas.gov.co/web/dosquebradas/ciudad/sala-de-prensa/noticias/303-vigencia-2026/9971-serviciudad-entrega-parte-de-tranquilidad-y-mantiene-estable-la-infraestructura-principal-de-acueducto-en-dosquebradas) | Alcaldía de Dosquebradas / Serviciudad | `2026-08-11` | `citizen_reported` | `—` |
 | **SRC-043** | [Fact-check: a video of a collapsing building shared as Peru was filmed in Pereira](https://chequeado.com/ultimas-noticias/no-este-video-del-derrumbe-de-un-edificio-no-es-del-terremoto-en-peru/) | Chequeado | `2026-08-21` | `citizen_reported` | `—` |
 | **SRC-044** | [Fact-check: video of builders holding on to steel bars during the earthquake](https://maldita.es/desinfo/20260813/este-video-muestra-obreros-aferrados-a-las-cabillas-durante-el-sismo-de-colombia-de-2026/) | Maldita.es | `2026-08-13` | `citizen_reported` | `—` |
+| **SRC-045** | [Creation of the Cocos and Nazca plates by fission of the Farallon plate](https://doi.org/10.1016/j.tecto.2005.05.011) | Lonsdale, Tectonophysics 404, 237-264 (2005) | `2005-06-27` | `approximate_digitized` | `—` |
+| **SRC-046** | [The Combia Volcanic Province: Miocene post-collisional magmatism in the northern Andes](https://doi.org/10.32685/pub.esp.37.2019.12) | Weber et al., in The Geology of Colombia, vol. 3, Servicio Geológico Colombiano (2020) | `2020-11-26` | `approximate_digitized` | `—` |
+| **SRC-047** | [Contributions of space geodesy for geodynamic studies in Colombia: 1988 to 2017](https://doi.org/10.32685/pub.esp.38.2019.14) | Mora-Páez, Kellogg & Freymueller, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020) | `2020-04-30` | `approximate_digitized` | `—` |
+| **SRC-048** | [Interplate coupling along the Nazca subduction zone on the Pacific coast of Colombia deduced from GeoRED GPS observation data](https://doi.org/10.32685/pub.esp.38.2019.15) | Sagiya & Mora-Páez, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020) | `2020-05-28` | `approximate_digitized` | `—` |
+| **SRC-049** | [A model of the Quindío and Risaralda Quaternary deposits](https://doi.org/10.32685/pub.esp.38.2019.09) | Espinosa-Baquero, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020) | `2020-11-27` | `approximate_digitized` | `—` |
+| **SRC-050** | [The volcanic front in Colombia: Segmentation and recent and historical activity](https://doi.org/10.32685/pub.esp.38.2019.03) | Monsalve-Bustamante, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020) | `2020-11-27` | `approximate_digitized` | `—` |
+| **SRC-051** | [Geological evolution of the Nevado del Ruiz Volcanic Complex](https://doi.org/10.32685/pub.esp.38.2019.07) | Ceballos-Hernández et al., in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020) | `2020-11-27` | `approximate_digitized` | `—` |
+| **SRC-052** | [Natural Earth land polygons, 1:10m](https://www.naturalearthdata.com/) | Natural Earth, packaged by world-atlas 2.0.2 | `2018-05-21` | `approximate_digitized` | `3aaba43d5668` |
+| **SRC-053** | [Transient slab flattening beneath Colombia](https://doi.org/10.1002/2017GL073981) | Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017) | `2017-07-01` | `approximate_digitized` | `—` |
+| **SRC-054** | [Geochronological Evidence of Flat slab Subduction in Colombia](https://par.nsf.gov/biblio/10635174-geochronological-evidence-flat-slab-subduction-colombia) | Ishimwe et al., AGU Fall Meeting Abstracts (December 2024) | `2024-12-01` | `approximate_digitized` | `—` |
 
 ## Source Details, Spatial Precision & Caveats
 
@@ -471,3 +481,94 @@ Generated automatically from `data/sources.json` (44 canonical sources, access d
 - **Confidence Tier:** `citizen_reported`
 - **License:** All rights reserved. Facts restated in our own words and linked; no text or image copied.
 - **Caveats / Notes:** Social media video, place checked by fact-checkers. The page carries a correction of its first verdict.
+
+### SRC-045 — Creation of the Cocos and Nazca plates by fission of the Farallon plate
+- **Publisher:** Lonsdale, Tectonophysics 404, 237-264 (2005)
+- **URL:** https://doi.org/10.1016/j.tecto.2005.05.011
+- **Publication / Cutoff / Access:** `2005-06-27` / `2005-06-27` / `2026-12-23`
+- **Spatial Precision:** plate scale
+- **Confidence Tier:** `approximate_digitized`
+- **License:** All rights reserved. Only the date is cited.
+- **Caveats / Notes:** Peer reviewed. The Cocos plate split off and spreading began 23 million years ago; the rest of the Farallon plate became the Nazca plate.
+
+### SRC-046 — The Combia Volcanic Province: Miocene post-collisional magmatism in the northern Andes
+- **Publisher:** Weber et al., in The Geology of Colombia, vol. 3, Servicio Geológico Colombiano (2020)
+- **URL:** https://doi.org/10.32685/pub.esp.37.2019.12
+- **Publication / Cutoff / Access:** `2020-11-26` / `2020-11-26` / `2026-12-23`
+- **Spatial Precision:** regional
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Servicio Geológico Colombiano, open access. Only findings are cited.
+- **Caveats / Notes:** Summarises Wagner et al. (2017, SRC-053) and Montes et al. (2012, 2015): volcanoes along the whole Pacific margin at about 14 million years, gradual flattening of the plate from 9 to 6, volcanoes silent between 6 and 4, active again from 4 to 3 million years ago south of the tear. The Panamá-Chocó block joined South America before 12 million years ago; other authors date the collision and the closing of the seaway differently.
+
+### SRC-047 — Contributions of space geodesy for geodynamic studies in Colombia: 1988 to 2017
+- **Publisher:** Mora-Páez, Kellogg & Freymueller, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020)
+- **URL:** https://doi.org/10.32685/pub.esp.38.2019.14
+- **Publication / Cutoff / Access:** `2020-04-30` / `2020-04-30` / `2026-12-23`
+- **Spatial Precision:** GPS stations
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Servicio Geológico Colombiano, open access. Only findings are cited.
+- **Caveats / Notes:** The northern Andes move northeast at 8.6 mm a year against South America. The Panamá block pushes in at 15 to 18 mm a year.
+
+### SRC-048 — Interplate coupling along the Nazca subduction zone on the Pacific coast of Colombia deduced from GeoRED GPS observation data
+- **Publisher:** Sagiya & Mora-Páez, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020)
+- **URL:** https://doi.org/10.32685/pub.esp.38.2019.15
+- **Publication / Cutoff / Access:** `2020-05-28` / `2020-05-28` / `2026-12-23`
+- **Spatial Precision:** plate model evaluated at 4 N 78 W
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Servicio Geológico Colombiano, open access. Only values are cited.
+- **Caveats / Notes:** Table 2: the Nazca plate moves at 51.9 mm a year towards N 78 E against the North Andean Block (Mora-Páez et al., 2019). Two other models give 52.8 and 69.0. The atlas uses 51.9 for every past and future position.
+
+### SRC-049 — A model of the Quindío and Risaralda Quaternary deposits
+- **Publisher:** Espinosa-Baquero, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020)
+- **URL:** https://doi.org/10.32685/pub.esp.38.2019.09
+- **Publication / Cutoff / Access:** `2020-11-27` / `2020-11-27` / `2026-12-23`
+- **Spatial Precision:** regional
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Servicio Geológico Colombiano, open access. Only findings are cited.
+- **Caveats / Notes:** The fan of volcanic mudflows that carries Pereira and Armenia grew during almost the entire Pleistocene (which began 2.6 million years ago).
+
+### SRC-050 — The volcanic front in Colombia: Segmentation and recent and historical activity
+- **Publisher:** Monsalve-Bustamante, in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020)
+- **URL:** https://doi.org/10.32685/pub.esp.38.2019.03
+- **Publication / Cutoff / Access:** `2020-11-27` / `2020-11-27` / `2026-12-23`
+- **Spatial Precision:** volcano summits, arc seconds
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Servicio Geológico Colombiano, open access. Coordinates cited from Table 1.
+- **Caveats / Notes:** Volcano positions, and the 265 km gap between the central and southern volcanoes.
+
+### SRC-051 — Geological evolution of the Nevado del Ruiz Volcanic Complex
+- **Publisher:** Ceballos-Hernández et al., in The Geology of Colombia, vol. 4, Servicio Geológico Colombiano (2020)
+- **URL:** https://doi.org/10.32685/pub.esp.38.2019.07
+- **Publication / Cutoff / Access:** `2020-11-27` / `2020-11-27` / `2026-12-23`
+- **Spatial Precision:** volcano
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Servicio Geológico Colombiano, open access. Only the ages are cited.
+- **Caveats / Notes:** The first Ruiz volcano grew from about 1.8 million years ago.
+
+### SRC-052 — Natural Earth land polygons, 1:10m
+- **Publisher:** Natural Earth, packaged by world-atlas 2.0.2
+- **URL:** https://www.naturalearthdata.com/
+- **Publication / Cutoff / Access:** `2018-05-21` / `2018-05-21` / `2026-12-23`
+- **Spatial Precision:** about 1 km, simplified to 0.02 degrees here
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Public domain
+- **Archived Snapshot:** `data/raw/tectonics.json` (SHA-256: `3aaba43d566859cf45c453982f5bc36b4988a3919057a26081603d3b46e1cefb`)
+- **Caveats / Notes:** Coastline of today and the position of Malpelo island. The date is approximate. The coast is not reconstructed for the past or the future.
+
+### SRC-053 — Transient slab flattening beneath Colombia
+- **Publisher:** Wagner et al., Geophysical Research Letters 44(13), 6616-6623 (2017)
+- **URL:** https://doi.org/10.1002/2017GL073981
+- **Publication / Cutoff / Access:** `2017-07-01` / `2017-07-01` / `2026-12-23`
+- **Spatial Precision:** regional
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Abstract read in full, paper not read. Only findings are cited.
+- **Caveats / Notes:** Peer reviewed. In the mid-Miocene a continuous line of volcanoes reached 7 N. By about 6 million years ago it had stopped completely north of 3 N, which points to a flat plate. Volcanoes did not return between 3 and 6 N until after 4 million years ago, consistent with a tear and a steeper southern part. Day of publication approximate.
+
+### SRC-054 — Geochronological Evidence of Flat slab Subduction in Colombia
+- **Publisher:** Ishimwe et al., AGU Fall Meeting Abstracts (December 2024)
+- **URL:** https://par.nsf.gov/biblio/10635174-geochronological-evidence-flat-slab-subduction-colombia
+- **Publication / Cutoff / Access:** `2024-12-01` / `2024-12-01` / `2026-12-23`
+- **Spatial Precision:** regional
+- **Confidence Tier:** `approximate_digitized`
+- **License:** Conference abstract, public access repository. Only findings are cited.
+- **Caveats / Notes:** Conference abstract, not peer reviewed as a paper. New rock dates: volcanoes active from 10.5 to 6.4 million years ago, then about 4 million years of silence, back at 2.1 million years ago south of the tear.

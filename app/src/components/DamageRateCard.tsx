@@ -2,6 +2,7 @@ import React from 'react';
 import { ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
+import { More } from './Plain';
 
 /** Copernicus damage divided by building footprints, for every Pereira comuna with an outline. */
 export const DamageRateCard: React.FC = () => {
@@ -22,8 +23,13 @@ export const DamageRateCard: React.FC = () => {
           <h2 className="card-title">{en ? 'Mapped Damage per 1,000 Buildings, by Comuna' : 'Daño mapeado por cada 1.000 edificios, por comuna'}</h2>
           <p className="card-subtitle">
             {en
-              ? 'Copernicus damaged buildings divided by the building footprints it could see. Not adjusted for building height, age or material, and not checked in the field.'
-              : 'Edificios dañados según Copernicus divididos por las huellas de edificios que pudo observar. Sin ajuste por altura, edad o material, y sin verificación en campo.'}
+              ? 'Counted from satellite photos, not checked on the ground.'
+              : 'Contado en fotos satelitales, sin verificar en el terreno.'}
+            <More>
+              {en
+                ? 'Copernicus damaged buildings divided by the building footprints it could see. Not adjusted for building height, age or material.'
+                : 'Edificios dañados según Copernicus divididos por las huellas de edificios que pudo observar. Sin ajuste por altura, edad o material.'}
+            </More>
           </p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(source_ids)}>

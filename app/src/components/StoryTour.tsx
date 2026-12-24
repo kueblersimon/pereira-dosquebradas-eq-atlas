@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { ArrowLeft, ArrowRight, Compass, ShieldCheck, X } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import type { StoryStep } from '../lib/story';
+import { openTour3d } from '../lib/tour3d';
 
 /** First thing a visitor sees: one sentence of context and two clear ways in. */
 export const WelcomeCard: React.FC<{ onTour: () => void; onExplore: () => void }> = ({ onTour, onExplore }) => {
@@ -66,6 +67,19 @@ export const StoryTour: React.FC<{ steps: StoryStep[]; step: number; onStep: (i:
         <button type="button" className="story-link" onClick={() => openVerifySources(s.sources)}>
           <ShieldCheck size={14} /> {en ? 'Sources' : 'Fuentes'}
         </button>
+        {step === 0 && (
+          <button
+            type="button"
+            className="story-link"
+            id="story-3d"
+            onClick={() => {
+              openTour3d.wanted = true;
+              setActiveTab('physics');
+            }}
+          >
+            {en ? 'See it in 3D' : 'Verlo en 3D'}
+          </button>
+        )}
         {step === 4 && (
           <button type="button" className="story-link" onClick={() => setActiveTab('physics')}>
             {en ? 'See how it works' : 'Ver cómo funciona'}

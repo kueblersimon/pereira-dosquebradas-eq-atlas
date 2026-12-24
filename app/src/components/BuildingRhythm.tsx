@@ -3,7 +3,7 @@ import { Pause, Play } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { useClock } from '../lib/hooks';
 import { ResonanceChart } from './ResonanceChart';
-import { TechDetails, Term } from './Plain';
+import { More, TechDetails, Term } from './Plain';
 
 const DAMPING = 0.05;
 export const BUILDINGS = [
@@ -38,7 +38,7 @@ export const BuildingRhythm: React.FC = () => {
         <div>
           <h2 className="card-title">{en ? 'Every building has its own rhythm' : 'Cada edificio tiene su propio ritmo'}</h2>
           <p className="card-subtitle">
-            {en ? 'Low houses rock quickly, tall towers slowly. Trouble starts when the ground moves at the same pace. Try it with the slider.' : 'Las casas bajas se mecen rápido y las torres despacio. El problema empieza cuando el suelo se mueve al mismo ritmo. Pruébalo con el control.'}
+            {en ? 'Trouble starts when the ground moves at the same pace as the building. Try it with the slider.' : 'El problema empieza cuando el suelo se mueve al mismo ritmo que el edificio. Pruébalo con el control.'}
           </p>
         </div>
       </div>
@@ -103,7 +103,8 @@ export const BuildingRhythm: React.FC = () => {
         <p>
           {en ? 'The effect is called ' : 'El efecto se llama '}
           <Term id="resonance" />
-          {en ? '. Deep, soft ground tends to pass on slower shaking, which suits taller buildings badly. A real building also bends, cracks and loses energy, so it would not reach these numbers.' : '. El suelo hondo y blando suele transmitir una sacudida más lenta, que afecta más a los edificios altos. Un edificio real además se deforma, se agrieta y pierde energía, así que no llegaría a estos números.'}
+          .
+          <More>{en ? 'Low houses rock quickly, tall towers slowly. Deep, soft ground tends to pass on slower shaking, which suits taller buildings badly. A real building also bends, cracks and loses energy, so it would not reach these numbers.' : 'Las casas bajas se mecen rápido y las torres despacio. El suelo hondo y blando suele transmitir una sacudida más lenta, que afecta más a los edificios altos. Un edificio real además se deforma, se agrieta y pierde energía, así que no llegaría a estos números.'}</More>
         </p>
       </div>
 

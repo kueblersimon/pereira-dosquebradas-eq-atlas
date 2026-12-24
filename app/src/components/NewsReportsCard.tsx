@@ -3,6 +3,7 @@ import { ExternalLink, MapPin, MapPinOff, ShieldCheck } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import type { Language, NewsReport, PressItem } from '../types/atlas';
+import { More } from './Plain';
 import { SEVERITY } from './PressInventoryCard';
 
 const KINDS: Array<{ key: NewsReport['kind']; en: string; es: string }> = [
@@ -81,8 +82,13 @@ export const NewsReportsCard: React.FC = () => {
           <h2 className="card-title">{en ? 'What News and Social Media Said' : 'Qué dijeron las noticias y las redes'}</h2>
           <p className="card-subtitle">
             {en
-              ? 'Less certain than the rest of this atlas. We read these pages and retell them in our own words, but nobody checked the damage on site for this map. We leave out the names of private people.'
-              : 'Menos seguro que el resto de este atlas. Leímos estas páginas y las contamos con nuestras palabras, pero nadie revisó los daños en el lugar para este mapa. No incluimos nombres de particulares.'}
+              ? 'Less certain than the rest of this atlas.'
+              : 'Menos seguro que el resto de este atlas.'}
+            <More>
+              {en
+                ? 'We read these pages and retell them in our own words, but nobody checked the damage on site for this map. We leave out the names of private people.'
+                : 'Leímos estas páginas y las contamos con nuestras palabras, pero nadie revisó los daños en el lugar para este mapa. No incluimos nombres de particulares.'}
+            </More>
           </p>
         </div>
         <button type="button" className="verify-btn" onClick={() => openVerifySources(data.newsList.source_ids)}>
