@@ -146,7 +146,8 @@
   "exposure_analysis": {
     "source_ids": [
       "SRC-006",
-      "SRC-023"
+      "SRC-023",
+      "SRC-066"
     ],
     "coverage": {
       "Dosquebradas": {
@@ -399,24 +400,91 @@
         "ciudadanos": 2
       }
     ],
-    "zone_3a_test": {
-      "zone": "Zona 3A",
-      "inside": {
-        "footprints": 19549,
-        "copernicus_buildings": 131,
-        "per_1000": 6.7
+    "soil_zones": [
+      {
+        "zone": "1",
+        "footprints": 4626,
+        "copernicus_buildings": 5,
+        "per_1000": 1.1
       },
-      "rest_of_aoi": {
-        "footprints": 18891,
-        "copernicus_buildings": 51,
-        "per_1000": 2.7
+      {
+        "zone": "2",
+        "footprints": 0,
+        "copernicus_buildings": 0,
+        "per_1000": null
       },
-      "ratio": 2.48,
-      "shift_m": 300,
-      "ratio_min": 1.47,
-      "ratio_max": 2.74
-    },
-    "points_in_overlapping_zones": 27
+      {
+        "zone": "3",
+        "footprints": 22274,
+        "copernicus_buildings": 145,
+        "per_1000": 6.5
+      },
+      {
+        "zone": "4",
+        "footprints": 0,
+        "copernicus_buildings": 0,
+        "per_1000": null
+      },
+      {
+        "zone": "5",
+        "footprints": 3366,
+        "copernicus_buildings": 2,
+        "per_1000": 0.6
+      },
+      {
+        "zone": "6",
+        "footprints": 6521,
+        "copernicus_buildings": 26,
+        "per_1000": 4.0
+      },
+      {
+        "zone": "7",
+        "footprints": 41,
+        "copernicus_buildings": 0,
+        "per_1000": 0.0
+      }
+    ],
+    "soil_tests": {
+      "deep_ash": {
+        "zones": [
+          "3"
+        ],
+        "inside": {
+          "footprints": 22274,
+          "copernicus_buildings": 145,
+          "per_1000": 6.5
+        },
+        "rest_of_aoi": {
+          "footprints": 16166,
+          "copernicus_buildings": 37,
+          "per_1000": 2.3
+        },
+        "ratio": 2.8,
+        "shift_m": 300,
+        "ratio_min": 0.8,
+        "ratio_max": 3.0
+      },
+      "deep_ash_and_fill": {
+        "zones": [
+          "3",
+          "6"
+        ],
+        "inside": {
+          "footprints": 28795,
+          "copernicus_buildings": 171,
+          "per_1000": 5.9
+        },
+        "rest_of_aoi": {
+          "footprints": 9645,
+          "copernicus_buildings": 11,
+          "per_1000": 1.1
+        },
+        "ratio": 5.4,
+        "shift_m": 300,
+        "ratio_min": 2.0,
+        "ratio_max": 7.2
+      }
+    }
   },
   "rud_daily_series": [
     {

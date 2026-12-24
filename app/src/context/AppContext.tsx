@@ -4,6 +4,7 @@ import type {
   AtlasData,
   FlyTarget,
   GeoFeature,
+  LabScene,
   Language,
   LayerVisibility,
   SourceRecord,
@@ -32,8 +33,10 @@ interface AppContextValue {
   closeVerifySources: () => void;
   sourceMap: Record<string, SourceRecord>;
   flyTarget: FlyTarget | null;
-  storyStep: number | null;
-  setStoryStep: (i: number | null) => void;
+  /** Which scene the 3D page shows. */
+  labScene: LabScene;
+  setLabScene: (s: LabScene) => void;
+  openLab: (s: LabScene) => void;
   terrain3d: boolean;
   setTerrain3d: (v: boolean) => void;
   setFlyTarget: (t: FlyTarget | null) => void;
@@ -60,6 +63,7 @@ export const DEFAULT_LAYERS: LayerVisibility = {
   activeFaults: false,
   geologyUnits: false,
   newsReports: false,
+  plannedShelters: false,
   satellitePhoto: false,
 };
 
@@ -103,10 +107,13 @@ const DATA_FILES = {
   geologyUnits: 'geology_units.geojson',
   underground: 'underground.json',
   tectonics: 'tectonics.json',
+  relief: 'relief.json',
+  media: 'media.json',
   pereiraRecords: 'pereira_records.json',
   pressInventory: 'press_inventory.json',
   newsReports: 'news_reports.geojson',
   newsList: 'news_reports.json',
+  sheltersPlanned: 'shelters_planned.geojson',
   terrainTransect: 'terrain_transect.json',
 } satisfies Record<keyof AtlasData, string>;
 
@@ -117,14 +124,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lang, setLang] = useState<Language>('en');
-  const [activeTab, setActiveTab] = useState<ActiveTab>('map');
+  const [activeTab, setActiveTab] = useState<ActiveTab>(() => (new URLSearchParams(window.location.search).get('fallback') ? 'map' : 'story'));
   const [auditMode, setAuditMode] = useState(false);
   const [splitMode, setSplitMode] = useState(false);
   const [visibleLayers, setVisibleLayers] = useState<LayerVisibility>(DEFAULT_LAYERS);
   const [selectedFeature, setSelectedFeature] = useState<GeoFeature | null>(null);
   const [activeSourceIds, setActiveSourceIds] = useState<string[] | null>(null);
   const [flyTarget, setFlyTarget] = useState<FlyTarget | null>(null);
-  const [storyStep, setStoryStep] = useState<number | null>(null);
+  const [labScene, setLabScene] = useState<LabScene>('break');
   const [terrain3d, setTerrain3d] = useState(false);
 
   useEffect(() => {
@@ -199,6 +206,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const closeVerifySources = useCallback(() => setActiveSourceIds(null), []);
 
+  const openLab = useCallback((s: LabScene) => {
+    setLabScene(s);
+    setActiveTab('physics');
+  }, []);
+
   const flyToOnMap = useCallback((lng: number, lat: number, zoom = 12.6, enableHyp = false) => {
     if (enableHyp) {
       setVisibleLayers((prev) => ({ ...prev, hypotheses: true }));
@@ -233,8 +245,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         sourceMap,
         flyTarget,
         setFlyTarget,
-        storyStep,
-        setStoryStep,
+        labScene,
+        setLabScene,
+        openLab,
         terrain3d,
         setTerrain3d,
         flyToOnMap,

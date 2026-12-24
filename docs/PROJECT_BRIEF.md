@@ -13,7 +13,9 @@ Build a **local-first, reproducible, interactive geospatial atlas** (plus data-i
 - **Bilingual (`EN` / `ES`):** Full toggle defaulting to English while retaining official Spanish decree/agency titles.
 - **Mobile-optimized (Android priority):** Designed to work smoothly on an Android phone's default browser (Chrome) over HTTPS, with a bottom navigation bar, bottom-sheet Provenance Drawer, collapsible layer picker, touch swipe comparison, and a zero-WebGL 2D Canvas compatibility fallback (`?fallback=1`).
 - **Informed Scientific Speculation Layer:** Explicitly requested by the user — implemented as `HYP-001` through `HYP-005` (`confidence_tier: "scientific_hypothesis"`, `is_speculative: true`), visually separated with dashed indigo corridors, proposed causal mechanisms, source anchors, and falsification/verification tests.
-- **Explainer Animations:** Interactive animated **West-to-East Geological Wave-Trapping Profile**, **Building-Resonance Sway Simulator** (comparing Decreto 932 spectra vs. real Aug 10 SGC accelerograph peaks), **UNGRD RUD registry timeline**, and animated **Regional Epicenter Inset**.
+- **Explainer Animations:** One per idea: the break and the waves in 3D, the plates in 3D, the ground with stretched heights and a cut, waves climbing into buildings, and the **UNGRD RUD registry timeline**.
+- **Story first (December 2026):** The user found the page cluttered, with duplicate illustrations and no clear thread. The app now opens with a guided story, shows each idea once, folds the details away, and adds real photos and videos of the damage.
+- **Be ready (December 2026):** The user asked for a section on what to do in an earthquake and what to look for in buildings, with verified information only, plus official maps of meeting points or links to the government pages. No public map of meeting points was found for either city. The page says so, shows Pereira's six planned shelters from the city's own map, and links the official offices.
 - **Less-Obvious & Cross-Correlated Sources:** Specifically sought insights discovered by correlating across datasets, including:
   - **Fasecolda COM-16B (`SRC-014`):** Risaralda = COP `$1.09T` (`43.6%` of Colombia payouts); Pereira `#1` (`$841.4B`) & Dosquebradas `#3` (`$219.7B`) vs. `55,327` RUD-registered families.
   - **Javeriana Cali Table 2 (`SRC-013`):** Pereira AOI02 = `9.58` damaged buildings / `10,000` hab. against `4.35` in Istmina at nearly the same hypocentral distance (132 vs. 130 km). Avoid the `45×` Cali Norte comparison: Cali is about 200 km away.
@@ -43,7 +45,7 @@ Build a **local-first, reproducible, interactive geospatial atlas** (plus data-i
 The current app works fully standalone with no additional files required. When the user later gathers official GIS layers from a laptop (free under Colombia's *Ley 1712 de 2014* — 10 business days via online PQRSD), follow these steps:
 
 ### Official Files to Request (Spanish PQRSD Copy-Paste)
-1. **Pereira Microzonation (`Plano No. 14C` — Alcaldía de Pereira / AMCO):**
+1. **Pereira Microzonation (`Plano No. 14C` — Alcaldía de Pereira / AMCO):** *done with the city's public layer (`SRC-066`), found on 24 December 2026. The request below is only needed to confirm that it is Plano 14C and to get the subzones (2A, 3A and so on).*
    > *Solicito en formato abierto vectorial (Shapefile `.zip`, GeoPackage `.gpkg` o GeoJSON, indicando proyección MAGNA-SIRGAS / EPSG) la capa oficial del **Plano No. 14C — Microzonificación Sísmica de Pereira** (Decreto 932 de 2011, Art. 6; Acuerdos 18 de 2000 y 23 de 2006).*
 2. **Dosquebradas Microzonation (Zones 1–5 + `Tabla 5-2` — CARDER / Alcaldía de Dosquebradas):**
    > *Solicito la capa vectorial oficial (Shapefile/GeoPackage/GeoJSON) y la **Tabla 5-2 de coeficientes espectrales de diseño** del estudio de **Microzonificación Sísmica de Dosquebradas** (CARDER / Universidad de los Andes, 1999–2000, Proyecto para la Mitigación de Riesgo Sísmico de Pereira, Dosquebradas y Santa Rosa de Cabal).*
@@ -55,5 +57,5 @@ The current app works fully standalone with no additional files required. When t
 ### How to Plug New Vectors Into This Repo
 1. Save raw files under `data/raw/` and register SHA-256 + metadata in `data/sources.json`.
 2. Reproject from MAGNA-SIRGAS (`EPSG:3115` / `EPSG:9377`) to `EPSG:4326`.
-3. Update `build_microzonation_layers()` in `scripts/normalize_and_validate.py` to load the official polygons, flip `confidence_tier` from `approximate_digitized` → `verified_official` and `geometry_precision` → `exact_coords`.
+3. For Dosquebradas, load the official polygons the way `build_microzonation()` in `scripts/official_maps.py` does for Pereira, and flip `confidence_tier` from `approximate_digitized` → `verified_official` and `geometry_precision` → `digitized_polygon`.
 4. Re-run `normalize_and_validate.py`, `build_tiles_or_bundles.py`, `tests/verify_provenance.py`, `npm --prefix app run build`, `build_standalone_html.py`, and redeploy `gh-pages`.

@@ -1,6 +1,6 @@
 import React from 'react';
 
-export type IconKind = 'hospital' | 'school' | 'airport' | 'bridge' | 'stadium' | 'collapse' | 'station' | 'news';
+export type IconKind = 'hospital' | 'school' | 'airport' | 'bridge' | 'stadium' | 'collapse' | 'station' | 'news' | 'shelter';
 
 const PATHS: Record<IconKind, string> = {
   hospital: 'M12 5v14M5 12h14',
@@ -11,6 +11,7 @@ const PATHS: Record<IconKind, string> = {
   stadium: 'M3 10a9 4 0 1 0 18 0a9 4 0 1 0-18 0M3 10v5a9 4 0 0 0 18 0v-5',
   collapse: 'M3 11l9-7l9 7M5 10v10h14v-10M13 7l-3 5l4 2l-3 6',
   station: 'M2 12h4l2-6l4 13l3-10l2 3h5',
+  shelter: 'M12 5L3 20h18zM12 11l-4 9M12 11l4 9M12 5l2-2M12 5l-2-2',
   news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2h-1M7.5 9h6M7.5 12.5h6M7.5 16h6',
 };
 export const ICON_COLOR: Record<IconKind, string> = {
@@ -22,10 +23,12 @@ export const ICON_COLOR: Record<IconKind, string> = {
   collapse: '#9B2819',
   station: '#4A3AA7',
   news: '#8A2F6B',
+  shelter: '#1F6F43',
 };
 
 export function iconFor(p: Record<string, unknown>): { kind: IconKind; hollow: boolean } {
   if (p.category === 'news_report') return { kind: 'news', hollow: true };
+  if (p.category === 'planned_shelter') return { kind: 'shelter', hollow: false };
   if (p.dataset === 'landmark_incident') return { kind: 'collapse', hollow: p.geometry_precision === 'comuna_approx' };
   const t = p.infra_type === 'university' ? 'school' : p.infra_type;
   return t && String(t) in PATHS ? { kind: t as IconKind, hollow: false } : { kind: 'station', hollow: p.flagged_in_shakemap === true };

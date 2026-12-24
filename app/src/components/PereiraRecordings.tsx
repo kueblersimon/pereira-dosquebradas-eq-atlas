@@ -4,10 +4,11 @@ import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { useWidth } from '../lib/hooks';
 import type { PereiraRecords } from '../types/atlas';
-import { BUILDINGS } from './BuildingRhythm';
+import { HOUSES } from '../lib/shake';
 import { Answer, HowSure, More, TechDetails } from './Plain';
 
 type Station = PereiraRecords['stations'][number];
+const BUILDINGS = HOUSES.slice(1); // both low houses share one rhythm
 
 const LOOK: Record<string, { color: string; short: string; en: string; es: string }> = {
   CPER4: { color: '#0E6BA8', short: '4', en: 'Station 4, soft volcanic ground', es: 'Estación 4, suelo volcánico blando' },

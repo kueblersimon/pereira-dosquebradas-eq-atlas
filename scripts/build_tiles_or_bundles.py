@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -45,6 +46,15 @@ def main() -> int:
             entry["source_count"] = len(raw_obj.get("sources", []))
         files_meta.append(entry)
         print(f"Bundled {src.name}: {len(compact):,} bytes" + (f" ({entry['feature_count']} features)" if "feature_count" in entry else ""))
+
+    # Photos and the hosted clip named in media.json, nothing else
+    media_dir = OUT_DIR.parent / "media"
+    shutil.rmtree(media_dir, ignore_errors=True)
+    media_dir.mkdir()
+    for item in json.loads((PROC_DIR / "media.json").read_text(encoding="utf-8"))["items"]:
+        for key in ("file", "poster"):
+            if item.get(key):
+                shutil.copyfile(ROOT / "data" / "raw" / item[key], media_dir / item[key])
 
     manifest = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),

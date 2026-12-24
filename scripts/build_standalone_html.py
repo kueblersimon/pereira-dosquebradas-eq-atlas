@@ -6,7 +6,9 @@ using esbuild IIFE bundling + inlined CSS + inlined window.__ATLAS_DATA__.
 
 from __future__ import annotations
 
+import base64
 import json
+import mimetypes
 import subprocess
 import tempfile
 from pathlib import Path
@@ -35,10 +37,13 @@ KEY_MAP = [
     ("geologyUnits", "geology_units.geojson"),
     ("underground", "underground.json"),
     ("tectonics", "tectonics.json"),
+    ("relief", "relief.json"),
+    ("media", "media.json"),
     ("pereiraRecords", "pereira_records.json"),
     ("pressInventory", "press_inventory.json"),
     ("newsReports", "news_reports.geojson"),
     ("newsList", "news_reports.json"),
+    ("sheltersPlanned", "shelters_planned.geojson"),
     ("terrainTransect", "terrain_transect.json"),
 ]
 
@@ -73,6 +78,14 @@ def main() -> int:
     hyp_doc = json.loads((PUBLIC_DATA / "hypotheses.json").read_text(encoding="utf-8"))
     payload["hypothesesList"] = hyp_doc["hypotheses"]
 
+    # Pictures travel inside the page. The clip stays online, because it would double the file size.
+    pictures = {}
+    for item in payload["media"]["items"]:
+        for fname in filter(None, (item.get("file"), item.get("poster"))):
+            mime = mimetypes.guess_type(fname)[0] or ""
+            if mime.startswith("image/"):
+                pictures[fname] = f"data:{mime};base64," + base64.b64encode((APP / "public" / "media" / fname).read_bytes()).decode()
+
     safe_json = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     safe_js = js_text.replace("</script>", "<\\/script>")
     safe_css = css_text.replace("</style>", "<\\/style>")
@@ -93,7 +106,7 @@ def main() -> int:
   </head>
   <body>
     <div id="root"></div>
-    <script>window.__ATLAS_DATA__={safe_json};</script>
+    <script>window.__ATLAS_DATA__={safe_json};window.__ATLAS_MEDIA__={json.dumps(pictures)};</script>
     <script>{safe_js}</script>
   </body>
 </html>

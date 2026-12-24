@@ -59,13 +59,20 @@ export const LayerControlPanel: React.FC<{ onCompare?: () => void }> = ({ onComp
       es: 'Suelo y sacudida',
       items: [
         { key: 'feltIntensity', en: 'How strong people felt it', es: 'Qué tan fuerte lo sintió la gente', techEn: `USGS "Did You Feel It?", ${count(data?.feltIntensity)} squares`, techEs: `USGS "Did You Feel It?", ${count(data?.feltIntensity)} cuadros`, style: { background: 'linear-gradient(90deg, #D9D3F0, #7462C2, #43319A)' } },
-        { key: 'microzonationPereira', en: 'Types of ground in Pereira', es: 'Tipos de suelo en Pereira', techEn: 'Microzonation, Decree 932/2011, approximate', techEs: 'Microzonificación, Decreto 932/2011, aproximada', swatch: 'hatched' },
+        { key: 'microzonationPereira', en: 'Types of ground in Pereira', es: 'Tipos de suelo en Pereira', techEn: 'Official microzonation, city map portal, 2019', techEs: 'Microzonificación oficial, portal de mapas de la ciudad, 2019', style: { background: '#D9770699', border: '1.5px solid #D97706' } },
         { key: 'microzonationDosquebradas', en: 'Types of ground in Dosquebradas', es: 'Tipos de suelo en Dosquebradas', techEn: 'Microzonation, CARDER study, approximate', techEs: 'Microzonificación, estudio CARDER, aproximada', swatch: 'hatched', style: { borderColor: '#C83E2B' } },
         { key: 'geologyUnits', en: 'Rock and soil at the surface', es: 'Roca y suelo en la superficie', techEn: 'National geological atlas 2023, 1:500,000', techEs: 'Atlas Geológico de Colombia 2023, 1:500.000', style: { background: 'linear-gradient(135deg, #E7B04C 50%, #7FA58C 50%)' } },
         { key: 'activeFaults', en: 'Faults: cracks in the rock', es: 'Fallas: grietas en la roca', techEn: `${gem} known active (GEM), ${count(data?.activeFaults) - gem} mapped by the national survey (SGC)`, techEs: `${gem} activas conocidas (GEM), ${count(data?.activeFaults) - gem} del mapa nacional (SGC)`, style: { background: 'transparent', border: '2px solid #4A2C17' } },
         { key: 'seismicStations', en: 'Instruments that measured the shaking', es: 'Instrumentos que midieron la sacudida', techEn: `SGC accelerographs, ${count(data?.shakemapStations)} within 130 km`, techEs: `Acelerógrafos del SGC, ${count(data?.shakemapStations)} a menos de 130 km`, swatch: 'circle', style: { background: '#4A3AA7' } },
         { key: 'mmiContours', en: 'Calculated shaking across the region', es: 'Sacudida calculada en la región', techEn: 'USGS ShakeMap MMI contours 4.5–8.0', techEs: 'Contornos MMI 4,5–8,0 del ShakeMap (USGS)', style: { background: 'transparent', border: '2px solid #D97706' } },
         { key: 'hypotheses', en: 'Ideas still being tested', es: 'Ideas aún por comprobar', techEn: '5 scientific hypotheses, speculative', techEs: '5 hipótesis científicas, especulativas', swatch: 'hypothesis' },
+      ],
+    },
+    {
+      en: 'Be ready',
+      es: 'Prepárate',
+      items: [
+        { key: 'plannedShelters', en: 'Planned emergency shelters in Pereira', es: 'Refugios temporales previstos en Pereira', techEn: `${count(data?.sheltersPlanned)} places in the city's land-use plan, 2018. Not meeting points`, techEs: `${count(data?.sheltersPlanned)} lugares del plan de ordenamiento, 2018. No son puntos de encuentro`, swatch: 'circle', style: { background: '#1F6F43' } },
       ],
     },
     {

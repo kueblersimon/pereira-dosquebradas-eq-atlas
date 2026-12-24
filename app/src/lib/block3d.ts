@@ -1,4 +1,3 @@
-import { RATE_STEPS, UNASSESSED_COLOR, stepColor } from '../components/mapScales';
 import type { AtlasData, GeoFeature, Underground } from '../types/atlas';
 import { PLACES } from './places';
 import { P_SPEED_KM_S, S_SPEED_KM_S, surfaceRadius } from './waves';
@@ -25,7 +24,7 @@ export const COLORS = { fault: '#4A2C17', sgc: '#A07C5B', plate: '#0E6BA8', tear
 
 export type P3 = [number, number, number];
 export type Surface = 'rock' | 'plain' | 'off';
-export type LayerId = 'waves' | 'break' | 'cloud' | 'plane2' | 'plate' | 'tear' | 'before' | 'after' | 'faults' | 'sgc' | 'crust' | 'damage' | 'names';
+export type LayerId = 'waves' | 'break' | 'cloud' | 'plane2' | 'plate' | 'tear' | 'before' | 'after' | 'faults' | 'sgc' | 'crust' | 'names';
 export interface View3D {
   yaw: number;
   pitch: number;
@@ -142,14 +141,6 @@ export function buildScene(data: AtlasData) {
   });
   const sgc = data.activeFaults.features.filter((f) => f.properties.catalog === 'sgc_mapped').flatMap((f) => lines(f).flatMap((l) => clipLine(l, b)).map((l) => l.pts.map(drape)));
 
-  const [cw, cs, ce, cn] = u.city.bounds;
-  const damage = data.damageGrid.features.flatMap((f) => {
-    const ring = (f.geometry!.coordinates as number[][][])[0].slice(0, 4);
-    if (ring.some(([x, y]) => x < cw || x > ce || y < cs || y > cn)) return [];
-    const p = f.properties;
-    return [{ v: ring.map(drape), color: p.assessed ? stepColor(RATE_STEPS, Number(p.per_1000)) : UNASSESSED_COLOR, assessed: Boolean(p.assessed) }];
-  });
-
   const patches = u.patches.map((p) => {
     const v = p.c.map(([lon, lat, z]): P3 => [...xy(lon, lat), -z] as P3);
     const mid = [0, 1, 2].map((k) => v.reduce((s, q) => s + q[k], 0) / 4) as P3;
@@ -167,7 +158,7 @@ export function buildScene(data: AtlasData) {
 
   const quakes = u.quakes.map((q) => ({ ...q, later: q.date >= u.event_date, v: [...xy(q.p[0], q.p[1]), -q.p[2]] as P3 })).filter((q) => q.p[2] <= FLOOR_KM);
   const names = PLACES.filter((p) => p.name !== 'Pereira' && p.kind !== 'river').map((p) => ({ ...p, v: drape([p.lon, p.lat]) }));
-  return { u, coarse, fine, faults, sgc, damage, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA) };
+  return { u, coarse, fine, faults, sgc, patches, start, strongest, plane2, quakes, names, city: drape(PEREIRA) };
 }
 export type Scene = ReturnType<typeof buildScene>;
 
@@ -479,14 +470,6 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
 
   if (!below) surface();
 
-  if (on.damage)
-    for (const q of sc.damage) {
-      path(q.v);
-      ctx.globalAlpha = q.assessed ? 0.82 : 0.38;
-      fill(q.color);
-      ctx.globalAlpha = 1;
-      if (view.zoom > 3) stroke('rgba(255,255,255,0.55)', 0.6);
-    }
   if (on.sgc) {
     ctx.beginPath();
     for (const l of sc.sgc) l.forEach((p, i) => (i ? ctx.lineTo(...cam.to(p)) : ctx.moveTo(...cam.to(p))));
@@ -516,7 +499,7 @@ export function drawScene(ctx: CanvasRenderingContext2D, sc: Scene, { view, W, H
     for (const z of [50, 100, 150]) label(`${z} km`, [...edge(1), -z], 5, -4, '#5C5140', 'left', false);
     if (on.crust) label(en ? 'Base of the crust' : 'Base de la corteza', [...edge(-1), -u.model.crust_base_km], -6, 15, '#6B5238', 'right', false);
   }
-  label('N', [0, y1 + 9, 0], 0, 4, '#526071', 'center');
+  if (W > 560) label('N', [0, y1 + 9, 0], 0, 4, '#526071', 'center');
   if (on.names)
     for (const p of sc.names) {
       if (view.zoom > 5 ? p.kind === 'town' && p.name !== 'Santa Rosa de Cabal' : p.kind !== 'town') continue;

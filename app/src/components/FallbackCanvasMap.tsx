@@ -3,6 +3,7 @@ import { Minus, Plus, Compass } from 'lucide-react';
 import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR, stepColor } from './mapScales';
 import { drawIcon, iconFor } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
+import { shelterPins } from '../lib/shelters';
 import { softZones } from '../lib/softZones';
 import { PLACES, STREET_ZOOM } from '../lib/places';
 import type { AtlasData, FlyTarget, GeoFeature, LayerVisibility } from '../types/atlas';
@@ -13,8 +14,6 @@ interface Props {
   auditMode: boolean;
   onSelect: (f: GeoFeature) => void;
   flyTarget: FlyTarget | null;
-  waves: Array<{ kind: 'p' | 's'; ring: number[][] }>;
-  cardOffset: boolean;
 }
 
 const TILE_SIZE = 256;
@@ -54,7 +53,7 @@ function pointInPoly(px: number, py: number, pts: Array<[number, number]>): bool
   return inside;
 }
 
-export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget, waves, cardOffset }) => {
+export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditMode, onSelect, flyTarget }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [center, setCenter] = useState<[number, number]>([INIT_LNG, INIT_LAT]);
@@ -80,10 +79,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     if (flyTarget) {
       // this map uses 256 px tiles, so it needs about one zoom level more than MapLibre for the same view
       const z = Math.max(8, Math.min(16, flyTarget.zoom + 0.95));
-      const phone = window.innerWidth < 720;
-      const dx = cardOffset && !phone ? -210 : 0;
-      const dy = cardOffset && phone ? 150 : 0;
-      setCenter([worldXToLng(lngToWorldX(flyTarget.lng, z) + dx, z), worldYToLat(latToWorldY(flyTarget.lat, z) + dy, z)]);
+      setCenter([flyTarget.lng, flyTarget.lat]);
       setZoom(z);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -227,9 +223,9 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
         const ringsScreen: Array<Array<[number, number]>> = [];
         for (const poly of polys) {
           ctx.beginPath();
-          poly.forEach((ring, rIdx) => {
+          poly.forEach((ring) => {
             const pts = ring.map(([ln, lt]) => toScreen(ln, lt));
-            if (rIdx === 0) ringsScreen.push(pts);
+            ringsScreen.push(pts);
             pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
             ctx.closePath();
           });
@@ -237,12 +233,12 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
           if (opts.fill) {
             ctx.globalAlpha = opts.alpha ?? 0.25;
             ctx.fillStyle = opts.fill(f);
-            ctx.fill();
+            ctx.fill('evenodd');
           }
           if (opts.pat) {
             ctx.globalAlpha = 0.85;
             ctx.fillStyle = opts.pat;
-            ctx.fill();
+            ctx.fill('evenodd');
           }
           ctx.restore();
           ctx.save();
@@ -299,15 +295,16 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     // 3. Microzonation Pereira & Dosquebradas
     if (visibleLayers.geologyUnits)
       drawPolys(data.geologyUnits.features, { fill: (f) => String(f.properties.color), alpha: 0.62, stroke: () => 'rgba(92,81,64,0.45)', lw: 0.5, hit: true });
-    const drawSoil = (fc: AtlasData['microzonationPereira']) => {
+    const drawSoftSoil = (fc: AtlasData['microzonationDosquebradas']) => {
       const soft = softZones(fc).features;
       const color = (f: GeoFeature) => String(f.properties.color ?? '#B86B00');
       drawPolys(soft, { fill: color, alpha: 0.1, stroke: () => 'transparent', lw: 0 });
       drawPolys(soft.filter((f) => f.properties.soft_step === 1), { stroke: () => 'transparent', lw: 0, hit: true });
       if (auditMode) drawPolys(fc.features, { pat: approxPat, stroke: color, dash: [4, 3], lw: 3 });
     };
-    if (visibleLayers.microzonationPereira) drawSoil(data.microzonationPereira);
-    if (visibleLayers.microzonationDosquebradas) drawSoil(data.microzonationDosquebradas);
+    if (visibleLayers.microzonationPereira)
+      drawPolys(data.microzonationPereira.features, { fill: (f) => String(f.properties.color), alpha: 0.42, stroke: (f) => String(f.properties.color), lw: 0.8, hit: true });
+    if (visibleLayers.microzonationDosquebradas) drawSoftSoil(data.microzonationDosquebradas);
 
     // 4. Urban sectors
     if (visibleLayers.comunas) {
@@ -320,6 +317,8 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
         hit: true,
       });
     }
+
+    if (visibleLayers.plannedShelters) drawPolys(data.sheltersPlanned.features, { fill: () => '#1F6F43', alpha: 0.3, stroke: () => '#1F6F43', lw: 2.2, hit: true });
 
     // 5. ShakeMap MMI lines
     if (visibleLayers.activeFaults) {
@@ -448,21 +447,8 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     }
     if (visibleLayers.seismicStations) drawPins(data.shakemapStations.features, pinSize - 3);
 
+    if (visibleLayers.plannedShelters) drawPins(shelterPins(data).features, pinSize);
     if (visibleLayers.activeFaults) drawPts([epicentre(data)], () => ({ r: 10, fill: '#C83E2B', stroke: '#FFFFFF', lw: 3, alpha: 1 }));
-    for (const w of waves) {
-      ctx.save();
-      ctx.beginPath();
-      w.ring.forEach(([ln, lt], i) => (i === 0 ? ctx.moveTo(...toScreen(ln, lt)) : ctx.lineTo(...toScreen(ln, lt))));
-      if (w.kind === 's') {
-        ctx.fillStyle = 'rgba(200, 62, 43, 0.1)';
-        ctx.fill();
-      }
-      ctx.strokeStyle = w.kind === 's' ? '#C83E2B' : '#0E6BA8';
-      ctx.lineWidth = w.kind === 's' ? 5 : 2.5;
-      ctx.stroke();
-      ctx.restore();
-    }
-
     const label = (text: string, lon: number, lat: number, font: string, color: string, dy = 0) => {
       const [x, y] = toScreen(lon, lat);
       ctx.save();
@@ -491,7 +477,7 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
 
     hitPointsRef.current = hitPoints;
     hitPolysRef.current = hitPolys;
-  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern, waves]);
+  }, [data, visibleLayers, auditMode, center, zoom, size, tileTick, getTile, makePattern]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     (e.target as HTMLCanvasElement).setPointerCapture(e.pointerId);
@@ -527,7 +513,8 @@ export const FallbackCanvasMap: React.FC<Props> = ({ data, visibleLayers, auditM
     // Hit-test polygons from top to bottom
     for (let i = hitPolysRef.current.length - 1; i >= 0; i--) {
       const poly = hitPolysRef.current[i];
-      if (poly.rings.some((ring) => pointInPoly(px, py, ring))) {
+      // An odd number of rings around the finger means inside; an even number means outside or in a hole
+      if (poly.rings.filter((ring) => pointInPoly(px, py, ring)).length % 2 === 1) {
         onSelect(poly.feature);
         return;
       }

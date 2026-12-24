@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T03:14:39Z",
+  "generated_at": "2026-12-24T05:04:43Z",
   "bundle_dir": "app/public/data",
   "files": [
     {
@@ -39,19 +39,19 @@
     },
     {
       "file": "hypotheses.geojson",
-      "bytes": 17434,
-      "sha256": "f699237d534645799c57c2f26b577ba30df3aac649d45b420dd5696da296f989",
+      "bytes": 18456,
+      "sha256": "a5043023d58b75bccdb0e8676d8981d68d1ed5350268f4d1121cc17be5af9fe6",
       "feature_count": 5
     },
     {
       "file": "hypotheses.json",
-      "bytes": 12572,
-      "sha256": "1e87f9c8e7e1b519d59f31246dd1f6ddc0a0bc58e744e47bc1d60065dcb1b24e"
+      "bytes": 13271,
+      "sha256": "8acc0cf5bfa9a4ac57db1974ae39ccf9b52d5e389ec8153275388be05e65ae9a"
     },
     {
       "file": "impacts_points.geojson",
-      "bytes": 652834,
-      "sha256": "eb3ad5b31786a6bb06c1e47d87a2a3adb0b13fbdf8f32310d8045ee0715d6b81",
+      "bytes": 651894,
+      "sha256": "6551ce08089cd33a9d2a80e4902b38ed63dcdba985cd86e45e8ec1954528cd17",
       "feature_count": 982
     },
     {
@@ -61,21 +61,26 @@
       "feature_count": 9
     },
     {
+      "file": "media.json",
+      "bytes": 4002,
+      "sha256": "d31d778375c1d4332ce2e769edb7578aa1b5eee9dbdb2f99d4d966a812b57c07"
+    },
+    {
       "file": "microzonation_dosquebradas.geojson",
       "bytes": 6515,
-      "sha256": "7df4074a1500ac73c01ee9990dd449dc113659aa65bcd66298c8f2cd82d0c89b",
+      "sha256": "dbd669c97d970fca766731b9dc17805fb71f40d65b3b3875a683176a7fa2c01e",
       "feature_count": 5
     },
     {
       "file": "microzonation_pereira.geojson",
-      "bytes": 11738,
-      "sha256": "1efa0801ad3f72156e51074a463fed0753ce91ec10fbfe74ad7a7d03e31ceb56",
-      "feature_count": 10
+      "bytes": 259168,
+      "sha256": "8cb64a6474d88d7a29bc08cb3689bcd9f51e8ebca5328ae3c72a5ac059896d8b",
+      "feature_count": 7
     },
     {
       "file": "municipal_comparison.json",
-      "bytes": 15923,
-      "sha256": "1837f564c5bbd1b229b0992237d612e063bbc85e7012eb4ffb0a1a5b65a94837"
+      "bytes": 16660,
+      "sha256": "1bf75df62791c476275d3a1a4c2a8f728925230fae941cb3d7664470b9fe124a"
     },
     {
       "file": "news_reports.geojson",
@@ -99,6 +104,11 @@
       "sha256": "6d2b80c982ae12baa5b45ced14855024a349de8c903a7425346118905f78e66d"
     },
     {
+      "file": "relief.json",
+      "bytes": 91878,
+      "sha256": "2b6fe53536d6113012ffd8e11b60600c45c1713d3a1a2f1025a89a944545154e"
+    },
+    {
       "file": "satellite_coverage.geojson",
       "bytes": 14827,
       "sha256": "7b6c265614be4be06f424584ed0b83ce176bb56336af94e40d286bd1db14bea4",
@@ -117,6 +127,12 @@
       "feature_count": 22
     },
     {
+      "file": "shelters_planned.geojson",
+      "bytes": 14493,
+      "sha256": "7820ae78ee0e3f84bfb1fdcb91e672d90ead471c0fad3fd80c1fa3be5cc4299b",
+      "feature_count": 6
+    },
+    {
       "file": "tectonics.json",
       "bytes": 13574,
       "sha256": "38f5c9df33ce2d5d68ea4357fb129b3053a70db82372590322d7df67eeb08d83"
@@ -133,10 +149,10 @@
     },
     {
       "file": "sources.json",
-      "bytes": 47457,
-      "sha256": "8436df70b907644b327ca37c6473683b9efce185c0278e6f06713e994a7d5256",
-      "source_count": 56
+      "bytes": 57016,
+      "sha256": "ebf82a03582029e67d847762aa1d29c26e23915cf71433ca27845132579e9b9b",
+      "source_count": 66
     }
   ],
-  "total_bytes": 2954623
+  "total_bytes": 3323503
 }

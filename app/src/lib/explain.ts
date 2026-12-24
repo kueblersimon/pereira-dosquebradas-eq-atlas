@@ -128,7 +128,9 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
         (en
           ? `Building rules assume slow, rolling shaking gets about ${n(fv)} times stronger on this ground than on rock. That matters most for taller buildings.`
           : `Las normas suponen que la sacudida lenta se hace unas ${n(fv)} veces más fuerte en este suelo que en roca. Eso afecta sobre todo a los edificios más altos.`) +
-          (en ? ' The edge is blurred because we do not have the official border map.' : ' El borde es difuso porque no tenemos el mapa oficial de límites.')
+          (p.confidence_tier === 'verified_official'
+            ? en ? ' The outline comes from the city\'s own map. The ground under one house can still differ.' : ' El contorno viene del mapa de la propia ciudad. Aun así, el suelo bajo una casa puede ser distinto.'
+            : en ? ' The edge is blurred because we found no public border map.' : ' El borde es difuso porque no encontramos un mapa público de límites.')
       );
     }
     case 'infrastructure': {
@@ -139,6 +141,13 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
           (p.enrolled_students ? (en ? ` ${n(p.enrolled_students)} students were enrolled here.` : ` Aquí estudiaban ${n(p.enrolled_students)} estudiantes.`) : '')
       );
     }
+    case 'planned_shelter':
+      return T(
+        en ? `Planned shelter: ${name}` : `Refugio previsto: ${name}`,
+        en
+          ? 'The city plan sets this place aside to house people after a disaster. It is not a meeting point, and the plan dates from 2018. Ask the authorities whether it is open.'
+          : 'El plan de la ciudad reserva este lugar para alojar personas después de un desastre. No es un punto de encuentro y el plan es de 2018. Pregunta a las autoridades si está abierto.'
+      );
     case 'news_report': {
       const r = (p.reports as string[]).length;
       const c = (p.press_codes as string[]).length;

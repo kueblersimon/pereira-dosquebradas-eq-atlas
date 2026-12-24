@@ -1,24 +1,20 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import maplibregl, { Map as MapLibreMap, type GeoJSONSource } from 'maplibre-gl';
+import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { Columns2, Compass, Mountain, MoveHorizontal, ShieldAlert } from 'lucide-react';
+import { Columns2, Mountain, MoveHorizontal, ShieldAlert } from 'lucide-react';
 import { useAtlas } from '../context/AppContext';
 import { UI_TEXT } from '../i18n/translations';
 import { LayerControlPanel } from './LayerControlPanel';
-import { RegionalInset } from './RegionalInset';
 import { FallbackCanvasMap } from './FallbackCanvasMap';
 import { FELT_STEPS, RATE_STEPS, UNASSESSED_COLOR } from './mapScales';
 import { MapLegend } from './MapLegend';
-import { StoryTour, WelcomeCard } from './StoryTour';
-import { DEFAULT_LAYERS, NO_LAYERS } from '../context/AppContext';
 import { prefersReducedMotion } from '../lib/hooks';
 import { explain } from '../lib/explain';
 import { ALL_ICONS, iconId, iconImage } from '../lib/mapIcons';
 import { epicentre } from '../lib/epicentre';
+import { shelterPins } from '../lib/shelters';
 import { softZones } from '../lib/softZones';
 import { PLACES, STREET_ZOOM } from '../lib/places';
-import { buildStory } from '../lib/story';
-import { P_SPEED_KM_S, S_SPEED_KM_S, ring, surfaceRadius } from '../lib/waves';
 import type { AtlasData, GeoFeature, LayerVisibility } from '../types/atlas';
 
 const INITIAL_CENTER: [number, number] = [-75.695, 4.819];
@@ -42,6 +38,7 @@ const compareLayers = (hypotheses: boolean): LayerVisibility => ({
   activeFaults: false,
   geologyUnits: false,
   newsReports: false,
+  plannedShelters: false,
   satellitePhoto: false,
 });
 
@@ -122,6 +119,7 @@ function buildBaseStyle(): maplibregl.StyleSpecification {
           'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
         ],
         tileSize: 256,
+        maxzoom: 16, // Esri prints "Map data not yet available" on closer tiles here
         attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors',
       },
       esriRef: {
@@ -130,6 +128,7 @@ function buildBaseStyle(): maplibregl.StyleSpecification {
           'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
         ],
         tileSize: 256,
+        maxzoom: 16,
       },
       esriPhoto: {
         type: 'raster',
@@ -252,7 +251,6 @@ function registerAtlasLayers(
   // Sources
   const sources: Record<string, object> = {
     mzPereira: filterValidFeatures(data.microzonationPereira),
-    mzPereiraSoft: softZones(data.microzonationPereira),
     mzDosq: filterValidFeatures(data.microzonationDosquebradas),
     mzDosqSoft: softZones(data.microzonationDosquebradas),
     comunas: filterValidFeatures(data.comunasApprox),
@@ -280,6 +278,8 @@ function registerAtlasLayers(
     infra: withIcon(filterValidFeatures(data.infrastructureNodes)),
     stations: withIcon(filterValidFeatures(data.shakemapStations)),
     news: withIcon(filterValidFeatures(data.newsReports)),
+    shelters: filterValidFeatures(data.sheltersPlanned),
+    shelterPins: withIcon(shelterPins(data)),
     damageGrid: filterValidFeatures(data.damageGrid),
     feltIntensity: filterValidFeatures(data.feltIntensity),
     geologyUnits: filterValidFeatures(data.geologyUnits),
@@ -359,26 +359,18 @@ function registerAtlasLayers(
     paint: { 'line-color': '#4A3AA7', 'line-width': 1, 'line-dasharray': [3, 3] },
   });
 
-  // 2. Microzonation — Pereira (hatched approximate_digitized)
+  // 2. Microzonation: the city's own outlines for Pereira, fading hand-placed ones for Dosquebradas
   map.addLayer({
     id: 'mz-per-fill',
     type: 'fill',
-    source: 'mzPereiraSoft',
-    paint: { 'fill-color': ['coalesce', ['get', 'color'], '#B86B00'], 'fill-opacity': 0.1, 'fill-antialias': false },
+    source: 'mzPereira',
+    paint: { 'fill-color': ['get', 'color'], 'fill-opacity': 0.42 },
   });
-  map.addLayer({
-    id: 'mz-per-hatch',
-    type: 'fill',
-    source: 'mzPereiraSoft',
-    filter: ['==', ['get', 'soft_step'], 3],
-    paint: { 'fill-pattern': 'hatch-approx', 'fill-opacity': 0.35, 'fill-antialias': false },
-  });
-  // The hand-placed box itself, shown in Audit Mode only
   map.addLayer({
     id: 'mz-per-line',
     type: 'line',
     source: 'mzPereira',
-    paint: { 'line-color': ['coalesce', ['get', 'color'], '#B86B00'], 'line-width': 3.2, 'line-dasharray': [3, 2] },
+    paint: { 'line-color': ['get', 'color'], 'line-width': 0.8 },
   });
 
   map.addLayer({
@@ -557,28 +549,24 @@ function registerAtlasLayers(
     },
   }, 'official-inc-pts');
 
-  // Travelling wave fronts, only used by the first step of the tour
-  map.addSource('waves', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  // 13. Shelters set aside in the city's land-use plan: the official outline, plus a pin to find it when zoomed out
+  map.addLayer({ id: 'shelter-fill', type: 'fill', source: 'shelters', paint: { 'fill-color': '#1F6F43', 'fill-opacity': 0.3 } }, 'official-inc-pts');
+  map.addLayer({ id: 'shelter-line', type: 'line', source: 'shelters', paint: { 'line-color': '#1F6F43', 'line-width': 2.2 } }, 'official-inc-pts');
   map.addLayer({
-    id: 'wave-fill',
-    type: 'fill',
-    source: 'waves',
-    filter: ['==', ['get', 'kind'], 's'],
-    paint: { 'fill-color': '#C83E2B', 'fill-opacity': 0.1 },
-  });
-  map.addLayer({
-    id: 'wave-line',
-    type: 'line',
-    source: 'waves',
-    paint: {
-      'line-color': ['match', ['get', 'kind'], 's', '#C83E2B', '#0E6BA8'],
-      'line-width': ['match', ['get', 'kind'], 's', 5, 2.5],
-      'line-opacity': 0.85,
+    id: 'shelter-pts',
+    type: 'symbol',
+    source: 'shelterPins',
+    layout: {
+      'icon-image': ['get', 'icon'],
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 13, 0.95, 16, 1.15],
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
     },
   });
 
   // Interactive click handlers (priority: points first, then polygons)
   const clickableLayers = [
+    'shelter-pts',
     'infra-pts',
     'stations-pts',
     'official-inc-pts',
@@ -587,6 +575,7 @@ function registerAtlasLayers(
     'citizen-pts',
     'epicentre-pt',
     'faults-hit',
+    'shelter-fill',
     'hyp-fill',
     'grid-fill',
     'dyfi-fill',
@@ -631,8 +620,7 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   if (map.getLayer('sat-pts')) map.setLayerZoomRange('sat-pts', v.satelliteDamage ? 0 : BUILDING_ZOOM, 24);
   setVis(['citizen-pts'], v.citizenReports);
   setVis(['infra-pts', 'official-inc-pts'], v.infrastructure);
-  setVis(['mz-per-fill', 'mz-per-hatch'], v.microzonationPereira);
-  setVis(['mz-per-line'], v.microzonationPereira && auditMode);
+  setVis(['mz-per-fill', 'mz-per-line'], v.microzonationPereira);
   setVis(['mz-dq-fill', 'mz-dq-hatch'], v.microzonationDosquebradas);
   setVis(['mz-dq-line'], v.microzonationDosquebradas && auditMode);
   setVis(['comunas-fill', 'comunas-line'], v.comunas);
@@ -647,6 +635,7 @@ function applyLayerVisibility(map: MapLibreMap, v: LayerVisibility, auditMode: b
   setVis(['faults-hit', 'faults-case', 'faults-line', 'faults-mapped', 'faults-covered', 'epicentre-pt'], v.activeFaults);
   setVis(['geology-fill', 'geology-line'], v.geologyUnits);
   setVis(['news-pts'], v.newsReports);
+  setVis(['shelter-fill', 'shelter-line', 'shelter-pts'], v.plannedShelters);
 
   // Audit Mode: dim verified/satellite points & spotlight approximate, gap, and hypothesis layers
   if (map.getLayer('sat-pts')) {
@@ -671,12 +660,8 @@ export const MapCanvas: React.FC = () => {
     auditMode,
     splitMode,
     setSplitMode,
-    setVisibleLayers,
     setSelectedFeature,
     flyTarget,
-    setFlyTarget,
-    storyStep,
-    setStoryStep,
     terrain3d,
     setTerrain3d,
   } = useAtlas();
@@ -691,70 +676,6 @@ export const MapCanvas: React.FC = () => {
   const [useFallbackMap, setUseFallbackMap] = useState<boolean>(() => !canRunMapLibre());
   const [splitPct, setSplitPct] = useState(50);
   const draggingRef = useRef(false);
-  const [welcome, setWelcome] = useState(() => {
-    try {
-      return window.localStorage.getItem('atlas-welcome-seen') !== '1';
-    } catch {
-      return true;
-    }
-  });
-  const [waveT, setWaveT] = useState(0);
-  const story = React.useMemo(() => (data ? buildStory(data, lang) : []), [data, lang]);
-  const inStory = storyStep !== null;
-  const showWaves = storyStep === 0;
-
-  const goToStep = useCallback(
-    (i: number | null) => {
-      setWelcome(false);
-      try {
-        window.localStorage.setItem('atlas-welcome-seen', '1');
-      } catch {
-        // private mode: the welcome card simply returns next time
-      }
-      setSelectedFeature(null);
-      setSplitMode(false);
-      setStoryStep(i);
-      if (i === null) {
-        setTerrain3d(false);
-        setVisibleLayers(DEFAULT_LAYERS);
-        setFlyTarget({ lng: INITIAL_CENTER[0], lat: INITIAL_CENTER[1], zoom: INITIAL_ZOOM, pitch: 0, bearing: 0, ts: Date.now() });
-        return;
-      }
-      const s = story[i];
-      const { mobileZoom, zoom, ...view } = s.view;
-      setVisibleLayers({ ...NO_LAYERS, ...s.layers });
-      setTerrain3d(Boolean(s.terrain));
-      setFlyTarget({ pitch: 0, bearing: 0, ...view, zoom: window.innerWidth < 720 ? mobileZoom : zoom, ts: Date.now() });
-    },
-    [story, setSelectedFeature, setSplitMode, setStoryStep, setTerrain3d, setVisibleLayers, setFlyTarget]
-  );
-
-  // Clock for the travelling waves: seconds 10 to 42, four times faster than real
-  useEffect(() => {
-    if (!showWaves) return;
-    if (prefersReducedMotion()) {
-      setWaveT(32);
-      return;
-    }
-    const t0 = performance.now();
-    setWaveT(10);
-    const timer = window.setInterval(() => setWaveT(10 + ((((performance.now() - t0) / 1000) * 4) % 32)), 60);
-    return () => window.clearInterval(timer);
-  }, [showWaves]);
-
-  const waves = React.useMemo(() => {
-    if (!showWaves || !data) return [];
-    const { lon, lat, depth_km } = data.eventSummary.usgs_final;
-    return (
-      [
-        ['p', surfaceRadius(waveT, P_SPEED_KM_S, depth_km)],
-        ['s', surfaceRadius(waveT, S_SPEED_KM_S, depth_km)],
-      ] as const
-    )
-      .filter(([, km]) => km > 0)
-      .map(([kind, km]) => ({ kind, ring: ring(lon, lat, km) }));
-  }, [showWaves, waveT, data]);
-
   // Initialize main map (WebGL2 MapLibre with automatic 2D Canvas fallback)
   useEffect(() => {
     if (useFallbackMap || !data || !mainContainerRef.current || mainMapRef.current) return;
@@ -825,27 +746,16 @@ export const MapCanvas: React.FC = () => {
   // Fly-to requests from Hypotheses / Audit Table
   useEffect(() => {
     if (!useFallbackMap && flyTarget && mainMapRef.current) {
-      const phone = window.innerWidth < 720;
       mainMapRef.current.easeTo({
         center: [flyTarget.lng, flyTarget.lat],
         zoom: flyTarget.zoom,
         pitch: flyTarget.pitch ?? mainMapRef.current.getPitch(),
         bearing: flyTarget.bearing ?? mainMapRef.current.getBearing(),
-        // keep the subject clear of the tour card
-        padding: inStory ? (phone ? { top: 0, bottom: 300, left: 0, right: 0 } : { top: 0, bottom: 0, left: 420, right: 0 }) : { top: 0, bottom: 0, left: 0, right: 0 },
         duration: prefersReducedMotion() ? 0 : 1400,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [useFallbackMap, mapReady, flyTarget]);
-
-  useEffect(() => {
-    const src = !useFallbackMap && mapReady ? (mainMapRef.current?.getSource('waves') as GeoJSONSource | undefined) : undefined;
-    src?.setData({
-      type: 'FeatureCollection',
-      features: waves.map((w) => ({ type: 'Feature', properties: { kind: w.kind }, geometry: { type: 'Polygon', coordinates: [w.ring] } })),
-    });
-  }, [useFallbackMap, mapReady, waves]);
 
   // 3D relief from the same open elevation tiles as the hillshade
   useEffect(() => {
@@ -962,8 +872,6 @@ export const MapCanvas: React.FC = () => {
           auditMode={auditMode}
           onSelect={setSelectedFeature}
           flyTarget={flyTarget}
-          waves={waves}
-          cardOffset={inStory}
         />
       ) : (
         <div ref={mainContainerRef} className="map-container" aria-label="Interactive Earthquake Map" />
@@ -1000,19 +908,8 @@ export const MapCanvas: React.FC = () => {
         </>
       )}
 
-      {inStory ? (
-        <>
-          <StoryTour steps={story} step={storyStep} onStep={goToStep} clock={showWaves ? waveT : null} />
-          <MapLegend groups={data?.underground.groups} key="story" layers={visibleLayers} lang={lang} compact />
-        </>
-      ) : (
-        <>
           <div className={`map-top-left-controls ${auditMode ? 'audit-offset' : ''}`}>
             <div className="map-floating-bar">
-              <button id="tour-btn" type="button" className="map-pill-btn tour" onClick={() => goToStep(0)}>
-                <Compass size={15} />
-                <span>{lang === 'en' ? 'Guided tour' : 'Recorrido'}</span>
-              </button>
               <LayerControlPanel onCompare={useFallbackMap ? undefined : () => setSplitMode(true)} />
               {!useFallbackMap && !splitMode && (
                 <button
@@ -1039,11 +936,7 @@ export const MapCanvas: React.FC = () => {
               )}
             </div>
           </div>
-          {!splitMode && (!welcome || window.innerWidth >= 720) && <MapLegend groups={data?.underground.groups} key="free" layers={visibleLayers} lang={lang} />}
-          {!splitMode && !welcome && <RegionalInset />}
-          {welcome && <WelcomeCard onTour={() => goToStep(0)} onExplore={() => goToStep(null)} />}
-        </>
-      )}
+          {!splitMode && <MapLegend groups={data?.underground.groups} layers={visibleLayers} lang={lang} />}
     </div>
   );
 };

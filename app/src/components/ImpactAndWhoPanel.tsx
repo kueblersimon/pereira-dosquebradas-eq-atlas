@@ -14,6 +14,17 @@ import type { RudDay } from '../types/atlas';
 const DAY_MS = 86_400_000;
 
 
+/** Keeps the page short: a question to tap, the full card inside. Content mounts on first opening. */
+const Fold: React.FC<{ id: string; title: string; children: React.ReactNode }> = ({ id, title, children }) => {
+  const [seen, setSeen] = useState(false);
+  return (
+    <details className="ask fold" id={id} onToggle={(e) => e.currentTarget.open && setSeen(true)}>
+      <summary>{title}</summary>
+      {seen && children}
+    </details>
+  );
+};
+
 export const ImpactAndWhoPanel: React.FC = () => {
   const { data, lang, openVerifySources } = useAtlas();
   const t = UI_TEXT[lang];
@@ -96,6 +107,7 @@ export const ImpactAndWhoPanel: React.FC = () => {
         {/* Satellite Asymmetry Banner */}
         <DataAsymmetryBanner />
 
+        <Fold id="fold-rud" title={lang === 'en' ? 'How fast did the number of registered people grow?' : '¿Qué tan rápido creció el número de personas registradas?'}>
         {/* Animated 32-Day RUD Surge Scrubber */}
         <div className="card">
           <div className="card-header">
@@ -217,7 +229,9 @@ export const ImpactAndWhoPanel: React.FC = () => {
             </div>
           )}
         </div>
+        </Fold>
 
+        <Fold id="fold-money" title={lang === 'en' ? 'What did insurers pay, and how do other cities compare?' : '¿Cuánto pagaron las aseguradoras y cómo se compara con otras ciudades?'}>
         {/* Two-column: Fasecolda Insurance Gap + Javeriana Damage Density */}
         <div className="grid-2">
           <div className="card">
@@ -322,12 +336,19 @@ export const ImpactAndWhoPanel: React.FC = () => {
             </div>
           </div>
         </div>
+        </Fold>
 
+        <Fold id="fold-rate" title={lang === 'en' ? 'Which parts of Pereira had the most damage per building?' : '¿Qué partes de Pereira tuvieron más daño por edificio?'}>
         <DamageRateCard />
+        </Fold>
 
+        <Fold id="fold-press" title={lang === 'en' ? 'Which places did the press name?' : '¿Qué lugares nombró la prensa?'}>
         <PressInventoryCard />
+        </Fold>
 
+        <Fold id="fold-news" title={lang === 'en' ? 'What did news and social media report?' : '¿Qué contaron las noticias y las redes?'}>
         <NewsReportsCard />
+        </Fold>
 
         {/* Unlocated Records — Zero Silent Fabrication Showcase */}
         {data.municipalComparison.unlocated_records.length > 0 && (

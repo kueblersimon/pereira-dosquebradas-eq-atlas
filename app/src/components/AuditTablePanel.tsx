@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Download, ExternalLink, MapPin, ShieldCheck } from 'lucide-react';
+import { EvidenceSwitch } from './EvidenceSwitch';
 import { useAtlas } from '../context/AppContext';
 import { TIER_LABELS, UI_TEXT } from '../i18n/translations';
 import type { GeoFeature } from '../types/atlas';
@@ -38,6 +39,7 @@ export const AuditTablePanel: React.FC = () => {
       ...data.activeFaults.features,
       ...data.geologyUnits.features,
       ...data.newsReports.features,
+      ...data.sheltersPlanned.features,
       ...data.feltIntensity.features,
       ...data.damageGrid.features,
     ];
@@ -97,6 +99,7 @@ export const AuditTablePanel: React.FC = () => {
   return (
     <div className="panel-scroll-view" id="audit-panel">
       <div className="panel-inner">
+        <EvidenceSwitch />
         <div className="section-hero">
           <h1>
             {lang === 'en' ? 'Provenance Audit Table & Source Registry' : 'Tabla de auditoría y registro de fuentes'}

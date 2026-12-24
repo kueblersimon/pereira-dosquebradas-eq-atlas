@@ -1,18 +1,21 @@
 import React from 'react';
 import {
   Activity,
-  Database,
-  FlaskConical,
+  BookOpen,
+  Box,
+  SearchCheck,
   Map as MapIcon,
   ShieldAlert,
+  LifeBuoy,
   Users,
-  Waves,
 } from 'lucide-react';
 import { AppProvider, useAtlas } from './context/AppContext';
 import { UI_TEXT } from './i18n/translations';
+import { StoryView } from './components/StoryView';
 import { MapCanvas } from './components/MapCanvas';
 import { WaveAndResonanceLab } from './components/WaveAndResonanceLab';
 import { ImpactAndWhoPanel } from './components/ImpactAndWhoPanel';
+import { ReadyView } from './components/ReadyView';
 import { HypothesesPanel } from './components/HypothesesPanel';
 import { AuditTablePanel } from './components/AuditTablePanel';
 import { ProvenanceDrawer } from './components/ProvenanceDrawer';
@@ -47,13 +50,16 @@ const AtlasShell: React.FC = () => {
     );
   }
 
-  const navItems: Array<{ id: ActiveTab; label: string; icon: React.ReactNode; isHyp?: boolean }> = [
+  const navItems: Array<{ id: ActiveTab; label: string; icon: React.ReactNode }> = [
+    { id: 'story', label: t.navStory, icon: <BookOpen size={16} /> },
     { id: 'map', label: t.navMap, icon: <MapIcon size={16} /> },
-    { id: 'physics', label: t.navPhysics, icon: <Waves size={16} /> },
+    { id: 'physics', label: t.navPhysics, icon: <Box size={16} /> },
     { id: 'impact', label: t.navImpact, icon: <Users size={16} /> },
-    { id: 'hypotheses', label: t.navHypotheses, icon: <FlaskConical size={16} />, isHyp: true },
-    { id: 'audit', label: t.navAudit, icon: <Database size={16} /> },
+    { id: 'ready', label: t.navReady, icon: <LifeBuoy size={16} /> },
+    { id: 'hypotheses', label: t.navEvidence, icon: <SearchCheck size={16} /> },
   ];
+  const evidence = activeTab === 'hypotheses' || activeTab === 'audit';
+  const isOn = (id: ActiveTab) => activeTab === id || (id === 'hypotheses' && evidence);
 
   return (
     <div className="atlas-shell">
@@ -74,7 +80,8 @@ const AtlasShell: React.FC = () => {
               key={n.id}
               id={`nav-desktop-${n.id}`}
               type="button"
-              className={`desktop-nav-btn ${activeTab === n.id ? 'active' : ''} ${n.isHyp ? 'is-hypothesis' : ''}`}
+              className={`desktop-nav-btn ${isOn(n.id) ? 'active' : ''}`}
+              aria-current={isOn(n.id) ? 'page' : undefined}
               onClick={() => setActiveTab(n.id)}
             >
               {n.icon}
@@ -84,7 +91,7 @@ const AtlasShell: React.FC = () => {
         </nav>
 
         <div className="header-controls">
-          <button
+          {(activeTab === 'map' || evidence) && <button
             id="audit-mode-toggle"
             type="button"
             className={`audit-toggle-btn ${auditMode ? 'active' : ''}`}
@@ -94,7 +101,7 @@ const AtlasShell: React.FC = () => {
           >
             <ShieldAlert size={14} />
             <span className="audit-label">{t.auditMode}</span>
-          </button>
+          </button>}
 
           <div className="lang-toggle" role="group" aria-label="Language switcher">
             <button
@@ -118,9 +125,11 @@ const AtlasShell: React.FC = () => {
       </header>
 
       <main className="atlas-main">
+        {activeTab === 'story' && <StoryView />}
         {activeTab === 'map' && <MapCanvas />}
         {activeTab === 'physics' && <WaveAndResonanceLab />}
         {activeTab === 'impact' && <ImpactAndWhoPanel />}
+        {activeTab === 'ready' && <ReadyView />}
         {activeTab === 'hypotheses' && <HypothesesPanel />}
         {activeTab === 'audit' && <AuditTablePanel />}
 
@@ -133,7 +142,7 @@ const AtlasShell: React.FC = () => {
             key={n.id}
             id={`nav-mobile-${n.id}`}
             type="button"
-            className={`mobile-nav-btn ${activeTab === n.id ? 'active' : ''} ${n.isHyp ? 'is-hypothesis' : ''}`}
+            className={`mobile-nav-btn ${isOn(n.id) ? 'active' : ''}`}
             onClick={() => setActiveTab(n.id)}
           >
             {n.icon}
