@@ -711,14 +711,13 @@ export function drawRegion(ctx: CanvasRenderingContext2D, sc: DriftScene, { view
   // Names of the big parts
   const torn = flatNorth(T) - flatSouth(T);
   /** What happens to the plate right now. */
-  const telling = torn > 0.35 ? (T < -1.5 || up > 20 ? 'tear' : '') : flatNorth(T) > 0.5 && torn < 0.05 ? 'flat' : '';
+  const telling = torn > 0.35 ? (T < -1.5 || up > 20 ? 'tear' : '') : flatNorth(T) > 0.5 && torn < 0.05 && !vents.length ? 'flat' : '';
   const tx = X(lonAt(sc.south));
   const small = W < 560;
   const word = { weight: 650, size: 13 };
   text(en ? 'Pacific Ocean' : 'Océano Pacífico', cam.to([tx - (small ? 60 : 110), depth * 0.6, 0]), { ...word, color: '#174A66', align: 'center', must: false });
-  text(T < -23 ? (en ? 'Farallon plate →' : 'Placa Farallón →') : en ? 'Nazca plate →' : 'Placa de Nazca →', cam.to([Math.max(west + 14, tx - (small ? 130 : 330)), 0, -thick - 19]), { ...word, color: '#3A2F28' });
   const plate = cam.to([east - (small ? 150 : 210), 0, up - CRUST / 2 - 4]);
-  if (!small || !(telling || burst)) text(en ? 'South American plate' : 'Placa Suramericana', plate, { ...word, color: '#4A3A1C', align: 'center', must: !small });
+  if (!(telling && up < 20) && !(small && (telling || burst))) text(en ? 'South American plate' : 'Placa Suramericana', plate, { ...word, color: '#4A3A1C', align: 'center', must: !small });
 
   // Malpelo rides on the sea floor
   const malpelo: P3 = [X(t.malpelo[0]) + ride, Y(t.malpelo[1]) + northward, 0];
@@ -731,6 +730,10 @@ export function drawRegion(ctx: CanvasRenderingContext2D, sc: DriftScene, { view
   // The rock that broke in 2026 travels with the plate
   const sunk = t.derived.sunk_km + ride;
   const [ra, rz] = today ? [t.start.x_km, t.start.depth_km] : south.inside(sunk, t.derived.inside_km);
+  const named = cam.to([Math.max(west + 14, tx - (small ? 130 : 330)), 0, -thick - 19]);
+  const rockX = cam.to([ra, 0, -rz])[0];
+  // On a phone the rock passes right over the name, which then steps aside
+  if (!small || rockX < named[0] - 12 || rockX > named[0] + 122) text(T < -23 ? (en ? 'Farallon plate →' : 'Placa Farallón →') : en ? 'Nazca plate →' : 'Placa de Nazca →', named, { ...word, color: '#3A2F28' });
   if (ra > west && Y(HERE) + northward > -60 && rz < DEEP) {
     const at: P3 = [ra, Math.max(0, Y(HERE) + Math.min(0, northward)), -rz];
     if (burst)

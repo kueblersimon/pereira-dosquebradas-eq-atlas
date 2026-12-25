@@ -12,7 +12,7 @@ import { buildTour3d, type Tour3dStep } from '../lib/tour3d';
 import { clear, room } from '../lib/view3d';
 import { P_SPEED_KM_S, S_SPEED_KM_S, arrival } from '../lib/waves';
 import { buildWorld, only } from '../lib/world';
-import { BreakDetails, BreakLayers, PLATE_LOOK, WAVE_PACE } from './BreakDetails';
+import { BreakDetails, BreakLayers, CRACK_PACE, PLATE_LOOK, WAVE_PACE } from './BreakDetails';
 import { ClockBar } from './ClockBar';
 import { CitySurvey, HeightDamage } from './FieldSurvey';
 import { GroundDetails, Heights } from './GroundDetails';
@@ -120,7 +120,9 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
   const survey = data.municipalComparison.field_survey.homes.cities;
   const hurt = survey.Pereira.affected + survey.Dosquebradas.affected;
   const shots = data.media.items.filter((m) => !(m.chapter === 'hero' && m.kind === 'photo'));
-  const nextPiece = <Key look={{ background: '#fff', border: '2px solid #131A22' }}>{L('the piece the story zooms into next', 'la parte a la que se acerca la historia')}</Key>;
+  const piece = (text: string) => <Key look={{ background: '#fff', border: '2px solid #131A22' }}>{text}</Key>;
+  const nextPiece = piece(L('the piece the story zooms into next', 'la parte a la que se acerca ahora la historia'));
+  const laterPiece = piece(L('the piece the story zooms into later', 'la parte a la que se acerca después la historia'));
 
   /* ---- Planet ---- */
   const planet = (cut: boolean): Shot => ({
@@ -145,7 +147,7 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
             <Key look={EARTH.inner}>{L('inner core', 'núcleo interno')}</Key>
           </>
         )}
-        {!cut && nextPiece}
+        {!cut && laterPiece}
       </>
     ),
   });
@@ -157,9 +159,10 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
         : `${T < -22 ? L('a new plate is born', 'nace una nueva placa')
           : T < -14 ? L('the plate sinks steeply', 'la placa se hunde con fuerza')
             : T < -9 ? L('volcanoes line the Andes', 'volcanes a lo largo de los Andes')
+              : T < -7 ? L('the plate sinks less and less steeply', 'la placa se hunde cada vez menos')
               : T < -4 ? L('the plate slides in flat', 'la placa entra casi plana')
                 : T < -3.5 ? L('the plate tears', 'la placa se rasga')
-                  : T < -2.6 ? L('the rock of 2026 goes under', 'la roca de 2026 entra')
+                  : T < -2 ? L('the rock of 2026 goes under', 'la roca de 2026 entra')
                     : L('volcanoes build the land', 'los volcanes forman el terreno')}. ${L('Simplified reconstruction', 'Reconstrucción simplificada')}`;
   const region = (begin: number, end: number, speed: number, more: Partial<Setting> = {}): Shot => ({
     level: 1,
@@ -170,12 +173,12 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
     label: L('3D block of Colombia: the Nazca plate slides east and sinks under South America.', 'Bloque 3D de Colombia: la placa de Nazca se mueve al este y se hunde bajo Suramérica.'),
     legend: (
       <>
-        <Key look={`linear-gradient(90deg, ${BASALT.dark} 50%, ${BASALT.light} 50%)`}>{L('Nazca plate: old sea floor, stripes are paint', 'placa de Nazca: antiguo fondo del mar, franjas pintadas')}</Key>
+        <Key look={`linear-gradient(90deg, ${BASALT.dark} 50%, ${BASALT.light} 50%)`}>{begin < -23 ? L('ocean plate, first Farallon, then Nazca: stripes are paint', 'placa oceánica, primero Farallón, luego Nazca: franjas pintadas') : L('Nazca plate: old sea floor, stripes are paint', 'placa de Nazca: antiguo fondo del mar, franjas pintadas')}</Key>
         <Key look={EARTH.crust}>{L('South American plate', 'placa Suramericana')}</Key>
         <Key look={EARTH.sea}>{L('ocean', 'océano')}</Key>
         <Key look="linear-gradient(#F4E2C8,#E08F58)">{L('hot mantle', 'manto caliente')}</Key>
         <Key look={EARTH.magma}>{L('rising magma', 'magma que sube')}</Key>
-        <Key look={{ background: '#FFD166', border: '2px solid #741A10', borderRadius: '50%' }}>{L('the rock of 2026', 'la roca de 2026')}</Key>
+        {end > -8 && <Key look={{ background: '#FFD166', border: '2px solid #741A10', borderRadius: '50%' }}>{L('the rock of 2026', 'la roca de 2026')}</Key>}
         {begin === -2.4 && nextPiece}
       </>
     ),
@@ -193,7 +196,7 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
     return {
       level: 2,
       home: clear(() => q.view, room),
-      run: q.play ? { end: q.end ?? 90, speed: q.end ? 6.5 : WAVE_PACE, still: q.still ?? 90 } : undefined,
+      run: q.play ? { end: q.end ?? 90, speed: q.end ? CRACK_PACE : WAVE_PACE, still: q.still ?? 90 } : undefined,
       set: (t) => ({ on, surface, quake: q.play ? t : q.clock, locate: null, frame }),
       note,
       label: L(`3D block: the break lies ${u.model.top_km} to ${u.model.bottom_km} km below the surface, far under the faults near Pereira.`, `Bloque 3D: la ruptura está entre ${u.model.top_km} y ${u.model.bottom_km} km bajo la superficie, muy por debajo de las fallas cercanas a Pereira.`),
@@ -204,19 +207,25 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
     <>
       {on.waves && <Key look={COLORS.p}>{L('quick, weak wave', 'onda rápida y débil')}</Key>}
       {on.waves && <Key look={COLORS.s}>{L('strong shaking', 'sacudida fuerte')}</Key>}
+      {on.waves && <Key look="#7A1022">{L('later strong wave, from the patch that slid most', 'onda fuerte posterior, de la zona que más se deslizó')}</Key>}
       {on.break && <Key look={{ width: 40, background: `linear-gradient(90deg, ${[...SLIP_RAMP].reverse().map(([, c]) => c).join(',')})` }}>{L('the break: slid 0.3 to over 3 m, calculated', 'la ruptura: se deslizó de 0,3 a más de 3 m, calculado')}</Key>}
       {on.break && <Key look={{ background: '#2A0E08', height: 3 }}>{L('path of the crack, drawn', 'camino de la grieta, dibujado')}</Key>}
       {on.break && <Key look={{ background: 'transparent', border: '1.5px dashed #131A22' }}>{L('the flat sheet used for the calculation', 'la lámina plana usada para el cálculo')}</Key>}
       {on.plate && <Key look={PLATE_LOOK}>{L('top of the sinking plate', 'techo de la placa que se hunde')}</Key>}
+      {on.cloud && <Key look={{ background: 'rgba(228,99,58,0.4)', borderRadius: '50%' }}>{L('where the break may also lie, our addition', 'donde también podría estar la ruptura, añadido nuestro')}</Key>}
+      {on.plane2 && <Key look={{ background: 'transparent', border: '1.5px dashed #B45309' }}>{L('second sheet that also fits', 'segunda lámina que también encaja')}</Key>}
+      {on.tear && <Key look={{ height: 0, borderRadius: 0, borderTop: `3px dashed ${COLORS.tear}` }}>{L('possible tear in the plate', 'posible desgarre de la placa')}</Key>}
       {on.crust && <Key look="rgba(138,112,84,0.45)">{L("bottom of South America's crust", 'fondo de la corteza de Suramérica')}</Key>}
       {on.after && <Key look={{ background: COLORS.after, borderRadius: '50%' }}>{L('earthquakes since then', 'sismos posteriores')}</Key>}
       {on.before && <Key look={{ background: COLORS.before, borderRadius: '50%' }}>{L('earlier earthquake, deep', 'sismo anterior, profundo')}</Key>}
       {on.before && <Key look={{ background: COLORS.beforeShallow, borderRadius: '50%' }}>{L('earlier, less than 60 km deep', 'anterior, a menos de 60 km')}</Key>}
       {on.faults && <Key look={COLORS.fault}>{L('active fault', 'falla activa')}</Key>}
       {on.faults && <Key look={{ background: 'rgba(79,70,229,0.13)', border: '1.5px dashed #4F46E5' }}>{L('tilt known, depth is our guess', 'inclinación conocida, profundidad supuesta')}</Key>}
+      {on.faults && <Key look="rgba(74,44,23,0.42)">{L('tilt and depth on record', 'inclinación y profundidad registradas')}</Key>}
       {on.faults && <Key look={{ background: '#fff', border: `2px solid ${COLORS.fault}`, borderRadius: '50%' }}>{L('the record ends here', 'el registro termina aquí')}</Key>}
+      {on.sgc && <Key look={{ background: COLORS.sgc, height: 2 }}>{L('other faults on the national map', 'otras fallas del mapa nacional')}</Key>}
       {surface === 'rock' && u.groups.map((g) => <Key key={g.id} look={g.color}>{g[lang]}</Key>)}
-      {frame && nextPiece}
+      {frame && laterPiece}
     </>
   );
   const extra = (q: Tour3dStep, frame = false) => ({ ask: q.ask, title: q.title, text: <>{q.text}{q.more && <> {q.more}</>}</>, shot: breakShot(q, undefined, frame) });
@@ -238,6 +247,8 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
     label: L('3D block with three earthquake stations. A see-through ball grows around each station. All three meet in one point, the start of the break. The epicentre is the place on the ground straight above it.', 'Bloque 3D con tres estaciones sísmicas. Alrededor de cada estación crece una bola transparente. Las tres se cruzan en un punto, el inicio de la ruptura. El epicentro es el lugar del suelo justo encima.'),
     legend: (
       <>
+        <Key look={COLORS.p}>{L('quick wave', 'onda rápida')}</Key>
+        <Key look={COLORS.s}>{L('strong wave', 'onda fuerte')}</Key>
         <Key look={{ width: 40, background: `linear-gradient(90deg, ${world.block.stations.map((q, i) => `${q.color} ${i * 33.4}% ${(i + 1) * 33.3}%`).join(',')})` }}>{L('a station and its ball: how far away the start is', 'una estación y su bola: a qué distancia está el inicio')}</Key>
         <Key look={{ background: '#fff', border: '1.5px solid #131A22', height: 6 }}>{L('where two balls cross', 'donde se cruzan dos bolas')}</Key>
         <Key look={{ background: '#FFD166', border: '2px solid #741A10', borderRadius: '50%' }}>{L('where all three cross: the start', 'donde se cruzan las tres: el inicio')}</Key>
@@ -337,7 +348,7 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
       id: 'planet', group: 0,
       title: L('The shell of our planet is broken into plates', 'La cáscara de nuestro planeta está partida en placas'),
       text: L('The red lines are their edges. The arrows show which way each plate moves today: a few centimetres a year. Where plates meet, rock is squeezed and bent, and most earthquakes happen near there. Colombia lies where several of them meet.', 'Las líneas rojas son sus bordes. Las flechas muestran hacia dónde se mueve hoy cada placa: unos centímetros por año. Donde se encuentran, la roca se aprieta y se dobla, y cerca de allí ocurre la mayoría de los sismos. Colombia está donde se encuentran varias de ellas.'),
-      look: L('the arrows left and right of the red line along the west coast of South America. They point at each other. There the Nazca plate slides under the continent.', 'las flechas a los dos lados de la línea roja, junto a la costa oeste de Suramérica. Apuntan una contra otra. Allí la placa de Nazca se mete bajo el continente.'),
+      look: L('the long arrows of the Nazca plate. They run straight at the west coast of South America. The continent moves much more slowly, so the two press together, and the Nazca plate slides under it.', 'las flechas largas de la placa de Nazca. Van directo hacia la costa oeste de Suramérica. El continente se mueve mucho más despacio, así que los dos se aprietan y la placa de Nazca se mete por debajo.'),
       shot: planet(false),
       fold: { title: L('More about the arrows: how sure we are', 'Más sobre las flechas: qué tan seguro es'), body: <PlanetDetails inside={false} /> },
       sources: ['SRC-080', 'SRC-079', 'SRC-052', 'SRC-048'],
@@ -362,7 +373,7 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
     {
       id: 'flat', group: 0,
       title: L('Then the plate slides in flat, and tears', 'Luego la placa entra casi plana y se rasga'),
-      text: L('It stays close under the continent, and about 6 million years ago the volcanoes here fall silent. About 4 million years ago the plate tears. South of the tear it sinks steeply again, and the first volcanoes return.', 'Se queda pegada bajo el continente, y hace unos 6 millones de años los volcanes de aquí se apagan. Hace unos 4 millones de años la placa se rasga. Al sur del desgarre vuelve a hundirse con fuerza y regresan los primeros volcanes.'),
+      text: L('It stays close under the continent, and about 6 million years ago the volcanoes here fall silent. About 4 million years ago the plate tears. South of the tear it sinks steeply again. That clears the way for new volcanoes, which the next picture shows.', 'Se queda pegada bajo el continente, y hace unos 6 millones de años los volcanes de aquí se apagan. Hace unos 4 millones de años la placa se rasga. Al sur del desgarre vuelve a hundirse con fuerza. Eso abre el camino a nuevos volcanes, que muestra la siguiente imagen.'),
       look: L('the yellow dot. It is the rock that broke in 2026. It arrives with the old sea floor and rides down under the land.', 'el punto amarillo. Es la roca que se rompió en 2026. Llega con el antiguo fondo del mar y baja con él bajo la tierra.'),
       shot: region(-9, -2.4, 1),
       fold: plateFold, sources: plateSources,
@@ -370,13 +381,13 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
     {
       id: 'today', group: 0,
       title: L('The push goes on, about 5 cm a year', 'El empuje sigue, unos 5 cm por año'),
-      text: L(`Mudflows from the volcanoes built the ground under Pereira. Below, the plate keeps sinking. The rock that broke in 2026 was once sea floor and is now ${depth} km down.`, `Los flujos de lodo de los volcanes formaron el suelo bajo Pereira. Abajo, la placa se sigue hundiendo. La roca que se rompió en 2026 fue alguna vez fondo del mar y ahora está a ${depth} km de profundidad.`),
+      text: L(`The volcanoes are back, and their mudflows built the ground under Pereira. Below, the plate keeps sinking. The rock that broke in 2026 was once part of the plate under the Pacific and is now ${depth} km down.`, `Los volcanes han vuelto, y sus flujos de lodo formaron el suelo bajo Pereira. Abajo, la placa se sigue hundiendo. La roca que se rompió en 2026 fue antes parte de la placa bajo el Pacífico y ahora está a ${depth} km de profundidad.`),
       look: L('the black frame. The next picture flies into that piece.', 'el marco negro. La siguiente imagen vuela hacia esa parte.'),
       shot: region(-2.4, 0, 0.5),
       ask: L('Up to today', 'Hasta hoy'),
       extras: [
         { ask: L('Lift the land', 'Levantar la tierra'), title: L('Look under the land', 'Una mirada bajo la tierra'), text: L('Without the land on top you see the whole plate and the tear in it. In reality nothing opens. It is only drawn this way.', 'Sin la tierra encima se ve toda la placa y su desgarre. En la realidad nada se abre. Solo se dibuja así.'), shot: region(0, 0, 1, { lift: true, frame: false }) },
-        { ask: L('And the future?', '¿Y el futuro?'), title: L('If it goes on like this', 'Si todo sigue igual'), text: L(`In about ${Math.round(data.tectonics.derived.malpelo_in_ma)} million years Malpelo island reaches the trench. More earthquakes will come. Nobody can say when.`, `En unos ${Math.round(data.tectonics.derived.malpelo_in_ma)} millones de años la isla Malpelo llega a la fosa. Vendrán más sismos. Nadie puede decir cuándo.`), shot: region(0, 10, 1.6) },
+        { ask: L('And the future?', '¿Y el futuro?'), title: L('If it goes on like this', 'Si todo sigue igual'), text: L(`In about ${Math.round(data.tectonics.derived.malpelo_in_ma)} million years Malpelo island reaches the trench. More earthquakes will come. Nobody can say when.`, `En unos ${Math.round(data.tectonics.derived.malpelo_in_ma)} millones de años la isla Malpelo llega a la fosa. Vendrán más sismos. Nadie puede decir cuándo.`), shot: region(0, 10, 1.6, { frame: false }) },
       ],
       fold: plateFold, sources: plateSources,
     },
@@ -384,11 +395,11 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
       id: 'break', group: 1,
       title: L('Then the rock snapped, deep down and far away', 'Entonces la roca se quebró, muy abajo y lejos de aquí'),
       text: L(`On 10 August 2026, at 7:34 in the morning, it broke ${depth} km below San José del Palmar. On the map that is ${far} km from Pereira. A quick, weak wave arrived after about ${p} seconds. The strong shaking came about ${s - p} seconds later.`, `El 10 de agosto de 2026, a las 7:34 de la mañana, se rompió a ${depth} km por debajo de San José del Palmar. En el mapa son ${far} km hasta Pereira. Una onda rápida y débil llegó tras unos ${p} segundos. La sacudida fuerte llegó unos ${s - p} segundos después.`),
-      look: L('the blue ball. It grows faster than the red one. Red is the shaking that breaks buildings.', 'la bola azul. Crece más rápido que la roja. La roja es la sacudida que rompe edificios.'),
+      look: L('the blue ball. It grows faster than the red one. Red is the shaking that breaks buildings. After about 47 seconds a second, dark red ball follows. It comes from the patch that slid most.', 'la bola azul. Crece más rápido que la roja. La roja es la sacudida que rompe edificios. A los 47 segundos, más o menos, sale otra bola, de color rojo oscuro. Viene de la zona que más se deslizó.'),
       shot: breakShot(tour[0], seconds),
       ask: tour[0].ask,
       extras: [extra(tour[1]), extra(tour[4]), extra(tour[5]), extra(tour[6], true)],
-      fold: { title: L('More about the break: switch parts on and off, questions, how sure we are', 'Más sobre la ruptura: activar partes, preguntas y qué tan seguro es'), body: <>{timeBar}<BreakLayers on={layers.on} surface={layers.surface} onChange={(on, surface) => change({ layers: { on, surface } })} /><BreakDetails /></> },
+      fold: { title: L('More about the break: switch parts on and off, questions, how sure we are', 'Más sobre la ruptura: activar partes, preguntas y qué tan seguro es'), body: <>{timeBar}<BreakLayers on={layers.on} surface={layers.surface} onChange={(on, surface) => change({ layers: { on, surface } })} /><BreakDetails part="break" /></> },
       sources: u.source_ids,
     },
     {
@@ -399,14 +410,14 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
       shot: breakShot(tour[2], (t) => [t < 2 ? L('The rock snaps', 'La roca se quiebra') : L(`${Math.floor(t)} seconds`, `${Math.floor(t)} segundos`), L('Calculated on one flat sheet, not seen by anyone', 'Calculado en una lámina plana, nadie lo vio')]),
       ask: tour[2].ask,
       extras: [extra(tour[3])],
-      fold: { title: L('More about the break: questions, how sure we are', 'Más sobre la ruptura: preguntas y qué tan seguro es'), body: <>{timeBar}<BreakDetails /></> },
+      fold: { title: L('More about the crack: one flat sheet, how sure we are', 'Más sobre la grieta: una sola lámina y qué tan seguro es'), body: <>{timeBar}<BreakDetails part="crack" /></> },
       sources: ['SRC-027', ...u.source_ids.filter((id) => id !== 'SRC-027')],
     },
     {
       id: 'locate', group: 1,
       title: L('How stations find the place', 'Cómo encuentran el lugar las estaciones'),
       text: L('Nobody saw the break. But the quick wave runs ahead of the strong one, like lightning before thunder. The longer a station waits between the two, the farther away the start. That gives a distance but no direction, so the start can lie anywhere on a ball around the station. Three balls meet in only one point below the ground.', 'Nadie vio la ruptura. Pero la onda rápida se adelanta a la fuerte, como el relámpago al trueno. Cuanto más espera una estación entre las dos, más lejos está el inicio. Eso da una distancia, pero no una dirección, así que el inicio puede estar en cualquier punto de una bola alrededor de la estación. Tres bolas se cruzan en un solo punto bajo tierra.'),
-      look: L('the signs on the balls: seconds of waiting and the distance they mean. The point where all three balls meet is the start. The epicentre is the place on the ground straight above it.', 'los letreros de las bolas: los segundos de espera y la distancia que significan. El punto donde se cruzan las tres bolas es el inicio. El epicentro es el lugar del suelo justo encima.'),
+      look: L('the signs on the balls: seconds of waiting and the distance they mean. Only the lower half of each ball is drawn, because the start lies below the ground. It is the point where all three meet. The epicentre is the place on the ground straight above it.', 'los letreros de las bolas: los segundos de espera y la distancia que significan. Solo se dibuja la mitad de abajo de cada bola, porque el inicio está bajo tierra. Es el punto donde se cruzan las tres. El epicentro es el lugar del suelo justo encima.'),
       shot: locateShot,
       body: <LocateBoard clock={clock} />,
       fold: {
@@ -419,12 +430,12 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
               items={en ? [
                 ['#0F766E', 'Real: the three stations', `They belong to the Colombian network and stand where they are drawn (codes ${world.block.stations.map((q) => q.id).join(', ')}).`],
                 ['#0E6BA8', 'Calculated by us: the waiting times', 'They come from the average wave speeds of this atlas, not from the recordings. That is why the balls meet perfectly. With real recordings they miss each other a little.'],
-                ['#B45309', 'Simplified: the method', 'This is the classic textbook way, often drawn as three circles on a map. For a deep earthquake flat circles overlap in an area, so balls show it better. In reality a computer adjusts place and time until they fit many more stations, and the speed of the waves changes with depth. The balls also meet at a mirror point above the ground, which is ruled out.'],
+                ['#B45309', 'Simplified: the method', 'This is the classic textbook way, often drawn as three circles on a map. For a deep earthquake flat circles overlap in an area, so balls show it better. In reality a computer adjusts place and time until they fit many more stations, and the speed of the waves changes with depth. Whole balls would also meet at a mirror point above the ground. No earthquake can start there, so we draw only their lower halves.'],
                 ['#64748B', 'What stays unknown', `USGS gives an error of about ${n(u.origin.horizontal_error_km)} km sideways and ${n(u.origin.vertical_error_km)} km in depth. The Colombian survey puts the start at 96 to 103 km down instead of ${depth}.`],
               ] : [
                 ['#0F766E', 'Reales: las tres estaciones', `Son de la red colombiana y están donde se dibujan (códigos ${world.block.stations.map((q) => q.id).join(', ')}).`],
                 ['#0E6BA8', 'Calculados por nosotros: los tiempos de espera', 'Salen de las velocidades medias de este atlas, no de los registros. Por eso las bolas se cruzan a la perfección. Con registros reales no coinciden del todo.'],
-                ['#B45309', 'Simplificado: el método', 'Es la forma clásica de los libros, a menudo dibujada con tres círculos en un mapa. Con un sismo profundo los círculos planos se cruzan en un área, así que las bolas lo muestran mejor. En la realidad un computador ajusta el lugar y la hora hasta que encajan con muchas más estaciones, y la velocidad de las ondas cambia con la profundidad. Las bolas también se cruzan en un punto espejo sobre el suelo, que se descarta.'],
+                ['#B45309', 'Simplificado: el método', 'Es la forma clásica de los libros, a menudo dibujada con tres círculos en un mapa. Con un sismo profundo los círculos planos se cruzan en un área, así que las bolas lo muestran mejor. En la realidad un computador ajusta el lugar y la hora hasta que encajan con muchas más estaciones, y la velocidad de las ondas cambia con la profundidad. Las bolas enteras también se cruzarían en un punto espejo sobre el suelo. Allí no puede empezar un sismo, así que solo dibujamos la mitad de abajo.'],
                 ['#64748B', 'Lo que no se sabe', `El USGS da un error de unos ${n(u.origin.horizontal_error_km)} km hacia los lados y ${n(u.origin.vertical_error_km)} km en profundidad. El Servicio Geológico Colombiano ubica el inicio entre 96 y 103 km, en vez de ${depth}.`],
               ]}
             />
@@ -447,7 +458,7 @@ export function buildSteps({ data, lang, own, change, clock, model, scale, go }:
     {
       id: 'people', group: 2,
       title: L('Behind the squares are tens of thousands of homes', 'Detrás de los cuadros hay decenas de miles de hogares'),
-      text: L(`The official damage survey counts ${n(hurt)} damaged homes in both cities. In Dosquebradas a larger share of homes is damaged than in Pereira, although far fewer places there were checked in public view.`, `El censo oficial de daños suma ${n(hurt)} viviendas dañadas en las dos ciudades. En Dosquebradas el porcentaje de viviendas dañadas es mayor que en Pereira, aunque allí hay muchos menos lugares con datos públicos.`),
+      text: L(`The official damage survey counts ${n(hurt)} damaged or destroyed homes in both cities. In Dosquebradas the share is larger than in Pereira, although the map shows far fewer dark squares there. For many places in Dosquebradas no data is public.`, `El censo oficial de daños suma ${n(hurt)} viviendas dañadas o destruidas en las dos ciudades. En Dosquebradas el porcentaje es mayor que en Pereira, aunque el mapa muestra allí muchos menos cuadros oscuros. De muchos lugares de Dosquebradas no hay datos públicos.`),
       shot: cities(true),
       body: (
         <>

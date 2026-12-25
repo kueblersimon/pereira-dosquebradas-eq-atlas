@@ -138,7 +138,7 @@ function drawReach(ctx: CanvasRenderingContext2D, cam: Camera, stations: Station
     ctx.setLineDash([5, 3]);
     ctx.stroke();
     ctx.setLineDash([]);
-    const say = `${one(st.gap)} s = ${Math.round(R)} km`;
+    const say = `${one(st.gap)} s = ${Math.round(st.km)} km`;
     ctx.font = '700 12.5px "IBM Plex Sans", system-ui, sans-serif';
     const w = ctx.measureText(say).width + 14;
     const left = Math.max(6, Math.min(W - w - 6, end[0] - w / 2));

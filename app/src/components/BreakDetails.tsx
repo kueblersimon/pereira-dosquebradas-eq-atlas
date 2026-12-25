@@ -7,6 +7,8 @@ import { Answer, HowSure, TechDetails } from './Plain';
 export const PLATE_LOOK = 'linear-gradient(90deg, #6E5F55 50%, #A39588 50%)';
 /** How much faster than life the waves run in the picture. */
 export const WAVE_PACE = 5;
+/** The same for the picture in which only the crack grows. */
+export const CRACK_PACE = 6.5;
 export type Tapped = NonNullable<ReturnType<typeof pick>>;
 
 /** What stands under a tapped earthquake or fault. */
@@ -105,11 +107,12 @@ export const BreakLayers: React.FC<{ on: Record<LayerId, boolean>; surface: Surf
   );
 };
 
-/** Behind the pictures of the break: common questions, how sure we are, technical details. */
-export const BreakDetails: React.FC = () => {
+/** Behind the two pictures of the break: the waves in the block, and the crack close up. Each part explains only what its own step shows. */
+export const BreakDetails: React.FC<{ part: 'break' | 'crack' }> = ({ part }) => {
   const { data, lang } = useAtlas();
   if (!data) return null;
   const en = lang === 'en';
+  const block = part === 'break';
   const u = data.underground;
   const scene = buildScene(data);
   const m = u.model;
@@ -129,46 +132,35 @@ export const BreakDetails: React.FC = () => {
   const [tP, tS] = [P_SPEED_KM_S, S_SPEED_KM_S].map((v) => Math.round(arrival(hypo, v)));
   const num = (v: number) => (en ? String(v) : String(v).replace('.', ','));
 
+  const only = (show: boolean, ...row: [string, string, string]): Array<[string, string, string]> => (show ? [row] : []);
   const sure: Array<[string, string, string]> = en
     ? [
-        ['#0F766E', 'Well measured: hills and valleys', 'From satellite and radar height data. They are drawn 3 times taller than they are.'],
+        ...only(block, '#0F766E', 'Well measured: hills and valleys', 'From satellite and radar height data. They are drawn 3 times taller than they are.'),
         ['#0F766E', 'Certain: it was deep', `The exact number is not. The US Geological Survey (USGS) says ${depth} km, with an error of about ${u.origin.vertical_error_km} km. The Colombian survey (SGC) says 96 to 103 km. We draw the USGS point.`],
         ['#0E6BA8', 'Very likely: it broke inside the sinking plate', 'Not in a fault near the surface. USGS says "likely".'],
         ['#D97706', 'Models that can be wrong: the plate and the break', `The sinking plate can be off by about ${top.uncertainty_km} km, and single dots by 10 km or more. The same goes for the shape, direction and timing of the break. A computer worked those out from distant stations. USGS says a second plane at another angle also fits, and its two starting points lie ${apart} km apart.`],
-        ['#0E6BA8', 'Calculated: how the stations find the start', `Three real stations of the Colombian network (${scene.stations.map((q) => q.id).join(', ')}). Their waiting times are calculated with the average speeds of our waves, not read off their recordings. That is why the balls meet perfectly. In reality agencies use dozens of stations, speeds change with depth, and the answer keeps an error of several kilometres.`],
-        ['#9B2819', 'Rough: surface rocks and fault lines', 'They come from countrywide maps and can be off by hundreds of metres or more. Only three of the seven active faults have both a tilt and a depth on record. For two of those, Armenia and Montenegro, sources disagree on which way they lean.'],
-        ['#4F46E5', 'Our own addition: the dashed fault sheets', `An older USGS report gives an average tilt for the Garrapatas and Romeral faults, but no depth. We stop the sheets at ${GUESSED_DEPTH_KM} km. That number is our choice and only shows which way they lean.`],
+        ...only(block, '#0E6BA8', 'Calculated: the waves', `We let them grow evenly, ${P_SPEED_KM_S} km per second for the quick one and ${S_SPEED_KM_S} for the strong one. They were not recorded this way. The picture cuts them off at the edge of the block, but in reality they ran on through the whole Earth.`),
+        ...only(block, '#9B2819', 'Rough: surface rocks and fault lines', 'They come from countrywide maps and can be off by hundreds of metres or more. Only three of the seven active faults have both a tilt and a depth on record. For two of those, Armenia and Montenegro, sources disagree on which way they lean.'),
+        ...only(block, '#4F46E5', 'Our own addition: the dashed fault sheets', `An older USGS report gives an average tilt for the Garrapatas and Romeral faults, but no depth. We stop the sheets at ${GUESSED_DEPTH_KM} km. That number is our choice and only shows which way they lean.`),
         ['#4F46E5', 'Drawn by us: the flash and the crack', 'The branching line joins each square to the nearest one that broke before it. Order and times come from the USGS model. The jagged course and the flash are drawing: nobody saw the real shape.'],
-        ['#4F46E5', 'Our own addition: the soft cloud', `It reaches ${CLOUD_KM} km around the patches that slid 1 metre or more. We chose that distance because positions down there can be off by about as much. It is not a measurement.`],
+        ['#4F46E5', 'Our own addition: the soft cloud', `${block ? 'You can switch it on above.' : 'It is in the closer look "Why a flat sheet?".'} It reaches ${CLOUD_KM} km around the patches that slid 1 metre or more. We chose that distance because positions down there can be off by about as much. It is not a measurement.`],
       ]
     : [
-        ['#0F766E', 'Bien medido: montañas y valles', 'Vienen de datos de altura de satélite y radar. Se dibujan 3 veces más altas de lo que son.'],
+        ...only(block, '#0F766E', 'Bien medido: montañas y valles', 'Vienen de datos de altura de satélite y radar. Se dibujan 3 veces más altas de lo que son.'),
         ['#0F766E', 'Seguro: fue profundo', `El número exacto no lo es. El Servicio Geológico de EE. UU. (USGS) dice ${depth} km, con un error de unos ${num(u.origin.vertical_error_km)} km. El Servicio Geológico Colombiano (SGC) dice entre 96 y 103 km. Dibujamos el punto del USGS.`],
         ['#0E6BA8', 'Muy probable: se rompió dentro de la placa que se hunde', 'No en una falla cercana a la superficie. El USGS dice "probablemente".'],
         ['#D97706', 'Modelos que pueden fallar: la placa y la ruptura', `La placa que se hunde puede variar unos ${top.uncertainty_km} km, y cada punto 10 km o más. También la forma, la dirección y los tiempos de la ruptura: una computadora los calculó con estaciones lejanas. El USGS dice que también encaja un segundo plano con otro ángulo, y sus dos puntos de inicio están a ${apart} km entre sí.`],
-        ['#0E6BA8', 'Calculado: cómo las estaciones encuentran el inicio', `Tres estaciones reales de la red colombiana (${scene.stations.map((q) => q.id).join(', ')}). Sus tiempos de espera se calculan con las velocidades medias de nuestras ondas, no se leyeron en sus registros. Por eso las bolas se cruzan a la perfección. En la realidad se usan decenas de estaciones, la velocidad cambia con la profundidad y el resultado conserva un error de varios kilómetros.`],
-        ['#9B2819', 'Aproximado: rocas de la superficie y líneas de falla', 'Vienen de mapas de todo el país y pueden variar cientos de metros o más. Solo tres de las siete fallas activas tienen inclinación y profundidad registradas. En dos de ellas, Armenia y Montenegro, las fuentes no coinciden en hacia dónde se inclinan.'],
-        ['#4F46E5', 'Añadido nuestro: las láminas de falla punteadas', `Un informe antiguo del USGS da una inclinación media para las fallas Garrapatas y Romeral, pero no la profundidad. Cortamos las láminas a ${GUESSED_DEPTH_KM} km. Ese número es decisión nuestra y solo muestra hacia dónde se inclinan.`],
+        ...only(block, '#0E6BA8', 'Calculado: las ondas', `Las hacemos crecer de forma pareja, la rápida a ${num(P_SPEED_KM_S)} km por segundo y la fuerte a ${num(S_SPEED_KM_S)}. No se registraron así. La imagen las corta en el borde del bloque, pero en realidad siguieron por toda la Tierra.`),
+        ...only(block, '#9B2819', 'Aproximado: rocas de la superficie y líneas de falla', 'Vienen de mapas de todo el país y pueden variar cientos de metros o más. Solo tres de las siete fallas activas tienen inclinación y profundidad registradas. En dos de ellas, Armenia y Montenegro, las fuentes no coinciden en hacia dónde se inclinan.'),
+        ...only(block, '#4F46E5', 'Añadido nuestro: las láminas de falla punteadas', `Un informe antiguo del USGS da una inclinación media para las fallas Garrapatas y Romeral, pero no la profundidad. Cortamos las láminas a ${GUESSED_DEPTH_KM} km. Ese número es decisión nuestra y solo muestra hacia dónde se inclinan.`),
         ['#4F46E5', 'Dibujado por nosotros: el destello y la grieta', 'La línea ramificada une cada cuadro con el más cercano que se rompió antes. El orden y los tiempos vienen del modelo del USGS. El camino dentado y el destello son dibujo: nadie vio la forma real.'],
-        ['#4F46E5', 'Añadido nuestro: la nube suave', `Llega a ${CLOUD_KM} km alrededor de las zonas que se deslizaron 1 metro o más. Elegimos esa distancia porque allá abajo las posiciones pueden variar más o menos eso. No es una medición.`],
+        ['#4F46E5', 'Añadido nuestro: la nube suave', `${block ? 'Puedes activarla arriba.' : 'Está en «Mirar de cerca», en la pregunta "¿Por qué una lámina plana?".'} Llega a ${CLOUD_KM} km alrededor de las zonas que se deslizaron 1 metro o más. Elegimos esa distancia porque allá abajo las posiciones pueden variar más o menos eso. No es una medición.`],
       ];
 
   return (
     <>
       <div className="answers">
-      <Answer
-        id="crust-plate"
-        title={en ? 'Does the sinking plate start at the bottom of the crust?' : '¿La placa que se hunde empieza en el fondo de la corteza?'}
-        lead={en ? 'They are two different things that touch in one place: near the left edge of the block, about 40 km down.' : 'Son dos cosas distintas que se tocan en un lugar: cerca del borde izquierdo del bloque, a unos 40 km de profundidad.'}
-      >
-        <p>
-          {en
-            ? `Under "switch parts on and off" you can add a flat brown sheet. It is the bottom of South America's own crust, the hard upper layer we live on, about ${m.crust_base_km} km thick here. The striped sheet is the top of the sinking sea floor. West of this block the two slide along each other. From the left edge the plate dives on, and hot mantle rock fills the growing gap in between. Under San José del Palmar the plate is already about ${top.top_km} km down.`
-            : `En "activar partes" puedes añadir una lámina marrón y plana. Es el fondo de la corteza de Suramérica, la capa dura de arriba en la que vivimos, de unos ${m.crust_base_km} km de espesor aquí. La lámina a franjas es el techo del fondo del mar que se hunde. Al oeste de este bloque las dos se deslizan una contra otra. Desde el borde izquierdo la placa sigue bajando, y roca caliente del manto llena el espacio que queda en medio. Bajo San José del Palmar la placa ya está a unos ${top.top_km} km.`}
-        </p>
-        <p>{en ? 'Both depths come from models. The plate can be off by some 20 km, and the bottom of the crust is not really flat.' : 'Las dos profundidades vienen de modelos. La placa puede variar unos 20 km y el fondo de la corteza no es plano en realidad.'}</p>
-      </Answer>
-
+      {!block && (
       <Answer
         id="flat-sheet"
         title={en ? 'Did it really break in one flat plane?' : '¿De verdad se rompió en un solo plano?'}
@@ -181,26 +173,24 @@ export const BreakDetails: React.FC = () => {
         </p>
         <p>
           {en
-            ? `Three layers show the wider picture. "The break in 3D" is our extrapolation. "Second sheet that also fits" comes from USGS. And the ${later} earthquakes since 10 August are real measurements: the deep ones lie typically ${m.later_quakes_off_km} km to the side of the sheet, most of them near its southwestern end.`
-            : `Tres capas muestran el panorama más amplio. "La ruptura en 3D" es una extrapolación nuestra. La "segunda lámina que también encaja" viene del USGS. Y los ${later} sismos desde el 10 de agosto son mediciones reales: los profundos están normalmente a ${m.later_quakes_off_km} km de la lámina, la mayoría cerca de su extremo suroeste.`}
+            ? `The closer look "Why a flat sheet?" shows the wider picture. The soft cloud is our extrapolation. The dashed frame is a second sheet that also fits, from USGS. And the ${later} earthquakes since 10 August, the green dots, are real measurements: the deep ones lie typically ${m.later_quakes_off_km} km to the side of the sheet, most of them near its southwestern end.`
+            : `En «Mirar de cerca», la pregunta "¿Por qué una lámina plana?" muestra el panorama más amplio. La nube suave es una extrapolación nuestra. El marco discontinuo es una segunda lámina que también encaja, del USGS. Y los ${later} sismos desde el 10 de agosto, los puntos verdes, son mediciones reales: los profundos están normalmente a ${m.later_quakes_off_km} km de la lámina, la mayoría cerca de su extremo suroeste.`}
         </p>
       </Answer>
-
+      )}
+      {block && (
+        <>
       <Answer
-        id="fault-lines-stop"
-        title={en ? 'Why do some fault lines suddenly stop?' : '¿Por qué algunas líneas de falla se cortan?'}
-        lead={en ? 'Because the record stops, not necessarily the fault. A white ring marks each of those ends.' : 'Porque se corta el registro, no necesariamente la falla. Un anillo blanco marca cada uno de esos finales.'}
+        id="crust-plate"
+        title={en ? 'Does the sinking plate start at the bottom of the crust?' : '¿La placa que se hunde empieza en el fondo de la corteza?'}
+        lead={en ? 'They are two different things that touch in one place: near the left edge of the block, about 40 km down.' : 'Son dos cosas distintas que se tocan en un lugar: cerca del borde izquierdo del bloque, a unos 40 km de profundidad.'}
       >
         <p>
           {en
-            ? 'The dark lines come from a world database of active faults. It holds only stretches that someone studied. Fields, towns and young volcanic deposits can hide the rest. Other lines are simply cut at the edge of our block and go on outside it.'
-            : 'Las líneas oscuras vienen de una base de datos mundial de fallas activas. Solo contiene tramos que alguien estudió. Los cultivos, los pueblos y los depósitos volcánicos jóvenes pueden ocultar el resto. Otras líneas solo se cortan en el borde de nuestro bloque y siguen por fuera.'}
+            ? `With the switches above you can add a flat brown sheet. It is the bottom of South America's own crust, the hard upper layer we live on, about ${m.crust_base_km} km thick here. The striped sheet is the top of the sinking sea floor. West of this block the two slide along each other. From the left edge the plate dives on, and hot mantle rock fills the growing gap in between. Under San José del Palmar the plate is already about ${top.top_km} km down.`
+            : `Con los interruptores de arriba puedes añadir una lámina marrón y plana. Es el fondo de la corteza de Suramérica, la capa dura de arriba en la que vivimos, de unos ${m.crust_base_km} km de espesor aquí. La lámina a franjas es el techo del fondo del mar que se hunde. Al oeste de este bloque las dos se deslizan una contra otra. Desde el borde izquierdo la placa sigue bajando, y roca caliente del manto llena el espacio que queda en medio. Bajo San José del Palmar la placa ya está a unos ${top.top_km} km.`}
         </p>
-        <p>
-          {en
-            ? 'The brown sheets going down are the three faults with a recorded tilt and depth. The dashed violet ones have a recorded tilt but no depth, so we chose where they stop. For the Toro fault even the tilt is unknown. The layer "Other faults on the national map" adds hundreds of thinner lines. That map does not say here whether they are active.'
-            : 'Las láminas marrones hacia abajo son las tres fallas con inclinación y profundidad registradas. Las violetas punteadas tienen inclinación registrada pero no profundidad, así que elegimos dónde terminan. De la falla Toro no se conoce ni la inclinación. La capa "Otras fallas del mapa nacional" añade cientos de líneas más finas. Ese mapa no indica aquí si son activas.'}
-        </p>
+        <p>{en ? 'Both depths come from models. The plate can be off by some 20 km, and the bottom of the crust is not really flat.' : 'Las dos profundidades vienen de modelos. La placa puede variar unos 20 km y el fondo de la corteza no es plano en realidad.'}</p>
       </Answer>
 
       <Answer
@@ -210,8 +200,8 @@ export const BreakDetails: React.FC = () => {
       >
         <p>
           {en
-            ? `The blue and brown dots are ${before} earthquakes of magnitude 4 or more between 1970 and this one. Many of the deep blue ones form a band that gets deeper towards the east. This earthquake most likely started inside it. A USGS model from 2018 puts the top of the plate about ${top.top_km} km down here, give or take ${top.uncertainty_km} km. This earthquake started below that.`
-            : `Los puntos azules y marrones son ${before} sismos de magnitud 4 o más entre 1970 y este. Muchos de los azules, los profundos, forman una banda que se hunde hacia el este. Lo más probable es que este sismo empezara dentro de ella. Un modelo del USGS de 2018 ubica aquí el techo de la placa a unos ${top.top_km} km, con un margen de ${top.uncertainty_km} km. Este sismo empezó por debajo.`}
+            ? `In the closer look "Were there others before?" the blue and brown dots are ${before} earthquakes of magnitude 4 or more between 1970 and this one. Many of the deep blue ones form a band that gets deeper towards the east. This earthquake most likely started inside it. A USGS model from 2018 puts the top of the plate about ${top.top_km} km down here, give or take ${top.uncertainty_km} km. This earthquake started below that.`
+            : `En «Mirar de cerca», en la pregunta "¿Hubo otros antes?", los puntos azules y marrones son ${before} sismos de magnitud 4 o más entre 1970 y este. Muchos de los azules, los profundos, forman una banda que se hunde hacia el este. Lo más probable es que este sismo empezara dentro de ella. Un modelo del USGS de 2018 ubica aquí el techo de la placa a unos ${top.top_km} km, con un margen de ${top.uncertainty_km} km. Este sismo empezó por debajo.`}
         </p>
         <p>
           {en
@@ -251,6 +241,25 @@ export const BreakDetails: React.FC = () => {
           {en ? 'An older USGS report says something different for Armenia and Montenegro: steep, to the west. It gives no number, so the angle alone cannot rule them out. The same goes for the Toro fault, whose tilt is unknown. Garrapatas leans too gently (50 degrees) and Romeral leans east. For all of them, depth is the strongest argument.' : 'Un informe antiguo del USGS dice otra cosa de Armenia y Montenegro: inclinación fuerte hacia el oeste. No da un número, así que el ángulo por sí solo no las descarta. Lo mismo vale para la falla Toro, cuya inclinación no se conoce. Garrapatas se inclina muy poco (50 grados) y Romeral lo hace hacia el este. Para todas, la profundidad es el argumento más fuerte.'}
         </p>
       </Answer>
+
+      <Answer
+        id="fault-lines-stop"
+        title={en ? 'Why do some fault lines suddenly stop?' : '¿Por qué algunas líneas de falla se cortan?'}
+        lead={en ? 'Because the record stops, not necessarily the fault. A white ring marks each of those ends.' : 'Porque se corta el registro, no necesariamente la falla. Un anillo blanco marca cada uno de esos finales.'}
+      >
+        <p>
+          {en
+            ? 'In the closer look "What about the faults near the city?" the dark lines come from a world database of active faults. It holds only stretches that someone studied. Fields, towns and young volcanic deposits can hide the rest. Other lines are simply cut at the edge of our block and go on outside it.'
+            : 'En «Mirar de cerca», en la pregunta "¿Y las fallas cerca de la ciudad?", las líneas oscuras vienen de una base de datos mundial de fallas activas. Solo contiene tramos que alguien estudió. Los cultivos, los pueblos y los depósitos volcánicos jóvenes pueden ocultar el resto. Otras líneas solo se cortan en el borde de nuestro bloque y siguen por fuera.'}
+        </p>
+        <p>
+          {en
+            ? 'The brown sheets going down are the three faults with a recorded tilt and depth. The dashed violet ones have a recorded tilt but no depth, so we chose where they stop. For the Toro fault even the tilt is unknown. The hundreds of thinner lines are other faults on the national map. That map does not say here whether they are active.'
+            : 'Las láminas marrones hacia abajo son las tres fallas con inclinación y profundidad registradas. Las violetas punteadas tienen inclinación registrada pero no profundidad, así que elegimos dónde terminan. De la falla Toro no se conoce ni la inclinación. Los cientos de líneas más finas son otras fallas del mapa nacional. Ese mapa no indica aquí si son activas.'}
+        </p>
+      </Answer>
+        </>
+      )}
       </div>
 
       <HowSure title={en ? 'How sure is this picture?' : '¿Qué tan segura es esta imagen?'} items={sure} />
@@ -261,21 +270,26 @@ export const BreakDetails: React.FC = () => {
             ? `USGS finite-fault model, version 1, reviewed: one plane, strike ${m.strike}°, dip ${m.dip}°, ${m.length_km} × ${m.width_km} km, 275 patches of 6 × 6 km, 76 distant body-wave records and no local stations. Peak slip ${m.max_slip_m} m at ${m.strongest.depth_km} km depth. ${share}% of the moment lies between ${m.main_band_km[0]} and ${m.main_band_km[1]} km; 90% of it was released between ${m.t05_s} and ${m.t95_s} s. The crust base (${m.crust_base_km} km) is the layer boundary in the Earth model USGS used, not a local measurement.`
             : `Modelo de falla finita del USGS, versión 1, revisado: un plano, rumbo ${m.strike}°, buzamiento ${m.dip}°, ${m.length_km} × ${m.width_km} km, 275 parches de 6 × 6 km, 76 registros lejanos de ondas de cuerpo y ninguna estación local. Deslizamiento máximo de ${m.max_slip_m} m a ${m.strongest.depth_km} km. El ${share}% del momento está entre ${m.main_band_km[0]} y ${m.main_band_km[1]} km; el 90% se liberó entre ${m.t05_s} y ${m.t95_s} s. La base de la corteza (${m.crust_base_km} km) es el límite de capa del modelo de Tierra que usó el USGS, no una medición local.`}
         </p>
+        {block && (
         <p>
           {en
             ? 'If the modelled plane were extended straight up, it would meet the surface along a line that starts a few kilometres from Pereira and runs southwest. The model gives no sign that it did: sliding fades to about 0.1 m at its upper edge. Below ground the block has the same scale in all directions. Hills are drawn 3 times taller. Fault planes assume one constant tilt. The report (Paris et al., 2000) calls Armenia and Montenegro normal faults with the west side up, which fits an east tilt better than the west tilt it states, so we kept the tilt from the database. It also gives slower rates for both, under 0.2 mm a year against 0.5.'
             : 'Si el plano modelado se prolongara hacia arriba, tocaría la superficie en una línea que empieza a pocos kilómetros de Pereira y va hacia el suroeste. El modelo no da señales de que haya ocurrido: el deslizamiento baja a unos 0,1 m en su borde superior. Bajo tierra el bloque tiene la misma escala en todas las direcciones. Las montañas se dibujan 3 veces más altas. Los planos de falla suponen una inclinación constante. El informe (Paris et al., 2000) describe Armenia y Montenegro como fallas normales con el lado oeste levantado, lo que encaja mejor con una inclinación al este que con la del oeste que indica, así que mantuvimos la de la base de datos. También da tasas más lentas para ambas: menos de 0,2 mm por año frente a 0,5.'}
         </p>
+        )}
+        {block && (
         <p>
           {en
             ? 'Plate tear: Syracuse et al. (2016, peer reviewed) invert body waves, surface waves and gravity on a 0.5° grid and find deep seismicity shifted by about 250 km across 5° N. They measure a 40° dip at 100 km depth to the south. Seccia (2012, doctoral thesis) infers the same tear from 1,405 earthquakes, and a possible second one at 3° N. Slab2, the surface drawn here, is continuous and shows no tear. The dashed line only marks the latitude on it.'
             : 'Desgarre de la placa: Syracuse et al. (2016, con revisión de pares) invierten ondas de cuerpo, ondas superficiales y gravedad en una malla de 0,5° y encuentran la sismicidad profunda desplazada unos 250 km a través de los 5° N. Miden un buzamiento de 40° a 100 km de profundidad hacia el sur. Seccia (2012, tesis doctoral) infiere el mismo desgarre con 1.405 sismos, y un posible segundo a 3° N. Slab2, la superficie dibujada aquí, es continua y no muestra ningún desgarre. La línea discontinua solo marca la latitud sobre ella.'}
         </p>
+        )}
         <p>
           {en
-            ? `Waves: straight paths at assumed average speeds of 7.7 km/s (P) and 4.4 km/s (S). The dark red front is an S wave leaving the patch with the most slip at its modelled time, ${m.strongest_t_s} s. Second plane: strike ${m.other_plane.strike}°, dip ${m.other_plane.dip}°, from the USGS moment tensor, drawn as a 100 × 50 km frame because its size is not published. Cloud: ${CLOUD_KM} km around patches with at least 1 m of slip. Later earthquakes: median distance to the modelled plane for those 50 km or deeper. Fault ends within 3 km of another recorded active fault get no ring.`
-            : `Ondas: caminos rectos con velocidades medias supuestas de 7,7 km/s (P) y 4,4 km/s (S). El frente rojo oscuro es una onda S que sale del parche con más deslizamiento en su tiempo modelado, ${num(m.strongest_t_s)} s. Segundo plano: rumbo ${m.other_plane.strike}°, buzamiento ${m.other_plane.dip}°, del tensor de momento del USGS, dibujado como un marco de 100 × 50 km porque su tamaño no está publicado. Nube: ${CLOUD_KM} km alrededor de los parches con al menos 1 m de deslizamiento. Sismos posteriores: distancia mediana al plano modelado de los que están a 50 km o más. Los finales de falla a menos de 3 km de otra falla activa registrada no llevan anillo.`}
+            ? `${block ? `Waves: straight paths at assumed average speeds of 7.7 km/s (P) and 4.4 km/s (S). The dark red front is an S wave leaving the patch with the most slip at its modelled time, ${m.strongest_t_s} s. ` : ''}Second plane: strike ${m.other_plane.strike}°, dip ${m.other_plane.dip}°, from the USGS moment tensor, drawn as a 100 × 50 km frame because its size is not published. Cloud: ${CLOUD_KM} km around patches with at least 1 m of slip. Later earthquakes: median distance to the modelled plane for those 50 km or deeper.${block ? ' Fault ends within 3 km of another recorded active fault get no ring.' : ''}`
+            : `${block ? `Ondas: caminos rectos con velocidades medias supuestas de 7,7 km/s (P) y 4,4 km/s (S). El frente rojo oscuro es una onda S que sale del parche con más deslizamiento en su tiempo modelado, ${num(m.strongest_t_s)} s. ` : ''}Segundo plano: rumbo ${m.other_plane.strike}°, buzamiento ${m.other_plane.dip}°, del tensor de momento del USGS, dibujado como un marco de 100 × 50 km porque su tamaño no está publicado. Nube: ${CLOUD_KM} km alrededor de los parches con al menos 1 m de deslizamiento. Sismos posteriores: distancia mediana al plano modelado de los que están a 50 km o más.${block ? ' Los finales de falla a menos de 3 km de otra falla activa registrada no llevan anillo.' : ''}`}
         </p>
+        {block && (
         <div style={{ overflowX: 'auto' }}>
           <table className="audit-table">
             <thead>
@@ -296,16 +310,17 @@ export const BreakDetails: React.FC = () => {
             </tbody>
           </table>
         </div>
+        )}
         <p>
           {en
-            ? `Arrival in Pereira is calculated, not recorded: about ${tP} s after the start for the quick P wave and ${tS} s for the S wave, on a straight path of ${hypo} km. Real paths bend and speeds change with depth, so expect errors of a few seconds. The rupture lasted about ${ev.moment_tensor.source_duration_s} s. The model puts most of the movement ${Math.round(m.t05_s)} to ${Math.round(m.t95_s)} s after the start and farther southwest, so the strongest shaking may have come later. The clock runs ${WAVE_PACE} times faster than real time.`
-            : `La llegada a Pereira es calculada, no registrada: unos ${tP} s después del inicio para la onda P, la rápida, y ${tS} s para la onda S, en un camino recto de ${num(hypo)} km. Los caminos reales se curvan y la velocidad cambia con la profundidad, así que puede haber errores de unos segundos. La ruptura duró unos ${ev.moment_tensor.source_duration_s} s. El modelo ubica la mayor parte del movimiento entre ${Math.round(m.t05_s)} y ${Math.round(m.t95_s)} s después del inicio y más al suroeste, así que la sacudida más fuerte pudo llegar más tarde. El reloj va ${WAVE_PACE} veces más rápido que la realidad.`}
+            ? `Arrival in Pereira is calculated, not recorded: about ${tP} s after the start for the quick P wave and ${tS} s for the S wave, on a straight path of ${hypo} km. Real paths bend and speeds change with depth, so expect errors of a few seconds. Two USGS results describe how long the break took. The quick solution for the whole earthquake uses ${ev.moment_tensor.source_duration_s} s. The detailed model behind the coloured squares has a weak start and ends its main part about ${Math.round(m.t95_s)} s after the beginning. The picture follows the detailed model. It puts most of the movement ${Math.round(m.t05_s)} to ${Math.round(m.t95_s)} s after the start and farther southwest, so the strongest shaking may have come later. The clock runs ${block ? WAVE_PACE : CRACK_PACE} times faster than real time.`
+            : `La llegada a Pereira es calculada, no registrada: unos ${tP} s después del inicio para la onda P, la rápida, y ${tS} s para la onda S, en un camino recto de ${num(hypo)} km. Los caminos reales se curvan y la velocidad cambia con la profundidad, así que puede haber errores de unos segundos. Dos resultados del USGS describen cuánto duró la ruptura. La solución rápida para todo el sismo usa ${ev.moment_tensor.source_duration_s} s. El modelo detallado, el de los cuadros de colores, empieza débil y termina su parte principal unos ${Math.round(m.t95_s)} s después del inicio. La imagen sigue el modelo detallado. Este ubica la mayor parte del movimiento entre ${Math.round(m.t05_s)} y ${Math.round(m.t95_s)} s después del inicio y más al suroeste, así que la sacudida más fuerte pudo llegar más tarde. El reloj va ${block ? WAVE_PACE : num(CRACK_PACE)} veces más rápido que la realidad.`}
         </p>
         <div className="grid-4">
           {[
             ['USGS (us6000tjl2)', `M ${ev.magnitude}`, `${ev.usgs_final.depth_km.toFixed(1)} km · PAGER ${ev.usgs_final.pager_alert.toUpperCase()}`],
             ['SGC Colombia', `M ${ev.sgc_reported.revised_mag}`, `${ev.sgc_reported.revised_depth_km_range} km (${en ? 'first' : 'inic.'} M ${ev.sgc_reported.preliminary_mag} / 82 km)`],
-            [en ? 'Source duration' : 'Duración de la fuente', `${ev.moment_tensor.source_duration_s} s`, `M₀ = ${ev.moment_tensor.scalar_moment_nm} N·m`],
+            [en ? 'Duration, whole-earthquake solution' : 'Duración, solución global', `${ev.moment_tensor.source_duration_s} s`, `M₀ = ${ev.moment_tensor.scalar_moment_nm} N·m`],
             [en ? 'Straight-line distance' : 'Distancia hipocentral', `${hypo} km`, `${ev.distance_to_pereira.epicentral_km} km ${en ? 'on the map (epicentral)' : 'en el mapa (epicentral)'}`],
           ].map(([a, b, c]) => (
             <div className="kpi-card" key={a}>
