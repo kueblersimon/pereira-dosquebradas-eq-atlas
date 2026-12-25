@@ -72,8 +72,8 @@ export function explain(f: GeoFeature, lang: Language, data: AtlasData | null): 
         return T(
           en ? 'Not checked by the satellite team' : 'Sin revisión del equipo satelital',
           en
-            ? `This square holds about ${n(p.footprints)} buildings. The Copernicus experts did not study it. The other damage map, marked by a computer, covers most of these squares.`
-            : `Este cuadro tiene unos ${n(p.footprints)} edificios. Los expertos de Copernicus no lo estudiaron. El otro mapa de daños, marcado por un computador, cubre la mayoría de estos cuadros.`
+            ? `This square holds about ${n(p.footprints)} buildings. The Copernicus experts did not study it. Switch to "All sources" to see whether anybody else looked here.`
+            : `Este cuadro tiene unos ${n(p.footprints)} edificios. Los expertos de Copernicus no lo estudiaron. Cambia a «Todas las fuentes» para ver si alguien más miró aquí.`
         );
       return T(
         Number(p.copernicus_buildings) === 0

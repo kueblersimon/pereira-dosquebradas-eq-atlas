@@ -123,18 +123,18 @@ export const GroundDetails: React.FC<{ picked: string; onPick: (id: string) => v
         title={en ? 'How sure is this picture?' : '¿Qué tan segura es esta imagen?'}
         items={en ? [
           ['#0F766E', 'Measured: the shape of the hills', 'Heights come from open elevation data, one point about every 110 metres. "True" shows them as they are. The other settings make them taller, never wider.'],
-          ['#8A5A2B', 'From the national map: colours on top', 'Drawn at 1:500,000, so an edge can be off by a few hundred metres. The thin volcanic ash on the hills is not on that map. That is why you see it only in the columns.'],
+          ['#8A5A2B', 'From the national map: colours on top', 'Drawn at 1:500,000, so an edge can be off by a few hundred metres. The thin volcanic ash on the hills is not on that map. That is why the top of the block does not show it. In the cut it is the thin orange line, and the columns show it place by place.'],
           ['#B45309', 'Known in a few places: the cut', 'Depths are published only at some places, as ranges. The black bars show those ranges. Between them the drawing simply connects the values, with a dashed line. How the magma and the sea-floor lava meet below is our guess.'],
           ['#B3261E', 'Position known, tilt guessed: the faults', 'The national map shows where four covered faults cross this line. Nobody measured how they go down here. We draw them steep and leaning slightly west, as in a published sketch of the region (SRC-049). The question marks mean: unknown.'],
           ['#B45309', 'Not drill holes: the columns', 'Each column shows the range that a city study gives for a whole zone. The ground under one house can differ.'],
-          ['#64748B', 'Not known: grey sides and question marks', 'The outer sides of the block are plain because we have no information about them.'],
+          ['#64748B', 'Not known: plain sides and question marks', 'The outer sides of the block have one plain colour because we have no information about them.'],
         ] : [
           ['#0F766E', 'Medido: la forma de las colinas', 'Las alturas vienen de datos abiertos de elevación, un punto cada 110 metros aproximadamente. "Real" las muestra como son. Las otras opciones las hacen más altas, nunca más anchas.'],
-          ['#8A5A2B', 'Del mapa nacional: los colores de arriba', 'Está dibujado a escala 1:500.000, así que un borde puede variar unos cientos de metros. La capa delgada de ceniza de las colinas no aparece en ese mapa. Por eso solo se ve en las columnas.'],
+          ['#8A5A2B', 'Del mapa nacional: los colores de arriba', 'Está dibujado a escala 1:500.000, así que un borde puede variar unos cientos de metros. La capa delgada de ceniza de las colinas no aparece en ese mapa. Por eso no se ve en la parte de arriba del bloque. En el corte es la línea naranja delgada, y las columnas la muestran lugar por lugar.'],
           ['#B45309', 'Conocido en pocos lugares: el corte', 'Las profundidades solo se publicaron en algunos lugares, como rangos. Las barras negras muestran esos rangos. Entre ellos el dibujo solo une los valores, con línea discontinua. Cómo se encuentran abajo el magma y la lava del fondo del mar es una suposición nuestra.'],
           ['#B3261E', 'Posición conocida, inclinación supuesta: las fallas', 'El mapa nacional muestra dónde cuatro fallas cubiertas cruzan esta línea. Nadie midió cómo bajan aquí. Las dibujamos empinadas y un poco inclinadas al oeste, como en un esquema publicado de la región (SRC-049). Los signos de pregunta significan: no se sabe.'],
           ['#B45309', 'No son perforaciones: las columnas', 'Cada columna muestra el rango que un estudio da para toda una zona. El suelo bajo una casa puede ser distinto.'],
-          ['#64748B', 'No se sabe: lados grises y signos de pregunta', 'Los lados exteriores del bloque están sin color porque no tenemos información sobre ellos.'],
+          ['#64748B', 'No se sabe: lados lisos y signos de pregunta', 'Los lados exteriores del bloque tienen un solo color porque no tenemos información sobre ellos.'],
         ]}
       />
       <TechDetails title={en ? 'Technical details and the original survey' : 'Detalles técnicos y el estudio original'}>

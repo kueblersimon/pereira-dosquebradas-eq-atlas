@@ -66,14 +66,14 @@ export function buildTour3d(u: Underground, lang: Language): Tour3dStep[] {
         ? 'Nobody saw the crack. Scientists assumed one flat sheet because it is the simplest shape that explains the recordings. The real one is surely rougher.'
         : 'Nadie vio la grieta. Se supuso una sola lámina plana porque es la forma más simple que explica los registros. La real seguramente es más irregular.',
       more: en
-        ? `The soft cloud is our addition: 10 km around the sheet, about how far off it may be. The dashed frame is a second sheet that also fits. Green dots are ${later} earthquakes since then. The deep ones lie typically ${m.later_quakes_off_km} km to the side of the sheet, so a wider area was disturbed.`
-        : `La nube suave es un añadido nuestro: 10 km alrededor de la lámina, más o menos lo que podría estar corrida. El marco discontinuo es una segunda lámina que también encaja. Los puntos verdes son ${later} sismos posteriores. Los profundos están normalmente a ${m.later_quakes_off_km} km de la lámina, así que se alteró una zona más ancha.`,
+        ? `The soft cloud is our addition: 10 km around the part that slid 1 metre or more, about how far off it may be. The dashed frame is a second sheet that also fits. Green dots are ${later} earthquakes since then. The deep ones lie typically ${m.later_quakes_off_km} km to the side of the sheet, so a wider area was disturbed.`
+        : `La nube suave es un añadido nuestro: 10 km alrededor de la parte que se deslizó 1 metro o más, más o menos lo que podría estar corrida. El marco discontinuo es una segunda lámina que también encaja. Los puntos verdes son ${later} sismos posteriores. Los profundos están normalmente a ${m.later_quakes_off_km} km de la lámina, así que se alteró una zona más ancha.`,
       view: { ...VIEWS.break, yaw: 28, pitch: 24, zoom: 1.45 }, surface: 'off', layers: ['break', 'cloud', 'plane2', 'after'], clock: 60,
     },
     {
       ask: en ? 'What is the striped sheet?' : '¿Qué es la lámina a franjas?',
       title: en ? 'Sea floor slides under South America' : 'El fondo del mar se mete bajo Suramérica',
-      text: en ? 'The striped sheet is the plate from the picture before, the old Pacific sea floor. It sinks to the right, about 5 cm a year.' : 'La lámina a franjas es la placa de la imagen anterior, el antiguo fondo del Pacífico. Se hunde hacia la derecha, unos 5 cm por año.',
+      text: en ? 'The striped sheet is the plate from the pictures before, the old Pacific sea floor. It sinks to the right, about 5 cm a year.' : 'La lámina a franjas es la placa de las imágenes anteriores, el antiguo fondo del Pacífico. Se hunde hacia la derecha, unos 5 cm por año.',
       view: VIEWS.side, surface: 'plain', layers: ['plate'], clock: 0,
     },
     {

@@ -17,11 +17,6 @@ export const StationTable: React.FC = () => {
   const stations = data.eventSummary.regional_stations_130km.slice(0, 10);
   return (
     <TechDetails id="station-table" title={lang === 'en' ? 'Technical details: the instruments that recorded it' : 'Detalles técnicos: los instrumentos que lo registraron'}>
-          <p>
-            {lang === 'en'
-              ? 'Damage rate behind the comparison above: 9.58 mapped buildings per 10,000 people in Pereira, 4.35 in Istmina (Javeriana Cali, Table 2).'
-              : 'Tasa de daño detrás de la comparación: 9,58 edificios mapeados por 10.000 habitantes en Pereira y 4,35 en Istmina (Javeriana Cali, Tabla 2).'}
-          </p>
         {/* Regional Accelerograph Evidence Table */}
         <div className="card">
           <div className="card-header">

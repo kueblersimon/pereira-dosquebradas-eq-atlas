@@ -29,19 +29,21 @@ export const PlanetDetails: React.FC<{ inside: boolean }> = ({ inside }) => {
             ? [
                 ['#0F766E', 'Well known: direction and speed', 'From a published model of all plates, built mostly on the age of the sea floor. The arrows are calculated from it.'],
                 ['#8A5A2B', 'Simplified: stiff plates', 'Each plate is treated as one stiff piece. Broad zones that bend and crumple, such as the Andes, are not shown.'],
+                ['#0E6BA8', 'Model: the red edges of the plates', 'From a published world model of 2003. In places like the northern Andes the edge is a wide zone, not a line. The names stand where there was room for them.'],
                 ['#64748B', 'Drawn for the eye', `Each arrow is as long as the way its plate covers in about ${ARROW_MA} million years. It glides so you can see the direction. Nothing moves that fast.`],
               ]
             : [
                 ['#0F766E', 'Bien conocido: dirección y velocidad', 'Vienen de un modelo publicado de todas las placas, basado sobre todo en la edad del fondo del mar. Las flechas se calculan con él.'],
                 ['#8A5A2B', 'Simplificado: placas rígidas', 'Cada placa se trata como una sola pieza rígida. No se muestran las zonas anchas que se doblan y se arrugan, como los Andes.'],
+                ['#0E6BA8', 'Modelo: los bordes rojos de las placas', 'Vienen de un modelo mundial publicado en 2003. En lugares como los Andes del norte, el borde es una zona ancha y no una línea. Los nombres están donde había espacio.'],
                 ['#64748B', 'Dibujado para el ojo', `Cada flecha mide lo que su placa recorre en unos ${ARROW_MA} millones de años. Se desliza para que veas la dirección. Nada se mueve tan rápido.`],
               ]}
         />
         <TechDetails title={en ? 'Technical details' : 'Detalles técnicos'}>
           <p>
             {en
-              ? 'Turning poles of NNR-MORVEL56 (Argus, Gordon & DeMets 2011), a no-net-rotation frame. We could not open the paper and read its table from the open software MintPy. 300 points spread evenly over the Earth, each given to a plate with the outlines of PB2002 (Bird 2003). The speeds written on the globe are the middle of all points on that plate.'
-              : 'Polos de rotación de NNR-MORVEL56 (Argus, Gordon y DeMets 2011), un marco sin rotación neta. No pudimos abrir el artículo y leímos su tabla en el programa abierto MintPy. Son 300 puntos repartidos por igual en la Tierra, cada uno asignado a una placa con los contornos de PB2002 (Bird 2003). Las velocidades escritas en el globo son el promedio de los puntos de esa placa.'}
+              ? 'Turning poles of NNR-MORVEL56 (Argus, Gordon & DeMets 2011), a no-net-rotation frame. We could not open the paper and read its table from the open software MintPy. 300 points spread evenly over the Earth, each given to a plate with the outlines of PB2002 (Bird 2003). The speeds written on the globe are the average of all points on that plate. Red edges: PB2002. Continents: Natural Earth.'
+              : 'Polos de rotación de NNR-MORVEL56 (Argus, Gordon y DeMets 2011), un marco sin rotación neta. No pudimos abrir el artículo y leímos su tabla en el programa abierto MintPy. Son 300 puntos repartidos por igual en la Tierra, cada uno asignado a una placa con los contornos de PB2002 (Bird 2003). Las velocidades escritas en el globo son el promedio de los puntos de esa placa. Bordes rojos: PB2002. Continentes: Natural Earth.'}
           </p>
         </TechDetails>
       </>

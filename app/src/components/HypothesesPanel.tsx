@@ -16,8 +16,8 @@ const HYP_FOCUS: Record<string, { lng: number; lat: number; zoom: number }> = {
 /** The idea in everyday words. The full scientific wording stays in the details of each card. */
 const PLAIN: Record<string, { en: [string, string]; es: [string, string] }> = {
   'HYP-001': {
-    en: ['Did volcanic ash make the shaking stronger in Pereira?', 'Soft ash can make shaking grow, and broken roofs are more common on soft ground. But that difference comes from four districts. Without them it disappears.'],
-    es: ['¿La ceniza volcánica hizo más fuerte la sacudida en Pereira?', 'La ceniza blanda puede hacer crecer la sacudida, y los techos rotos son más comunes en suelo blando. Pero esa diferencia viene de cuatro comunas. Sin ellas desaparece.'],
+    en: ['Did volcanic ash make the shaking stronger in Pereira?', 'Soft ash can make shaking grow, and broken roofs are more common on soft ground. But that difference comes from four districts. Without them it disappears. Inspections by the city still show a smaller one, yet inspectors also went to soft ground more often.'],
+    es: ['¿La ceniza volcánica hizo más fuerte la sacudida en Pereira?', 'La ceniza blanda puede hacer crecer la sacudida, y los techos rotos son más comunes en suelo blando. Pero esa diferencia viene de cuatro comunas. Sin ellas desaparece. En las inspecciones de la ciudad queda una más pequeña, aunque los inspectores también fueron más al suelo blando.'],
   },
   'HYP-002': {
     en: ['Did the soft valley of Dosquebradas trap the waves?', 'A deep, soft valley can keep waves bouncing. The survey on the ground found more damaged homes in Dosquebradas than in Pereira, but not where they stand. From above, the valley floor has no more broken roofs than the rest of the city.'],
