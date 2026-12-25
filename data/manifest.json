@@ -1,0 +1,170 @@
+{
+  "generated_at": "2026-12-24T23:16:30Z",
+  "bundle_dir": "app/public/data",
+  "files": [
+    {
+      "file": "active_faults.geojson",
+      "bytes": 526504,
+      "sha256": "b6a06888c2b5fde1606ac517a5fd792fdbafd66ff8448bfd2869c5a68ef80a05",
+      "feature_count": 692
+    },
+    {
+      "file": "all_damage_grid.geojson",
+      "bytes": 1145841,
+      "sha256": "e2a47d8e143a440b7e1084ddde04849c79d8339d4d4e9a7c317cd6d55c87723f",
+      "feature_count": 1202
+    },
+    {
+      "file": "comunas_approx.geojson",
+      "bytes": 81681,
+      "sha256": "cdc262800914c2501076f2d699b7a668547c98211a3851147b1313851fd15644",
+      "feature_count": 22
+    },
+    {
+      "file": "damage_grid.geojson",
+      "bytes": 805214,
+      "sha256": "ad66794c77d72400b6a275fec8fd74e8e8fc3859cc53cd72ab6f3542e8ce1ed9",
+      "feature_count": 1202
+    },
+    {
+      "file": "event_summary.json",
+      "bytes": 11037,
+      "sha256": "0ac9993f9edd35bd956cfa6f3c9f3ae6a8d453423e665cbda1bd72c9535b5fe0"
+    },
+    {
+      "file": "felt_intensity.geojson",
+      "bytes": 12636,
+      "sha256": "063aa6d07539290662e266475880a7242cd3e6a8b622eee081c6d1b8a1eb641d",
+      "feature_count": 23
+    },
+    {
+      "file": "geology_units.geojson",
+      "bytes": 422859,
+      "sha256": "2e0b1e896d6a768c35196da73680fcc8b7e457d7fc940735155e497ab9efce9f",
+      "feature_count": 44
+    },
+    {
+      "file": "hypotheses.geojson",
+      "bytes": 23397,
+      "sha256": "c0992dc2b624423f589b969417de0edad7614ca4afefc743800f835cc023caf1",
+      "feature_count": 5
+    },
+    {
+      "file": "hypotheses.json",
+      "bytes": 16670,
+      "sha256": "6884a2e8d812ba1b9d26b59c03f0625da168c9a26a289cf476079e4ac54b52e7"
+    },
+    {
+      "file": "impacts_points.geojson",
+      "bytes": 651894,
+      "sha256": "d7208da03de14a9dd7d3a6faf316d4d61d04a89af6aa8ca79aa92950f256276a",
+      "feature_count": 982
+    },
+    {
+      "file": "infrastructure_nodes.geojson",
+      "bytes": 5249,
+      "sha256": "6c74b702fc725ec9bea6c0e3ce0c07e153b49bc111ee8aca571d58f1ad946998",
+      "feature_count": 9
+    },
+    {
+      "file": "media.json",
+      "bytes": 6433,
+      "sha256": "1e05cd68b718495cf583937d3aa8d72abba360bc1dbcbad70fe6bfb35625091f"
+    },
+    {
+      "file": "microzonation_dosquebradas.geojson",
+      "bytes": 90147,
+      "sha256": "28b8ce5dda4a473b3124ba3c7d901b018a327a70d9ced45a6832913dcef1931e",
+      "feature_count": 5
+    },
+    {
+      "file": "microzonation_pereira.geojson",
+      "bytes": 259168,
+      "sha256": "8cb64a6474d88d7a29bc08cb3689bcd9f51e8ebca5328ae3c72a5ac059896d8b",
+      "feature_count": 7
+    },
+    {
+      "file": "municipal_comparison.json",
+      "bytes": 33103,
+      "sha256": "78cfcac66825bc62becc2f17a8aca775e323ce41fc517e62dd762a412b16e430"
+    },
+    {
+      "file": "news_reports.geojson",
+      "bytes": 26760,
+      "sha256": "e57ca4fc2a1ddcd9fb3cd729c90dd4403d62979f9eee098dbb2538072f540d6a",
+      "feature_count": 40
+    },
+    {
+      "file": "news_reports.json",
+      "bytes": 7692,
+      "sha256": "79ad323eee480d4cad7a9f9d648ab1850445fca4a2210c717cdfb1d123c1ddac"
+    },
+    {
+      "file": "pereira_records.json",
+      "bytes": 1013,
+      "sha256": "de0ebf45df647d622fa5386bbbde15a14b1036be7998b86ed40ebe63bf28b69c"
+    },
+    {
+      "file": "press_inventory.json",
+      "bytes": 63527,
+      "sha256": "6d2b80c982ae12baa5b45ced14855024a349de8c903a7425346118905f78e66d"
+    },
+    {
+      "file": "relief.json",
+      "bytes": 328745,
+      "sha256": "256930f0627fa65e65de21bed391b9747d843e0a51c9aa81b742f296bd5d0e86"
+    },
+    {
+      "file": "satellite_coverage.geojson",
+      "bytes": 14901,
+      "sha256": "3dc38f8d2474fcd47b8fd587beca01f1ca53be50b538dd8119b8886353d1d8c9",
+      "feature_count": 2
+    },
+    {
+      "file": "shakemap_mmi.geojson",
+      "bytes": 58030,
+      "sha256": "78c6943e298dcac4c4b67635b227ec6cc634babb0ec4f0e592c4874fab5ff0f3",
+      "feature_count": 7
+    },
+    {
+      "file": "shakemap_stations.geojson",
+      "bytes": 16972,
+      "sha256": "b2c1048fe38bd1f87de65026484eca1c0a2bb392248f703c878d2073082b4050",
+      "feature_count": 22
+    },
+    {
+      "file": "shelters_planned.geojson",
+      "bytes": 14493,
+      "sha256": "7820ae78ee0e3f84bfb1fdcb91e672d90ead471c0fad3fd80c1fa3be5cc4299b",
+      "feature_count": 6
+    },
+    {
+      "file": "tectonics.json",
+      "bytes": 113775,
+      "sha256": "b3f713a0e9b22c5072ee423a5bf35e5ccc2050c50069660cd473ebb754ccf7ba"
+    },
+    {
+      "file": "terrain_transect.json",
+      "bytes": 13451,
+      "sha256": "b6e829ebfd3b8de74354e0471af90a5ccd19da77b57e3a7fafdc48c0f603a668"
+    },
+    {
+      "file": "underground.json",
+      "bytes": 109124,
+      "sha256": "f28cc59e4be11e83324e142140a800a47109a51aa042f423fa230d75c98f884c"
+    },
+    {
+      "file": "wide_damage_grid.geojson",
+      "bytes": 902419,
+      "sha256": "a988ea341ef3fb561044899726ae69235d1c6a272d3226ac8546574ad9737df3",
+      "feature_count": 1202
+    },
+    {
+      "file": "sources.json",
+      "bytes": 74648,
+      "sha256": "8e2bb7d4bd13ab7a6ebf1e4e9a98caea9fde1254aa6b309a935a63c55403768f",
+      "source_count": 81
+    }
+  ],
+  "total_bytes": 5837383
+}
